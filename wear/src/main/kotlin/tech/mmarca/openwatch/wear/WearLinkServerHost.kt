@@ -15,6 +15,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WearLinkRequestHandler
+import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkServer
 import tech.mmarca.openwatch.wearlink.WearLinkSince
 
@@ -47,6 +48,8 @@ class WearLinkServerHost(
     putDay: (DaySummary) -> Boolean,
     /** Shows, replaces and takes down the phone's notifications (`NT_PUT`, `NT_DEL`, `NT_KEEP`). Called on the link's threads. */
     notifications: PhoneNotifications,
+    /** A workout recorded for an app on the phone ([WearLinkWorkoutControl]). Called on the link's thread. */
+    workoutControl: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.State,
     private val localName: () -> String,
     private val state: WearLinkState,
     /** What the watch is built of (`GET_HW`), for a report of a watch the app does not know. Called on the link's thread. */
@@ -54,7 +57,7 @@ class WearLinkServerHost(
 ) {
     private val server = WearLinkServer(
         trust,
-        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, localName, hardwareReport),
+        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, workoutControl, localName, hardwareReport),
     )
 
     @Volatile
@@ -146,6 +149,7 @@ class WearLinkServerHost(
         private val workouts: (Long, Int) -> Page<WearLinkWorkout>,
         private val putDay: (DaySummary) -> Boolean,
         private val notifications: PhoneNotifications,
+        private val workoutControl: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.State,
         private val localName: () -> String,
         private val hardwareReport: () -> WearLinkHardware.Report?,
     ) : WearLinkRequestHandler {
@@ -195,6 +199,7 @@ class WearLinkServerHost(
         override fun deleteNotification(peerAddress: String, id: Int) = notifications.delete(peerAddress, id)
 
         override fun keepNotifications(peerAddress: String, line: WearLinkNotifications.KeepLine): Boolean = notifications.keep(peerAddress, line)
+        override fun workoutControl(control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.State = workoutControl.invoke(control)
 
         override fun liveHeartRate(seconds: Int, emit: (WearLinkProtocol.HeartRateSample) -> Unit): Int =
             live.window(seconds, emit)
@@ -228,6 +233,7 @@ class WearLinkServerHost(
                 // Shown by the system: a watch without the notification grant takes them and shows nothing.
                 add(WearLinkProtocol.CAP_NOTIFICATIONS)
                 add(WearLinkProtocol.CAP_HARDWARE)
+                add(WearLinkWorkoutControl.CAPABILITY)
                 // The metric list holds the workouts' pauses and route too; only the header key is a capability.
                 remove("wp")
                 remove("wr")

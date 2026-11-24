@@ -59,6 +59,8 @@ import java.util.UUID
  * - `PHONE_ACTIVE <epochMillis>` → `END 0 0`. The wearer unlocked the phone at
  *   that time: they are awake, so the watch ends a sleep hold it started by
  *   itself. Only a watch announcing `pa` serves it.
+ * - `WO_CTL …` → one `WS` line: a workout recorded for an app on the phone
+ *   ([WearLinkWorkoutControl]). Only a watch announcing `wc` serves it.
  * - `HR_LIVE <seconds>` → for up to `seconds` (at most [MAX_LIVE_SECONDS],
  *   less than the watch's idle timeout), one `HR` line as each reading
  *   arrives, then `END <count> 0`. Only a watch announcing `hl` serves it; a
@@ -285,6 +287,7 @@ object WearLinkProtocol {
 
         /** One line of the reconcile ([WearLinkNotifications.KeepLine]). */
         data class NotificationKeep(val line: WearLinkNotifications.KeepLine) : Request()
+        data class WorkoutControl(val control: WearLinkWorkoutControl.Control) : Request()
     }
 
     fun formatHello(hello: Hello): String =
@@ -352,6 +355,7 @@ object WearLinkProtocol {
         is Request.NotificationPut -> WearLinkNotifications.format(request.line)
         is Request.NotificationDelete -> WearLinkNotifications.formatDelete(request.id)
         is Request.NotificationKeep -> WearLinkNotifications.format(request.line)
+        is Request.WorkoutControl -> WearLinkWorkoutControl.formatControl(request.control)
     }
 
     /** Null unless [line] is a well-formed request. */
@@ -368,6 +372,7 @@ object WearLinkProtocol {
         WearLinkNotifications.parsePut(line)?.let { return Request.NotificationPut(it) }
         WearLinkNotifications.parseDelete(line)?.let { return Request.NotificationDelete(it) }
         WearLinkNotifications.parseKeep(line)?.let { return Request.NotificationKeep(it) }
+        WearLinkWorkoutControl.parseControl(line)?.let { return Request.WorkoutControl(it) }
         return null
     }
 

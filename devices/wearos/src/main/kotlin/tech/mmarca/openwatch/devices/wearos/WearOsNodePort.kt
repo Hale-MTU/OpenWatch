@@ -4,6 +4,7 @@ import java.time.Instant
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.RelayedNotification
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
+import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 
 /**
  * What the phone can tell about the OpenWatch Wear OS app on a watch.
@@ -205,6 +206,19 @@ interface WearOsNodePort {
      * until this process has spoken with it. Answered from memory.
      */
     fun announcedCapabilities(targetAddress: String?): Set<String> = emptySet()
+
+    /**
+     * Starts, pauses, resumes or stops the workout the watch records for an app, or reads its state
+     * ([WearLinkWorkoutControl]); a watch app too old for it answers `failed unsupported`. A
+     * [background] ask (a poll of the state) lets every other request on the link go first. Null: no
+     * bonded watch matches. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun controlWorkout(
+        targetAddress: String?,
+        targetName: String?,
+        control: WearLinkWorkoutControl.Control,
+        background: Boolean = false,
+    ): WearLinkWorkoutControl.State? = null
 
     /**
      * Workouts that started after [since], oldest first, at most a few per page. Empty page: the watch
