@@ -382,14 +382,13 @@ internal class SleepMinuteRecorder(
     private fun closeMinutes(now: Long) {
         if (wakeLock.isHeld) applyHold()
         val closed = aggregator.close(now)
-        // A late heart rate fills in a stored minute; the hold has seen that minute already.
+        // A late heart rate fills in a stored minute, or makes one; the hold takes it too.
         val revised = aggregator.revisions()
         if (closed.isEmpty() && revised.isEmpty()) return
-        if (closed.isNotEmpty()) {
-            feedAutoHold(closed)
-            applyHold()
-        }
-        if (store.putAll(WearMetrics.SLEEP_MINUTES, revised + closed) && closed.isNotEmpty()) onMinutesStored(closed.last().epochMillis)
+        val stored = (revised + closed).sortedBy { it.epochMillis }
+        feedAutoHold(stored)
+        applyHold()
+        if (store.putAll(WearMetrics.SLEEP_MINUTES, stored)) onMinutesStored(stored.last().epochMillis)
         debug.log(TAG) { "Stored ${closed.size} minute(s), ${revised.size} filled in late" }
         if (now - lastPrunedAt > PRUNE_EVERY_MILLIS) {
             lastPrunedAt = now
