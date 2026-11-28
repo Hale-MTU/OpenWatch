@@ -27,6 +27,7 @@ class AutoPause(sport: WorkoutSport) {
     private var lastFixAt = Long.MIN_VALUE
     private var lastFix: WorkoutFix? = null
     private var fastFixes = 0
+    private var awaitingMovement = false
 
     /** One GPS fix; its reported speed counts, or the speed from the fix before when it has none. */
     fun onFix(fix: WorkoutFix) {
@@ -36,7 +37,12 @@ class AutoPause(sport: WorkoutSport) {
         lastFix = fix
         val speed = fix.speedMetresPerSecond ?: before?.let { derived(it, fix) } ?: return
         lastFixAt = fix.epochMillis
-        if (speed >= stopSpeed) lastMovingAt = fix.epochMillis else if (lastMovingAt == null) lastMovingAt = fix.epochMillis
+        if (speed >= stopSpeed) {
+            lastMovingAt = fix.epochMillis
+            awaitingMovement = false
+        } else if (lastMovingAt == null && !awaitingMovement) {
+            lastMovingAt = fix.epochMillis
+        }
         fastFixes = if (speed >= resumeSpeed) fastFixes + 1 else 0
     }
 
@@ -54,6 +60,17 @@ class AutoPause(sport: WorkoutSport) {
     /** A new run of movement counts from [now]; called when the workout goes on. */
     fun restart(now: Long) {
         lastMovingAt = now
+        awaitingMovement = false
+        fastFixes = 0
+    }
+
+    /**
+     * The wearer went on by hand: no pause until they have moved. Without it the stop that
+     * paused the workout is still the last movement seen, and the next second pauses it again.
+     */
+    fun holdUntilMoving() {
+        lastMovingAt = null
+        awaitingMovement = true
         fastFixes = 0
     }
 

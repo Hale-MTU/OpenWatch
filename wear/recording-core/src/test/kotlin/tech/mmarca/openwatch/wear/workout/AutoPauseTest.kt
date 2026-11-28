@@ -116,6 +116,24 @@ class WorkoutTrackerAutoPauseTest {
         assertFalse(tracker.snapshot(t0 + 54_000).autoPaused)
     }
 
+    @Test fun `a tap on resume after an auto pause holds until the wearer moves`() {
+        val tracker = WorkoutTracker(WorkoutSport.RUNNING, t0)
+        for (s in 0..30) tracker.onFix(fix(s, 3.0, s * 3.0))
+        for (s in 31..50) tracker.onFix(fix(s, 0.0, 90.0))
+        assertTrue(tracker.autoPauseStep(t0 + 50_000))
+
+        tracker.resume(t0 + 51_000)
+        for (s in 51..80) {
+            tracker.onFix(fix(s, 0.0, 90.0))
+            assertFalse(tracker.autoPauseStep(t0 + s * 1000L))
+        }
+        assertFalse(tracker.isPaused)
+
+        for (s in 81..90) tracker.onFix(fix(s, 3.0, 90.0 + (s - 80) * 3.0))
+        for (s in 91..110) tracker.onFix(fix(s, 0.0, 120.0))
+        assertTrue(tracker.autoPauseStep(t0 + 110_000))
+    }
+
     @Test fun `a pause the wearer made is not undone`() {
         val tracker = WorkoutTracker(WorkoutSport.RUNNING, t0)
         for (s in 0..10) tracker.onFix(fix(s, 3.0, s * 3.0))
