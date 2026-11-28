@@ -39,7 +39,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openwatch.core.ui.R as UiR
-import tech.mmarca.openwatch.features.watches.garmin.R
+import tech.mmarca.openwatch.features.device.R
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.OpenWatchCardStyle
 import tech.mmarca.openwatch.ui.components.ScreenErrorContent
@@ -49,9 +49,10 @@ import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
 
 /**
- * The watch-notifications destination: the only place that knows the ViewModel. It loads the
- * app list, re-reads access on resume, and owns the disclosure and the access-settings launch;
- * [WatchNotificationAppsScreen] draws.
+ * The watch-notifications destination, which every watch family's panel opens
+ * (`navigation/WatchNotifications`): the only place that knows the ViewModel. It loads the app
+ * list, re-reads access on resume, and owns the disclosure and the access-settings launch;
+ * [WatchNotificationAppsScreen] draws. What it sets applies to every watch.
  */
 @Composable
 fun WatchNotificationAppsRoute(viewModel: WatchNotificationAppsViewModel = hiltViewModel()) {

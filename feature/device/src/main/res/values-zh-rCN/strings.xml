@@ -102,4 +102,25 @@
     <string name="device_readings_waiting_grant">%1$s。允许 OpenWatch 在 Health Connect 中写入这些读数，它们就会被保存。</string>
     <string name="settings_watch_wearos_companion_required">Android 未将手表关联到 OpenWatch，因此没有添加。OpenWatch 需要此关联才能记录其他应用在手表上开始的锻炼。请再次点按“配对”并允许请求。</string>
     <string name="settings_sensors_open_bluetooth">打开蓝牙设置</string>
+    <string name="settings_watch_notifications_section">通知</string>
+    <string name="settings_watch_notifications_title">将通知发送到手表</string>
+    <string name="settings_watch_notifications_body">手机通知显示在手腕上。在此设备上读取，仅发送到此手表。</string>
+    <string name="settings_watch_notifications_grant">允许通知访问</string>
+    <string name="settings_watch_notifications_grant_body">Android 在其自己的设置页面请求此项。OpenWatch 无法从此处申请。</string>
+    <string name="settings_watch_notifications_apps_none">所有应用发送到手表</string>
+    <plurals name="settings_watch_notifications_apps_blocked">
+        <item quantity="one">已静音 %1$d 个应用</item>
+        <item quantity="other">已静音 %1$d 个应用</item>
+    </plurals>
+    <string name="settings_watch_notifications_apps_intro">关闭某应用以阻止其通知到达手表。其他一切继续送达。</string>
+    <string name="settings_watch_notifications_apps_intro_allowed">开启某应用以将其通知发送到手表。其他通知都不会送达。</string>
+    <string name="settings_watch_notifications_apps_allowed_none">尚无应用发送到手表</string>
+    <plurals name="settings_watch_notifications_apps_allowed">
+        <item quantity="other">%1$d 个应用发送到手表</item>
+    </plurals>
+    <string name="settings_watch_notifications_only_allowed">仅限我选择的应用</string>
+    <string name="settings_watch_notifications_only_allowed_body">开启时，只有下方已开启的应用会发送。关闭时，除已关闭的应用外，所有应用都会发送。两份列表都会保留。</string>
+    <string name="settings_watch_notifications_hide_sensitive">隐藏敏感内容</string>
+    <string name="settings_watch_notifications_hide_sensitive_body">如果 Android 的通知设置在锁屏上隐藏某应用的敏感内容，手表只会收到标题。</string>
+    <string name="settings_watch_notifications_apps_empty">未找到应用。</string>
 </resources>

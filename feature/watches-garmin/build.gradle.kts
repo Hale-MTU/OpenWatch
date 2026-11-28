@@ -1,9 +1,10 @@
 // The Garmin watches' screens: their panel in the device screen (find, music, the ephemeris, the
 // switches) and their pairing in the add-a-watch flow, bound under the family's name into
 // :feature:device's contributions (GarminFeatureModule); and the screens the panel opens: the
-// watch's data, its notifications' apps, its alarms, its settings tree and the point sent to it,
-// whose routes this module declares (navigation/GarminRoutes.kt). In the app's packages
-// features/watches and features/watches/garmin. It depends on its family's module and on no other.
+// watch's data, its alarms, its settings tree and the point sent to it, whose routes this module
+// declares (navigation/GarminRoutes.kt). The notifications' apps it opens are every watch's, in
+// :feature:device. In the app's packages features/watches and features/watches/garmin. It depends
+// on its family's module and on no other.
 plugins {
     id("openwatch.android.library")
     id("openwatch.robolectric")

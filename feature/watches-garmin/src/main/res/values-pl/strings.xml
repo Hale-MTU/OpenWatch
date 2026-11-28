@@ -33,31 +33,6 @@
     <string name="settings_watch_high_mtu">Duże pakiety Bluetooth</string>
     <string name="settings_watch_high_mtu_body">Prosi zegarek o większe pakiety Bluetooth, dzięki czemu synchronizacja jest znacznie szybsza. Wyłącz, jeśli zegarek ciągle traci połączenie lub synchronizacja nigdy nie rusza.</string>
     <string name="dashboard_summary_today">Dziś</string>
-    <string name="settings_watch_notifications_section">Powiadomienia</string>
-    <string name="settings_watch_notifications_title">Wysyłaj powiadomienia na zegarek</string>
-    <string name="settings_watch_notifications_body">Powiadomienia z telefonu pojawiają się na nadgarstku. Odczytywane na tym urządzeniu i wysyłane tylko do tego zegarka.</string>
-    <string name="settings_watch_notifications_grant">Zezwól na dostęp do powiadomień</string>
-    <string name="settings_watch_notifications_grant_body">Android prosi o to na własnym ekranie ustawień. OpenWatch nie może poprosić o to stąd.</string>
-    <string name="settings_watch_notifications_apps_none">Wszystkie aplikacje wysyłają na zegarek</string>
-    <plurals name="settings_watch_notifications_apps_blocked">
-        <item quantity="one">%1$d aplikacja wyciszona</item>
-        <item quantity="few">%1$d aplikacje wyciszone</item>
-        <item quantity="many">%1$d aplikacji wyciszonych</item>
-        <item quantity="other">%1$d aplikacji wyciszonych</item>
-    </plurals>
-    <string name="settings_watch_notifications_apps_intro">Wyłącz aplikację, aby jej powiadomienia nie trafiały na zegarek. Cała reszta nadal dociera.</string>
-    <string name="settings_watch_notifications_apps_intro_allowed">Włącz aplikację, aby jej powiadomienia trafiały na zegarek. Nic innego nie dociera.</string>
-    <string name="settings_watch_notifications_apps_allowed_none">Żadna aplikacja nie wysyła jeszcze na zegarek</string>
-    <plurals name="settings_watch_notifications_apps_allowed">
-        <item quantity="one">%1$d aplikacja wysyła na zegarek</item>
-        <item quantity="few">%1$d aplikacje wysyłają na zegarek</item>
-        <item quantity="many">%1$d aplikacji wysyła na zegarek</item>
-        <item quantity="other">%1$d aplikacji wysyła na zegarek</item>
-    </plurals>
-    <string name="settings_watch_notifications_only_allowed">Tylko wybrane przeze mnie aplikacje</string>
-    <string name="settings_watch_notifications_only_allowed_body">Włączone: wysyłają tylko aplikacje włączone poniżej. Wyłączone: wysyłają wszystkie poza wyłączonymi. Obie listy zostają zachowane.</string>
-    <string name="settings_watch_notifications_hide_sensitive">Ukrywaj poufne treści</string>
-    <string name="settings_watch_notifications_hide_sensitive_body">Gdy ustawienia powiadomień Androida ukrywają poufne treści aplikacji na ekranie blokady, zegarek dostaje tylko tytuł.</string>
     <string name="settings_watch_pair_title">Sparuj ten zegarek</string>
     <string name="settings_watch_pair_body">OpenWatch sparuje się z zegarkiem, a potem skopiuje zarejestrowane pliki aktywności, snu i zdrowia. Potwierdź kod pokazany na zegarku, gdy się pojawi.</string>
     <string name="settings_watch_step_bonding">Parowanie z zegarkiem</string>
@@ -169,7 +144,6 @@
     <string name="settings_watch_average_prefix">%1$s średnio</string>
     <string name="settings_watch_pair_unreachable">Nie udało się połączyć z zegarkiem. Wybudź go, trzymaj blisko i spróbuj ponownie.</string>
     <string name="settings_watch_pair_not_completed">Parowanie nie zostało ukończone. Potwierdź kod na zegarku, aby zakończyć.</string>
-    <string name="settings_watch_notifications_apps_empty">Nie znaleziono aplikacji.</string>
     <string name="settings_watch_action_data">Dane</string>
     <string name="settings_watch_action_sync">Synchronizuj</string>
     <string name="settings_watch_action_alarms">Alarmy</string>

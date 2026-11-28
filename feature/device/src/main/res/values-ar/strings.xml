@@ -124,4 +124,34 @@
         <item quantity="other">تم تقدير النوم لـ %1$d ليلة</item>
     </plurals>
     <string name="settings_sensors_open_bluetooth">فتح إعدادات Bluetooth</string>
+    <string name="settings_watch_notifications_section">الإشعارات</string>
+    <string name="settings_watch_notifications_title">إرسال الإشعارات إلى الساعة</string>
+    <string name="settings_watch_notifications_body">تظهر إشعارات الهاتف على معصمك. تُقرأ على هذا الجهاز وتُرسَل إلى هذه الساعة فقط.</string>
+    <string name="settings_watch_notifications_grant">السماح بالوصول إلى الإشعارات</string>
+    <string name="settings_watch_notifications_grant_body">يطلب Android هذا الإذن في شاشة الإعدادات الخاصة به. لا يمكن لـ OpenWatch طلبه من هنا.</string>
+    <string name="settings_watch_notifications_apps_none">جميع التطبيقات ترسل إلى الساعة</string>
+    <plurals name="settings_watch_notifications_apps_blocked">
+        <item quantity="zero">%1$d تطبيق مكتوم</item>
+        <item quantity="one">تطبيق واحد مكتوم (%1$d)</item>
+        <item quantity="two">تطبيقان مكتومان (%1$d)</item>
+        <item quantity="few">%1$d تطبيقات مكتومة</item>
+        <item quantity="many">%1$d تطبيقًا مكتومًا</item>
+        <item quantity="other">%1$d تطبيق مكتوم</item>
+    </plurals>
+    <string name="settings_watch_notifications_apps_intro">أوقف تطبيقًا لمنع وصول إشعاراته إلى الساعة. يستمر وصول كل ما عداه.</string>
+    <string name="settings_watch_notifications_apps_intro_allowed">شغّل تطبيقًا لإرسال إشعاراته إلى الساعة. لا يصل أي شيء آخر.</string>
+    <string name="settings_watch_notifications_apps_allowed_none">لا يرسل أي تطبيق إلى الساعة بعد</string>
+    <plurals name="settings_watch_notifications_apps_allowed">
+        <item quantity="zero">%1$d تطبيق يرسل إلى الساعة</item>
+        <item quantity="one">تطبيق واحد يرسل إلى الساعة (%1$d)</item>
+        <item quantity="two">تطبيقان يرسلان إلى الساعة (%1$d)</item>
+        <item quantity="few">%1$d تطبيقات ترسل إلى الساعة</item>
+        <item quantity="many">%1$d تطبيقًا يرسل إلى الساعة</item>
+        <item quantity="other">%1$d تطبيق يرسل إلى الساعة</item>
+    </plurals>
+    <string name="settings_watch_notifications_only_allowed">التطبيقات التي أختارها فقط</string>
+    <string name="settings_watch_notifications_only_allowed_body">عند التفعيل، لا ترسل إلا التطبيقات المفعّلة أدناه. عند الإيقاف، ترسل كل التطبيقات باستثناء الموقوفة. يُحتفظ بكل قائمة.</string>
+    <string name="settings_watch_notifications_hide_sensitive">إخفاء المحتوى الحساس</string>
+    <string name="settings_watch_notifications_hide_sensitive_body">عندما تخفي إعدادات الإشعارات في Android المحتوى الحساس لتطبيق ما على شاشة القفل، لا تتلقى الساعة سوى العنوان.</string>
+    <string name="settings_watch_notifications_apps_empty">لم يتم العثور على تطبيقات.</string>
 </resources>

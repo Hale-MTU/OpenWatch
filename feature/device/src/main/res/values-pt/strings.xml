@@ -106,4 +106,27 @@
     </plurals>
     <string name="device_readings_waiting_grant">%1$s. Permita que o OpenWatch as grave no Health Connect e ficam guardadas.</string>
     <string name="settings_sensors_open_bluetooth">Abrir definições de Bluetooth</string>
+    <string name="settings_watch_notifications_section">Notificações</string>
+    <string name="settings_watch_notifications_title">Enviar notificações para o relógio</string>
+    <string name="settings_watch_notifications_body">As notificações do telemóvel aparecem no seu pulso. São lidas neste dispositivo e enviadas apenas para este relógio.</string>
+    <string name="settings_watch_notifications_grant">Permitir acesso às notificações</string>
+    <string name="settings_watch_notifications_grant_body">O Android pede isto no seu próprio ecrã de definições. O OpenWatch não o pode solicitar a partir daqui.</string>
+    <string name="settings_watch_notifications_apps_none">Todas as aplicações enviam para o relógio</string>
+    <plurals name="settings_watch_notifications_apps_blocked">
+        <item quantity="one">%1$d aplicação silenciada</item>
+        <item quantity="other">%1$d aplicações silenciadas</item>
+    </plurals>
+    <string name="settings_watch_notifications_apps_intro">Desative uma aplicação para que as suas notificações deixem de chegar ao relógio. Tudo o resto continua a passar.</string>
+    <string name="settings_watch_notifications_apps_intro_allowed">Ative uma aplicação para que as suas notificações cheguem ao relógio. Nada mais passa.</string>
+    <string name="settings_watch_notifications_apps_allowed_none">Ainda nenhuma aplicação envia para o relógio</string>
+    <plurals name="settings_watch_notifications_apps_allowed">
+        <item quantity="one">%1$d aplicação envia para o relógio</item>
+        <item quantity="many">%1$d aplicações enviam para o relógio</item>
+        <item quantity="other">%1$d aplicações enviam para o relógio</item>
+    </plurals>
+    <string name="settings_watch_notifications_only_allowed">Só as aplicações que eu escolher</string>
+    <string name="settings_watch_notifications_only_allowed_body">Ligado, só enviam as aplicações ativadas abaixo. Desligado, enviam todas exceto as desativadas. As duas listas são mantidas.</string>
+    <string name="settings_watch_notifications_hide_sensitive">Ocultar conteúdo sensível</string>
+    <string name="settings_watch_notifications_hide_sensitive_body">Quando as definições de notificações do Android ocultam o conteúdo sensível de uma aplicação no ecrã de bloqueio, o relógio recebe apenas o título.</string>
+    <string name="settings_watch_notifications_apps_empty">Nenhuma aplicação encontrada.</string>
 </resources>

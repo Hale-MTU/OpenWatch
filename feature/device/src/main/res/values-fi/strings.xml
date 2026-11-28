@@ -104,4 +104,26 @@
     <string name="device_readings_waiting_grant">%1$s. Salli OpenWatchin kirjoittaa ne Health Connectiin, niin ne tallennetaan.</string>
     <string name="settings_watch_wearos_companion_required">Android ei linkittänyt kelloa OpenWatchiin, joten sitä ei lisätty. OpenWatch tarvitsee tämän linkin tallentaakseen harjoitukset, jotka toinen sovellus käynnistää kellossa. Napauta Pariliitä uudelleen ja hyväksy pyyntö.</string>
     <string name="settings_sensors_open_bluetooth">Avaa Bluetooth-asetukset</string>
+    <string name="settings_watch_notifications_section">Ilmoitukset</string>
+    <string name="settings_watch_notifications_title">Lähetä ilmoitukset kelloon</string>
+    <string name="settings_watch_notifications_body">Puhelimen ilmoitukset näkyvät ranteessasi. Luetaan tällä laitteella ja lähetetään vain tähän kelloon.</string>
+    <string name="settings_watch_notifications_grant">Salli ilmoitusten käyttöoikeus</string>
+    <string name="settings_watch_notifications_grant_body">Android pyytää tätä omassa asetusnäytössään. OpenWatch ei voi pyytää sitä täältä.</string>
+    <string name="settings_watch_notifications_apps_none">Kaikki sovellukset lähettävät kelloon</string>
+    <plurals name="settings_watch_notifications_apps_blocked">
+        <item quantity="one">%1$d sovellus hiljennetty</item>
+        <item quantity="other">%1$d sovellusta hiljennetty</item>
+    </plurals>
+    <string name="settings_watch_notifications_apps_intro">Kytke sovellus pois, jotta sen ilmoitukset eivät päädy kelloon. Kaikki muu tulee edelleen läpi.</string>
+    <string name="settings_watch_notifications_apps_intro_allowed">Kytke sovellus päälle, jotta sen ilmoitukset lähetetään kelloon. Muuta ei tule läpi.</string>
+    <string name="settings_watch_notifications_apps_allowed_none">Yksikään sovellus ei vielä lähetä kelloon</string>
+    <plurals name="settings_watch_notifications_apps_allowed">
+        <item quantity="one">%1$d sovellus lähettää kelloon</item>
+        <item quantity="other">%1$d sovellusta lähettää kelloon</item>
+    </plurals>
+    <string name="settings_watch_notifications_only_allowed">Vain valitsemani sovellukset</string>
+    <string name="settings_watch_notifications_only_allowed_body">Kun tämä on päällä, vain alla päälle kytketyt sovellukset lähettävät. Kun se on pois päältä, kaikki sovellukset lähettävät paitsi pois kytketyt. Kumpikin luettelo säilyy.</string>
+    <string name="settings_watch_notifications_hide_sensitive">Piilota arkaluontoinen sisältö</string>
+    <string name="settings_watch_notifications_hide_sensitive_body">Kun Androidin ilmoitusasetukset piilottavat sovelluksen arkaluontoisen sisällön lukitusnäytöllä, kello saa vain otsikon.</string>
+    <string name="settings_watch_notifications_apps_empty">Sovelluksia ei löytynyt.</string>
 </resources>

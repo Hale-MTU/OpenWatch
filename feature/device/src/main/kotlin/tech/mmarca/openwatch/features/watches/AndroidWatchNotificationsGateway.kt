@@ -12,14 +12,16 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 import javax.inject.Singleton
-import tech.mmarca.openwatch.devices.garmin.GarminLog
-import tech.mmarca.openwatch.devices.garmin.GarminNotificationBridge
+import tech.mmarca.openwatch.devices.core.DeviceLog
+import tech.mmarca.openwatch.devices.notifications.NotificationSink
 
-/** The real gateway. */
+/** The real gateway, for every watch family: the setting it pushes reaches each family's sink. */
 class AndroidWatchNotificationsGateway @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val bridge: GarminNotificationBridge,
+    private val sinks: Set<@JvmSuppressWildcards NotificationSink>,
 ) : WatchNotificationsGateway {
+
+    private val log = DeviceLog("WatchNotifications")
 
     override fun isNotificationAccessGranted(): Boolean =
         context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
@@ -31,7 +33,7 @@ class AndroidWatchNotificationsGateway @Inject constructor(
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         } catch (error: Exception) {
-            GarminLog.log("[GARMIN-NOTIFY] could not open notification settings: $error")
+            log.log("could not open the notification access settings: ${error::class.java.simpleName}")
         }
     }
 
@@ -53,8 +55,8 @@ class AndroidWatchNotificationsGateway @Inject constructor(
     }
 
     override fun pushConfiguration() {
-        // The listener and the bridge read the store itself; nothing is copied.
-        bridge.onConfigChanged()
+        // The listener and the families read the store itself; nothing is copied.
+        sinks.forEach { it.onConfigChanged() }
     }
 }
 

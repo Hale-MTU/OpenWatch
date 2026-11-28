@@ -1,9 +1,11 @@
 // The screens every device family shares, which name none: the device route DeviceDetail and the
 // device screen (the header, the sync and its schedule, the live sensors, removal) with the generic
 // panel; Home's watch list with the add-a-watch flow and its "Other devices" section with the
-// app's own add flow; a sync's summary; and the contributions a family's screens plug in through
-// (features/device/DeviceContributions.kt). In the app's packages features/device and
-// features/watches. A family's screens are modules of their own that depend on this one.
+// app's own add flow; a sync's summary; the phone's notifications on the watch (the switch, the
+// access grant, the apps that send), which every watch family's panel opens; and the
+// contributions a family's screens plug in through (features/device/DeviceContributions.kt). In
+// the app's packages features/device and features/watches. A family's screens are modules of
+// their own that depend on this one.
 plugins {
     id("openwatch.android.library")
     id("openwatch.robolectric")

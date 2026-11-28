@@ -109,4 +109,28 @@
     <string name="device_readings_waiting_grant">%1$s. Autorisez OpenWatch à les écrire dans Santé Connect, et elles seront enregistrées.</string>
     <string name="settings_watch_wearos_companion_required">Android n\'a pas associé la montre à OpenWatch, elle n\'a donc pas été ajoutée. OpenWatch a besoin de cette association pour enregistrer les entraînements qu\'une autre application lance sur la montre. Appuyez de nouveau sur Appairer et acceptez la demande.</string>
     <string name="settings_sensors_open_bluetooth">Ouvrir les réglages Bluetooth</string>
+    <string name="settings_watch_notifications_section">Notifications</string>
+    <string name="settings_watch_notifications_title">Envoyer les notifications à la montre</string>
+    <string name="settings_watch_notifications_body">Les notifications du téléphone s\'affichent à votre poignet. Lues sur cet appareil et envoyées uniquement à cette montre.</string>
+    <string name="settings_watch_notifications_grant">Autoriser l\'accès aux notifications</string>
+    <string name="settings_watch_notifications_grant_body">Android le demande sur son propre écran de réglages. OpenWatch ne peut pas le demander d\'ici.</string>
+    <string name="settings_watch_notifications_apps_none">Toutes les applications envoient à la montre</string>
+    <plurals name="settings_watch_notifications_apps_blocked">
+        <item quantity="one">%1$d application en sourdine</item>
+        <item quantity="many">%1$d applications en sourdine</item>
+        <item quantity="other">%1$d applications en sourdine</item>
+    </plurals>
+    <string name="settings_watch_notifications_apps_intro">Désactivez une application pour empêcher ses notifications d\'atteindre la montre. Tout le reste continue de passer.</string>
+    <string name="settings_watch_notifications_apps_intro_allowed">Activez une application pour envoyer ses notifications à la montre. Rien d\'autre ne passe.</string>
+    <string name="settings_watch_notifications_apps_allowed_none">Aucune application n\'envoie encore à la montre</string>
+    <plurals name="settings_watch_notifications_apps_allowed">
+        <item quantity="one">%1$d application envoie à la montre</item>
+        <item quantity="many">%1$d applications envoient à la montre</item>
+        <item quantity="other">%1$d applications envoient à la montre</item>
+    </plurals>
+    <string name="settings_watch_notifications_only_allowed">Seulement les applications choisies</string>
+    <string name="settings_watch_notifications_only_allowed_body">Activé, seules les applications activées ci-dessous envoient. Désactivé, toutes les applications envoient sauf celles qui sont désactivées. Chaque liste est conservée.</string>
+    <string name="settings_watch_notifications_hide_sensitive">Masquer le contenu sensible</string>
+    <string name="settings_watch_notifications_hide_sensitive_body">Lorsque les paramètres de notification d\'Android masquent le contenu sensible d\'une application sur l\'écran de verrouillage, la montre ne reçoit que le titre.</string>
+    <string name="settings_watch_notifications_apps_empty">Aucune application trouvée.</string>
 </resources>
