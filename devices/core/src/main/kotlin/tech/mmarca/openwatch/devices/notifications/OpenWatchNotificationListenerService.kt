@@ -15,19 +15,21 @@ import javax.inject.Inject
 import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 
 /**
- * Reads the phone's notifications so they can be mirrored to a paired Garmin
- * watch. Bound by the system once the user grants notification access.
+ * Reads the phone's notifications so they can be mirrored to your paired
+ * watches. Bound by the system once the user grants notification access.
  *
- * Does as little as possible: reduce the notification to what GNCS carries,
+ * Does as little as possible: reduce the notification to what a watch is sent,
  * ask [NotificationFilter] whether it is worth anything (the biggest battery
- * decision in the feature), buffer the survivors and poke the forwarder.
+ * decision in the feature), and hand the survivors to every watch family with
+ * a watch ([NotificationSink]), each of which queues and forwards its own.
  * Touches no Bluetooth and writes nothing to disk.
  */
 @AndroidEntryPoint
 class OpenWatchNotificationListenerService : NotificationListenerService() {
 
+    /** Every family that mirrors notifications, each bound `@IntoSet` by its own module. */
     @Inject
-    lateinit var sink: NotificationSink
+    lateinit var sinks: Set<@JvmSuppressWildcards NotificationSink>
 
     @Inject
     lateinit var settings: WatchNotificationPrefsStore
@@ -37,7 +39,7 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
 
         /**
          * The bound instance, or null. Dismissing is an instance method, and
-         * the request arrives from the forwarder.
+         * the request arrives from a watch, through [NotificationActions].
          */
         @Volatile
         var instance: OpenWatchNotificationListenerService? = null
@@ -117,6 +119,12 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
 
     private var connected = false
 
+    private val handOff by lazy {
+        NotificationHandOff(sinks) { error ->
+            Log.w(TAG, "a watch family could not take a notification", error)
+        }
+    }
+
     override fun onListenerConnected() {
         super.onListenerConnected()
         connected = true
@@ -156,10 +164,11 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
     private fun handle(sbn: StatusBarNotification?, removed: Boolean) {
         val notification = sbn?.notification ?: return
         try {
+            val targets = handOff.targets()
             val config = NotificationFilter.Config(
                 enabled = settings.enabled,
                 blockedPackages = settings.blockedPackages,
-                hasWatch = sink.hasTarget(),
+                hasWatch = targets.isNotEmpty(),
                 onlyAllowed = settings.onlyAllowed,
                 allowedPackages = settings.allowedPackages,
                 hideSensitiveContent = settings.hideSensitiveContent,
@@ -208,17 +217,9 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
             }
 
             val id = stableId(sbn)
-            if (gone) {
-                // Gone from the phone, so its actions cannot be fired.
-                NotificationStore.forget(id)
-            } else {
-                // Kept so the wrist can act on it: a PendingIntent cannot be rebuilt from an id.
-                NotificationStore.retain(id, sbn)
-            }
-
             val content = NotificationFilter.content(candidate, config)
-            NotificationStore.offer(
-                NotificationMsg(
+            handOff.handOff(
+                message = NotificationMsg(
                     id = id,
                     packageName = sbn.packageName,
                     appLabel = appLabel(sbn.packageName),
@@ -236,9 +237,10 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
                     actions = if (gone || content.redacted) emptyList() else actionsOf(notification),
                     dismissable = sbn.isClearable,
                 ),
+                sbn = sbn,
+                // Single process: each family's forwarder is right there.
+                targets = targets,
             )
-            // Single process: the forwarder is right there.
-            sink.onNotificationsPending()
         } catch (error: Throwable) {
             // A listener that throws is unbound, and the user must re-grant access.
             Log.w(TAG, "failed to handle a notification", error)

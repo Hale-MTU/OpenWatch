@@ -63,10 +63,11 @@ class LogCallersRatchetTest {
             "devices/core/devices/core/pairing/CompanionDevicePairing.kt",
             "devices/core/devices/core/pairing/OpenWatchCompanionDeviceService.kt",
             "devices/core/devices/notifications/Diagnostics.kt",
+            // The wrist actions, moved out of GarminNotificationBridge: a refusal's reason, or the throwable; no id, no text.
+            "devices/core/devices/notifications/NotificationActions.kt",
             "devices/core/devices/notifications/OpenWatchNotificationListenerService.kt",
             "devices/core/sensors/ble/BleSensorCoordinator.kt",
             "devices/garmin/devices/garmin/GarminLogcatSink.kt",
-            "devices/garmin/devices/garmin/GarminNotificationBridge.kt",
             "devices/wearos/devices/wearos/BluetoothWearOsNodePort.kt",
             "devices/wearos/devices/wearos/WearOsLog.kt",
             "devices/wearos/devices/wearos/WearOsPhoneActivity.kt",

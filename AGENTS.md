@@ -56,8 +56,9 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   the dial and its redial, the MTU, discovery, notifications, writes) and the BLE scanner
   (`BleScanner`), companion pairing and its service (`OpenWatchCompanionDeviceService`, in the
   module's manifest), and the sync controller, its schedule, worker, budget and wake lock; and
-  the phone's sources a watch relays, each in its own package: the notification listener and
-  its filter (`devices/notifications`, with `WatchNotificationPrefsStore`), the media sessions
+  the phone's sources a watch relays, each in its own package: the notification listener, its
+  filter and the wrist actions every family carries out on the phone (`devices/notifications`,
+  with `WatchNotificationPrefsStore`), the media sessions
   (`devices/media`), the weather broadcasts (`devices/weather`) and the CoMaps guidance feed
   (`comaps`); the BLE discovery scan the add-a-device flows share (`sensors/ble`); the FIT activity file import (`activityimport`) and the app's foreground gate
   (`core/performance/AppForegroundGate`). Its test fixtures are `FakeSharedPreferences`,

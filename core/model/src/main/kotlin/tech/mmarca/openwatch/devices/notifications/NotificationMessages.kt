@@ -1,6 +1,6 @@
 package tech.mmarca.openwatch.devices.notifications
 
-/** A captured phone notification, reduced to what the Garmin stack uses. */
+/** A captured phone notification, reduced to what a watch is sent. */
 data class NotificationMsg(
     /** Stable within a boot, from the notification's key, so an update redraws one card. */
     val id: Long,
