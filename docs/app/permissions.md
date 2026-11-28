@@ -231,7 +231,7 @@ screen.
 ## Notification Access
 
 `OpenWatchNotificationListenerService` reads the phone's notifications so they can be shown
-on a paired Garmin watch. The user grants it from a system settings screen, after a disclosure
+on your paired watch. The user grants it from a system settings screen, after a disclosure
 in the app. What it reads is held in memory and sent to the watch only.
 
 ## Calendar

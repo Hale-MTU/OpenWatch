@@ -6,7 +6,7 @@
     <string name="connected_apps_title">Ühendatud rakendused</string>
     <string name="connected_apps_settings_body">Rakendused, mis kasutavad OpenWatchi kaudu sinu kelli, kaalu ja kehaprofiili, ning mida igaüks tohib teha</string>
     <string name="settings_notification_access_title">Juurdepääs teavitustele</string>
-    <string name="settings_notification_access_body">Laseb seotud Garmini kellal näidata telefoni teavitusi. Väljas.</string>
+    <string name="settings_notification_access_body">Laseb sinu seotud kellal näidata telefoni teavitusi. Väljas.</string>
     <string name="settings_notification_access_granted">Antud. Puuduta, et muuta seda Androidi seadetes.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">Mida OpenWatch loeb, kirjutab ja säilitab. Avaneb brauseris.</string>

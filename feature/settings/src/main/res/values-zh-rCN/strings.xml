@@ -6,7 +6,7 @@
     <string name="connected_apps_title">已连接的应用</string>
     <string name="connected_apps_settings_body">通过 OpenWatch 使用手表、体重秤和身体档案的应用，以及各自可以做什么</string>
     <string name="settings_notification_access_title">通知访问权限</string>
-    <string name="settings_notification_access_body">让已配对的 Garmin 手表显示手机通知。已关闭。</string>
+    <string name="settings_notification_access_body">让已配对的手表显示手机通知。已关闭。</string>
     <string name="settings_notification_access_granted">已授予。点按可在 Android 设置中更改。</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">OpenWatch 读取、写入和保存的内容。在浏览器中打开。</string>
