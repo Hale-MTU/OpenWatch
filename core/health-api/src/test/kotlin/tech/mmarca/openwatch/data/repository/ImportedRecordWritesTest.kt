@@ -1,6 +1,8 @@
 package tech.mmarca.openwatch.data.repository
 
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.records.metadata.Metadata
 import java.time.Instant
 import java.time.ZoneOffset
@@ -126,6 +128,21 @@ class ImportedRecordWritesTest {
 
         assertEquals(listOf(RecordWrite.WRITTEN, RecordWrite.PRESENT, RecordWrite.WRITTEN), outcomes)
         assertEquals(listOf(listOf("a", "c")), store.inserts)
+        assertEquals(1, store.reads)
+    }
+
+    @Test
+    fun `a single instant record is read over a range that ends after it starts`() = runTest {
+        val weight = WeightRecord(
+            time = t0,
+            zoneOffset = ZoneOffset.UTC,
+            weight = Mass.kilograms(70.0),
+            metadata = Metadata.manualEntry(clientRecordId = "w", clientRecordVersion = 1),
+        )
+
+        val outcomes = store.insertNewer(listOf(weight))
+
+        assertEquals(listOf(RecordWrite.WRITTEN), outcomes)
         assertEquals(1, store.reads)
     }
 

@@ -157,7 +157,10 @@ private suspend fun HealthRecordStore.storedVersions(records: List<Record>): Map
     val versions = mutableMapOf<String, Long>()
     for ((type, ofType) in records.groupBy { it::class }) {
         val spans = ofType.map { it.timeSpan() ?: return null }
-        versions += ownClientRecordVersions(type, spans.minOf { it.start }, spans.maxOf { it.endInclusive })
+        val from = spans.minOf { it.start }
+        // An instant record's span is one moment, and Health Connect refuses a range that ends where it starts.
+        val to = maxOf(spans.maxOf { it.endInclusive }, from.plusMillis(1))
+        versions += ownClientRecordVersions(type, from, to)
     }
     return versions
 }
