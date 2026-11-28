@@ -246,7 +246,7 @@ class HealthConnectGateway(
             val response = clientProvider().readRecords(
                 ReadRecordsRequest(
                     recordType = recordType as KClass<Record>,
-                    timeRangeFilter = TimeRangeFilter.between(start, end),
+                    timeRangeFilter = inclusiveRange(start, end),
                     dataOriginFilter = setOf(DataOrigin(context.packageName)),
                     pageSize = OwnRecordsPageSize,
                     pageToken = pageToken,
@@ -320,6 +320,15 @@ class HealthConnectGateway(
         const val OwnRecordsPageSize = 1000
     }
 }
+
+/**
+ * `[start, end]` as Health Connect reads it. Its own range is half-open, `[start, end)`, and
+ * the platform refuses one that ends where it starts ("end time needs be after start time"),
+ * which is what a single instant record spans: one spot SpO2 from the watch failed every sync
+ * after it (2026-11-28). Health Connect keeps times to the millisecond, so a millisecond past
+ * [end] is the closed range, the record at [end] included.
+ */
+internal fun inclusiveRange(start: Instant, end: Instant): TimeRangeFilter = TimeRangeFilter.between(start, end.plusMillis(1))
 
 /** The `android.permission.health.*` entries of this app's manifest. */
 private fun declaredHealthPermissions(context: Context): Set<String> {
