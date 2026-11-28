@@ -140,6 +140,10 @@ class WearLinkServerHost(
     ) : WearLinkRequestHandler {
         override fun localName(): String = localName.invoke()
 
+        override fun phoneCapabilities(capabilities: Set<String>) {
+            store.setState(PHONE_BODY_COMPOSITION_STATE, if (WearLinkProtocol.CAP_BODY_COMPOSITION in capabilities) "1" else "0")
+        }
+
         override fun capabilities(): Set<String> = capabilitiesFor(
             liveHeartRate = live.hasSensor,
             hrvAvailable = hrvAvailable(),
@@ -173,6 +177,12 @@ class WearLinkServerHost(
     }
 
     internal companion object {
+        /**
+         * "1" once the phone last connected announced it knows the entry tokens of a body composition's lean mass and
+         * body water (`bc`), "0" when it did not, none before any phone did.
+         */
+        const val PHONE_BODY_COMPOSITION_STATE = "phone_body_composition"
+
         /**
          * What the link announces for a watch with these sensors: every metric
          * key less what no available source can back. Skin and SpO2 gate apart
