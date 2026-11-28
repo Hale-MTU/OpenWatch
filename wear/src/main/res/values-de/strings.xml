@@ -13,7 +13,7 @@
     <string name="status_step_minutes_stored">%1$d Schrittminuten auf der Uhr</string>
     <string name="status_steps_not_granted">Schrittzählung ist aus: Körperliche Aktivität erlauben</string>
     <string name="status_steps_no_sensor">Diese Uhr hat keinen Schrittzähler</string>
-    <string name="status_sleep_holding">Schlaf: jede Minute wird aufgezeichnet</string>
+    <string name="status_sleep_holding">Schlaf: jede Minute wird aufgezeichnet. Der Bedtime-Modus braucht weniger Akku.</string>
     <string name="status_bedtime_off">Schalte nachts den Schlafenszeitmodus ein, damit jede Schlafminute aufgezeichnet wird</string>
     <string name="status_bedtime_holding">Schlafenszeit: jede Minute wird aufgezeichnet</string>
     <string name="status_bedtime_paused_off_wrist">Schlafenszeit: pausiert, nicht am Handgelenk</string>
