@@ -4,7 +4,7 @@ OpenWatch talks to a Wear OS watch through its own small watch app. A released w
 
 For what the watch app does once installed, see [Watches](../features/watches.md#wear-os-companion-app).
 
-Everything below is driven by three small scripts in the repository: `scripts/wear-pair.sh`, `scripts/wear-skip-onboarding.sh` and `scripts/wear-install.sh`. Each step can also be typed by hand; the commands are listed at the end.
+Everything below is driven by four small scripts in the repository: `scripts/wear-pair.sh`, `scripts/wear-skip-onboarding.sh`, `scripts/wear-install.sh` and, optionally, `scripts/wear-debloat.sh`. Each step can also be typed by hand; the commands are listed at the end.
 
 ## Prerequisites
 
@@ -101,13 +101,15 @@ After the install the script grants the runtime permissions the watch app needs,
 
 Pass `--no-grant` to let the app ask instead. A non-debuggable build is then compiled against its baseline profile and stopped, so the launch runs the compiled code instead of waiting for the watch's overnight dexopt; a debuggable one cannot be compiled and scrolls janky by design. Finally the script launches the app and prints the status below.
 
+On a watch where the other apps were never turned off, the script then offers to do it ([step 7](#7-turn-off-the-other-apps-optional)): it asks, shows the list, and asks again before anything changes. `--debloat` turns them off without asking, and `--no-debloat` skips the offer. Without a terminal it only prints the command.
+
 ## 5. Check
 
 ```bash
 scripts/wear-install.sh --serial 192.168.1.80:45009 --status
 ```
 
-Shows whether setup is complete, the installed version, which permissions are granted, and whether the phone link service is running. The service starts when the app has the Bluetooth permission; opening the app once on the watch starts it too.
+Shows whether setup is complete, how many of the watch's other apps are turned off, the installed version, which permissions are granted, and whether the phone link service is running. The service starts when the app has the Bluetooth permission; opening the app once on the watch starts it too.
 
 Verified on 2026-10-08 on a Galaxy Watch8 (Wear OS on Android 16) that had been factory reset and onboarded once with Galaxy Wearable: pairing, discovery and the install with the debug build ran through unattended, all four permissions were granted, and the status reported the phone link service running.
 
@@ -116,6 +118,37 @@ Verified on 2026-10-08 on a Galaxy Watch8 (Wear OS on Android 16) that had been 
 1. On the phone, Bluetooth settings: pair the watch. A dual-mode watch appears twice, once per radio; either entry bonds both.
 2. In OpenWatch: on the home screen, add a watch. The scan offers the watch as a Wear OS watch once its service list names the OpenWatch watch app.
 3. On the watch's screen in OpenWatch, "Validate Wear OS App" should answer, and the Heart Rate Sync card pulls what the watch has recorded.
+
+## 7. Turn off the other apps (optional)
+
+```bash
+scripts/wear-debloat.sh --serial 192.168.1.80:45009 --dry-run
+scripts/wear-debloat.sh --serial 192.168.1.80:45009
+```
+
+The watch ships with apps that wake it and use its battery in the background: the vendor's health app, assistants, payments, stores, music and mail. This script, which `wear-install.sh` offers after an install, turns off every app that neither OpenWatch nor the watch itself needs. It disables each one for the user (`pm disable-user`) instead of uninstalling it: a disabled app does not run at all, keeps its data, and can be turned back on. Uninstalling a preinstalled app would save no battery on top of that and frees no space, since its APK stays in the system image.
+
+It turns off:
+
+- every app in the watch's app list,
+- every app installed from outside the system image (a watch face or overlay with no code is skipped, since it never runs),
+- background services with no icon: the Google app with "Hey Google" and its enrollment, Bixby and its voice wake-up, Samsung's diagnostics, device quality and personalisation agents, Samsung Cloud, the Galaxy Store, Samsung Pay's framework, Smart Switch, music transfer, and the shop demo. Software updates, Find My Watch, Modes and Routines and the safety assistance stay on.
+
+It leaves on OpenWatch and what the watch needs to work: settings, the home screen and every watch face, keyboards, Play services and the Play Store, the phone, messages and emergency apps, alarms, timers and clocks, accessibility services in use, device admins, Health Services, and the Samsung Health Platform (`com.samsung.android.service.health`) that OpenWatch reads SpO2, skin temperature and inter-beat intervals from. Samsung Health (`com.samsung.android.wear.shealth`) goes off, and with it Samsung's own tracking, sync and alerts.
+
+The plan, with what goes off and what stays on and why, is printed first and asked for before anything changes; `--dry-run` stops there. `--keep <package>` leaves an app on and `--also <package>` turns one more off; both repeat.
+
+The list of what the script turned off stays on the watch, in `/data/local/tmp/openwatch-debloat.txt`, so the undo works from any computer until a factory reset:
+
+```bash
+scripts/wear-debloat.sh --status                     # what it turned off, and whether it is still off
+scripts/wear-debloat.sh --restore                    # turn everything back on
+scripts/wear-debloat.sh --restore com.google.android.apps.maps   # just one
+```
+
+`--restore` only turns on what this script turned off, so the setup wizard `wear-skip-onboarding.sh` disabled stays off. Afterwards, `wear-install.sh --status` shows whether the phone link is still up.
+
+Verified on 2026-11-28 on a Galaxy Watch8 (Wear OS on Android 16): 40 apps went off with none refused, the watch face, the system UI and the phone link service kept running, and restoring one app and turning it off again round-tripped. Not yet checked: OpenWatch's Samsung SpO2 and skin temperature with Samsung Health off, and a night's battery against one before.
 
 ## Troubleshooting
 
@@ -151,6 +184,10 @@ adb shell pm grant tech.mmarca.openwatch.debug android.permission.health.READ_HE
 adb shell pm grant tech.mmarca.openwatch.debug android.permission.health.READ_SKIN_TEMPERATURE
 adb shell pm grant tech.mmarca.openwatch.debug android.permission.health.READ_OXYGEN_SATURATION
 adb shell am start -n tech.mmarca.openwatch.debug/tech.mmarca.openwatch.wear.MainActivity
+
+# optional: turn an app off, and back on
+adb shell pm disable-user --user 0 <package>
+adb shell pm enable --user 0 <package>
 ```
 
 The setting is `user_setup_complete`; a version of this recipe that circulates writes `usersetupcomplete`, which Android ignores.

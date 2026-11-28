@@ -8,6 +8,9 @@ export ADB_MDNS_OPENSCREEN=1
 SERIAL="${ANDROID_SERIAL:-}"
 YES=no
 
+# On the watch: one package per line that wear-debloat.sh turned off.
+DEBLOAT_RECORD=/data/local/tmp/openwatch-debloat.txt
+
 say()  { printf '\033[1m%s\033[0m\n' "$*"; }
 note() { printf '  %s\n' "$*"; }
 warn() { printf '\033[33mwarning:\033[0m %s\n' "$*" >&2; }
@@ -49,7 +52,9 @@ adbw() {
     fi
 }
 
-shell() { adbw shell "$@" | tr -d '\r'; }
+# Never reads stdin: adb would swallow a `while read` loop's input, or an answer
+# typed ahead of a confirm() prompt.
+shell() { adbw shell "$@" </dev/null | tr -d '\r'; }
 
 prop() { shell getprop "$1"; }
 

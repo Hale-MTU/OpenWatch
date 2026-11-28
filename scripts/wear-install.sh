@@ -9,11 +9,15 @@
 #   --package <id>   the installed package id, when the APK name does not say
 #   --no-build       never run Gradle; fail when the APK is missing
 #   --no-grant       do not pre-grant runtime permissions; the app asks on the wrist
+#   --debloat        then turn off the watch's other apps without asking (wear-debloat.sh -y)
+#   --no-debloat     do not offer to turn them off
 #   --status         only report; install nothing
 #
 # After the install it grants Bluetooth, notifications, activity recognition
 # (steps), and the heart rate, background, skin temperature and SpO2 reads
-# (BODY_SENSORS before Android 16), then compiles a non-debuggable build.
+# (BODY_SENSORS before Android 16), then compiles a non-debuggable build. On a
+# terminal, on a watch where wear-debloat.sh never ran, it then offers to turn
+# off the other apps, so only OpenWatch runs in the background.
 #
 # Pair the computer first: scripts/wear-pair.sh. Guide: docs/how-to/wear-os-sideload.md
 set -euo pipefail
@@ -33,6 +37,7 @@ VARIANT=debug
 PACKAGE=""
 BUILD=yes
 GRANT=yes
+DEBLOAT=ask
 STATUS_ONLY=no
 
 while [ $# -gt 0 ]; do
@@ -43,8 +48,10 @@ while [ $# -gt 0 ]; do
         --package) PACKAGE="$2"; shift 2 ;;
         --no-build) BUILD=no; shift ;;
         --no-grant) GRANT=no; shift ;;
+        --debloat) DEBLOAT=yes; shift ;;
+        --no-debloat) DEBLOAT=no; shift ;;
         --status) STATUS_ONLY=yes; shift ;;
-        -h|--help) sed -n '2,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown argument $1" ;;
     esac
 done
@@ -123,12 +130,46 @@ compile_app() {
     fi
 }
 
+# How many apps wear-debloat.sh has turned off on this watch: 0 when it never ran.
+debloated_count() { shell cat "$DEBLOAT_RECORD" 2>/dev/null | grep -c . || true; }
+
+# Runs wear-debloat.sh as --debloat/--no-debloat say, or offers it on a terminal
+# when it never ran here. The script shows its list and asks again before it changes anything.
+offer_debloat() {
+    local debloat
+    debloat="$(dirname "${BASH_SOURCE[0]}")/wear-debloat.sh"
+    case "$DEBLOAT" in
+        no) return ;;
+        yes)
+            "$debloat" --serial "$SERIAL" -y || warn "could not turn off the other apps; run scripts/wear-debloat.sh"
+            return ;;
+    esac
+    [ "$(debloated_count)" -eq 0 ] || return 0
+    if [ ! -t 0 ]; then
+        note "to turn off the watch's other apps: scripts/wear-debloat.sh --serial $SERIAL"
+        return
+    fi
+    echo
+    if confirm "Turn off the watch's other apps, so only OpenWatch runs in the background? Their list comes first."; then
+        "$debloat" --serial "$SERIAL" || note "the other apps stay on; scripts/wear-debloat.sh turns them off later."
+    else
+        note "the other apps stay on; scripts/wear-debloat.sh turns them off later."
+    fi
+}
+
 status() {
     say "Status of $PACKAGE"
     if setup_done; then
         note "setup wizard: complete"
     else
         note "setup wizard: NOT complete (scripts/wear-skip-onboarding.sh, or onboard with the vendor app)"
+    fi
+    local off
+    off="$(debloated_count)"
+    if [ "$off" -gt 0 ]; then
+        note "other apps: $off turned off (scripts/wear-debloat.sh --status lists them)"
+    else
+        note "other apps: on (scripts/wear-debloat.sh turns them off)"
     fi
     local dump
     dump="$(shell dumpsys package "$PACKAGE" 2>/dev/null || true)"
@@ -178,6 +219,7 @@ say "Launching"
 shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null && note "the watch app is on screen"
 sleep 3
 status
+offer_debloat
 cat <<TEXT
 
 Next, on the phone:
