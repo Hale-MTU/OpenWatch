@@ -15,6 +15,7 @@ import android.util.Log
 import java.util.concurrent.Executor
 import tech.mmarca.healthcalculations.signal.IbiPoint
 import tech.mmarca.openwatch.wear.SkinReading
+import tech.mmarca.openwatch.wear.SourceFailure
 import tech.mmarca.openwatch.wear.Spo2Reading
 
 /** One point as the platform sends it: a time and, per value, its int and its float. */
@@ -51,13 +52,13 @@ internal class SamsungHealthPlatform(
     private val onError: () -> Unit,
 ) {
     /**
-     * What one tracker type delivers to; [onError] is that tracker's own failure (a refused permission, a platform error).
-     * [ppgColours] is what the continuous PPG tracker switches on ([PPG_GREEN]).
+     * What one tracker type delivers to; [onError] is that tracker's own failure (a refused permission, a platform error),
+     * with the reason ([failureOf]). [ppgColours] is what the continuous PPG tracker switches on ([PPG_GREEN]).
      */
     class Tracker(
         val onPoints: (List<RawPoint>) -> Unit,
         val onFlushed: () -> Unit,
-        val onError: () -> Unit,
+        val onError: (SourceFailure) -> Unit,
         val ppgColours: List<String> = emptyList(),
     )
 
@@ -138,10 +139,10 @@ internal class SamsungHealthPlatform(
             call(TX_SET_LISTENER) { writeString(appId()); writeString(type); writeStrongBinder(listener) }
         } catch (e: RemoteException) {
             Log.w(TAG, "Tracker refused", e)
-            tracker?.onError?.invoke()
+            tracker?.onError?.invoke(SourceFailure.OTHER)
         } catch (e: RuntimeException) {
             Log.w(TAG, "Tracker refused", e)
-            tracker?.onError?.invoke()
+            tracker?.onError?.invoke(SourceFailure.OTHER)
         }
     }
 
@@ -160,14 +161,15 @@ internal class SamsungHealthPlatform(
                         handler.post { tracker.onPoints(points) }
                     }
                     CB_ERROR -> {
-                        Log.w(TAG, "Platform error ${data.readInt()}")
-                        handler.post(tracker.onError)
+                        val error = data.readInt()
+                        Log.w(TAG, "Platform error $error")
+                        handler.post { tracker.onError(failureOf(error)) }
                     }
                     else -> handler.post(tracker.onFlushed)
                 }
             } catch (e: RuntimeException) {
                 Log.w(TAG, "Unreadable callback", e)
-                handler.post(tracker.onError)
+                handler.post { tracker.onError(SourceFailure.OTHER) }
             }
             reply?.writeNoException()
             return true
@@ -210,6 +212,17 @@ internal class SamsungHealthPlatform(
         private const val CB_DATA = 1
         private const val CB_ERROR = 2
         private const val CB_FLUSH_DONE = 3
+
+        /**
+         * The error the platform answers when it does not permit this app: its log reads
+         * `isDeveloperMode false`, `isPermitted: false`, then this code (Galaxy Watch8, platform
+         * 1.7.00.05, 2026-11-28). With Developer Mode on, the same request was served.
+         */
+        private const val ERROR_NOT_PERMITTED = 1
+
+        /** Why a tracker failed, from the platform's error code. */
+        internal fun failureOf(error: Int): SourceFailure =
+            if (error == ERROR_NOT_PERMITTED) SourceFailure.NOT_PERMITTED else SourceFailure.OTHER
         private const val VAL_PARCELABLE = 4
 
         private fun bindIntent() = Intent(BIND_ACTION).setPackage(SERVICE_PACKAGE)

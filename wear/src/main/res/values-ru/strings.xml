@@ -234,6 +234,7 @@
     <string name="measure_error_off_body">Часы не на запястье.</string>
     <string name="measure_error_no_signal">Нет надёжного результата. Затяните ремешок и попробуйте снова.</string>
     <string name="measure_error_failed">Не удалось начать измерение.</string>
+    <string name="measure_error_not_permitted">Нужен режим разработчика Health Platform: Настройки, Приложения, Health Platform, коснитесь заголовка 10 раз.</string>
     <string name="unit_hpa">гПа</string>
     <string name="action_done">Готово</string>
     <string name="action_back">Назад</string>
@@ -325,6 +326,7 @@
     <string name="settings_hrv_source_explained">Датчик: HRV по сырому сигналу пульса, каждый интервал. Samsung: межударные интервалы платформы; сейчас теряется около 60 % RR-интервалов, поэтому значение есть не у каждой ночи.</string>
     <string name="settings_skin_explained">Температура кожи на запястье во время сна, одно измерение в минуту. Мало энергии; больше ничего не меняется.</string>
     <string name="settings_spo2_explained">Кислород в крови не чаще раза в час во время сна, около 15 с красного света. Несколько мА·ч за ночь; пропускается, если рука двигается.</string>
+    <string name="settings_samsung_not_permitted">Health Platform отклонила OpenWatch, поэтому SpO2 и температура кожи не записываются. Включите её режим разработчика: Настройки, Приложения, Health Platform, коснитесь заголовка 10 раз.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Автопауза: вкл.</string>
     <string name="settings_auto_pause_off">Автопауза: выкл.</string>

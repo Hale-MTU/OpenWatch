@@ -84,8 +84,8 @@ internal class SkinTemperatureRecorder(
             }
         }
 
-        override fun onError() {
-            debug.event("Skin", "tracker_error")
+        override fun onError(failure: SourceFailure) {
+            debug.event("Skin", if (failure == SourceFailure.NOT_PERMITTED) "not_permitted" else "tracker_error")
         }
 
         override fun onReadings(readings: List<SkinReading>) {

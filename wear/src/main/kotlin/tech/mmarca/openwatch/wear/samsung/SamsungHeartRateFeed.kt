@@ -6,6 +6,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import tech.mmarca.healthcalculations.signal.IbiPoint
 import tech.mmarca.openwatch.wear.DebugProtocol
+import tech.mmarca.openwatch.wear.SourceFailure
 
 /**
  * The one connection this app holds to the Samsung Health Platform, shared
@@ -18,8 +19,16 @@ import tech.mmarca.openwatch.wear.DebugProtocol
  * any type runs. Each delivery is handed to every subscriber of its type on
  * that subscriber's own handler. [subscribe], [unsubscribe] and [flush] may
  * be called from any thread.
+ *
+ * A refusal of this app ([SourceFailure.NOT_PERMITTED]) is noted in [access]
+ * for the settings to show, and the first delivery of any tracker clears it.
  */
-internal class SamsungHeartRateFeed(private val context: Context, private val debug: DebugProtocol) {
+internal class SamsungHeartRateFeed(
+    private val context: Context,
+    private val debug: DebugProtocol,
+    /** Read on the feed's own thread only: its first read loads a file. */
+    private val access: () -> SamsungPlatformAccess,
+) {
 
     interface Subscriber {
         fun onPoints(points: List<IbiPoint>)
@@ -38,8 +47,8 @@ internal class SamsungHeartRateFeed(private val context: Context, private val de
         /** The flush asked for has been answered, or could not be asked. */
         fun onFlushed() = Unit
 
-        /** The tracker failed (a missing permission, a platform error). */
-        fun onError() = Unit
+        /** The tracker failed, and why: the platform refused this app, or anything else. */
+        fun onError(failure: SourceFailure) = Unit
     }
 
     private val lock = Any()
@@ -117,7 +126,7 @@ internal class SamsungHeartRateFeed(private val context: Context, private val de
         if (platform != null) return true
         val worker = HandlerThread("SamsungHeartRateFeed").apply { start() }
         val workerHandler = Handler(worker.looper)
-        val client = SamsungHealthPlatform(context, workerHandler) { failed(null) }
+        val client = SamsungHealthPlatform(context, workerHandler) { failed(null, SourceFailure.OTHER) }
         if (!client.start()) {
             worker.quitSafely()
             debug.event("SamsungFeed", "bind_refused")
@@ -141,12 +150,12 @@ internal class SamsungHeartRateFeed(private val context: Context, private val de
             SamsungHealthPlatform.TRACKER_HEART_RATE -> SamsungHealthPlatform.Tracker(
                 onPoints = { raw -> deliverHeartRate(raw.map { it.toHeartRatePoint() }) },
                 onFlushed = { flushed(type) },
-                onError = { failed(type) },
+                onError = { failure -> failed(type, failure) },
             )
             else -> SamsungHealthPlatform.Tracker(
                 onPoints = { raw -> deliverRaw(type, raw) },
                 onFlushed = { flushed(type) },
-                onError = { failed(type) },
+                onError = { failure -> failed(type, failure) },
                 ppgColours = ppgColours,
             )
         }
@@ -176,6 +185,7 @@ internal class SamsungHeartRateFeed(private val context: Context, private val de
 
     private fun firstDelivery(type: String, points: Int, intervals: Int) {
         if (!delivered.add(type)) return
+        access().served()
         debug.event(
             "SamsungFeed", "first_delivery",
             "type" to type,
@@ -216,14 +226,15 @@ internal class SamsungHeartRateFeed(private val context: Context, private val de
     }
 
     /** A tracker's failure ([type]), or the binding's (null), which hits every tracker. */
-    private fun failed(type: String?) {
-        debug.event("SamsungFeed", "error", "type" to type)
+    private fun failed(type: String?, failure: SourceFailure) {
+        debug.event("SamsungFeed", "error", "type" to type, "why" to failure.name.lowercase())
+        if (failure == SourceFailure.NOT_PERMITTED) access().refusedNow()
         if (type == null || type == SamsungHealthPlatform.TRACKER_HEART_RATE) forEach { it.onError() }
         if (type != SamsungHealthPlatform.TRACKER_HEART_RATE) {
             val readers = synchronized(lock) {
                 rawSubscribers.filterKeys { type == null || it == type }.values.flatMap { it.toList() }
             }
-            for ((subscriber, target) in readers) target.post { subscriber.onError() }
+            for ((subscriber, target) in readers) target.post { subscriber.onError(failure) }
         }
     }
 

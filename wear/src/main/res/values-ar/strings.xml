@@ -251,6 +251,7 @@
     <string name="measure_error_off_body">الساعة ليست على معصمك.</string>
     <string name="measure_error_no_signal">لا توجد قراءة موثوقة. شدّ السوار وأعد المحاولة.</string>
     <string name="measure_error_failed">تعذّر بدء القياس.</string>
+    <string name="measure_error_not_permitted">يتطلب وضع المطوّر في Health Platform: الإعدادات، التطبيقات، Health Platform، ثم انقر على عنوانها 10 مرات.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">تم</string>
     <string name="action_back">رجوع</string>
@@ -346,6 +347,7 @@
     <string name="settings_hrv_source_explained">المستشعر: قياس HRV من إشارة النبض الخام، لكل فاصل. Samsung: فواصل النبضات (RR) من المنصة؛ يضيع حاليًا نحو 60% RR، لذا تقل الليالي التي لها قيمة.</string>
     <string name="settings_skin_explained">درجة حرارة الجلد عند المعصم أثناء نومك، قراءة كل دقيقة. استهلاك قليل للطاقة؛ ولا يتغير شيء آخر.</string>
     <string name="settings_spo2_explained">الأكسجين في الدم مرة كل ساعة على الأكثر أثناء نومك، بنحو 15 ثانية من الضوء الأحمر. بضعة mAh في الليلة؛ ويُتخطّى القياس عند تحرك الذراع.</string>
+    <string name="settings_samsung_not_permitted">رفضت Health Platform تطبيق OpenWatch، لذا لا يُسجَّل SpO2 ولا درجة حرارة الجلد. فعّل وضع المطوّر فيها: الإعدادات، التطبيقات، Health Platform، ثم انقر على عنوانها 10 مرات.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">الإيقاف المؤقت التلقائي: مفعّل</string>
     <string name="settings_auto_pause_off">الإيقاف المؤقت التلقائي: متوقف</string>

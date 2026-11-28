@@ -6,6 +6,7 @@ import tech.mmarca.healthcalculations.signal.NightHrv
 import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.HrvWindowSource
 import tech.mmarca.openwatch.wear.NightWindowResult
+import tech.mmarca.openwatch.wear.SourceFailure
 
 /**
  * The green PPG of the Samsung Health Platform's continuous tracker for a
@@ -65,7 +66,7 @@ internal class SamsungPpgSource(
     /** The flush's answer is no sign that every point arrived; the window waits for one past its end. */
     override fun onFlushed() = Unit
 
-    override fun onError() {
+    override fun onError(failure: SourceFailure) {
         failed = true
     }
 

@@ -46,8 +46,11 @@ class SpotMeasurementsTest {
     private val claim = SensorClaim()
     private val spo2Claim = SensorClaim()
 
-    /** The platform's SpO2 tracker: hands [batches] once started, on its handler, and counts its starts. */
-    private class FakeSpo2(private val batches: List<List<Spo2Reading>>) : SpotSource<Spo2Reading> {
+    /** The platform's SpO2 tracker: hands [batches] once started, then [error] if any, on its handler, and counts its starts. */
+    private class FakeSpo2(
+        private val batches: List<List<Spo2Reading>>,
+        private val error: SourceFailure? = null,
+    ) : SpotSource<Spo2Reading> {
         var started = 0
 
         override val isAvailable: Boolean = true
@@ -55,6 +58,7 @@ class SpotMeasurementsTest {
         override fun start(handler: android.os.Handler, sink: SpotSource.Sink<Spo2Reading>): Boolean {
             started++
             batches.forEach(sink::onReadings)
+            error?.let(sink::onError)
             return true
         }
 
@@ -234,6 +238,17 @@ class SpotMeasurementsTest {
         granted = false
         assertEquals(listOf(SpotEvent.Failed(SpotFailure.PERMISSION_DENIED)), events(spot(spo2 = waiting), SpotKind.SPO2))
         assertEquals(listOf(SpotEvent.Failed(SpotFailure.NOT_SUPPORTED)), events(spot(), SpotKind.SPO2))
+        assertTrue(stored().isEmpty())
+    }
+
+    @Test
+    fun `a blood oxygen the platform refuses says so, apart from any other failure`() {
+        val refused = events(spot(spo2 = FakeSpo2(emptyList(), error = SourceFailure.NOT_PERMITTED)), SpotKind.SPO2)
+        assertEquals(SpotEvent.Failed(SpotFailure.NOT_PERMITTED), refused.last())
+        assertEquals(null, spo2Claim.holder)
+
+        val failed = events(spot(spo2 = FakeSpo2(emptyList(), error = SourceFailure.OTHER)), SpotKind.SPO2)
+        assertEquals(SpotEvent.Failed(SpotFailure.FAILED), failed.last())
         assertTrue(stored().isEmpty())
     }
 

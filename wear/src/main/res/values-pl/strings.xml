@@ -234,6 +234,7 @@
     <string name="measure_error_off_body">Zegarek nie jest na nadgarstku.</string>
     <string name="measure_error_no_signal">Brak wiarygodnego odczytu. Zaciśnij pasek i spróbuj ponownie.</string>
     <string name="measure_error_failed">Nie udało się rozpocząć pomiaru.</string>
+    <string name="measure_error_not_permitted">Wymaga trybu dewelopera Health Platform: Ustawienia, Aplikacje, Health Platform, dotknij jej tytułu 10 razy.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">Gotowe</string>
     <string name="action_back">Powrót</string>
@@ -325,6 +326,7 @@
     <string name="settings_hrv_source_explained">Czujnik: HRV z surowego sygnału tętna, każdy odstęp. Samsung: odstępy między uderzeniami z platformy; obecnie ginie około 60% z nich, więc mniej nocy ma wartość.</string>
     <string name="settings_skin_explained">Temperatura skóry na nadgarstku podczas snu, jeden odczyt na minutę. Mało energii; nic poza tym się nie zmienia.</string>
     <string name="settings_spo2_explained">Natlenienie krwi najwyżej raz na godzinę podczas snu, około 15 s czerwonego światła. Kilka mAh na noc; pomijane, gdy ręka się rusza.</string>
+    <string name="settings_samsung_not_permitted">Health Platform odrzuciła OpenWatch, więc SpO2 i temperatura skóry nie są zapisywane. Włącz jej tryb dewelopera: Ustawienia, Aplikacje, Health Platform, dotknij jej tytułu 10 razy.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Autopauza: włączona</string>
     <string name="settings_auto_pause_off">Autopauza: wyłączona</string>

@@ -8,6 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import tech.mmarca.openwatch.wear.SourceFailure
 
 @RunWith(AndroidJUnit4::class)
 class SamsungHealthPlatformTest {
@@ -18,6 +19,13 @@ class SamsungHealthPlatformTest {
         assertTrue(SamsungHealthPlatform.isSystemApp(ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))
         // A store app that took the package name on another watch.
         assertFalse(SamsungHealthPlatform.isSystemApp(ApplicationInfo.FLAG_HAS_CODE))
+    }
+
+    @Test
+    fun `error 1 is the platform's refusal of this app, every other code a plain failure`() {
+        // What the platform answered with Developer Mode off (its log: isPermitted false).
+        assertEquals(SourceFailure.NOT_PERMITTED, SamsungHealthPlatform.failureOf(1))
+        for (code in listOf(0, 2, 3, -1)) assertEquals("code $code", SourceFailure.OTHER, SamsungHealthPlatform.failureOf(code))
     }
 
     @Test

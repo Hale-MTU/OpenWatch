@@ -29,9 +29,22 @@ internal interface SpotSource<T> {
     interface Sink<T> {
         fun onReadings(readings: List<T>)
 
-        /** The source failed (a missing permission, a platform error). */
-        fun onError()
+        /** The source failed, and why. */
+        fun onError(failure: SourceFailure)
     }
+}
+
+/** Why a source, or one of the Samsung platform's trackers, failed. */
+internal enum class SourceFailure {
+    /**
+     * The Samsung Health Platform refused this app (its error 1): its Developer Mode is off,
+     * and Samsung has not approved the app. The wearer lifts it on the watch, in the platform's
+     * own settings; see `docs/engineering/samsung-health-and-privacy.md`.
+     */
+    NOT_PERMITTED,
+
+    /** Anything else: a missing permission, another platform error, the platform gone. */
+    OTHER,
 }
 
 /** One SpO2 reading: [percent] once the measurement completed with a plausible value, [moving] when the arm spoiled it. */

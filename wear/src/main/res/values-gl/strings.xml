@@ -231,6 +231,7 @@
     <string name="measure_error_off_body">O reloxo non está no pulso.</string>
     <string name="measure_error_no_signal">Sen lectura fiable. Aperta a correa e téntao de novo.</string>
     <string name="measure_error_failed">Non se puido iniciar a medición.</string>
+    <string name="measure_error_not_permitted">Precisa o modo desenvolvedor de Health Platform: Axustes, Aplicacións, Health Platform, toca o seu título 10 veces.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">Feito</string>
     <string name="action_back">Volver</string>
@@ -326,6 +327,7 @@
     <string name="settings_hrv_source_explained">Sensor: VFC a partir do sinal de pulso sen procesar, en cada intervalo. Samsung: os intervalos entre latexos da plataforma; hoxe pérdense arredor do 60 % deles, así que menos noites teñen un valor.</string>
     <string name="settings_skin_explained">Temperatura da pel no pulso mentres dormes, unha lectura por minuto. Pouca enerxía; nada máis cambia.</string>
     <string name="settings_spo2_explained">Osíxeno en sangue como moito unha vez por hora mentres dormes, uns 15 s de luz vermella. Uns poucos mAh por noite; omítese se o brazo se move.</string>
+    <string name="settings_samsung_not_permitted">Health Platform rexeitou OpenWatch, así que non se rexistran nin o SpO2 nin a temperatura da pel. Activa o seu modo desenvolvedor: Axustes, Aplicacións, Health Platform, toca o seu título 10 veces.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Pausa automática: activada</string>
     <string name="settings_auto_pause_off">Pausa automática: desactivada</string>

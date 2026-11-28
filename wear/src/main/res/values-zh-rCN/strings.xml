@@ -226,6 +226,7 @@
     <string name="measure_error_off_body">手表未戴在手腕上。</string>
     <string name="measure_error_no_signal">没有可靠的读数。请收紧表带后重试。</string>
     <string name="measure_error_failed">无法开始测量。</string>
+    <string name="measure_error_not_permitted">需要 Health Platform 开发者模式：设置、应用程序、Health Platform，点按其标题 10 次。</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">完成</string>
     <string name="action_back">返回</string>
@@ -321,6 +322,7 @@
     <string name="settings_hrv_source_explained">传感器：从原始脉搏信号计算 HRV，每个间期都有。Samsung：平台的 RR 间期；目前约 60% RR 间期会丢失，因此有数值的夜晚更少。</string>
     <string name="settings_skin_explained">睡眠时测量手腕处的皮肤温度，每分钟提供一次读数。耗电很少；其他一切不变。</string>
     <string name="settings_spo2_explained">睡眠时最多每小时测量一次血氧，每次约 15 秒红光。每晚耗电几 mAh；手臂移动时跳过。</string>
+    <string name="settings_samsung_not_permitted">Health Platform 拒绝了 OpenWatch，因此不会记录 SpO2 和皮肤温度。请开启其开发者模式：设置、应用程序、Health Platform，点按其标题 10 次。</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">自动暂停：开启</string>
     <string name="settings_auto_pause_off">自动暂停：关闭</string>

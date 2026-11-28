@@ -231,6 +231,7 @@
     <string name="measure_error_off_body">Kello ei ole ranteessa.</string>
     <string name="measure_error_no_signal">Ei luotettavaa lukemaa. Kiristä ranneketta ja yritä uudelleen.</string>
     <string name="measure_error_failed">Mittausta ei voitu aloittaa.</string>
+    <string name="measure_error_not_permitted">Vaatii Health Platformin kehittäjätilan: Asetukset, Sovellukset, Health Platform, napauta sen otsikkoa 10 kertaa.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">Valmis</string>
     <string name="action_back">Takaisin</string>
@@ -326,6 +327,7 @@
     <string name="settings_hrv_source_explained">Anturi: HRV raa\'asta pulssisignaalista, jokainen väli. Samsung: alustan lyöntivälit; nykyään niistä noin 60 % katoaa, joten harvemmalle yölle saadaan arvo.</string>
     <string name="settings_skin_explained">Ihon lämpötila ranteesta unen aikana, yksi lukema minuutissa. Vähän virtaa; muu ei muutu.</string>
     <string name="settings_spo2_explained">Veren happipitoisuus enintään kerran tunnissa unen aikana, noin 15 s punaista valoa. Muutama mAh yössä; ohitetaan, kun käsi liikkuu.</string>
+    <string name="settings_samsung_not_permitted">Health Platform hylkäsi OpenWatchin, joten SpO2:ta ja ihon lämpötilaa ei tallenneta. Ota sen kehittäjätila käyttöön: Asetukset, Sovellukset, Health Platform, napauta sen otsikkoa 10 kertaa.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Automaattinen tauko: päällä</string>
     <string name="settings_auto_pause_off">Automaattinen tauko: pois</string>

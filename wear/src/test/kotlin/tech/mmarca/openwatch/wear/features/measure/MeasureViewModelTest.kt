@@ -103,7 +103,8 @@ class MeasureViewModelTest {
         for (failure in listOf(SpotFailure.NOT_SUPPORTED, SpotFailure.PERMISSION_DENIED, SpotFailure.BUSY)) {
             assertNull(failure.name, MeasureUiState.Failed(failure).endCue())
         }
-        for (failure in listOf(SpotFailure.OFF_BODY, SpotFailure.NO_SIGNAL, SpotFailure.FAILED)) {
+        // The platform's refusal comes after the start, from the tracker: the wrist hears it.
+        for (failure in listOf(SpotFailure.OFF_BODY, SpotFailure.NO_SIGNAL, SpotFailure.FAILED, SpotFailure.NOT_PERMITTED)) {
             assertEquals(failure.name, HapticCue.DOUBLE_PULSE, MeasureUiState.Failed(failure).endCue())
         }
         assertNull(MeasureUiState.Ready.endCue())

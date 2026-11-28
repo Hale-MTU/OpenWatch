@@ -36,22 +36,28 @@ internal interface RecordingSettingsPort {
     fun change(change: (WatchPreferences) -> WatchPreferences)
 }
 
-/** The recording settings screen's state; null parts are not read yet. */
+/**
+ * The recording settings screen's state; null parts are not read yet. [refused] is the
+ * Samsung platform's last refusal of this app, which its Developer Mode lifts.
+ */
 internal data class RecordingSettingsUiState(
     val settings: WatchPreferences? = null,
     val samsung: Boolean = false,
     val skin: Boolean = false,
+    val refused: Boolean = false,
 )
 
 /**
  * The recording settings' state: the settings as they change, on the watch
- * or from the phone's `SET_PREF`, and whether the watch has the Samsung
- * platform, both read off the main thread; each change goes to the [port]
- * off the main thread too.
+ * or from the phone's `SET_PREF`, whether the watch has the Samsung
+ * platform and whether the platform last refused this app, all read off the
+ * main thread; each change goes to the [port] off the main thread too.
  */
 internal class RecordingSettingsViewModel(
     private val port: RecordingSettingsPort,
     settings: Flow<WatchPreferences>,
+    /** Whether the Samsung platform last refused this app (`SamsungPlatformAccess`). */
+    refused: Flow<Boolean>,
     private val io: CoroutineDispatcher,
     scope: CoroutineScope,
 ) : ViewModel(scope) {
@@ -60,8 +66,13 @@ internal class RecordingSettingsViewModel(
     private val skin: Flow<Boolean> = flow { emit(port.skin()) }.flowOn(io)
 
     val state: StateFlow<RecordingSettingsUiState> =
-        combine(settings.flowOn(io), samsung.onStart { emit(false) }, skin.onStart { emit(false) }) { prefs, samsung, skin ->
-            RecordingSettingsUiState(prefs, samsung, skin)
+        combine(
+            settings.flowOn(io),
+            samsung.onStart { emit(false) },
+            skin.onStart { emit(false) },
+            refused.flowOn(io).onStart { emit(false) },
+        ) { prefs, samsung, skin, refused ->
+            RecordingSettingsUiState(prefs, samsung, skin, refused)
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), RecordingSettingsUiState())
 
@@ -100,8 +111,9 @@ internal class RecordingSettingsViewModel(
             val graph = app.wearGraph
             return RecordingSettingsViewModel(
                 port = GraphRecordingSettingsPort(app, graph),
-                // The first read of the settings loads their file: on the IO dispatcher.
+                // The first read of the settings loads their file: on the IO dispatcher. So does the refusal's.
                 settings = flow { emitAll(graph.settings) },
+                refused = flow { emitAll(graph.samsungAccess.refused) },
                 io = Dispatchers.IO,
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )

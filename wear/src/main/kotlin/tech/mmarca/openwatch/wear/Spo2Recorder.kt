@@ -113,8 +113,9 @@ internal class Spo2Recorder(
         debug.event("Spo2", "started")
     }
 
-    override fun onError() {
-        endMeasurement(null, "tracker_error")
+    override fun onError(failure: SourceFailure) {
+        // A refusal is the platform's Developer Mode, which the settings show; the debug protocol tells the two apart.
+        endMeasurement(null, if (failure == SourceFailure.NOT_PERMITTED) "not_permitted" else "tracker_error")
     }
 
     override fun onReadings(readings: List<Spo2Reading>) {

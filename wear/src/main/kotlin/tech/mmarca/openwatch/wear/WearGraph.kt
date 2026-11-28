@@ -18,6 +18,7 @@ import tech.mmarca.openwatch.wear.samsung.SamsungHealthPlatform
 import tech.mmarca.openwatch.wear.samsung.SamsungHeartRateFeed
 import tech.mmarca.openwatch.wear.samsung.SamsungHeartRateSource
 import tech.mmarca.openwatch.wear.samsung.SamsungIbiSource
+import tech.mmarca.openwatch.wear.samsung.SamsungPlatformAccess
 import tech.mmarca.openwatch.wear.samsung.SamsungPpgSource
 import tech.mmarca.openwatch.wear.samsung.SamsungSpotSource
 import tech.mmarca.openwatch.wear.workout.ActivityDetectionMonitor
@@ -112,7 +113,10 @@ internal class WearGraph(private val app: Application) {
         WearTrustStore(app, linkState, secretKey).also { it.onPending = { pending -> phoneRequests.notify(pending) } }
     }
 
-    val samsungFeed: SamsungHeartRateFeed by lazy { SamsungHeartRateFeed(app, debug) }
+    val samsungFeed: SamsungHeartRateFeed by lazy { SamsungHeartRateFeed(app, debug) { samsungAccess } }
+
+    /** Whether the Samsung platform last refused this app. The first read loads its file: off the main thread. */
+    val samsungAccess: SamsungPlatformAccess by lazy { SamsungPlatformAccess(app) }
     val wakeSync: SensorWakeSync by lazy { SensorWakeSync(app, debug) }
 
     /*

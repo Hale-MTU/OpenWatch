@@ -225,6 +225,7 @@
     <string name="measure_error_off_body">Die Uhr ist nicht am Handgelenk.</string>
     <string name="measure_error_no_signal">Kein verlässlicher Wert. Armband enger stellen und erneut versuchen.</string>
     <string name="measure_error_failed">Die Messung konnte nicht gestartet werden.</string>
+    <string name="measure_error_not_permitted">Braucht den Entwicklermodus der Health Platform: Einstellungen, Apps, Health Platform, 10-mal auf den Titel tippen.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">Fertig</string>
     <string name="action_back">Zurück</string>
@@ -316,6 +317,7 @@
     <string name="settings_hrv_source_explained">Sensor: HRV aus dem rohen Pulssignal, jeder Schlag. Samsung: die Schlagabstände der Plattform; derzeit gehen davon etwa 60 % verloren, daher seltener ein Wert. Samsung-PPG: das grüne Lichtsignal der Plattform, hier ausgewertet wie das rohe; es braucht Zugriff auf zusätzliche Gesundheitsdaten.</string>
     <string name="settings_skin_explained">Hauttemperatur am Handgelenk im Schlaf, ein Wert pro Minute. Wenig Strom, sonst keine Änderung.</string>
     <string name="settings_spo2_explained">Blutsauerstoff höchstens einmal pro Stunde im Schlaf, etwa 15 s Rotlicht. Wenige mAh pro Nacht; entfällt, wenn sich der Arm bewegt.</string>
+    <string name="settings_samsung_not_permitted">Die Health Platform hat OpenWatch abgelehnt, daher werden SpO2 und Hauttemperatur nicht aufgezeichnet. Ihren Entwicklermodus einschalten: Einstellungen, Apps, Health Platform, 10-mal auf den Titel tippen.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Auto-Pause: an</string>
     <string name="settings_auto_pause_off">Auto-Pause: aus</string>

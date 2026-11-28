@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -220,14 +220,14 @@ internal class SpotMeasurements(
         val worker = HandlerThread("SpotSpo2").apply { start() }
         val handler = Handler(worker.looper)
         val batches = Channel<List<Spo2Reading>>(Channel.UNLIMITED)
-        val errored = AtomicBoolean(false)
+        val errored = AtomicReference<SourceFailure?>(null)
         val sink = object : SpotSource.Sink<Spo2Reading> {
             override fun onReadings(readings: List<Spo2Reading>) {
                 batches.trySend(readings)
             }
 
-            override fun onError() {
-                errored.set(true)
+            override fun onError(failure: SourceFailure) {
+                errored.compareAndSet(null, failure)
                 batches.close()
             }
         }
@@ -245,9 +245,11 @@ internal class SpotMeasurements(
                 null
             }
             val percent = reading?.percent
+            val error = errored.get()
             return when {
                 percent != null -> SpotEvent.Result(percent.toDouble())
-                errored.get() -> SpotEvent.Failed(SpotFailure.FAILED)
+                error == SourceFailure.NOT_PERMITTED -> SpotEvent.Failed(SpotFailure.NOT_PERMITTED)
+                error != null -> SpotEvent.Failed(SpotFailure.FAILED)
                 moved -> SpotEvent.Failed(SpotFailure.MOVED)
                 else -> SpotEvent.Failed(SpotFailure.NO_SIGNAL)
             }

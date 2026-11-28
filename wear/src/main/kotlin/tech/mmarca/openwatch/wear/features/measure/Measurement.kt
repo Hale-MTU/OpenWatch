@@ -117,6 +117,7 @@ val SpotFailure.message: Int
         SpotFailure.MOVED -> R.string.measure_error_moved
         SpotFailure.BUSY -> R.string.measure_error_busy
         SpotFailure.FAILED -> R.string.measure_error_failed
+        SpotFailure.NOT_PERMITTED -> R.string.measure_error_not_permitted
     }
 
 /**

@@ -231,6 +231,7 @@
     <string name="measure_error_off_body">Kell pole randmel.</string>
     <string name="measure_error_no_signal">Usaldusväärset näitu pole. Pinguta rihma ja proovi uuesti.</string>
     <string name="measure_error_failed">Mõõtmist ei õnnestunud alustada.</string>
+    <string name="measure_error_not_permitted">Vajab Health Platformi arendajarežiimi: Seaded, Rakendused, Health Platform, puuduta selle pealkirja 10 korda.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">Valmis</string>
     <string name="action_back">Tagasi</string>
@@ -326,6 +327,7 @@
     <string name="settings_hrv_source_explained">Andur: HRV toorest pulsisignaalist, iga intervall. Samsung: platvormi löögiintervallid; praegu läheb neist umbes 60 % kaduma, seega on väärtus vähematel öödel.</string>
     <string name="settings_skin_explained">Naha temperatuur randmel une ajal, üks näit minutis. Vähe energiat; muu ei muutu.</string>
     <string name="settings_spo2_explained">Vere hapnikusisaldus une ajal kõige rohkem kord tunnis, umbes 15 s punast valgust. Paar mAh öö kohta; jäetakse vahele, kui käsi liigub.</string>
+    <string name="settings_samsung_not_permitted">Health Platform keeldus OpenWatchist, seega SpO2 ja naha temperatuuri ei salvestata. Lülita sisse selle arendajarežiim: Seaded, Rakendused, Health Platform, puuduta selle pealkirja 10 korda.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Automaatne paus: sees</string>
     <string name="settings_auto_pause_off">Automaatne paus: väljas</string>

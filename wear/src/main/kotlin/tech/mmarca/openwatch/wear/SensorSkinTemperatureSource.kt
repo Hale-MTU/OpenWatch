@@ -58,7 +58,7 @@ internal class SensorSkinTemperatureSource(
         }
         if (!registered) {
             this.sink = null
-            sink.onError()
+            sink.onError(SourceFailure.OTHER)
         }
         return registered
     }

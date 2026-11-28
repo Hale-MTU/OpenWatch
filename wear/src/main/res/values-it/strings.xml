@@ -236,6 +236,7 @@
     <string name="measure_error_off_body">L\'orologio non è al polso.</string>
     <string name="measure_error_no_signal">Nessuna lettura affidabile. Stringi il cinturino e riprova.</string>
     <string name="measure_error_failed">Impossibile avviare la misurazione.</string>
+    <string name="measure_error_not_permitted">Richiede la modalità sviluppatore di Health Platform: Impostazioni, Applicazioni, Health Platform, tocca il titolo 10 volte.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">Fatto</string>
     <string name="action_back">Indietro</string>
@@ -331,6 +332,7 @@
     <string name="settings_hrv_source_explained">Sensore: HRV dal segnale grezzo del polso, a ogni intervallo. Samsung: gli intervalli tra i battiti della piattaforma; oggi circa il 60% di essi va perso, quindi meno notti hanno un valore.</string>
     <string name="settings_skin_explained">Temperatura cutanea al polso mentre dormi, una lettura al minuto. Consuma poco; non cambia nient\'altro.</string>
     <string name="settings_spo2_explained">Ossigeno nel sangue al massimo una volta all\'ora mentre dormi, circa 15 s di luce rossa. Pochi mAh a notte; saltato se il braccio si muove.</string>
+    <string name="settings_samsung_not_permitted">Health Platform ha rifiutato OpenWatch, quindi SpO2 e temperatura cutanea non vengono registrate. Attiva la sua modalità sviluppatore: Impostazioni, Applicazioni, Health Platform, tocca il titolo 10 volte.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Pausa automatica: attiva</string>
     <string name="settings_auto_pause_off">Pausa automatica: disattivata</string>

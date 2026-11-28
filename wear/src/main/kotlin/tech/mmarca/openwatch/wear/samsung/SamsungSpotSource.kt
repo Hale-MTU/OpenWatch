@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.wear.samsung
 
 import android.os.Handler
+import tech.mmarca.openwatch.wear.SourceFailure
 import tech.mmarca.openwatch.wear.SpotSource
 
 /**
@@ -38,8 +39,8 @@ internal class SamsungSpotSource<T>(
         sink?.onReadings(points.map(decode))
     }
 
-    override fun onError() {
-        sink?.onError()
+    override fun onError(failure: SourceFailure) {
+        sink?.onError(failure)
     }
 
     companion object {

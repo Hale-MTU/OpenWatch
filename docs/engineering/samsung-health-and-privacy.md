@@ -79,7 +79,17 @@ the cause is not known.
 - **Developer Mode** works for testing; Samsung says it is not meant for users. Outside it the
   platform checks the calling app's package name and signature against a list Samsung maintains
   (docs, and code below). Whether Samsung's partner programme is open was **not checked**;
-  forum posts say it is paused, undated.
+  forum posts say it is paused, undated. It is turned on at the watch: Settings, Apps, Health
+  Platform, then about 10 taps on the "Health Platform" title, until "[Dev mode]" shows.
+- **The refusal is error 1 (device, Galaxy Watch8, platform 1.7.00.05, 2026-11-28).** With the
+  mode off, an SpO2 request logged `SHS#TrackerRequestHandler: isDeveloperMode false`, then
+  `onSuccess isPermitted: false`, and the listener got error callback 1 about 30 ms after the
+  start; `SdkPolicyPendingQueue` then queued the package for Samsung's policy check. The
+  permission check (`PermissionUtil`) had passed. With the mode on, the same request finished
+  (98 %, `COMPLETE_NOTILT`) in 10 seconds. `SamsungHealthPlatform.failureOf` maps 1 to
+  `SourceFailure.NOT_PERMITTED`; a spot SpO2 then fails with `SpotFailure.NOT_PERMITTED`, whose
+  message names the mode, and `SamsungPlatformAccess` keeps the refusal for the Recording settings
+  until any tracker delivers. Other error codes stay a plain failure.
 - The `.aar` is proprietary. It does not go into this repository or into any APK we build.
 - A client written from the observed Binder protocol is allowed by the project, and the
   `OpenVitals-Wearos` branch `research/wear-samsung-health-noblob` started it. It would not remove

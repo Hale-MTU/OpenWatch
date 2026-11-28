@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -119,7 +120,9 @@ internal fun RecordingSettingsScreen(state: RecordingSettingsUiState, actions: R
                     transformation = SurfaceTransformation(spec),
                 ) { Text(stringResource(R.string.settings_recording)) }
             }
-            state.settings?.let { settings -> recordingSettingsItems(settings, state.samsung, state.skin, spec, actions) }
+            state.settings?.let { settings ->
+                recordingSettingsItems(settings, state.samsung, state.skin, state.samsung && state.refused, spec, actions)
+            }
         }
     }
 }
@@ -128,6 +131,8 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
     settings: WatchPreferences,
     samsung: Boolean,
     skinAvailable: Boolean,
+    /** The Samsung platform last refused this app: SpO2 and its skin temperature record nothing until Developer Mode is on. */
+    refused: Boolean,
     spec: TransformationSpec,
     actions: RecordingSettingsActions,
 ) {
@@ -166,6 +171,8 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
             actions.onHrvSource(nextHrvSource(settings.hrvSource))
         }
     }
+    // Above the two the refusal stops: what happened, and the way out on this watch.
+    if (refused) item { Line(stringResource(R.string.settings_samsung_not_permitted), MaterialTheme.colorScheme.error) }
     // Skin temperature wherever a skin source exists: Pixel's raw sensor or the Samsung platform.
     if (skinAvailable) {
         val skin = settings.skinTemperature
@@ -197,11 +204,11 @@ private fun TransformingLazyColumnScope.setting(spec: TransformationSpec, @Strin
 }
 
 @Composable
-private fun Line(text: String) {
+private fun Line(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = color,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
     )
@@ -231,7 +238,7 @@ private fun RecordingSettingsScreenPreview() {
     OpenWatchWearTheme {
         AppScaffold {
             RecordingSettingsScreen(
-                RecordingSettingsUiState(settings, samsung = true),
+                RecordingSettingsUiState(settings, samsung = true, refused = true),
                 RecordingSettingsActions({}, {}, {}, {}, {}, {}),
             )
         }

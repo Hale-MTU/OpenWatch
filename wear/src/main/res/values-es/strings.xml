@@ -229,6 +229,7 @@
     <string name="measure_error_off_body">El reloj no está en tu muñeca.</string>
     <string name="measure_error_no_signal">No hay una lectura fiable. Ajusta la correa e inténtalo de nuevo.</string>
     <string name="measure_error_failed">No se pudo iniciar la medición.</string>
+    <string name="measure_error_not_permitted">Necesita el modo desarrollador de Health Platform: Ajustes, Aplicaciones, Health Platform, toca su título 10 veces.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">Listo</string>
     <string name="action_back">Atrás</string>
@@ -320,6 +321,7 @@
     <string name="settings_hrv_source_explained">Sensor: VFC a partir de la señal de pulso sin procesar, cada intervalo. Samsung: los intervalos entre latidos de la plataforma; hoy se pierde en torno al 60 % de ellos, así que menos noches tienen un valor.</string>
     <string name="settings_skin_explained">Temperatura de la piel en la muñeca mientras duermes, una lectura por minuto. Poca energía; nada más cambia.</string>
     <string name="settings_spo2_explained">Oxígeno en sangre como mucho una vez por hora mientras duermes, unos 15 s de luz roja. Unos pocos mAh por noche; se omite si el brazo se mueve.</string>
+    <string name="settings_samsung_not_permitted">Health Platform ha rechazado OpenWatch, así que no se registran ni el SpO2 ni la temperatura de la piel. Activa su modo desarrollador: Ajustes, Aplicaciones, Health Platform, toca su título 10 veces.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Pausa automática: activada</string>
     <string name="settings_auto_pause_off">Pausa automática: desactivada</string>

@@ -21,11 +21,12 @@ class RecordingSettingsViewModelTest {
     private val scope = CoroutineScope(Job() + Dispatchers.Unconfined)
     private val port = FakePort()
     private val settings = MutableStateFlow(SETTINGS)
+    private val refused = MutableStateFlow(false)
 
     @After
     fun tearDown() = scope.cancel()
 
-    private fun viewModel(port: RecordingSettingsPort = this.port) = RecordingSettingsViewModel(port, settings, Dispatchers.Unconfined, scope).also { vm ->
+    private fun viewModel(port: RecordingSettingsPort = this.port) = RecordingSettingsViewModel(port, settings, refused, Dispatchers.Unconfined, scope).also { vm ->
         // The screen collects the state while it is shown; so does the test.
         scope.launch { vm.state.collect {} }
     }
@@ -77,6 +78,18 @@ class RecordingSettingsViewModelTest {
             ),
             port.stored,
         )
+    }
+
+    @Test
+    fun `the Samsung platform's refusal shows at once, and goes once it serves again`() {
+        val vm = viewModel()
+        assertFalse(vm.state.value.refused)
+
+        refused.value = true
+        assertTrue(vm.state.value.refused)
+
+        refused.value = false
+        assertFalse(vm.state.value.refused)
     }
 
     @Test

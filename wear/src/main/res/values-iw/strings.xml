@@ -236,6 +236,7 @@
     <string name="measure_error_off_body">השעון לא על פרק כף היד.</string>
     <string name="measure_error_no_signal">אין קריאה אמינה. יש להדק את הרצועה ולנסות שוב.</string>
     <string name="measure_error_failed">לא ניתן היה להתחיל את המדידה.</string>
+    <string name="measure_error_not_permitted">נדרש מצב המפתחים של Health Platform: הגדרות, אפליקציות, Health Platform, ויש להקיש על הכותרת 10 פעמים.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">סיום</string>
     <string name="action_back">חזרה</string>
@@ -331,6 +332,7 @@
     <string name="settings_hrv_source_explained">חיישן: HRV מאות הדופק הגולמי, בכל מרווח. Samsung: מרווחי הפעימות (RR) של הפלטפורמה; כיום כ-60% RR הולכים לאיבוד, ולכן לפחות לילות יש ערך.</string>
     <string name="settings_skin_explained">טמפרטורת העור בפרק כף היד בזמן השינה, קריאה אחת בדקה. צריכת חשמל קטנה; שום דבר אחר לא משתנה.</string>
     <string name="settings_spo2_explained">חמצן בדם לכל היותר פעם בשעה בזמן השינה, כ-15 שניות של אור אדום. כמה mAh בלילה; המדידה מדולגת כשהיד זזה.</string>
+    <string name="settings_samsung_not_permitted">Health Platform דחתה את OpenWatch, ולכן SpO2 וטמפרטורת העור אינם נרשמים. יש להפעיל את מצב המפתחים שלה: הגדרות, אפליקציות, Health Platform, ולהקיש על הכותרת 10 פעמים.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">השהיה אוטומטית: פועלת</string>
     <string name="settings_auto_pause_off">השהיה אוטומטית: כבויה</string>

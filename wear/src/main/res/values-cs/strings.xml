@@ -234,6 +234,7 @@
     <string name="measure_error_off_body">Hodinky nejsou na zápěstí.</string>
     <string name="measure_error_no_signal">Žádné spolehlivé měření. Utáhněte řemínek a zkuste to znovu.</string>
     <string name="measure_error_failed">Měření se nepodařilo spustit.</string>
+    <string name="measure_error_not_permitted">Vyžaduje vývojářský režim Health Platform: Nastavení, Aplikace, Health Platform, klepněte 10× na její název.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">Hotovo</string>
     <string name="action_back">Zpět</string>
@@ -325,6 +326,7 @@
     <string name="settings_hrv_source_explained">Snímač: HRV ze surového pulzního signálu, každý interval. Samsung: intervaly mezi údery z platformy; dnes se ztrácí asi 60 % z nich, takže hodnotu má méně nocí.</string>
     <string name="settings_skin_explained">Teplota kůže na zápěstí během spánku, jedno měření za minutu. Málo energie; nic jiného se nemění.</string>
     <string name="settings_spo2_explained">Okysličení krve nejvýš jednou za hodinu během spánku, asi 15 s červeného světla. Pár mAh za noc; vynechá se, když se paže hýbe.</string>
+    <string name="settings_samsung_not_permitted">Health Platform odmítla OpenWatch, takže se SpO2 ani teplota kůže nezaznamenávají. Zapněte její vývojářský režim: Nastavení, Aplikace, Health Platform, klepněte 10× na její název.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Automatická pauza: zapnuto</string>
     <string name="settings_auto_pause_off">Automatická pauza: vypnuto</string>

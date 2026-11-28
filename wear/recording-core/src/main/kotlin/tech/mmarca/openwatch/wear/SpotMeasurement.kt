@@ -41,6 +41,9 @@ enum class SpotFailure {
 
     /** The sensor could not be started. */
     FAILED,
+
+    /** The Samsung Health Platform refused this app: its Developer Mode is off, which the wearer turns on. */
+    NOT_PERMITTED,
 }
 
 /** When a spot measurement has its reading, and what the reading is. Pure. */

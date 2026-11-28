@@ -236,6 +236,7 @@
     <string name="measure_error_off_body">La montre n\'est pas à votre poignet.</string>
     <string name="measure_error_no_signal">Aucune mesure fiable. Serrez le bracelet et réessayez.</string>
     <string name="measure_error_failed">La mesure n\'a pas pu démarrer.</string>
+    <string name="measure_error_not_permitted">Nécessite le mode développeur de Health Platform : Paramètres, Applications, Health Platform, touchez son titre 10 fois.</string>
     <string name="unit_hpa">hPa</string>
     <string name="action_done">Terminé</string>
     <string name="action_back">Retour</string>
@@ -331,6 +332,7 @@
     <string name="settings_hrv_source_explained">Capteur : la VFC à partir du signal de pouls brut, à chaque intervalle. Samsung : les intervalles entre battements de la plateforme ; aujourd\'hui environ 60 % d\'entre eux se perdent, donc moins de nuits ont une valeur.</string>
     <string name="settings_skin_explained">La température cutanée au poignet pendant votre sommeil, une mesure par minute. Peu d\'énergie ; rien d\'autre ne change.</string>
     <string name="settings_spo2_explained">L\'oxygène sanguin au plus une fois par heure pendant votre sommeil, environ 15 s de lumière rouge. Quelques mAh par nuit ; ignoré si le bras bouge.</string>
+    <string name="settings_samsung_not_permitted">Health Platform a refusé OpenWatch, donc ni la SpO2 ni la température cutanée ne sont enregistrées. Activez son mode développeur : Paramètres, Applications, Health Platform, touchez son titre 10 fois.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Pause auto : activée</string>
     <string name="settings_auto_pause_off">Pause auto : désactivée</string>
