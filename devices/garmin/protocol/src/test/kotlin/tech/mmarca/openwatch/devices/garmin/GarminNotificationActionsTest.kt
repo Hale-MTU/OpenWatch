@@ -79,6 +79,24 @@ class GarminNotificationActionsTest {
     }
 
     @Test
+    fun `CallStyle's own copy of a call's buttons is offered as before, in a custom slot, since the repeat mark is the Wear OS rules'`() {
+        val actions = garminActionsFor(
+            message(
+                actions = listOf(
+                    NotificationActionMsg(0, "Decline", isReply = false, fireableFromBackground = true, repeats = NotificationActionRole.DECLINE_CALL),
+                    NotificationActionMsg(1, "Answer", isReply = false, fireableFromBackground = false, repeats = NotificationActionRole.ANSWER_CALL),
+                    action(2, "Answer", fireable = false, role = NotificationActionRole.ANSWER_CALL),
+                    action(3, "Decline", role = NotificationActionRole.DECLINE_CALL),
+                ),
+                dismissable = false,
+            ),
+        )
+
+        assertEquals(listOf(GarminNotificationActionKind.customSlots[0], GarminNotificationActionKind.REJECT_CALL), actions.map { it.kind })
+        assertEquals(listOf(0, 3), actions.map { it.androidIndex })
+    }
+
+    @Test
     fun `every dismissable notification gets a dismiss the app did not provide`() {
         // Android has no "clear this" action, so it is synthesised and marked so the performer cancels.
         val actions = garminActionsFor(message())

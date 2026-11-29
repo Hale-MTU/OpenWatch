@@ -16,6 +16,7 @@ import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
+import tech.mmarca.openwatch.devices.core.pairing.WatchPairingPort
 import tech.mmarca.openwatch.devices.notifications.NotificationMsg
 import tech.mmarca.openwatch.devices.notifications.NotificationSink
 import tech.mmarca.openwatch.devices.notifications.PendingNotifications
@@ -40,9 +41,10 @@ import tech.mmarca.openwatch.wearlink.RelayedNotification
  * still shows there, so a removal that never arrived is made up for. Switching a watch off, or
  * the global switch, sends it a reconcile with none.
  *
- * Each notification goes with the actions the wrist may take on it ([wearOsActionsFor]), and the
- * relay keeps, per watch, what it offered there ([WearOsRelayedNotifications]): the phone acts for
- * a watch only on a notification it shows there, and only by an action it was sent.
+ * Each notification goes with the actions the wrist may take on it ([wearOsActionsFor]), a call's
+ * answer that opens an activity only to a watch the phone has a companion association with, read
+ * at each turn; and the relay keeps, per watch, what it offered there ([WearOsRelayedNotifications]):
+ * the phone acts for a watch only on a notification it shows there, and only by an action it was sent.
  *
  * What it keeps is in memory: the queues, the ids each watch shows, their apps and actions. A
  * failure of the link or a missing Bluetooth grant is caught and logged as a count, never a
@@ -58,6 +60,8 @@ class WearOsNotificationRelay internal constructor(
     private val scope: CoroutineScope,
     /** Monotonic milliseconds. */
     private val clock: () -> Long,
+    /** Whether the phone has a companion device association with the watch at this address. */
+    private val associated: (address: String) -> Boolean = { false },
     private val timing: Timing = Timing(),
 ) : NotificationSink, WearOsNotificationSwitch, WearOsRelayedNotifications {
 
@@ -69,7 +73,16 @@ class WearOsNotificationRelay internal constructor(
         port: WearOsNodePort,
         @ApplicationScope appScope: CoroutineScope,
         dispatchers: DispatcherProvider,
-    ) : this(registry, switches, forwarding, port, appScope + dispatchers.io.limitedParallelism(1), { System.nanoTime() / NANOS_PER_MILLI })
+        pairing: WatchPairingPort,
+    ) : this(
+        registry,
+        switches,
+        forwarding,
+        port,
+        appScope + dispatchers.io.limitedParallelism(1),
+        { System.nanoTime() / NANOS_PER_MILLI },
+        pairing::isCompanionAssociated,
+    )
 
     /** How long a burst gathers, and how long an unreachable watch waits before the next try. */
     internal data class Timing(
@@ -287,7 +300,9 @@ class WearOsNotificationRelay internal constructor(
     }
 
     private suspend fun send(watch: Watch, device: BleSensorDevice) {
-        val turn = synchronized(lock) { turnLocked(watch) } ?: return
+        // Asked of the system outside the lock: the association can be removed at any time in Android's settings.
+        val associated = associated(device.address)
+        val turn = synchronized(lock) { turnLocked(watch, associated) } ?: return
         try {
             val delivered = port.pushNotifications(device.address, device.bluetoothName, turn.batch)
             synchronized(lock) { if (delivered) delivered(watch, turn.batch) else notTaken(watch) }
@@ -307,9 +322,10 @@ class WearOsNotificationRelay internal constructor(
     /**
      * What [watch] is sent now: its queue, the latest message of each id, posted ones sent and
      * removed ones taken down where the watch shows them; the reconcile first when one is owed.
-     * Null when there is nothing to send. Under [lock].
+     * Null when there is nothing to send. [associated] is the companion association's, which a
+     * call's answer may need. Under [lock].
      */
-    private fun turnLocked(watch: Watch): Turn? {
+    private fun turnLocked(watch: Watch, associated: Boolean): Turn? {
         val taken = watch.queue.takeAll()
         val latest = LinkedHashMap<Int, NotificationMsg>()
         for (message in taken) {
@@ -318,7 +334,7 @@ class WearOsNotificationRelay internal constructor(
             latest[id] = message
         }
         for ((id, message) in latest) if (message.removed && watch.relayed.remove(id)) watch.gone += id
-        val posted = if (watch.closing) emptyList() else latest.values.filter { !it.removed }.map(::relayed)
+        val posted = if (watch.closing) emptyList() else latest.values.filter { !it.removed }.map { relayed(it, associated) }
         val postedIds = posted.mapTo(HashSet()) { it.id }
         val keep = when {
             watch.closing -> emptySet()
@@ -401,13 +417,13 @@ class WearOsNotificationRelay internal constructor(
         }
     }
 
-    private fun relayed(message: NotificationMsg) = RelayedNotification(
+    private fun relayed(message: NotificationMsg, associated: Boolean) = RelayedNotification(
         id = wireId(message.id),
         appLabel = message.appLabel,
         title = message.title,
         body = message.body,
         whenEpochMillis = message.whenEpochMillis,
-        actions = wearOsActionsFor(message),
+        actions = wearOsActionsFor(message, associated),
     )
 
     private companion object {

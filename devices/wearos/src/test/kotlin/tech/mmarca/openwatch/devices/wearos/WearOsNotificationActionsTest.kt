@@ -7,7 +7,12 @@ import tech.mmarca.openwatch.devices.notifications.NotificationActionRole
 import tech.mmarca.openwatch.devices.notifications.NotificationMsg
 import tech.mmarca.openwatch.wearlink.RelayedAction
 
-/** A notification's Android actions as a Wear OS watch is offered them: Garmin's rules, the watch's order. */
+/**
+ * A notification's Android actions as a Wear OS watch is offered them: Garmin's rules, the watch's
+ * order, and a call's answer and decline once each, the answer that opens an activity only with the
+ * companion association. The calls are laid out as the listener reads them: CallStyle's own pair
+ * among the app's actions, marked as repeats, then the pair from CallStyle's keys, with the roles.
+ */
 class WearOsNotificationActionsTest {
 
     private fun message(vararg actions: NotificationActionMsg) = NotificationMsg(
@@ -21,8 +26,71 @@ class WearOsNotificationActionsTest {
         actions = actions.toList(),
     )
 
-    private fun action(index: Int, title: String, reply: Boolean = false, fireable: Boolean = true, role: NotificationActionRole = NotificationActionRole.NONE) =
-        NotificationActionMsg(index = index, title = title, isReply = reply, fireableFromBackground = fireable, role = role)
+    private fun action(
+        index: Int,
+        title: String,
+        reply: Boolean = false,
+        fireable: Boolean = true,
+        role: NotificationActionRole = NotificationActionRole.NONE,
+        repeats: NotificationActionRole = NotificationActionRole.NONE,
+    ) = NotificationActionMsg(index = index, title = title, isReply = reply, fireableFromBackground = fireable, role = role, repeats = repeats)
+
+    /** A ringing call as CallStyle posts it: decline first, [between] in the middle, answer last, then the pair from its keys. */
+    private fun call(answerFireable: Boolean, vararg between: NotificationActionMsg): NotificationMsg {
+        val answerAt = 1 + between.size
+        return message(
+            action(0, "Decline", repeats = NotificationActionRole.DECLINE_CALL),
+            *between,
+            action(answerAt, "Answer", fireable = answerFireable, repeats = NotificationActionRole.ANSWER_CALL),
+            action(answerAt + 1, "Answer", fireable = answerFireable, role = NotificationActionRole.ANSWER_CALL),
+            action(answerAt + 2, "Decline", role = NotificationActionRole.DECLINE_CALL),
+        )
+    }
+
+    private val answer = RelayedAction(2, RelayedAction.Kind.ANSWER)
+    private val decline = RelayedAction(3, RelayedAction.Kind.DECLINE)
+
+    @Test
+    fun `a dialer's call, both broadcasts, goes with one answer and one decline, and no repeats`() {
+        assertEquals(listOf(answer, decline), wearOsActionsFor(call(answerFireable = true)))
+        assertEquals(listOf(answer, decline), wearOsActionsFor(call(answerFireable = true), associated = true))
+    }
+
+    @Test
+    fun `a Signal call's answer, an activity, goes only with the companion association, and its decline always`() {
+        assertEquals(listOf(answer, decline), wearOsActionsFor(call(answerFireable = false), associated = true))
+        assertEquals(listOf(decline), wearOsActionsFor(call(answerFireable = false), associated = false))
+    }
+
+    @Test
+    fun `a call's other button stays, after the answer and decline`() {
+        val actions = wearOsActionsFor(call(answerFireable = true, action(1, "Message")))
+
+        assertEquals(
+            listOf(
+                RelayedAction(3, RelayedAction.Kind.ANSWER),
+                RelayedAction(4, RelayedAction.Kind.DECLINE),
+                RelayedAction(1, RelayedAction.Kind.PLAIN, "Message"),
+            ),
+            actions,
+        )
+    }
+
+    @Test
+    fun `the association lets no other activity through, a decline that opens one neither, and never a second answer`() {
+        val actions = wearOsActionsFor(
+            message(
+                action(0, "Open", fireable = false),
+                action(1, "Decline", fireable = false, role = NotificationActionRole.DECLINE_CALL),
+                action(2, "Answer", fireable = false, role = NotificationActionRole.ANSWER_CALL),
+                action(3, "Answer too", role = NotificationActionRole.ANSWER_CALL),
+                action(4, "Reply", reply = true, fireable = false),
+            ),
+            associated = true,
+        )
+
+        assertEquals(listOf(RelayedAction(2, RelayedAction.Kind.ANSWER)), actions)
+    }
 
     @Test
     fun `a call's answer and decline come first, untitled, whatever their place`() {

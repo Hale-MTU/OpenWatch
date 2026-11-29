@@ -105,6 +105,65 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
         }
 
         /**
+         * The mark Android's CallStyle, and AndroidX's, put in the extras of
+         * the answer and decline they build into the action list. Private to
+         * the platform, and the same in both.
+         */
+        private const val EXTRA_CALL_STYLE_ACTION = "key_action_priority"
+
+        /**
+         * The posting app's actions as a watch is sent them, in [wristActions]
+         * order, the index of each its place there. The index travels to the
+         * watch and back, so capture and execution must both use [wristActions].
+         * An action with a `RemoteInput` expects text; one without a title or
+         * an intent is left out.
+         */
+        fun wristActionMessages(notification: Notification): List<NotificationActionMsg> {
+            // The call actions sit past the app's own, in [callActions] order.
+            val own = ownActions(notification)
+            val calls = callActions(notification)
+            return (own + calls.map { it.action }).mapIndexedNotNull { index, action ->
+                val title = action.title?.toString()
+                if (title.isNullOrBlank()) return@mapIndexedNotNull null
+                // No intent means a button that does nothing.
+                val intent = action.actionIntent ?: return@mapIndexedNotNull null
+                NotificationActionMsg(
+                    index = index,
+                    title = title,
+                    isReply = !action.remoteInputs.isNullOrEmpty(),
+                    // An activity intent cannot be fired from here. Reported, not filtered.
+                    fireableFromBackground = intent.isFireableFromBackground(),
+                    role = calls.getOrNull(index - own.size)?.role ?: NotificationActionRole.NONE,
+                    repeats = if (index < own.size) repeatedCallAction(action, index, calls) else NotificationActionRole.NONE,
+                )
+            }
+        }
+
+        /**
+         * The call action [action], the app's own at [index], repeats, or
+         * NONE. CallStyle puts the answer and decline it is given into the
+         * action list too, with the same intents: the same `PendingIntent`
+         * (its `equals` compares the system's token, so it holds across
+         * apps) is the surest sign. An action CallStyle built, marked as
+         * such, is one even with another intent: its decline is always the
+         * first. On a ringing call an action the app marked as a call
+         * ([NotificationCompat.Action.SEMANTIC_ACTION_CALL]) is its answer.
+         */
+        private fun repeatedCallAction(
+            action: NotificationCompat.Action,
+            index: Int,
+            calls: List<CallAction>,
+        ): NotificationActionRole {
+            if (calls.isEmpty()) return NotificationActionRole.NONE
+            calls.firstOrNull { it.action.actionIntent == action.actionIntent }?.let { return it.role }
+            if (action.extras.getBoolean(EXTRA_CALL_STYLE_ACTION)) {
+                return if (index == 0) NotificationActionRole.DECLINE_CALL else NotificationActionRole.ANSWER_CALL
+            }
+            if (action.semanticAction == NotificationCompat.Action.SEMANTIC_ACTION_CALL) return NotificationActionRole.ANSWER_CALL
+            return NotificationActionRole.NONE
+        }
+
+        /**
          * Whether a call notification is ringing. CallStyle says so. An older
          * dialer is read as ringing unless it shows a call timer, which only
          * a connected call does.
@@ -247,30 +306,10 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
         }
     }
 
-    /**
-     * The posting app's actions, in its own order. The index travels to the
-     * watch and back, so capture and execution must both use [wristActions].
-     * An action with a `RemoteInput` expects text.
-     */
+    /** The posting app's actions, in its own order ([wristActionMessages]), their structure logged at debug level. */
     private fun actionsOf(notification: Notification): List<NotificationActionMsg> {
         describeActions(notification)
-        // The call actions sit past the app's own, in [callActions] order.
-        val ownCount = ownActions(notification).size
-        val calls = callActions(notification)
-        return wristActions(notification).mapIndexedNotNull { index, action ->
-            val title = action.title?.toString()
-            if (title.isNullOrBlank()) return@mapIndexedNotNull null
-            // No intent means a button that does nothing.
-            if (action.actionIntent == null) return@mapIndexedNotNull null
-            NotificationActionMsg(
-                index = index,
-                title = title,
-                isReply = !action.remoteInputs.isNullOrEmpty(),
-                // An activity intent cannot be fired from here. Reported, not filtered.
-                fireableFromBackground = action.actionIntent!!.isFireableFromBackground(),
-                role = calls.getOrNull(index - ownCount)?.role ?: NotificationActionRole.NONE,
-            )
-        }
+        return wristActionMessages(notification)
     }
 
     /** Logs a notification's action structure, never its text. Debug level. */

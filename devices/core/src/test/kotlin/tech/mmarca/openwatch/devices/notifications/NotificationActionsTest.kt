@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.devices.notifications
 
+import android.app.ActivityOptions
 import android.app.Application
 import android.app.Notification
 import android.app.PendingIntent
@@ -104,6 +105,36 @@ class NotificationActionsTest {
     }
 
     @Test
+    fun `an action that opens an activity is started with the phone's own right to start one from the background`() {
+        val answer = PendingIntent.getActivity(
+            context,
+            10,
+            Intent("answer").setPackage(context.packageName),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        retain(10L, chat(NotificationCompat.Action.Builder(0, "Answer", answer).build()))
+
+        assertThat(actions.perform(10L, actionIndex = 0, replyText = null)).isTrue()
+
+        val started = shadowOf(context).nextStartedActivityForResult
+        assertThat(started.intent.action).isEqualTo("answer")
+        // Android 14's mode, ALLOWED, which its options keep as a flag; 16 and later lend ALLOW_ALWAYS (below).
+        assertThat(started.options?.getBoolean(BACKGROUND_START_KEY)).isTrue()
+        assertThat(sent()).isEmpty()
+    }
+
+    @Test
+    fun `the right is lent in the mode each Android level names for it, and below Android 14 not at all`() {
+        assertThat(backgroundStartMode(37)).isEqualTo(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS)
+        assertThat(backgroundStartMode(36)).isEqualTo(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS)
+        @Suppress("DEPRECATION")
+        assertThat(backgroundStartMode(35)).isEqualTo(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+        @Suppress("DEPRECATION")
+        assertThat(backgroundStartMode(34)).isEqualTo(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+        assertThat(backgroundStartMode(33)).isNull()
+    }
+
+    @Test
     fun `an action on a notification the phone let go of does nothing`() {
         assertThat(actions.perform(3L, actionIndex = 0, replyText = null)).isFalse()
         assertThat(sent()).isEmpty()
@@ -156,5 +187,10 @@ class NotificationActionsTest {
     fun `a notification the phone let go of cannot be dismissed`() {
         assertThat(actions.dismiss(9L)).isFalse()
         assertThat(cancelled).isEmpty()
+    }
+
+    private companion object {
+        /** Where ActivityOptions keeps the mode in its bundle (`ComponentOptions`, hidden). */
+        const val BACKGROUND_START_KEY = "android.pendingIntent.backgroundActivityAllowed"
     }
 }

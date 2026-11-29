@@ -19,6 +19,7 @@ import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
 import tech.mmarca.openwatch.devices.FakeSharedPreferences
 import tech.mmarca.openwatch.devices.notifications.NotificationActionMsg
+import tech.mmarca.openwatch.devices.notifications.NotificationActionRole
 import tech.mmarca.openwatch.devices.notifications.NotificationMsg
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
@@ -37,8 +38,19 @@ class WearOsNotificationRelayTest {
     private val port = RecordingPort()
     private val watch = registry.addDevice("Galaxy Watch8", "4A:F1:89:49:3C:85", "Galaxy Watch8 (89FZ)", emptySet(), kind = BleDeviceKind.WATCH, integration = DeviceIntegration.WEAROS)
 
+    /** The addresses the phone has a companion association with. */
+    private val associations = mutableSetOf<String>()
+
     private fun TestScope.relay(): WearOsNotificationRelay =
-        WearOsNotificationRelay(registry, WearOsNotificationSwitchStore(state), forwarding, port, backgroundScope, clock = { testScheduler.currentTime })
+        WearOsNotificationRelay(
+            registry,
+            WearOsNotificationSwitchStore(state),
+            forwarding,
+            port,
+            backgroundScope,
+            clock = { testScheduler.currentTime },
+            associated = { it in associations },
+        )
 
     private fun post(id: Long, body: String = "Text $id", app: String = "chat.app") =
         NotificationMsg(id = id, packageName = app, appLabel = "Chat", title = "Title $id", body = body, whenEpochMillis = 1_000L * id, categoryOrdinal = 0, removed = false)
@@ -294,6 +306,29 @@ class WearOsNotificationRelayTest {
         assertEquals(emptyList<RelayedAction>(), relay.offered(watch.id, 2))
         relay.setOn(watch.id, false)
         assertNull(relay.offered(watch.id, 2))
+    }
+
+    @Test
+    fun `a call's answer that opens an activity goes only to a watch the phone is associated with, asked at each turn`() = runTest {
+        val relay = relay().also { it.setOn(watch.id, true) }
+        val call = post(1).copy(
+            actions = listOf(
+                NotificationActionMsg(0, "Answer", isReply = false, fireableFromBackground = false, role = NotificationActionRole.ANSWER_CALL),
+                NotificationActionMsg(1, "Decline", isReply = false, fireableFromBackground = true, role = NotificationActionRole.DECLINE_CALL),
+            ),
+        )
+
+        relay.onNotification(call)
+        advanceTimeBy(5_000)
+        assertEquals(listOf(RelayedAction(1, RelayedAction.Kind.DECLINE)), port.batches.last().posted.single().actions)
+
+        associations += watch.address
+        relay.onNotification(call.copy(body = "Ringing"))
+        advanceTimeBy(5_000)
+        val offered = listOf(RelayedAction(0, RelayedAction.Kind.ANSWER), RelayedAction(1, RelayedAction.Kind.DECLINE))
+        assertEquals(offered, port.batches.last().posted.single().actions)
+        // What the wrist may now answer with.
+        assertEquals(offered, relay.offered(watch.id, 1))
     }
 
     @Test

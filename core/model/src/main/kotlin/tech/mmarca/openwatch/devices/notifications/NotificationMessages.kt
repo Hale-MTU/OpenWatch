@@ -40,4 +40,11 @@ data class NotificationActionMsg(
     val fireableFromBackground: Boolean,
     /** Answer or decline on a call, which the watch draws in fixed places. */
     val role: NotificationActionRole = NotificationActionRole.NONE,
+    /**
+     * For one of the app's own actions, the call action it repeats: CallStyle lists a call's answer
+     * and decline among the actions as well as under keys of its own, and only the second copy
+     * carries [role]. [NotificationActionRole.NONE] for every other action. A watch that draws a
+     * call's buttons in their own places leaves the repeat out.
+     */
+    val repeats: NotificationActionRole = NotificationActionRole.NONE,
 )
