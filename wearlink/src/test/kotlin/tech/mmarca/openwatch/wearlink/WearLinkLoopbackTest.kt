@@ -271,11 +271,14 @@ class WearLinkLoopbackTest {
 
         (WearLinkClient.hello(link.clientConnection, asked) as WearLinkOutcome.Ok).value.close()
 
+        // The watch is handed them after its `OK` is on the wire, so the phone has its answer first: wait for the watch's side.
+        assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())
         assertEquals(setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION), loopback.handler.phoneAnnounced)
 
         val stranger = Loopback()
         val other = stranger.connect()
         WearLinkClient.hello(other.clientConnection, asked)
+        assertEquals(WearLinkServer.Outcome.PENDING, other.serverOutcome())
         assertNull(stranger.handler.phoneAnnounced)
     }
 
