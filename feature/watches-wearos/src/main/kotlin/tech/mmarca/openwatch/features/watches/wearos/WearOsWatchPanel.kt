@@ -135,6 +135,8 @@ fun WearOsWatchPanelRoute(
                 onAssociate = viewModel::associateWearOs,
                 onLoadSettings = viewModel::loadWatchSettings,
                 onSetSetting = viewModel::setWatchSetting,
+                onLoadHardwareReport = viewModel::loadHardwareReport,
+                onDismissHardwareReport = viewModel::dismissHardwareReport,
                 onNotificationsChange = notificationsViewModel::setOn,
                 onOpenNotifications = onOpenNotifications,
             ),
@@ -152,6 +154,8 @@ class WearOsWatchPanelActions(
     val onAssociate: () -> Unit = {},
     val onLoadSettings: () -> Unit = {},
     val onSetSetting: (key: String, value: String) -> Unit = { _, _ -> },
+    val onLoadHardwareReport: () -> Unit = {},
+    val onDismissHardwareReport: () -> Unit = {},
     val onNotificationsChange: (Boolean) -> Unit = {},
     val onOpenNotifications: () -> Unit = {},
 )
@@ -191,6 +195,14 @@ internal fun wearOsWatchPanel(
             error = state.watchSettingsError,
             onLoad = actions.onLoadSettings,
             onSet = actions.onSetSetting,
+        )
+        WearOsHardwareReportCard(
+            report = state.hardwareReport,
+            busy = state.isHardwareReportBusy,
+            unavailable = state.hardwareReportUnavailable,
+            failed = state.hardwareReportError != null,
+            onLoad = actions.onLoadHardwareReport,
+            onDismiss = actions.onDismissHardwareReport,
         )
     },
     afterSchedule = {

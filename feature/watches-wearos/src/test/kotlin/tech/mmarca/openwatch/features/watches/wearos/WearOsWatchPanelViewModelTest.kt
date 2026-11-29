@@ -83,6 +83,54 @@ class WearOsWatchPanelViewModelTest {
     }
 
     @Test
+    fun `the hardware report is read only when asked, shown, and dropped when closed`() = runTest {
+        val watch = repo.addDevice(
+            displayName = "A watch",
+            address = "7F:12:34:56:78:9A",
+            bluetoothName = "A watch (3A3B)",
+            capabilities = emptySet(),
+            kind = BleDeviceKind.WATCH,
+            integration = DeviceIntegration.WEAROS,
+        )
+        val manager = mockk<WearOsCompanionManager>(relaxed = true)
+        coEvery { manager.hardwareReport(any(), any()) } returns "Sensors: 2"
+        val vm = WearOsWatchPanelViewModel(
+            savedStateHandle = routeHandle(DeviceDetail(watch.id)),
+            deviceRepository = repo,
+            companionManager = manager,
+            linkStore = WearOsLinkStore(FakeSharedPreferences(), testSeal()),
+            onboardWearOsWatch = mockk(relaxed = true),
+            cursors = mockk(relaxed = true),
+            sharedGoals = mockk(relaxed = true),
+        )
+        backgroundScope.launch { vm.uiState.collect { } }
+        runCurrent()
+        // Opening the screen asks the watch nothing about its hardware.
+        coVerify(exactly = 0) { manager.hardwareReport(any(), any()) }
+
+        vm.loadHardwareReport()
+        runCurrent()
+        assertEquals("Sensors: 2", vm.uiState.value.hardwareReport)
+        assertFalse(vm.uiState.value.isHardwareReportBusy)
+
+        vm.dismissHardwareReport()
+        assertEquals(null, vm.uiState.value.hardwareReport)
+
+        // A watch app older than the report cannot say; a watch out of reach is an error, not a report.
+        coEvery { manager.hardwareReport(any(), any()) } returns null
+        vm.loadHardwareReport()
+        runCurrent()
+        assertEquals(true, vm.uiState.value.hardwareReportUnavailable)
+
+        coEvery { manager.hardwareReport(any(), any()) } throws IllegalStateException("gone")
+        vm.loadHardwareReport()
+        runCurrent()
+        assertEquals(false, vm.uiState.value.hardwareReportUnavailable)
+        assertEquals(true, vm.uiState.value.hardwareReportError != null)
+        assertEquals(null, vm.uiState.value.hardwareReport)
+    }
+
+    @Test
     fun `the live heart rate starts once the first check and the settings read are done`() = runTest {
         val watch = repo.addDevice(
             displayName = "Galaxy Watch8",

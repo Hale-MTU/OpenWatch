@@ -65,6 +65,14 @@ data class WearOsWatchPanelUiState(
     val isWatchSettingsBusy: Boolean = false,
     /** Why the last read or change of the watch's settings failed. */
     val watchSettingsError: ScreenError? = null,
+    /** What the watch says it is built of, as text to show, copy and share; null until read, and once dismissed. */
+    val hardwareReport: String? = null,
+    /** True while the watch is asked for its hardware report. */
+    val isHardwareReportBusy: Boolean = false,
+    /** The watch was asked and cannot say: its app is older than the report. */
+    val hardwareReportUnavailable: Boolean = false,
+    /** Why the last read of the hardware report failed. */
+    val hardwareReportError: ScreenError? = null,
     /** A grant for the screen to ask for, once; held until [WearOsWatchPanelViewModel.onPermissionRequestHandled]. */
     val permissionRequest: WatchPermissionRequest.Runtime? = null,
     /**
@@ -265,6 +273,29 @@ class WearOsWatchPanelViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * Asks the watch what it is built of, only when the wearer asks: the text is shown before
+     * anything is copied or shared, and nothing of it is kept.
+     */
+    fun loadHardwareReport() {
+        val device = currentDevice() ?: return
+        if (!device.isWearOs || localState.value.isHardwareReportBusy) return
+        localState.update { it.copy(isHardwareReportBusy = true, hardwareReportUnavailable = false, hardwareReportError = null) }
+        viewModelScope.launch {
+            try {
+                val text = companionManager.hardwareReport(device.address, device.bluetoothName)
+                localState.update { it.copy(hardwareReport = text, hardwareReportUnavailable = text == null) }
+            } catch (e: Exception) {
+                localState.update { it.copy(hardwareReportError = e.toScreenError(logTag = TAG, logMessage = "Watch hardware report read failed")) }
+            } finally {
+                localState.update { it.copy(isHardwareReportBusy = false) }
+            }
+        }
+    }
+
+    /** The wearer closed the report: it is dropped. */
+    fun dismissHardwareReport() = localState.update { it.copy(hardwareReport = null) }
 
     /** Changes one of the watch's settings, then reads them all back: the watch is the truth. */
     fun setWatchSetting(key: String, value: String) {

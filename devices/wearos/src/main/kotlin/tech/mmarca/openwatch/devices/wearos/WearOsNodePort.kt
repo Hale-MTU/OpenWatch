@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.devices.wearos
 import java.time.Instant
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.RelayedNotification
+import tech.mmarca.openwatch.wearlink.WearLinkHardware
 
 /**
  * What the phone can tell about the OpenWatch Wear OS app on a watch.
@@ -190,6 +191,13 @@ interface WearOsNodePort {
 
     /** Changes one setting on the watch. False when no bonded watch matches or the watch refused it. */
     suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean
+
+    /**
+     * What the watch is built of, as it says itself (`GET_HW`): its model, its sensors and how
+     * the watch app listens to them, with no reading in it. Null when no bonded watch matches or
+     * the watch app is too old to say. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pullHardwareReport(targetAddress: String?, targetName: String?): WearLinkHardware.Report? = null
 
     /**
      * Workouts that started after [since], oldest first, at most a few per page. Empty page: the watch

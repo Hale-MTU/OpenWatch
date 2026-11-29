@@ -25,6 +25,13 @@ class WearOsCompanionManager @Inject constructor(
     suspend fun watchSettings(targetAddress: String?, targetName: String?): Map<String, String>? =
         nodePort.pullWatchSettings(targetAddress, targetName)
 
+    /**
+     * What the watch is built of, as text to show and to send with a report of a watch that
+     * records badly ([WearOsHardwareReportText]); null when the watch cannot say. Throws [WearOsLinkFailure].
+     */
+    suspend fun hardwareReport(targetAddress: String?, targetName: String?): String? =
+        nodePort.pullHardwareReport(targetAddress, targetName)?.let(WearOsHardwareReportText::of)
+
     /** Changes one of the watch's settings. False when the watch refused it or is not found. */
     suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean =
         nodePort.setWatchSetting(targetAddress, targetName, key, value)
