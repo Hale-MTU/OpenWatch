@@ -22,24 +22,30 @@ class LinkDataWrittenTest {
         HealthConnectWrite(setOf(type), Instant.ofEpochSecond(fromSecond), Instant.ofEpochSecond(toSecond))
 
     @Test
-    fun `a burst of writes is told once, after the quiet, as one span`() = runTest {
+    fun `the first write of a burst is told at once, the rest as one when the window ends`() = runTest {
         val writes = MutableSharedFlow<HealthConnectWrite>()
         val told = mutableListOf<OpenLinkDataWritten>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { writes.asDataWritten(5.seconds).collect { told += it } }
 
         writes.emit(write("HeartRate", 100, 200))
-        advanceTimeBy(3_000)
+        runCurrent()
+        assertEquals(listOf(OpenLinkDataWritten(setOf("HeartRate"), 100_000L, 200_000L)), told)
+
+        advanceTimeBy(1_000)
         writes.emit(write("Steps", 50, 150))
-        advanceTimeBy(4_000)
-        assertTrue(told.isEmpty())
+        advanceTimeBy(1_000)
+        writes.emit(write("Steps", 60, 300))
+        advanceTimeBy(2_000)
+        assertEquals(1, told.size)
         advanceTimeBy(1_001)
         runCurrent()
 
-        assertEquals(listOf(OpenLinkDataWritten(setOf("HeartRate", "Steps"), 50_000L, 200_000L)), told)
+        assertEquals(OpenLinkDataWritten(setOf("Steps"), 50_000L, 300_000L), told.last())
+        assertEquals(2, told.size)
     }
 
     @Test
-    fun `a write after the quiet starts a burst of its own`() = runTest {
+    fun `a write after the window starts a burst of its own, told at once`() = runTest {
         val writes = MutableSharedFlow<HealthConnectWrite>()
         val told = mutableListOf<OpenLinkDataWritten>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { writes.asDataWritten(5.seconds).collect { told += it } }
@@ -47,7 +53,7 @@ class LinkDataWrittenTest {
         writes.emit(write("Weight", 10, 10))
         advanceTimeBy(6_000)
         writes.emit(write("BodyFat", 20, 20))
-        advanceTimeBy(6_000)
+        runCurrent()
 
         assertEquals(listOf(setOf("Weight"), setOf("BodyFat")), told.map { it.recordTypes })
     }

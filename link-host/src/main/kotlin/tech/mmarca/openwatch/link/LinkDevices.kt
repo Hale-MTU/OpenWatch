@@ -93,7 +93,10 @@ internal fun linkDevices(
 /**
  * How a sync ended, as OpenLink names it: a missing grant, also for a series a missing grant left
  * out, is [OpenLinkSyncResult.PERMISSION_MISSING]; a device out of reach [OpenLinkSyncResult.DISCONNECTED];
- * a link lost after part was written [OpenLinkSyncResult.INTERRUPTED].
+ * a sync that stopped before its end, whether the link was lost or the system ended the job,
+ * [OpenLinkSyncResult.INTERRUPTED]. A run that stopped at its budget with data left on the device
+ * ([DeviceSyncResult.Succeeded.moreRemains]) is [OpenLinkSyncResult.SUCCEEDED]: what it was asked
+ * to fetch is in, and the rest follows with the next run.
  */
 internal fun linkSyncResult(result: DeviceSyncResult): OpenLinkSyncResult = when (result) {
     is DeviceSyncResult.Succeeded ->

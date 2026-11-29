@@ -152,6 +152,9 @@ class LinkDevicesTest {
         val leftOut = DeviceSyncResult.Succeeded(skipped = setOf(SkippedSeries(HealthSeries.STEPS, SkipReason.PERMISSION)))
         assertEquals(OpenLinkSyncResult.PERMISSION_MISSING, linkSyncResult(leftOut))
         assertEquals(OpenLinkSyncResult.SUCCEEDED, linkSyncResult(DeviceSyncResult.Succeeded(skipped = setOf(SkippedSeries(HealthSeries.SKIN_TEMPERATURE, SkipReason.NO_BASELINE)))))
+        // A run that stopped at its budget fetched what it was asked to; the rest follows with the next run.
+        assertEquals(OpenLinkSyncResult.SUCCEEDED, linkSyncResult(DeviceSyncResult.Succeeded(moreRemains = true)))
+        assertEquals(OpenLinkSyncResult.INTERRUPTED, linkSyncResult(DeviceSyncResult.Failed(SyncFailure.Interrupted)))
         assertEquals(OpenLinkSyncResult.PERMISSION_MISSING, linkSyncResult(DeviceSyncResult.Failed(SyncFailure.HealthConnectPermission)))
         assertEquals(OpenLinkSyncResult.DISCONNECTED, linkSyncResult(DeviceSyncResult.Failed(SyncFailure.Unreachable)))
         assertEquals(OpenLinkSyncResult.FAILED, linkSyncResult(DeviceSyncResult.Failed(SyncFailure.RadioBusy)))

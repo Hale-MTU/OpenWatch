@@ -20,7 +20,6 @@
     <string name="connected_apps_block">Estä</string>
     <string name="connected_apps_forget">Unohda</string>
     <string name="connected_apps_unblock">Poista esto</string>
-    <string name="connected_apps_capability_devices">Nähdä kellosi ja vaakasi, niiden akun ja viimeisimmän synkronoinnin sekä käynnistää synkronoinnin</string>
     <string name="connected_apps_capability_profile">Jakaa kehoprofiilisi (syntymävuosi, sukupuoli, pituus, paino) OpenWatchin kanssa, molempiin suuntiin</string>
     <string name="connected_apps_capability_recording">Pitää kellosi lähettämässä, kun se tallentaa harjoitusta</string>
     <string name="connected_apps_capability_live">Vastaanottaa kellosi sykkeen ja askeleet tallennuksen aikana</string>
