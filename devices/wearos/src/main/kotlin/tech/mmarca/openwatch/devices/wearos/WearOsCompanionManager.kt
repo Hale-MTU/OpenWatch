@@ -32,6 +32,9 @@ class WearOsCompanionManager @Inject constructor(
     suspend fun hardwareReport(targetAddress: String?, targetName: String?): String? =
         nodePort.pullHardwareReport(targetAddress, targetName)?.let(WearOsHardwareReportText::of)
 
+    /** What the watch announced in its last hello: which series it records, which requests it takes. Empty until spoken with. */
+    fun watchCapabilities(targetAddress: String?): Set<String> = nodePort.announcedCapabilities(targetAddress)
+
     /** Changes one of the watch's settings. False when the watch refused it or is not found. */
     suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean =
         nodePort.setWatchSetting(targetAddress, targetName, key, value)

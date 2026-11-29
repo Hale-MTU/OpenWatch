@@ -144,6 +144,7 @@ class WearOsWatchPanelViewModelTest {
         val manager = mockk<WearOsCompanionManager>()
         coEvery { manager.checkWearOsWatchStatus(any(), any()) } coAnswers { check.await() }
         coEvery { manager.watchSettings(any(), any()) } returns emptyMap()
+        every { manager.watchCapabilities(any()) } returns setOf("sk")
         every { manager.liveHeartRate(any(), any()) } returns flowOf(72)
         val vm = WearOsWatchPanelViewModel(
             savedStateHandle = routeHandle(DeviceDetail(watch.id)),
@@ -184,6 +185,7 @@ class WearOsWatchPanelViewModelTest {
         val manager = mockk<WearOsCompanionManager>()
         coEvery { manager.checkWearOsWatchStatus(any(), any()) } returns WearOsCompanionStatus()
         coEvery { manager.watchSettings(any(), any()) } returns null
+        every { manager.watchCapabilities(any()) } returns setOf("sk")
         val cursors = mockk<WearOsSyncCursorStore>()
         val nights = List(3) { NightMedian(LocalDate.parse("2026-11-07").plusDays(it.toLong()), 34.0, minutes = 400) }
         every { cursors.skinNightMedians(watch.id) } returnsMany listOf(emptyList(), nights.take(1), nights.take(2), nights)
@@ -214,23 +216,53 @@ class WearOsWatchPanelViewModelTest {
     }
 
     @Test
-    fun `which night settings the watch offers turns on its reported abilities`() {
-        // A Samsung watch offers skin and SpO2; the raw sensor token changes nothing there.
-        val samsung = mapOf(Preferences.SAMSUNG_AVAILABLE to Preferences.ON)
-        assertEquals(true, skinOfferedByWatch(samsung))
-        assertEquals(true, spo2OfferedByWatch(samsung))
+    fun `what the watch announced is taken with its settings, from the hello that read them`() = runTest {
+        val watch = repo.addDevice(
+            displayName = "A watch",
+            address = "7F:12:34:56:78:9A",
+            bluetoothName = "A watch (3A3B)",
+            capabilities = emptySet(),
+            kind = BleDeviceKind.WATCH,
+            integration = DeviceIntegration.WEAROS,
+        )
+        val manager = mockk<WearOsCompanionManager>(relaxed = true)
+        coEvery { manager.watchSettings(any(), any()) } returns mapOf(Preferences.SKIN_TEMPERATURE to Preferences.OFF)
+        every { manager.watchCapabilities("7F:12:34:56:78:9A") } returns setOf("hr", "sk")
+        val vm = WearOsWatchPanelViewModel(
+            savedStateHandle = routeHandle(DeviceDetail(watch.id)),
+            deviceRepository = repo,
+            companionManager = manager,
+            linkStore = WearOsLinkStore(FakeSharedPreferences(), testSeal()),
+            onboardWearOsWatch = mockk(relaxed = true),
+            cursors = mockk(relaxed = true),
+            sharedGoals = mockk(relaxed = true),
+        )
+        // The screen's first read of the settings brings them.
+        backgroundScope.launch { vm.uiState.collect { } }
+        vm.loadWatchSettings()
+        runCurrent()
 
-        // A Pixel with only the raw skin sensor offers skin, and never SpO2.
-        val pixelRaw = mapOf(Preferences.SKIN_SENSOR to Preferences.ON)
-        assertEquals(true, skinOfferedByWatch(pixelRaw))
-        assertEquals(false, spo2OfferedByWatch(pixelRaw))
+        assertEquals(setOf("hr", "sk"), vm.uiState.value.watchCapabilities)
+        assertEquals(true, skinOfferedByWatch(vm.uiState.value.watchCapabilities))
+        assertEquals(false, spo2OfferedByWatch(vm.uiState.value.watchCapabilities))
+    }
 
-        // Neither ability: neither switch. An older watch that sends no skin_sensor token
-        // reads as no sensor, the same as an explicit OFF.
-        val plain = mapOf(Preferences.SKIN_SENSOR to Preferences.OFF)
-        assertEquals(false, skinOfferedByWatch(plain))
-        assertEquals(false, skinOfferedByWatch(emptyMap()))
-        assertEquals(false, spo2OfferedByWatch(emptyMap()))
+    @Test
+    fun `which night settings the watch offers follows the series it announces, whoever built it`() {
+        // A watch with a source of both announces both.
+        val both = setOf("hr", "sk", "o2")
+        assertEquals(true, skinOfferedByWatch(both))
+        assertEquals(true, spo2OfferedByWatch(both))
+
+        // A watch with only a skin sensor of its own offers skin, and no SpO2.
+        val skinOnly = setOf("hr", "sk")
+        assertEquals(true, skinOfferedByWatch(skinOnly))
+        assertEquals(false, spo2OfferedByWatch(skinOnly))
+
+        // Neither series, or a watch not spoken with yet: neither switch.
+        assertEquals(false, skinOfferedByWatch(setOf("hr", "st")))
+        assertEquals(false, skinOfferedByWatch(emptySet()))
+        assertEquals(false, spo2OfferedByWatch(emptySet()))
     }
 
     @Test
