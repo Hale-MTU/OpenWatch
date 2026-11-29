@@ -30,7 +30,7 @@
     <string name="settings_scales_wake_row">Android is not waking OpenWatch for this scale, so weigh-ins are heard only while the app is open.</string>
     <string name="settings_scales_supported_action">Supported scales</string>
     <string name="settings_scales_key_help_action">How to get the key</string>
-    <string name="settings_scales_supported_url" translatable="false">https://docs.hale.ngo/openvitals/features/scales/</string>
+    <string name="settings_scales_supported_url" translatable="false">https://hale.ngo/docs/openwatch/scale/</string>
     <string name="settings_scales_intro">OpenWatch saves each weigh-in from a Bluetooth scale as it happens, with the app open or closed. It never connects to the scale, and nothing is sent to the internet.</string>
     <string name="settings_scales_key_help">The scale encrypts what it sends. Pair it once in Xiaomi Home, read its Bluetooth key from your Xiaomi account with a token extractor tool, and paste the key here. It stays on this phone.</string>
     <string name="settings_scales_key_label">Bluetooth key</string>
