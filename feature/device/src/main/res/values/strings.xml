@@ -106,7 +106,7 @@
     <string name="settings_sensors_open_bluetooth">Open Bluetooth settings</string>
     <string name="settings_watch_notifications_section">Notifications</string>
     <string name="settings_watch_notifications_title">Send notifications to the watch</string>
-    <string name="settings_watch_notifications_body">Phone notifications appear on your wrist. Read on this device and sent only to this watch.</string>
+    <string name="settings_watch_notifications_body">Phone notifications appear on your wrist. Read on this device and sent only to your watches.</string>
     <string name="settings_watch_notifications_grant">Allow notification access</string>
     <string name="settings_watch_notifications_grant_body">Android asks for this on its own settings screen. OpenWatch cannot request it from here.</string>
     <string name="settings_watch_notifications_apps_none">All apps send to the watch</string>

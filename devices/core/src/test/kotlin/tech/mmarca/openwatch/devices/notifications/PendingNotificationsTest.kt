@@ -20,8 +20,10 @@ class PendingNotificationsTest {
         queue.offer(message(1))
         queue.offer(message(2, removed = true))
 
+        assertThat(queue.isEmpty()).isFalse()
         assertThat(queue.takeAll().map { it.id }).containsExactly(1L, 2L).inOrder()
         assertThat(queue.takeAll()).isEmpty()
+        assertThat(queue.isEmpty()).isTrue()
     }
 
     @Test

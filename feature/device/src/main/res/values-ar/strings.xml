@@ -126,7 +126,7 @@
     <string name="settings_sensors_open_bluetooth">فتح إعدادات Bluetooth</string>
     <string name="settings_watch_notifications_section">الإشعارات</string>
     <string name="settings_watch_notifications_title">إرسال الإشعارات إلى الساعة</string>
-    <string name="settings_watch_notifications_body">تظهر إشعارات الهاتف على معصمك. تُقرأ على هذا الجهاز وتُرسَل إلى هذه الساعة فقط.</string>
+    <string name="settings_watch_notifications_body">تظهر إشعارات الهاتف على معصمك. تُقرأ على هذا الجهاز وتُرسَل إلى ساعاتك فقط.</string>
     <string name="settings_watch_notifications_grant">السماح بالوصول إلى الإشعارات</string>
     <string name="settings_watch_notifications_grant_body">يطلب Android هذا الإذن في شاشة الإعدادات الخاصة به. لا يمكن لـ OpenWatch طلبه من هنا.</string>
     <string name="settings_watch_notifications_apps_none">جميع التطبيقات ترسل إلى الساعة</string>

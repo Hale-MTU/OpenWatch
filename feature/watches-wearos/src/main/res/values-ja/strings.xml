@@ -34,4 +34,8 @@
     <string name="watch_settings_spo2_explained">睡眠中に最大 1 時間に 1 回の血中酸素測定、約 15 秒の赤色光。一晩に数 mAh。腕が動いているときはスキップします。</string>
     <string name="settings_watch_wearos_companion_missing">Android はこのウォッチを OpenWatch にリンクしていません。リンクがないと、別のアプリがウォッチで開始したワークアウトを OpenWatch は記録できません。</string>
     <string name="settings_watch_wearos_companion_link">ウォッチをリンク</string>
+    <string name="settings_watch_wearos_notifications_switch">スマートフォンの通知を表示</string>
+    <string name="settings_watch_wearos_notifications_switch_body">スマートフォンの通知がこのウォッチにも表示されます。送信するアプリは下で選び、すべてのウォッチに適用されます。</string>
+    <string name="settings_watch_wearos_notifications_held_back">現在、スマートフォンはどのウォッチにも通知を送っていません。下でオンにしてください。</string>
+    <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable または Pixel Watch アプリがインストールされています：ウォッチに同じ通知が 2 回表示されることがあります。そのアプリでこのウォッチの通知をオフにしてください。</string>
 </resources>

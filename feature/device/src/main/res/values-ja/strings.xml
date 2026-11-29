@@ -104,7 +104,7 @@
     <string name="settings_sensors_open_bluetooth">Bluetooth 設定を開く</string>
     <string name="settings_watch_notifications_section">通知</string>
     <string name="settings_watch_notifications_title">通知をウォッチに送る</string>
-    <string name="settings_watch_notifications_body">スマートフォンの通知が手首に表示されます。このデバイスで読み取り、このウォッチにのみ送ります。</string>
+    <string name="settings_watch_notifications_body">スマートフォンの通知が手首に表示されます。このデバイスで読み取り、お使いのウォッチにのみ送ります。</string>
     <string name="settings_watch_notifications_grant">通知へのアクセスを許可</string>
     <string name="settings_watch_notifications_grant_body">Android は独自の設定画面でこれを求めます。OpenWatch からは要求できません。</string>
     <string name="settings_watch_notifications_apps_none">すべてのアプリがウォッチに送信</string>

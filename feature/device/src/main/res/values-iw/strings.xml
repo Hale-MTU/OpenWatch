@@ -111,7 +111,7 @@
     <string name="settings_sensors_open_bluetooth">פתיחת הגדרות Bluetooth</string>
     <string name="settings_watch_notifications_section">התראות</string>
     <string name="settings_watch_notifications_title">שליחת התראות לשעון</string>
-    <string name="settings_watch_notifications_body">התראות הטלפון מופיעות על פרק כף היד שלך. הן נקראות במכשיר הזה ונשלחות רק לשעון הזה.</string>
+    <string name="settings_watch_notifications_body">התראות הטלפון מופיעות על פרק כף היד שלך. הן נקראות במכשיר הזה ונשלחות רק לשעונים שלך.</string>
     <string name="settings_watch_notifications_grant">מתן גישה להתראות</string>
     <string name="settings_watch_notifications_grant_body">את הגישה הזו Android מבקש במסך ההגדרות שלו. OpenWatch לא יכול לבקש אותה מכאן.</string>
     <string name="settings_watch_notifications_apps_none">כל האפליקציות שולחות לשעון</string>

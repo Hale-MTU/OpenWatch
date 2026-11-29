@@ -111,7 +111,7 @@
     <string name="settings_sensors_open_bluetooth">Abrir ajustes de Bluetooth</string>
     <string name="settings_watch_notifications_section">Notificaciones</string>
     <string name="settings_watch_notifications_title">Enviar notificaciones al reloj</string>
-    <string name="settings_watch_notifications_body">Las notificaciones del teléfono aparecen en tu muñeca. Se leen en este dispositivo y se envían solo a este reloj.</string>
+    <string name="settings_watch_notifications_body">Las notificaciones del teléfono aparecen en tu muñeca. Se leen en este dispositivo y se envían solo a tus relojes.</string>
     <string name="settings_watch_notifications_grant">Permitir acceso a las notificaciones</string>
     <string name="settings_watch_notifications_grant_body">Android lo pide en su propia pantalla de ajustes. OpenWatch no puede solicitarlo desde aquí.</string>
     <string name="settings_watch_notifications_apps_none">Todas las apps envían al reloj</string>

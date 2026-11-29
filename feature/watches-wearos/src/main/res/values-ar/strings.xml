@@ -39,4 +39,8 @@
     <string name="watch_settings_hrv_source_explained">عند الإيقاف: قياس HRV من إشارة النبض الخام، لكل فاصل. عند التفعيل: فواصل النبضات (RR) من المنصة؛ يضيع حاليًا نحو 60% RR، لذا تقل الليالي التي لها قيمة.</string>
     <string name="watch_settings_skin_explained">درجة حرارة الجلد عند المعصم أثناء نومك، قراءة كل دقيقة. استهلاك قليل للطاقة؛ ولا يتغير شيء آخر.</string>
     <string name="watch_settings_spo2_explained">الأكسجين في الدم مرة كل ساعة على الأكثر أثناء نومك، بنحو 15 ثانية من الضوء الأحمر. بضعة mAh في الليلة؛ ويُتخطّى القياس عند تحرك الذراع.</string>
+    <string name="settings_watch_wearos_notifications_switch">عرض إشعارات الهاتف</string>
+    <string name="settings_watch_wearos_notifications_switch_body">تظهر إشعارات الهاتف على هذه الساعة أيضًا. تُختار أدناه التطبيقات التي ترسلها، لكل الساعات.</string>
+    <string name="settings_watch_wearos_notifications_held_back">لا يرسل الهاتف الآن إشعارات إلى أي ساعة. فعّلها أدناه.</string>
+    <string name="settings_watch_wearos_notifications_twice">تطبيق Galaxy Wearable أو Pixel Watch مثبّت: قد تعرض الساعة كل إشعار مرتين. أوقف إشعاراتها في ذلك التطبيق.</string>
 </resources>

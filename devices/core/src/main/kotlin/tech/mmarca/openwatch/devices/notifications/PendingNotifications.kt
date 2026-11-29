@@ -32,6 +32,9 @@ class PendingNotifications(private val capacity: Int = DEFAULT_CAPACITY) {
         pending.clear()
     }
 
+    @Synchronized
+    fun isEmpty(): Boolean = pending.isEmpty()
+
     companion object {
         /** Twenty is generous against the ten a Garmin watch shows. */
         const val DEFAULT_CAPACITY = 20

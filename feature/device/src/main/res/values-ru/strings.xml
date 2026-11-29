@@ -116,7 +116,7 @@
     <string name="settings_sensors_open_bluetooth">Открыть настройки Bluetooth</string>
     <string name="settings_watch_notifications_section">Уведомления</string>
     <string name="settings_watch_notifications_title">Отправлять уведомления на часы</string>
-    <string name="settings_watch_notifications_body">Уведомления телефона отображаются на вашем запястье. Просматривайте их на этом устройстве — они отправляются только на эти часы.</string>
+    <string name="settings_watch_notifications_body">Уведомления телефона отображаются на вашем запястье. Они читаются на этом устройстве и отправляются только на ваши часы.</string>
     <string name="settings_watch_notifications_grant">Разрешить доступ к уведомлениям</string>
     <string name="settings_watch_notifications_grant_body">Android самостоятельно запрашивает это разрешение на экране системных настроек. OpenWatch не может запросить его отсюда.</string>
     <string name="settings_watch_notifications_apps_none">Все приложения отправляют уведомления на часы</string>

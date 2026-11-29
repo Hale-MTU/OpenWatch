@@ -35,4 +35,8 @@
     <string name="watch_settings_spo2_explained">Osíxeno en sangue como moito unha vez por hora mentres dormes, uns 15 s de luz vermella. Uns poucos mAh por noite; omítese se o brazo se move.</string>
     <string name="settings_watch_wearos_companion_missing">Android non vinculou este reloxo con OpenWatch. Sen o vínculo, OpenWatch non pode gravar os adestramentos que outra app inicia no reloxo.</string>
     <string name="settings_watch_wearos_companion_link">Vincular reloxo</string>
+    <string name="settings_watch_wearos_notifications_switch">Amosar as notificacións do teléfono</string>
+    <string name="settings_watch_wearos_notifications_switch_body">As notificacións do teléfono tamén aparecen neste reloxo. As apps que as envían escóllense abaixo, para todos os reloxos.</string>
+    <string name="settings_watch_wearos_notifications_held_back">Agora o teléfono non envía notificacións a ningún reloxo. Actívaas abaixo.</string>
+    <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable ou a app Pixel Watch está instalada: o reloxo pode amosar cada notificación dúas veces. Desactiva as súas notificacións nesa app.</string>
 </resources>

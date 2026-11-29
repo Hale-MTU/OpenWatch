@@ -36,4 +36,8 @@
     <string name="watch_settings_spo2_explained">Ossigeno nel sangue al massimo una volta all\'ora mentre dormi, circa 15 s di luce rossa. Pochi mAh a notte; saltato se il braccio si muove.</string>
     <string name="settings_watch_wearos_companion_missing">Android non ha collegato questo orologio a OpenWatch. Senza il collegamento, OpenWatch non può registrare gli allenamenti che un\'altra app avvia sull\'orologio.</string>
     <string name="settings_watch_wearos_companion_link">Collega orologio</string>
+    <string name="settings_watch_wearos_notifications_switch">Mostra le notifiche del telefono</string>
+    <string name="settings_watch_wearos_notifications_switch_body">Le notifiche del telefono compaiono anche su questo orologio. Le app che le inviano si scelgono qui sotto, per tutti gli orologi.</string>
+    <string name="settings_watch_wearos_notifications_held_back">Al momento il telefono non invia notifiche a nessun orologio. Attivale qui sotto.</string>
+    <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable o l\'app Pixel Watch è installata: l\'orologio potrebbe mostrare ogni notifica due volte. Disattiva le sue notifiche in quell\'app.</string>
 </resources>

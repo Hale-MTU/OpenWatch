@@ -33,7 +33,9 @@ import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.devices.FakeSharedPreferences
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.Page
+import tech.mmarca.openwatch.wearlink.RelayedNotification
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
+import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkPreferences
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkRequestHandler
@@ -138,6 +140,34 @@ class BluetoothWearOsNodePortTest {
         assertEquals(days, watch.data.days)
         assertEquals(listOf("DAY", "DAY"), watch.data.asked)
         assertEquals(1, watch.connects.get())
+    }
+
+    @Test
+    fun `the phone's notifications go to a watch that shows them, the reconcile first, all in one turn`() = runTest {
+        watch = LoopbackWatch(linkStore.tokenFor(REGISTERED, BOND), setOf(WearLinkProtocol.CAP_HEART_RATE, WearLinkProtocol.CAP_NOTIFICATIONS))
+        val batch = WearOsNotificationBatch(
+            keep = setOf(4),
+            deleted = listOf(9),
+            posted = listOf(RelayedNotification(4, "Signal", "Ana", "On my way", T0)),
+        )
+
+        assertTrue(port.pushNotifications(REGISTERED, NAME, batch))
+
+        assertEquals(
+            listOf("NT_KEEP 0 1 4", "NT_DEL 9", "NT_PUT 4 0 0 app U2lnbmFs", "NT_PUT 4 1 0 title QW5h", "NT_PUT 4 2 0 body T24gbXkgd2F5", "NT_PUT 4 3 1 when $T0"),
+            watch.data.notificationLines,
+        )
+        assertEquals(setOf(PHONE), watch.data.notificationPeers)
+        assertEquals(1, watch.connects.get())
+    }
+
+    @Test
+    fun `a watch whose app shows no notifications is asked nothing, and the push says so`() = runTest {
+        watch = LoopbackWatch(linkStore.tokenFor(REGISTERED, BOND), setOf(WearLinkProtocol.CAP_HEART_RATE))
+
+        assertFalse(port.pushNotifications(REGISTERED, NAME, WearOsNotificationBatch(keep = emptySet())))
+
+        assertEquals(emptyList<String>(), watch.data.asked)
     }
 
     @Test
@@ -492,6 +522,26 @@ class BluetoothWearOsNodePortTest {
         override fun putDay(day: DaySummary): Boolean = true.also {
             asked += "DAY"
             days += day
+        }
+
+        /** Each notification line, as the watch took it, with the address of the phone it came from. */
+        val notificationLines: MutableList<String> = Collections.synchronizedList(mutableListOf())
+        val notificationPeers: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
+
+        override fun putNotification(peerAddress: String, line: WearLinkNotifications.PutLine): Boolean = true.also {
+            asked += "NT_PUT"
+            notificationPeers += peerAddress
+            notificationLines += WearLinkNotifications.format(line)
+        }
+
+        override fun deleteNotification(peerAddress: String, id: Int) {
+            asked += "NT_DEL"
+            notificationLines += WearLinkNotifications.formatDelete(id)
+        }
+
+        override fun keepNotifications(peerAddress: String, line: WearLinkNotifications.KeepLine): Boolean = true.also {
+            asked += "NT_KEEP"
+            notificationLines += WearLinkNotifications.format(line)
         }
 
         /** While set, each live window sends a reading and lasts [LIVE_WINDOW_MILLIS]; otherwise the watch is off the wrist. */

@@ -36,4 +36,8 @@
     <string name="watch_settings_hrv_source_explained">כבוי: HRV מאות הדופק הגולמי, בכל מרווח. פועל: מרווחי הפעימות (RR) של הפלטפורמה; כיום כ-60% RR הולכים לאיבוד, ולכן לפחות לילות יש ערך.</string>
     <string name="watch_settings_skin_explained">טמפרטורת העור בפרק כף היד בזמן השינה, קריאה אחת בדקה. צריכת חשמל קטנה; שום דבר אחר לא משתנה.</string>
     <string name="watch_settings_spo2_explained">חמצן בדם לכל היותר פעם בשעה בזמן השינה, כ-15 שניות של אור אדום. כמה mAh בלילה; המדידה מדולגת כשהיד זזה.</string>
+    <string name="settings_watch_wearos_notifications_switch">הצגת התראות הטלפון</string>
+    <string name="settings_watch_wearos_notifications_switch_body">התראות הטלפון מופיעות גם בשעון הזה. בחירת האפליקציות ששולחות אותן נעשית למטה, לכל השעונים.</string>
+    <string name="settings_watch_wearos_notifications_held_back">הטלפון לא שולח כרגע התראות לאף שעון. אפשר להפעיל אותן למטה.</string>
+    <string name="settings_watch_wearos_notifications_twice">אפליקציית Galaxy Wearable או Pixel Watch מותקנת: ייתכן שהשעון יציג כל התראה פעמיים. אפשר לכבות את ההתראות עבורו באפליקציה הזו.</string>
 </resources>

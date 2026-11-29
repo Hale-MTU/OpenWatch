@@ -180,6 +180,8 @@ class WearOsWatchSyncServiceTest {
             pushedDays += days
             return true
         }
+
+        override suspend fun pushNotifications(targetAddress: String?, targetName: String?, batch: WearOsNotificationBatch): Boolean = false
     }
 
     /** The days the sync handed the watch. */

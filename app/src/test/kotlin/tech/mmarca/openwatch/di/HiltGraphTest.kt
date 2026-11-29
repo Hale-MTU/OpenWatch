@@ -64,7 +64,7 @@ class HiltGraphTest {
             .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector")
         // Each family that mirrors the phone's notifications, as its own module binds it into the
         // set the listener hands every message to.
-        assertThat(notificationSinks.map { it::class.simpleName }).containsExactly("GarminNotificationBridge")
+        assertThat(notificationSinks.map { it::class.simpleName }).containsExactly("GarminNotificationBridge", "WearOsNotificationRelay")
         // Each family by its persisted name, whether the app or its own module binds it.
         assertThat(families.mapValues { it.value::class.simpleName })
             .containsExactly(

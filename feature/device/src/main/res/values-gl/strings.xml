@@ -106,7 +106,7 @@
     <string name="settings_sensors_open_bluetooth">Abrir os axustes de Bluetooth</string>
     <string name="settings_watch_notifications_section">Notificacións</string>
     <string name="settings_watch_notifications_title">Enviar notificacións ao reloxo</string>
-    <string name="settings_watch_notifications_body">As notificacións do teléfono aparecen no teu pulso. Lense neste dispositivo e envíanse só a este reloxo.</string>
+    <string name="settings_watch_notifications_body">As notificacións do teléfono aparecen no teu pulso. Lense neste dispositivo e envíanse só aos teus reloxos.</string>
     <string name="settings_watch_notifications_grant">Permitir o acceso ás notificacións</string>
     <string name="settings_watch_notifications_grant_body">Android pídeo na súa propia pantalla de axustes. OpenWatch non pode solicitalo desde aquí.</string>
     <string name="settings_watch_notifications_apps_none">Todas as apps envían ao reloxo</string>

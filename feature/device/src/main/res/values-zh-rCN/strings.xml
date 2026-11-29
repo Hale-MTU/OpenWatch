@@ -104,7 +104,7 @@
     <string name="settings_sensors_open_bluetooth">打开蓝牙设置</string>
     <string name="settings_watch_notifications_section">通知</string>
     <string name="settings_watch_notifications_title">将通知发送到手表</string>
-    <string name="settings_watch_notifications_body">手机通知显示在手腕上。在此设备上读取，仅发送到此手表。</string>
+    <string name="settings_watch_notifications_body">手机通知显示在手腕上。在此设备上读取，仅发送到你的手表。</string>
     <string name="settings_watch_notifications_grant">允许通知访问</string>
     <string name="settings_watch_notifications_grant_body">Android 在其自己的设置页面请求此项。OpenWatch 无法从此处申请。</string>
     <string name="settings_watch_notifications_apps_none">所有应用发送到手表</string>

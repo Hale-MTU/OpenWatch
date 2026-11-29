@@ -12,11 +12,12 @@ import javax.inject.Singleton
 import tech.mmarca.openwatch.StartupActor
 import tech.mmarca.openwatch.devices.core.DeviceFamily
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
+import tech.mmarca.openwatch.devices.notifications.NotificationSink
 
 /**
  * The Wear OS watch's bindings, installed by the app's graph from this module: its family by
- * its persisted name, its sync port, the link to the watch app, and what it starts with the
- * process. Its classifier is ranked against the other families' in the app's `DevicesModule`,
+ * its persisted name, its sync port, the link to the watch app, the relay of the phone's
+ * notifications, and what it starts with the process. Its classifier is ranked against the other families' in the app's `DevicesModule`,
  * since the order is a rule across families.
  */
 @Module
@@ -37,6 +38,15 @@ abstract class WearOsModule {
     @Binds
     @Singleton
     abstract fun bindWearOsNodePort(impl: BluetoothWearOsNodePort): WearOsNodePort
+
+    // One sink per family that mirrors the phone's notifications; the listener hands each its own copy.
+    @Binds
+    @IntoSet
+    abstract fun bindWearOsNotificationSink(impl: WearOsNotificationRelay): NotificationSink
+
+    // The panel's per-watch switch is the relay's own state.
+    @Binds
+    abstract fun bindWearOsNotificationSwitch(impl: WearOsNotificationRelay): WearOsNotificationSwitch
 
     companion object {
         @Provides

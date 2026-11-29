@@ -111,7 +111,7 @@
     <string name="settings_sensors_open_bluetooth">Ouvrir les réglages Bluetooth</string>
     <string name="settings_watch_notifications_section">Notifications</string>
     <string name="settings_watch_notifications_title">Envoyer les notifications à la montre</string>
-    <string name="settings_watch_notifications_body">Les notifications du téléphone s\'affichent à votre poignet. Lues sur cet appareil et envoyées uniquement à cette montre.</string>
+    <string name="settings_watch_notifications_body">Les notifications du téléphone s\'affichent à votre poignet. Lues sur cet appareil et envoyées uniquement à vos montres.</string>
     <string name="settings_watch_notifications_grant">Autoriser l\'accès aux notifications</string>
     <string name="settings_watch_notifications_grant_body">Android le demande sur son propre écran de réglages. OpenWatch ne peut pas le demander d\'ici.</string>
     <string name="settings_watch_notifications_apps_none">Toutes les applications envoient à la montre</string>

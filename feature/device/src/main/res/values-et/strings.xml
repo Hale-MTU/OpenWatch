@@ -106,7 +106,7 @@
     <string name="settings_sensors_open_bluetooth">Ava Bluetoothi seaded</string>
     <string name="settings_watch_notifications_section">Teavitused</string>
     <string name="settings_watch_notifications_title">Saada teavitused kella</string>
-    <string name="settings_watch_notifications_body">Telefoni teavitused ilmuvad su randmele. Neid loetakse selles seadmes ja saadetakse ainult sellesse kella.</string>
+    <string name="settings_watch_notifications_body">Telefoni teavitused ilmuvad su randmele. Neid loetakse selles seadmes ja saadetakse ainult sinu kelladesse.</string>
     <string name="settings_watch_notifications_grant">Luba juurdepääs teavitustele</string>
     <string name="settings_watch_notifications_grant_body">Android küsib seda oma seadete ekraanil. OpenWatch ei saa seda siit küsida.</string>
     <string name="settings_watch_notifications_apps_none">Kõik rakendused saadavad kella</string>

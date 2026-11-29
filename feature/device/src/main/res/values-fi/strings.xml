@@ -106,7 +106,7 @@
     <string name="settings_sensors_open_bluetooth">Avaa Bluetooth-asetukset</string>
     <string name="settings_watch_notifications_section">Ilmoitukset</string>
     <string name="settings_watch_notifications_title">Lähetä ilmoitukset kelloon</string>
-    <string name="settings_watch_notifications_body">Puhelimen ilmoitukset näkyvät ranteessasi. Luetaan tällä laitteella ja lähetetään vain tähän kelloon.</string>
+    <string name="settings_watch_notifications_body">Puhelimen ilmoitukset näkyvät ranteessasi. Luetaan tällä laitteella ja lähetetään vain kelloihisi.</string>
     <string name="settings_watch_notifications_grant">Salli ilmoitusten käyttöoikeus</string>
     <string name="settings_watch_notifications_grant_body">Android pyytää tätä omassa asetusnäytössään. OpenWatch ei voi pyytää sitä täältä.</string>
     <string name="settings_watch_notifications_apps_none">Kaikki sovellukset lähettävät kelloon</string>

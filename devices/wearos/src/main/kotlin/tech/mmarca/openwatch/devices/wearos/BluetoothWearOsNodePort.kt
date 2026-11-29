@@ -20,6 +20,7 @@ import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkClient
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
+import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkOutcome
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
@@ -130,6 +131,20 @@ class BluetoothWearOsNodePort internal constructor(
             days.asSequence().map(session::putDay).firstOrNull { it !is WearLinkOutcome.Ok } ?: WearLinkOutcome.Ok(Unit)
         } ?: return@onIo false
         unwrap(outcome)
+        true
+    }
+
+    override suspend fun pushNotifications(targetAddress: String?, targetName: String?, batch: WearOsNotificationBatch): Boolean = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
+        // The whole batch in one turn; a long one gets the time its lines take.
+        val lines = (batch.keep?.let { WearLinkNotifications.keepLines(it).size } ?: 0) + batch.deleted.size +
+            batch.posted.sumOf { WearLinkNotifications.putLines(it).size }
+        val timeout = maxOf(PULL_TIMEOUT_MS, lines * NOTIFICATION_LINE_MS)
+        val outcome = exchange(owner, match, targetAddress, timeout, WearLinkProtocol.CAP_NOTIFICATIONS) { session ->
+            session.pushNotifications(batch.keep, batch.deleted, batch.posted)
+        } ?: return@onIo false
+        val refused = unwrap(outcome)
+        if (refused > 0) WearOsLog.log("notifications: the watch refused $refused of a batch")
         true
     }
 
@@ -267,6 +282,9 @@ class BluetoothWearOsNodePort internal constructor(
 
         /** A full page over RFCOMM is well under a second; the connect dominates. */
         const val PULL_TIMEOUT_MS = 30_000L
+
+        /** What one notification line may take, its answer included, for a batch longer than [PULL_TIMEOUT_MS] holds. */
+        const val NOTIFICATION_LINE_MS = 150L
 
         /**
          * One live window, the longest another call waits for the link while the live heart rate
