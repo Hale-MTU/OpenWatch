@@ -55,6 +55,8 @@ class PhoneNotificationsTest {
         assertTrue(posted.flags and Notification.FLAG_LOCAL_ONLY != 0)
         assertNull(posted.contentIntent)
         assertEquals(NotificationManager.IMPORTANCE_HIGH, manager.getNotificationChannel(PhoneNotifications.CHANNEL_ID).importance)
+        // It buzzes: a channel made without vibration only played the sound, and cannot be changed after.
+        assertTrue(manager.getNotificationChannel(PhoneNotifications.CHANNEL_ID).shouldVibrate())
         // The watch's own ids are untagged: id 1 under no tag is not this one.
         assertNull(shadow.getNotification(null, 42))
     }

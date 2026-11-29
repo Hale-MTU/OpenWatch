@@ -219,14 +219,22 @@ class PhoneNotifications(
 
     private fun makeChannel(manager: NotificationManager) {
         if (channelMade) return
+        // A channel's vibration is fixed once it exists, so the first one, made without it, is
+        // replaced: on a Galaxy Watch8 it only played the sound (2026-11-29).
+        runCatching { manager.deleteNotificationChannel(SILENT_CHANNEL_ID) }
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.phone_notifications_channel_name), NotificationManager.IMPORTANCE_HIGH),
+            NotificationChannel(CHANNEL_ID, context.getString(R.string.phone_notifications_channel_name), NotificationManager.IMPORTANCE_HIGH)
+                // A watch tells by the wrist: the system's own pattern, with the sound the watch's sound mode allows.
+                .apply { enableVibration(true) },
         )
         channelMade = true
     }
 
     companion object {
-        const val CHANNEL_ID = "phone_notifications"
+        const val CHANNEL_ID = "phone_alerts"
+
+        /** The channel before [CHANNEL_ID], made without vibration; deleted where a build made it. */
+        private const val SILENT_CHANNEL_ID = "phone_notifications"
 
         /** The tag of every phone notification; their ids are the phone's, so the watch's own (untagged, 1 to 5) never meet them. */
         const val TAG = "phone"
