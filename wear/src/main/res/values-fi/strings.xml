@@ -45,6 +45,9 @@
     <string name="action_open_bluetooth">Bluetooth-asetukset</string>
     <string name="link_requests_channel_name">Puhelimen pyynnöt</string>
     <string name="phone_notifications_channel_name">Puhelimen ilmoitukset</string>
+    <string name="phone_notification_reply">Vastaa</string>
+    <string name="phone_notification_answer">Vastaa</string>
+    <string name="phone_notification_decline">Hylkää</string>
     <string name="status_samsung_diagnostics_off">Samsung-diagnostiikka: pois</string>
     <string name="status_samsung_diagnostics_on">Samsung-diagnostiikka: päällä · kytke pois Asetuksista</string>
     <string name="settings_heart_rate_every_10_seconds">Syke: 10 s välein</string>

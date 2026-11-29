@@ -46,6 +46,9 @@
     <string name="action_open_bluetooth">Ustawienia Bluetooth</string>
     <string name="link_requests_channel_name">Prośby z telefonu</string>
     <string name="phone_notifications_channel_name">Powiadomienia z telefonu</string>
+    <string name="phone_notification_reply">Odpowiedz</string>
+    <string name="phone_notification_answer">Odbierz</string>
+    <string name="phone_notification_decline">Odrzuć</string>
     <string name="status_samsung_diagnostics_off">Diagnostyka Samsung: wyłączona</string>
     <string name="status_samsung_diagnostics_on">Diagnostyka Samsung: włączona · wyłącz w Ustawieniach</string>
     <string name="settings_heart_rate_every_10_seconds">Tętno: co 10 s</string>

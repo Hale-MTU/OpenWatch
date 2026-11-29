@@ -46,6 +46,9 @@
     <string name="action_open_bluetooth">Настройки Bluetooth</string>
     <string name="link_requests_channel_name">Запросы с телефона</string>
     <string name="phone_notifications_channel_name">Уведомления с телефона</string>
+    <string name="phone_notification_reply">Ответить</string>
+    <string name="phone_notification_answer">Ответить</string>
+    <string name="phone_notification_decline">Отклонить</string>
     <string name="status_samsung_diagnostics_off">Диагностика Samsung: выкл.</string>
     <string name="status_samsung_diagnostics_on">Диагностика Samsung: вкл. · выключите в настройках</string>
     <string name="settings_heart_rate_every_10_seconds">Пульс: каждые 10 с</string>

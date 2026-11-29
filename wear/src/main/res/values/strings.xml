@@ -44,6 +44,10 @@
     <string name="action_open_bluetooth">Bluetooth settings</string>
     <string name="link_requests_channel_name">Phone requests</string>
     <string name="phone_notifications_channel_name">Phone notifications</string>
+    <!-- The buttons on a phone notification shown on the watch, when the phone gives no title of its own: a reply's, and a call's. -->
+    <string name="phone_notification_reply">Reply</string>
+    <string name="phone_notification_answer">Answer</string>
+    <string name="phone_notification_decline">Decline</string>
     <string name="status_samsung_diagnostics_off">Samsung diagnostics: off</string>
     <string name="status_samsung_diagnostics_on">Samsung diagnostics: on · turn off in Settings</string>
     <string name="settings_heart_rate_every_10_seconds">Heart rate: every 10 s</string>

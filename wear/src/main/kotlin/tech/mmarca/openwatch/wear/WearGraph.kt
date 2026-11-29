@@ -314,6 +314,15 @@ internal class WearGraph(private val app: Application) {
     /** The phone's notifications, shown on the watch as they come over the link; memory only. */
     val phoneNotifications: PhoneNotifications by lazy { PhoneNotifications(app) }
 
+    /** How the wrist's actions reach a phone: Bluetooth, which builds nothing until a send; a test puts its own in. */
+    @Volatile
+    var phoneDialer: PhoneDialer = BluetoothPhoneDialer({ app.getSystemService(BluetoothManager::class.java)?.adapter }, ::localName)
+
+    /** Carries the wearer's actions on the phone's notifications back to the phone that sent each. */
+    val wristSender: PhoneWristSender by lazy {
+        PhoneWristSender(tokenFor = trust::tokenFor, dialer = { phoneDialer }, notifications = phoneNotifications, count = { debug.count(it) })
+    }
+
     val link: WearLinkServerHost by lazy {
         WearLinkServerHost(
             adapter = { app.getSystemService(BluetoothManager::class.java)?.adapter },

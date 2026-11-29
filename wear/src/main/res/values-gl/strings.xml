@@ -45,6 +45,9 @@
     <string name="action_open_bluetooth">Axustes de Bluetooth</string>
     <string name="link_requests_channel_name">Solicitudes do teléfono</string>
     <string name="phone_notifications_channel_name">Notificacións do teléfono</string>
+    <string name="phone_notification_reply">Responder</string>
+    <string name="phone_notification_answer">Responder</string>
+    <string name="phone_notification_decline">Rexeitar</string>
     <string name="status_samsung_diagnostics_off">Diagnóstico de Samsung: desactivado</string>
     <string name="status_samsung_diagnostics_on">Diagnóstico de Samsung: activado · desactívao en Axustes</string>
     <string name="settings_heart_rate_every_10_seconds">Pulso: cada 10 s</string>

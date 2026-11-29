@@ -46,6 +46,9 @@
     <string name="action_open_bluetooth">Impostazioni Bluetooth</string>
     <string name="link_requests_channel_name">Richieste dal telefono</string>
     <string name="phone_notifications_channel_name">Notifiche del telefono</string>
+    <string name="phone_notification_reply">Rispondi</string>
+    <string name="phone_notification_answer">Rispondi</string>
+    <string name="phone_notification_decline">Rifiuta</string>
     <string name="status_samsung_diagnostics_off">Diagnostica Samsung: disattivata</string>
     <string name="status_samsung_diagnostics_on">Diagnostica Samsung: attiva · disattivala in Impostazioni</string>
     <string name="settings_heart_rate_every_10_seconds">Battito: ogni 10 s</string>

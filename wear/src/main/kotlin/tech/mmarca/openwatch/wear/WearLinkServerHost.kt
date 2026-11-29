@@ -144,6 +144,9 @@ class WearLinkServerHost(
     ) : WearLinkRequestHandler {
         override fun localName(): String = localName.invoke()
 
+        /** Whether the phone listens for the wrist's actions, which its notifications' actions wait on. */
+        override fun phoneCapabilities(peerAddress: String, capabilities: Set<String>) = notifications.phoneCapabilities(peerAddress, capabilities)
+
         override fun capabilities(): Set<String> = capabilitiesFor(
             liveHeartRate = live.hasSensor,
             hrvAvailable = hrvAvailable(),

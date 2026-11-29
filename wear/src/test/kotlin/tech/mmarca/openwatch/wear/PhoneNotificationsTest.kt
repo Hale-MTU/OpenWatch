@@ -135,7 +135,7 @@ class PhoneNotificationsTest {
     }
 
     @Test
-    fun `an app's notifications are one group, under a summary once there are two`() {
+    fun `an app's notifications are one group, under a summary once there are two, kept until the group is empty`() {
         send(RelayedNotification(11, "Chat", "Ana", null, 1L))
         assertEquals("phone:Chat", shown(11)!!.group)
         assertTrue(manager.activeNotifications.none { it.tag == PhoneNotifications.SUMMARY_TAG })
@@ -145,7 +145,10 @@ class PhoneNotificationsTest {
         assertEquals("phone:Chat", summary.group)
         assertTrue(summary.flags and Notification.FLAG_GROUP_SUMMARY != 0)
 
+        // The system takes a summary's notifications down with it: one left alone keeps it.
         notifications.delete(PHONE, 12)
+        assertEquals(1, manager.activeNotifications.count { it.tag == PhoneNotifications.SUMMARY_TAG })
+        notifications.delete(PHONE, 11)
         assertTrue(manager.activeNotifications.none { it.tag == PhoneNotifications.SUMMARY_TAG })
     }
 
