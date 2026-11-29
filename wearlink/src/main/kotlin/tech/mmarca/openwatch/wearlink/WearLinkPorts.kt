@@ -53,6 +53,13 @@ interface WearLinkRequestHandler {
     fun nowMillis(): Long = System.currentTimeMillis()
 
     /**
+     * The phone at [peerAddress] said hello with [capabilities] and was answered `OK`: called once
+     * per connection, before its first request, on the link's thread. The watch reads
+     * [WearLinkProtocol.CAP_WRIST_ACTIONS] from it, whether that phone takes the wrist's actions.
+     */
+    fun phoneCapabilities(peerAddress: String, capabilities: Set<String>) = Unit
+
+    /**
      * Up to [limit] stored lines of the series [key] after [cursor], in the order they were
      * written, and the cursor that follows them ([WearLinkSince]). Null when the watch does not
      * serve [key], which the phone sees as `ERROR bad_request`.

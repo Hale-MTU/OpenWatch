@@ -6,9 +6,10 @@ import java.util.Base64
 
 /**
  * One of the phone's notifications as the watch shows it: the phone's id for it (31 bits, stable
- * while it is on the phone), the posting app's name, the title, the text, and the time the phone
- * gives it. Null is none. On the way the text is clipped to [WearLinkNotifications.MAX_APP_LABEL],
- * [WearLinkNotifications.MAX_TITLE] and [WearLinkNotifications.MAX_BODY] characters.
+ * while it is on the phone), the posting app's name, the title, the text, the time the phone
+ * gives it, and the actions the wrist may take on it. Null is none. On the way the text is
+ * clipped to [WearLinkNotifications.MAX_APP_LABEL], [WearLinkNotifications.MAX_TITLE] and
+ * [WearLinkNotifications.MAX_BODY] characters, and the actions to [WearLinkNotifications.MAX_ACTIONS].
  */
 data class RelayedNotification(
     val id: Int,
@@ -16,7 +17,37 @@ data class RelayedNotification(
     val title: String? = null,
     val body: String? = null,
     val whenEpochMillis: Long = 0L,
+    val actions: List<RelayedAction> = emptyList(),
 )
+
+/**
+ * One action the wrist may take on a relayed notification: the phone's index for it (the one
+ * the phone fires it by, `wristActions()`), what kind it is, and its title, clipped to
+ * [WearLinkNotifications.MAX_ACTION_TITLE] characters. A call's answer and decline carry no title:
+ * the phone has only fixed English words for them, and the watch has its own.
+ */
+data class RelayedAction(val index: Int, val kind: Kind, val title: String? = null) {
+
+    /** What the action does, as the watch draws it. The code is what goes on the wire. */
+    enum class Kind(val code: String) {
+        /** A button. */
+        PLAIN("p"),
+
+        /** It takes text: the watch offers voice, the keyboard and smart replies. */
+        REPLY("r"),
+
+        /** A call's answer. */
+        ANSWER("a"),
+
+        /** A call's decline. */
+        DECLINE("d"),
+        ;
+
+        companion object {
+            fun fromCode(code: String): Kind? = entries.firstOrNull { it.code == code }
+        }
+    }
+}
 
 /**
  * The phone's notifications on the watch. Only a watch that announces
@@ -30,11 +61,18 @@ data class RelayedNotification(
  *   it, or replaces the one it shows under that id. `<field>` names what `<chunk>` is part of:
  *   [FIELD_APP], [FIELD_TITLE] and [FIELD_BODY] are text, the UTF-8 bytes in base64url without
  *   padding, split over as many lines as they take ([CHUNK_LENGTH] characters a line) and joined
- *   again in order; [FIELD_WHEN] is the time in epoch milliseconds, in decimal. A field the phone
+ *   again in order; [FIELD_ACTIONS] is the notification's actions, sent as text the same way;
+ *   [FIELD_WHEN] is the time in epoch milliseconds, in decimal, always the last. A field the phone
  *   has no value for is not sent. The watch takes a line of a field it does not know and keeps
- *   nothing of it, so a later phone can send more fields (a notification's actions) without a
- *   format change. A notification whose last line has not come within [PARTIAL_TIMEOUT_MILLIS] of
- *   the line before is dropped.
+ *   nothing of it, so a later phone can send more fields without a format change: a watch from
+ *   before the actions drops them. A notification whose last line has not come within
+ *   [PARTIAL_TIMEOUT_MILLIS] of the line before is dropped.
+ *
+ *   The actions' text is one line per action, `<index> <kind> <title>`: the phone's index for it,
+ *   its [RelayedAction.Kind] code (`p` a button, `r` a reply, `a` a call's answer, `d` its decline)
+ *   and its title, which a call's actions leave out. At most [MAX_ACTIONS], titles clipped to
+ *   [MAX_ACTION_TITLE] characters with every run of whitespace one space. The watch skips a line it
+ *   cannot read, a kind it does not know included, and keeps the rest.
  * - `NT_DEL <id>`: the notification `<id>` is gone from the phone; the watch takes it down. An id
  *   the watch does not show is answered all the same.
  * - `NT_KEEP <seq> <last> <ids>`: the reconcile. `<ids>` are the notifications of this phone the
@@ -56,6 +94,7 @@ object WearLinkNotifications {
     const val FIELD_APP: String = "app"
     const val FIELD_TITLE: String = "title"
     const val FIELD_BODY: String = "body"
+    const val FIELD_ACTIONS: String = "actions"
     const val FIELD_WHEN: String = "when"
 
     /** The longest app name sent, in characters (code points): a device name's length. */
@@ -67,6 +106,15 @@ object WearLinkNotifications {
     /** The longest text sent, in characters. */
     const val MAX_BODY: Int = 1000
 
+    /** The most actions sent for one notification: a call's two, a reply and five buttons, as Garmin's slots. */
+    const val MAX_ACTIONS: Int = 8
+
+    /** The longest action title sent, in characters: what a watch's button shows. */
+    const val MAX_ACTION_TITLE: Int = 40
+
+    /** The highest action index sent: two digits. */
+    const val MAX_ACTION_INDEX: Int = 99
+
     /** The base64url characters a line carries: 300 bytes of text. */
     const val CHUNK_LENGTH: Int = 400
 
@@ -75,8 +123,8 @@ object WearLinkNotifications {
 
     /**
      * The most lines one notification may take, every field counted: the longest the phone sends
-     * today (a 1000-character text of four-byte characters) takes 18, and the rest is room for
-     * fields a later phone adds.
+     * (a 1000-character text and eight actions of 40-character titles, all of four-byte
+     * characters) takes 23, and the rest is room for fields a later phone adds.
      */
     const val MAX_LINES: Int = 48
 
@@ -85,6 +133,9 @@ object WearLinkNotifications {
 
     /** The most notifications the watch assembles at once for one phone; the oldest goes first. */
     const val MAX_PARTIALS: Int = 16
+
+    /** The actions' text at its longest, in characters: an index, a kind, two spaces and a title a line. */
+    private const val MAX_ACTIONS_TEXT = MAX_ACTIONS * (MAX_ACTION_TITLE + 6)
 
     private const val MAX_FIELD_NAME_LENGTH = 16
     private const val MAX_CHUNK_LENGTH = 460
@@ -106,6 +157,7 @@ object WearLinkNotifications {
         text(FIELD_APP, notification.appLabel, MAX_APP_LABEL)
         text(FIELD_TITLE, notification.title, MAX_TITLE)
         text(FIELD_BODY, notification.body, MAX_BODY)
+        text(FIELD_ACTIONS, formatActions(notification.actions), MAX_ACTIONS_TEXT)
         chunks += FIELD_WHEN to notification.whenEpochMillis.coerceAtLeast(0).toString()
         return chunks.mapIndexed { seq, (field, chunk) -> PutLine(notification.id, seq, seq == chunks.lastIndex, field, chunk) }
     }
@@ -154,6 +206,39 @@ object WearLinkNotifications {
         if (ids.size > KEEP_IDS_PER_LINE) return null
         return KeepLine(seq, last, ids)
     }
+
+    /**
+     * The actions' text for [actions]: the first [MAX_ACTIONS] with a sendable index, one line each,
+     * a title clipped and on one line. Null for none, so no line is sent.
+     */
+    fun formatActions(actions: List<RelayedAction>): String? =
+        actions.filter { it.index in 0..MAX_ACTION_INDEX }.distinctBy { it.index }.take(MAX_ACTIONS).joinToString("\n") { action ->
+            val title = action.title?.let { cleanTitle(clip(it, MAX_ACTION_TITLE)) }?.takeIf { it.isNotEmpty() }
+            "${action.index} ${action.kind.code}" + (title?.let { " $it" } ?: "")
+        }.takeIf { it.isNotEmpty() }
+
+    /** The actions [text] names, in its order: a line that does not read, or names an index again, is skipped. */
+    fun parseActions(text: String): List<RelayedAction> {
+        val actions = ArrayList<RelayedAction>()
+        for (line in text.split('\n')) {
+            if (actions.size == MAX_ACTIONS) break
+            val parts = line.split(' ', limit = 3)
+            val index = parts[0].takeIf { it.isNotEmpty() && it.length <= 2 && it.all(Char::isDigit) }?.toInt() ?: continue
+            val kind = parts.getOrNull(1)?.let(RelayedAction.Kind::fromCode) ?: continue
+            if (actions.any { it.index == index }) continue
+            val title = parts.getOrNull(2)?.let { cleanTitle(clip(it, MAX_ACTION_TITLE)) }?.takeIf { it.isNotEmpty() }
+            actions += RelayedAction(index, kind, title)
+        }
+        return actions
+    }
+
+    /** Every run of whitespace or control characters one space, trimmed: a title stays on its line. */
+    private fun cleanTitle(title: String): String =
+        title.map { if (it.isWhitespace() || it.code < 0x20 || it.code == 0x7f) ' ' else it }
+            .joinToString("")
+            .split(' ')
+            .filter { it.isNotEmpty() }
+            .joinToString(" ")
 
     /** The first [max] characters of [text], a character being a code point, so a surrogate pair is never cut in two. */
     fun clip(text: String, max: Int): String {
@@ -282,6 +367,7 @@ object WearLinkNotifications {
                 FIELD_APP -> encodedLimit(MAX_APP_LABEL)
                 FIELD_TITLE -> encodedLimit(MAX_TITLE)
                 FIELD_BODY -> encodedLimit(MAX_BODY)
+                FIELD_ACTIONS -> encodedLimit(MAX_ACTIONS_TEXT)
                 FIELD_WHEN -> if (line.chunk.all(Char::isDigit)) MAX_WHEN_DIGITS else return false
                 // Another phone's field: taken, and nothing kept.
                 else -> return true
@@ -300,7 +386,8 @@ object WearLinkNotifications {
                 texts[field] = clip(decode(encoded.toString()) ?: return null, max)
             }
             val whenMillis = partial.fields[FIELD_WHEN]?.let { it.toString().toLongOrNull() ?: return null } ?: 0L
-            return RelayedNotification(id, texts[FIELD_APP], texts[FIELD_TITLE], texts[FIELD_BODY], whenMillis)
+            val actions = partial.fields[FIELD_ACTIONS]?.let { parseActions(decode(it.toString()) ?: return null) }.orEmpty()
+            return RelayedNotification(id, texts[FIELD_APP], texts[FIELD_TITLE], texts[FIELD_BODY], whenMillis, actions)
         }
 
         private fun expire(now: Long) {

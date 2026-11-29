@@ -96,6 +96,7 @@ class WearLinkServer(
             }
             writer.line(WearLinkProtocol.formatHelloReply(reply))
             writer.flush()
+            handler.phoneCapabilities(connection.peerAddress, hello.capabilities)
             watchdog.reset(options.idleTimeoutMillis)
             while (true) {
                 val request = readRequest(reader) ?: return if (watchdog.hasFired) Outcome.IDLE else Outcome.SERVED

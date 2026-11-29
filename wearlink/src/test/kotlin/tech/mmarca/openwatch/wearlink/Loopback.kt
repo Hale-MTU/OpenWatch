@@ -162,6 +162,13 @@ class MemoryHandler(
     override fun capabilities(): Set<String> = announced
     override fun nowMillis(): Long = now
 
+    /** The capabilities each phone said hello with, as the watch was handed them after its `OK`. */
+    val phoneCapabilities: MutableMap<String, Set<String>> = java.util.concurrent.ConcurrentHashMap()
+
+    override fun phoneCapabilities(peerAddress: String, capabilities: Set<String>) {
+        phoneCapabilities[peerAddress] = capabilities
+    }
+
     @Synchronized
     override fun seriesSince(key: String, cursor: String, limit: Int): WearLinkSince.Page? {
         if (key !in announced) return null
