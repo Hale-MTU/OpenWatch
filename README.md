@@ -40,7 +40,8 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   the Bluetooth standard profiles, whose readings reach Health Connect when the device wakes.
 - **OpenVitals and other apps on the phone**, over
   [OpenLink](https://github.com/Hale-MTU/OpenLink): the body profile kept the same in both
-  apps, the paired watches and the scale with battery and last sync, a sync on request, and a
+  apps, the paired watches and the scale with battery and last sync, when and which kinds of data
+  OpenWatch wrote to Health Connect (never a value), a sync on request, and a
   watch's live heart rate while the other app records an activity. OpenVitals connects
   without a prompt; any other app waits for your answer on the Connected apps screen, where
   each thing an app may do has its own switch.

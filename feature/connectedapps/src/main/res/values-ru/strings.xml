@@ -20,7 +20,6 @@
     <string name="connected_apps_block">Заблокировать</string>
     <string name="connected_apps_forget">Забыть</string>
     <string name="connected_apps_unblock">Разблокировать</string>
-    <string name="connected_apps_capability_devices">Видеть ваши часы и весы, их заряд и последнюю синхронизацию, а также запускать синхронизацию</string>
     <string name="connected_apps_capability_profile">Обмениваться профилем тела (год рождения, пол, рост, вес) с OpenWatch в обе стороны</string>
     <string name="connected_apps_capability_recording">Поддерживать передачу с часов, пока оно записывает активность</string>
     <string name="connected_apps_capability_live">Получать пульс и шаги с часов во время записи</string>

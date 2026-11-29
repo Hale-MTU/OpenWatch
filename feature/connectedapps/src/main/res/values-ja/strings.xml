@@ -20,7 +20,6 @@
     <string name="connected_apps_block">ブロック</string>
     <string name="connected_apps_forget">削除</string>
     <string name="connected_apps_unblock">ブロックを解除</string>
-    <string name="connected_apps_capability_devices">ウォッチと体重計、そのバッテリー残量と最終同期を確認し、同期を開始する</string>
     <string name="connected_apps_capability_profile">体のプロフィール（生年、性別、身長、体重）を OpenWatch と双方向で共有する</string>
     <string name="connected_apps_capability_recording">アクティビティの記録中、ウォッチのストリーミングを維持する</string>
     <string name="connected_apps_capability_live">記録中にウォッチの心拍数と歩数を受け取る</string>

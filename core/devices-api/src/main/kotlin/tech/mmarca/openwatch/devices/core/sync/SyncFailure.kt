@@ -33,7 +33,7 @@ sealed interface SyncFailure {
         override val transient: Boolean get() = true
     }
 
-    /** The device stopped part-way. What arrived was saved; the next sync continues. */
+    /** The sync stopped before its end: the link lost, or the system ending the job. What arrived was saved, perhaps nothing; the next sync continues. */
     data object Interrupted : SyncFailure {
         override val transient: Boolean get() = true
     }

@@ -13,7 +13,7 @@
     <string name="connected_apps_block">Block</string>
     <string name="connected_apps_forget">Forget</string>
     <string name="connected_apps_unblock">Unblock</string>
-    <string name="connected_apps_capability_devices">See your watches and scale, their battery and last sync, and start a sync</string>
+    <string name="connected_apps_capability_devices">See your watches and scale, their battery and last sync, when and which kinds of health data OpenWatch wrote (for example a weight at 07:12, never the value), and start a sync</string>
     <string name="connected_apps_capability_profile">Share your body profile (birth year, sex, height, weight) with OpenWatch, both ways</string>
     <string name="connected_apps_capability_recording">Keep your watch streaming while it records an activity</string>
     <string name="connected_apps_capability_live">Receive your watch\'s heart rate and steps while it records</string>

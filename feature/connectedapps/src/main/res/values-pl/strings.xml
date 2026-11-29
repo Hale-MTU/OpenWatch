@@ -20,7 +20,6 @@
     <string name="connected_apps_block">Zablokuj</string>
     <string name="connected_apps_forget">Zapomnij</string>
     <string name="connected_apps_unblock">Odblokuj</string>
-    <string name="connected_apps_capability_devices">Widzieć zegarki i wagę, ich baterię i ostatnią synchronizację oraz uruchamiać synchronizację</string>
     <string name="connected_apps_capability_profile">Udostępniać profil ciała (rok urodzenia, płeć, wzrost, masa ciała) OpenWatch, w obie strony</string>
     <string name="connected_apps_capability_recording">Utrzymywać nadawanie zegarka, gdy nagrywa aktywność</string>
     <string name="connected_apps_capability_live">Odbierać tętno i kroki z zegarka podczas nagrywania</string>
