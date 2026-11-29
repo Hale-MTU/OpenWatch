@@ -84,6 +84,12 @@ interface WearLinkRequestHandler {
     fun setPreference(key: String, value: String): Boolean
 
     /**
+     * What the watch is built of ([WearLinkHardware]); null for a watch that cannot say, which the
+     * phone sees as `ERROR bad_request`. Only called when the watch advertised [WearLinkProtocol.CAP_HARDWARE].
+     */
+    fun hardwareReport(): WearLinkHardware.Report? = null
+
+    /**
      * Keeps the phone's figures for one day ([WearLinkDaily]). False when the watch cannot keep
      * them, which the phone sees as `ERROR bad_request`. Only called when the watch advertised
      * [WearLinkProtocol.CAP_DAY_SUMMARY].

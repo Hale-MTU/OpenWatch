@@ -29,6 +29,7 @@ import tech.mmarca.openwatch.wear.workout.WorkoutState
 import tech.mmarca.openwatch.wear.workout.WorkoutStore
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
+import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 
 /**
@@ -124,6 +125,12 @@ internal class WearGraph(private val app: Application) {
     val batching: BatchingProfile by lazy { BatchingProfile.decide(hardware) }
 
     val wakeSync: SensorWakeSync by lazy { SensorWakeSync(app, debug, sensorPort) }
+
+    /**
+     * What the watch is built of and how the app listens to it now: for the phone's `GET_HW` and
+     * the watch's own screen. Reads the package manager and a vendor's settings: not on the main thread.
+     */
+    fun hardwareReport(): WearLinkHardware.Report = SensorReport.report(app, hardware, batching, sensorPort.registrations, vendor.facts())
 
     /**
      * What the watch's vendor offers beyond the standard sensors, each part
@@ -368,6 +375,7 @@ internal class WearGraph(private val app: Application) {
             notifications = phoneNotifications,
             localName = ::localName,
             state = linkState,
+            hardwareReport = ::hardwareReport,
         )
     }
 

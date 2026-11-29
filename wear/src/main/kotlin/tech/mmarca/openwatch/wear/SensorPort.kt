@@ -28,6 +28,12 @@ internal interface SensorPort {
 
     /** Asks for [listener]'s buffered readings now. False for a listener with no sensor registered. */
     fun flush(listener: SensorEventListener): Boolean
+
+    /** What is registered now, by [Registration.tag]: for the report of how the app listens on this watch. */
+    val registrations: List<Registration>
+
+    /** One registration in force: the sensor, its sampling period in microseconds and its report latency. */
+    data class Registration(val tag: String, val sensor: SensorFacts, val samplingMicros: Int, val latencyMicros: Int)
 }
 
 /** [SensorPort] over the platform's `SensorManager`. Reads the sensor list and the package manager when built. */
@@ -43,15 +49,25 @@ internal class AndroidSensorPort(context: Context, private val debug: DebugProto
         gps = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS),
     )
 
+    /** A listener's registrations, newest last; a listener holds one sensor at a time. */
+    private val held = LinkedHashMap<SensorEventListener, SensorPort.Registration>()
+
+    override val registrations: List<SensorPort.Registration>
+        get() = synchronized(held) { held.values.toList() }
+
     override fun register(tag: String, listener: SensorEventListener, sensor: SensorFacts, sampling: Int, latencyMicros: Int, handler: Handler): Boolean {
         val found = sensors.getOrNull(sensor.index) ?: return false
         val registered = sensorManager?.registerListener(listener, found, sampling, latencyMicros, handler) == true
-        if (registered) debug.registered(tag, found, sampling, latencyMicros)
+        if (registered) {
+            debug.registered(tag, found, sampling, latencyMicros)
+            synchronized(held) { held[listener] = SensorPort.Registration(tag, sensor, SensorReport.samplingMicros(sampling), latencyMicros) }
+        }
         return registered
     }
 
     override fun unregister(listener: SensorEventListener) {
         sensorManager?.unregisterListener(listener)
+        synchronized(held) { held.remove(listener) }
     }
 
     override fun flush(listener: SensorEventListener): Boolean = sensorManager?.flush(listener) == true

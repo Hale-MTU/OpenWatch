@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.wear.features.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Straighten
@@ -45,6 +46,7 @@ internal fun SettingsScreen(
     onSensorAccessClick: () -> Unit,
     onRecordingClick: () -> Unit,
     onUnitSystemChange: (UnitSystem) -> Unit,
+    onHardwareClick: () -> Unit = {},
 ) {
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
@@ -97,6 +99,13 @@ internal fun SettingsScreen(
                         onUnitSystemChange(if (unitSystem == UnitSystem.METRIC) UnitSystem.IMPERIAL else UnitSystem.METRIC)
                     }
                 },
+            )
+            settingsRow(
+                spec = spec,
+                label = R.string.settings_hardware,
+                value = R.string.settings_hardware_description,
+                icon = Icons.Outlined.Memory,
+                onClick = onHardwareClick,
             )
         }
     }

@@ -108,6 +108,14 @@ class WearLinkLoopbackTest {
         assertEquals(WearLinkOutcome.Ok(mapOf("hr_day" to "600")), session.pullPreferences())
         assertTrue(session.setPreference("nope", "1") !is WearLinkOutcome.Ok)
         assertEquals(listOf(1_700_000_200_000L), watch.phoneActive)
+        // A watch that cannot say what it is built of refuses; one that can sends it whole.
+        assertTrue(session.pullHardware() is WearLinkOutcome.Refused)
+        val built = WearLinkHardware.Report(
+            device = WearLinkHardware.Device(35, 2_000_000_019, "hub-40s", "maker", "A watch", "codename", "0.5.1"),
+            sensors = listOf(WearLinkHardware.Sensor("android.sensor.accelerometer", false, 0, 300, 10_000, 200_000, 0, 1, "Accelerometer", "A vendor")),
+        )
+        watch.hardware = built
+        assertEquals(WearLinkOutcome.Ok(built), session.pullHardware())
         assertFalse(link.serverReturned())
         session.close()
         assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())

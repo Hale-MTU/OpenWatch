@@ -149,6 +149,7 @@ The dashboard's **Settings** button opens the watch's settings, each with how it
 - **Sensor access**: granted once heart rate, heart rate in the background, steps (on a watch with a step counter) and nearby devices all are. Its screen lists each, asks for the missing ones, and leads to **Recording details**, the status screen with what the watch has stored.
 - **Recording**: the settings below, each with a line on what it does, what it costs and what it loses.
 - **Units**: metric or imperial, a tap switches. The watch's screens and the quick log tile show their values in it; the phone's own setting is apart. Metric until you choose.
+- **This watch**: what the watch is built of and how the app listens to it, a line each: the watch and the app, every sensor with its buffer and whether it wakes the watch, the sensors registered now with their sampling and how long the hub may hold their readings, and what of its vendor's the watch has. It holds no reading. The phone asks the watch for the same lines (`GET_HW`, a watch that announces `hw`), so they can go with a report of a watch OpenWatch does not record well on. Not yet tried on a watch.
 
 The watch's Recording screen and the phone's *Watch settings* card (on the watch's device screen) show the same settings, kept on the watch, with the same lines on what each does:
 

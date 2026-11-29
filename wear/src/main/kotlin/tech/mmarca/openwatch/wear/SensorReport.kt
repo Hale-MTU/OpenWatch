@@ -6,6 +6,7 @@ import android.hardware.SensorManager
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
+import tech.mmarca.openwatch.wearlink.WearLinkHardware
 
 /**
  * What this watch's sensors are, for the debug protocol: a `device` line at
@@ -27,6 +28,40 @@ internal object SensorReport {
 
     /** The batching the recorders use, by its name; [BatchingProfile] holds what it is. */
     const val BATCHING_PROFILE = BatchingProfile.HUB_40S
+
+    /**
+     * What the watch is built of and how the app listens to it, as the phone asks for it
+     * (`GET_HW`) and the watch's own screen shows it: the sensor list, the batching, the
+     * registrations in force and what of its vendor's the watch has. Structure only: nothing
+     * here is a reading, a setting or a grant, and nothing names the wearer or this one watch.
+     */
+    fun report(
+        context: Context,
+        hardware: WatchHardware,
+        batching: BatchingProfile,
+        registrations: List<SensorPort.Registration>,
+        vendorFacts: List<Pair<String, Any?>>,
+    ): WearLinkHardware.Report {
+        val app = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
+        return WearLinkHardware.Report(
+            device = WearLinkHardware.Device(
+                sdk = Build.VERSION.SDK_INT,
+                appVersionCode = app?.longVersionCode ?: 0L,
+                profile = batching.name,
+                manufacturer = Build.MANUFACTURER.orEmpty(),
+                model = Build.MODEL.orEmpty(),
+                device = Build.DEVICE.orEmpty(),
+                appVersionName = app?.versionName.orEmpty(),
+            ),
+            sensors = hardware.sensors.map {
+                WearLinkHardware.Sensor(it.type, it.wakeUp, it.fifoReserved, it.fifoMax, it.minDelayMicros, it.maxDelayMicros, it.mode, it.version, it.name, it.vendor)
+            },
+            registrations = registrations.map {
+                WearLinkHardware.Registration(it.tag, it.sensor.type, it.sensor.wakeUp, it.samplingMicros, it.latencyMicros)
+            },
+            facts = vendorFacts.map { (key, value) -> WearLinkHardware.Fact(key, value?.toString().orEmpty()) },
+        )
+    }
 
     /** The `device` line's fields. Reads the sensor list and the package manager: cheap, but not for the main thread of a screen. */
     fun fields(context: Context, vendorFacts: List<Pair<String, Any?>> = emptyList()): Array<Pair<String, Any?>> {

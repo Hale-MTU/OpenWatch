@@ -46,6 +46,20 @@ class WearLinkSession internal constructor(
         }
     }
 
+    /** What the watch is built of. Only call when the peer advertised [WearLinkProtocol.CAP_HARDWARE]. */
+    fun pullHardware(): WearLinkOutcome<WearLinkHardware.Report> {
+        val lines = ArrayList<String>()
+        return exchange(WearLinkProtocol.Request.GetHardware) { line ->
+            if (WearLinkHardware.isLine(line)) {
+                lines += line
+                return@exchange Reply.More
+            }
+            if (WearLinkProtocol.parseEnd(line) == null) return@exchange Reply.Unexpected
+            val report = WearLinkHardware.parse(lines + line)
+            if (report != null) Reply.Done(report) else Reply.Mismatch("an empty hardware report")
+        }
+    }
+
     /** Changes one setting on the watch. An unknown key or value comes back as a refusal. */
     fun setPreference(key: String, value: String): WearLinkOutcome<Unit> =
         exchange(WearLinkProtocol.Request.SetPreference(key, value)) { line ->

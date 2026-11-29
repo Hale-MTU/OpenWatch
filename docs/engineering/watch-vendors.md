@@ -72,6 +72,10 @@ Standard sensors, as reported: the step counter and the step detector have no bu
 
 A TicWatch Pro 5 was checked for the tiles only. A watch of a vendor not named here gets the standard sensors and nothing else, and its vendor entries offer nothing.
 
+## Seeing a watch the app does not know
+
+The watch says what it is built of under **Settings › This watch**, and answers the phone's `GET_HW` with the same (`WearLinkHardware`): its maker, model and Android version, the app's version, every sensor in the watch's order with its buffer sizes and waking flag, what the recorders hold registered, and each vendor's facts. It carries no reading and nothing that names the wearer or the one watch. A report sent with an issue is the watch's section on this page, and its `HW` lines are a test fixture as they are.
+
 ## What is not known yet
 
 - Sensor lists of any watch but the Watch7 and Watch8: buffer sizes and waking variants on a Pixel Watch, on a Galaxy Watch 5 or 6.
