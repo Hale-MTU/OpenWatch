@@ -15,8 +15,9 @@ import tech.mmarca.openwatch.wear.WearRoutes
 /**
  * The watch's settings, `settings`, which the dashboard opens, and the
  * screens they lead to: the phone, `phone`, the sensor access, `sensors`,
- * which leads on to the link and recorder status, and the recording
- * settings, `recording_settings`. What only the activity can do (ask for the
+ * which leads on to the link and recorder status, the recording
+ * settings, `recording_settings`, and what the watch is built of,
+ * `hardware`. What only the activity can do (ask for the
  * grants, open the Bluetooth settings) comes in [actions].
  */
 internal fun NavGraphBuilder.settingsDestinations(navController: NavHostController, actions: ActivityActions) {
@@ -29,9 +30,11 @@ internal fun NavGraphBuilder.settingsDestinations(navController: NavHostControll
             onSensorAccessClick = { navController.navigate(WearRoutes.SENSORS) { launchSingleTop = true } },
             onRecordingClick = { navController.navigate(WearRoutes.RECORDING_SETTINGS) { launchSingleTop = true } },
             onUnitSystemChange = viewModel::setUnitSystem,
+            onHardwareClick = { navController.navigate(WearRoutes.HARDWARE) { launchSingleTop = true } },
         )
     }
     composable(WearRoutes.RECORDING_SETTINGS) { RecordingSettingsRoute() }
+    composable(WearRoutes.HARDWARE) { HardwareRoute() }
     composable(WearRoutes.PHONE) {
         val viewModel = settingsViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()

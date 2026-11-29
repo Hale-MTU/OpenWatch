@@ -352,6 +352,9 @@
     <string name="recovery_one_minute">Recovery after 1 min</string>
     <string name="recovery_two_minutes">Recovery after 2 min</string>
     <string name="settings_recording">Recording</string>
+    <string name="settings_hardware">This watch</string>
+    <string name="settings_hardware_description">Sensors and how they report</string>
+    <string name="hardware_note">What this watch is built of, and how OpenWatch listens to it. No readings. To send it with a report, open this watch in OpenWatch on the phone.</string>
     <string name="settings_recording_description">Power save, sleep, sources</string>
     <string name="settings_heart_rate_every_10_seconds_explained">A heart rate every 10 seconds all day, in batches that wake the watch about every 40 seconds: the day\'s curve, the zones and the sleep minutes are whole.</string>
     <string name="settings_sleep_hold_explained">How a sleep hold keeps every minute: a wake lock keeps the watch awake; synced wake-ups let it sleep between the heart rate sensor\'s wake-ups and empty every sensor then, with the heart rate from the sensor only.</string>

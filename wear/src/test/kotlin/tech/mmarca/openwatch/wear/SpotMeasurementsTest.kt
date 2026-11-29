@@ -14,6 +14,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowPowerManager
+import tech.mmarca.openwatch.wear.sources.BodyCompositionReading
+import tech.mmarca.openwatch.wear.sources.EcgSample
+import tech.mmarca.openwatch.wear.sources.SourceFailure
+import tech.mmarca.openwatch.wear.sources.Spo2Reading
+import tech.mmarca.openwatch.wear.sources.SpotSource
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 

@@ -103,8 +103,8 @@ class WearAppService : Service(), WearGraph.Host {
         }
         // Off the main thread: a week of heart rate is tens of thousands of rows.
         Thread({ LegacyStoreImport.run(this, graph.store) }, "LegacyStoreImport").start()
-        bedtimeMonitor = BedtimeMonitor(this, mainHandler) { reconcileRecorders() }
-        debugSnapshots = DebugSnapshots(this, mainHandler, graph.debug, ::debugPlan)
+        bedtimeMonitor = BedtimeMonitor(this, mainHandler, graph.bedtimeSignal) { reconcileRecorders() }
+        debugSnapshots = DebugSnapshots(this, mainHandler, graph.debug, ::debugPlan) { graph.vendor.facts() }
         isForeground = startInForeground()
         if (!isForeground) {
             stopSelf()
@@ -137,9 +137,11 @@ class WearAppService : Service(), WearGraph.Host {
         if (!isForeground) return START_NOT_STICKY
         when (intent?.action) {
             ACTION_TOGGLE_PPG_LOG -> {
-                val logger = graph.ppgLogger
-                if (logger.isRunning) logger.stop() else logger.start()
-                graph.linkState.update { it.copy(ppgLogging = logger.isRunning) }
+                val capture = graph.debugCapture
+                if (capture != null) {
+                    if (capture.isRunning) capture.stop() else capture.start()
+                    graph.linkState.update { it.copy(ppgLogging = capture.isRunning) }
+                }
             }
             ACTION_HEART_RATE_ALARM -> {
                 graph.debug.count("hr.alarms")
@@ -410,7 +412,7 @@ class WearAppService : Service(), WearGraph.Host {
             mainHandler.removeCallbacksAndMessages(null)
             for (recorder in graph.recorders) recorder.stop()
             graph.workout.release()
-            graph.ppgLogger.stop()
+            graph.debugCapture?.stop()
             graph.linkState.update { it.copy(ppgLogging = false) }
         }
         graph.link.stop()

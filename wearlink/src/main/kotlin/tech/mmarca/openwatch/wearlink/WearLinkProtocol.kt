@@ -45,6 +45,9 @@ import java.util.UUID
  *   then `END <count> 0`. Only a watch announcing `pref` serves it.
  * - `SET_PREF <key> <value>` → `PREF_OK`, or `ERROR bad_request` for a key or
  *   value the watch does not take ([WearLinkPreferences]).
+ * - `GET_HW` → what the watch is built of and how the app listens to it, one
+ *   `HW` line per item, then `END <count> <more>` ([WearLinkHardware]). Only a
+ *   watch announcing `hw` serves it.
  * - `WO_SINCE <epochMillis> <limit>` → up to `limit` workouts, oldest first, each
  *   started after `epochMillis` (exclusive): its `WO` header, then its `WP`
  *   pauses and `WR` route points (see [WearLinkWorkout]), then one `END
@@ -212,6 +215,9 @@ object WearLinkProtocol {
     /** The watch takes `NT_PUT`, `NT_DEL` and `NT_KEEP`: it shows the phone's notifications ([WearLinkNotifications]). */
     const val CAP_NOTIFICATIONS: String = "nt"
 
+    /** The watch takes `GET_HW`: it says what it is built of, for a report of a watch the app does not know ([WearLinkHardware]). */
+    const val CAP_HARDWARE: String = "hw"
+
     /**
      * The phone, in its hello: it listens on [PHONE_SERVICE_UUID] for the wearer's actions on its
      * notifications ([WearLinkWrist]). A watch offers a notification's actions, and tells the
@@ -266,6 +272,7 @@ object WearLinkProtocol {
         data class WorkoutsSince(val sinceEpochMillis: Long, val limit: Int) : Request()
         data class SetPreference(val key: String, val value: String) : Request()
         data object GetPreferences : Request()
+        data object GetHardware : Request()
         data class LiveHeartRate(val seconds: Int) : Request()
         data class SeriesSince(val key: String, val cursor: String, val limit: Int) : Request()
         data class PutDay(val day: DaySummary) : Request()
@@ -338,6 +345,7 @@ object WearLinkProtocol {
         is Request.WorkoutsSince -> "$WORKOUTS_SINCE ${request.sinceEpochMillis} ${request.limit.coerceIn(1, MAX_WORKOUTS_PER_REQUEST)}"
         is Request.SetPreference -> "$SET_PREFERENCE ${request.key} ${request.value}"
         Request.GetPreferences -> GET_PREFERENCES
+        Request.GetHardware -> WearLinkHardware.GET
         is Request.LiveHeartRate -> "$HEART_RATE_LIVE ${request.seconds.coerceIn(1, MAX_LIVE_SECONDS)}"
         is Request.SeriesSince -> WearLinkSince.formatRequest(request)
         is Request.PutDay -> WearLinkDaily.format(request.day)
@@ -353,6 +361,7 @@ object WearLinkProtocol {
         parsePhoneActive(line)?.let { return it }
         parseSinceRequest(line, WORKOUTS_SINCE, MAX_WORKOUTS_PER_REQUEST)?.let { (since, limit) -> return Request.WorkoutsSince(since, limit) }
         if (fields(line) == listOf(GET_PREFERENCES)) return Request.GetPreferences
+        if (fields(line) == listOf(WearLinkHardware.GET)) return Request.GetHardware
         parsePreferenceRequest(line)?.let { return it }
         parseLiveRequest(line)?.let { return Request.LiveHeartRate(it) }
         WearLinkDaily.parse(line)?.let { return Request.PutDay(it) }

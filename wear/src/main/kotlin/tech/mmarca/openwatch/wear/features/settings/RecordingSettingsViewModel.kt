@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.wear.features.settings
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
@@ -21,58 +22,76 @@ import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.WearAppService
 import tech.mmarca.openwatch.wear.WearGraph
 import tech.mmarca.openwatch.wear.WearSettings
+import tech.mmarca.openwatch.wear.sources.SourceChoice
+import tech.mmarca.openwatch.wear.sources.SourceChoices
 import tech.mmarca.openwatch.wear.wearGraph
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
 
 /** What the recording settings read and change, apart from the screen: the watch's settings file ([GraphRecordingSettingsPort]), a fake in a test. */
 internal interface RecordingSettingsPort {
-    /** Whether the watch has the Samsung Health Platform, which adds its settings. Blocks. */
-    fun samsung(): Boolean
+    /** The sources a wearer chooses between, where the watch's vendor offers more than the sensor; null elsewhere. Blocks. */
+    fun choices(): SourceChoices?
 
-    /** Whether the watch has any skin-temperature source: the Samsung platform or Pixel's raw sensor. Blocks. */
+    /** Whether the watch has a source of the night's skin temperature: a sensor of its own or a vendor's platform. Blocks. */
     fun skin(): Boolean
+
+    /** Whether the watch has a source of the night's SpO2. Blocks. */
+    fun spo2(): Boolean
 
     /** Applies [change] to the stored settings and tells the running service. Blocks. */
     fun change(change: (WatchPreferences) -> WatchPreferences)
 }
 
 /**
- * The recording settings screen's state; null parts are not read yet. [refused] is the
- * Samsung platform's last refusal of this app, which its Developer Mode lifts.
+ * The recording settings screen's state; null parts are not read yet. The choices are the
+ * sources the watch's vendor offers beside the sensor, empty on a watch with none, each list
+ * in the order its setting steps through. [refusedNote] is there while the vendor's platform
+ * last refused this app: what happened, and the way out on this watch.
  */
 internal data class RecordingSettingsUiState(
     val settings: WatchPreferences? = null,
-    val samsung: Boolean = false,
+    val heartRateChoices: List<SourceChoice> = emptyList(),
+    val hrvChoices: List<SourceChoice> = emptyList(),
+    @StringRes val sourcesNote: Int? = null,
+    @StringRes val refusedNote: Int? = null,
     val skin: Boolean = false,
-    val refused: Boolean = false,
+    val spo2: Boolean = false,
 )
 
 /**
  * The recording settings' state: the settings as they change, on the watch
- * or from the phone's `SET_PREF`, whether the watch has the Samsung
- * platform and whether the platform last refused this app, all read off the
- * main thread; each change goes to the [port] off the main thread too.
+ * or from the phone's `SET_PREF`, the sources the watch's vendor offers and
+ * whether its platform last refused this app, all read off the main thread;
+ * each change goes to the [port] off the main thread too.
  */
 internal class RecordingSettingsViewModel(
     private val port: RecordingSettingsPort,
     settings: Flow<WatchPreferences>,
-    /** Whether the Samsung platform last refused this app (`SamsungPlatformAccess`). */
-    refused: Flow<Boolean>,
     private val io: CoroutineDispatcher,
     scope: CoroutineScope,
 ) : ViewModel(scope) {
 
-    private val samsung: Flow<Boolean> = flow { emit(port.samsung()) }.flowOn(io)
-    private val skin: Flow<Boolean> = flow { emit(port.skin()) }.flowOn(io)
+    /** What the watch offers, read once, and the refusal as it changes: its first value loads a file. */
+    private val offered: Flow<Offered> = flow {
+        val choices = port.choices()
+        val offered = Offered(choices, port.skin(), port.spo2(), refused = false)
+        emit(offered)
+        choices?.refused?.collect { emit(offered.copy(refused = it)) }
+    }.flowOn(io)
+
+    private data class Offered(val choices: SourceChoices?, val skin: Boolean, val spo2: Boolean, val refused: Boolean)
 
     val state: StateFlow<RecordingSettingsUiState> =
-        combine(
-            settings.flowOn(io),
-            samsung.onStart { emit(false) },
-            skin.onStart { emit(false) },
-            refused.flowOn(io).onStart { emit(false) },
-        ) { prefs, samsung, skin, refused ->
-            RecordingSettingsUiState(prefs, samsung, skin, refused)
+        combine(settings.flowOn(io), offered.onStart { emit(Offered(null, skin = false, spo2 = false, refused = false)) }) { prefs, offered ->
+            RecordingSettingsUiState(
+                settings = prefs,
+                heartRateChoices = offered.choices?.heartRate.orEmpty(),
+                hrvChoices = offered.choices?.hrv.orEmpty(),
+                sourcesNote = offered.choices?.note,
+                refusedNote = offered.choices?.refusedNote?.takeIf { offered.refused },
+                skin = offered.skin,
+                spo2 = offered.spo2,
+            )
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), RecordingSettingsUiState())
 
@@ -111,9 +130,8 @@ internal class RecordingSettingsViewModel(
             val graph = app.wearGraph
             return RecordingSettingsViewModel(
                 port = GraphRecordingSettingsPort(app, graph),
-                // The first read of the settings loads their file: on the IO dispatcher. So does the refusal's.
+                // The first read of the settings loads their file: on the IO dispatcher.
                 settings = flow { emitAll(graph.settings) },
-                refused = flow { emitAll(graph.samsungAccess.refused) },
                 io = Dispatchers.IO,
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )
@@ -124,9 +142,11 @@ internal class RecordingSettingsViewModel(
 /** [RecordingSettingsPort] over the process's [WearGraph] and the settings file. */
 internal class GraphRecordingSettingsPort(private val context: Context, private val graph: WearGraph) : RecordingSettingsPort {
 
-    override fun samsung(): Boolean = graph.abilities().samsung
+    override fun choices(): SourceChoices? = graph.vendor.choices
 
-    override fun skin(): Boolean = graph.abilities().let { it.samsung || it.skinSensor }
+    override fun skin(): Boolean = graph.vendor.skin != null
+
+    override fun spo2(): Boolean = graph.vendor.nightSpo2 != null
 
     override fun change(change: (WatchPreferences) -> WatchPreferences) {
         WearSettings.write(context, change(WearSettings.read(context)))

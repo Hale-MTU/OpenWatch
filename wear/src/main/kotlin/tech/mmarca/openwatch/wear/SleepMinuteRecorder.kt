@@ -8,7 +8,6 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorEventListener2
-import android.hardware.SensorManager
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
@@ -16,6 +15,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import java.util.TimeZone
+import tech.mmarca.openwatch.wear.sources.BedtimeSignal
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
@@ -42,6 +42,9 @@ internal class SleepMinuteRecorder(
     private val store: MetricStore,
     private val linkState: WearLinkState,
     private val debug: DebugProtocol,
+    /** Registers the accelerometer; its variant and the latency are [batching]'s. */
+    private val port: SensorPort,
+    private val batching: BatchingProfile,
     /** Whether heart rate is being recorded: only then is a minute without one a sign of no wrist. */
     private val isHeartRateRecording: () -> Boolean,
     /** The steps counted in the minute that starts at the given time; read when the minute closes. */
@@ -54,9 +57,9 @@ internal class SleepMinuteRecorder(
     private val syncedHold: () -> Boolean = { false },
     /** Called on the handler thread with the newest minute's start once minutes are stored; the steps wait for them. */
     private val onMinutesStored: (lastMinuteStartMillis: Long) -> Unit = {},
+    /** The vendor's own bedtime switch, which [BedtimeMonitor] asks before Do Not Disturb; null on a watch without one. */
+    private val bedtimeSignal: BedtimeSignal? = null,
 ) : Recorder, SensorEventListener2 {
-
-    private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
 
     /** New at each [start]: a run of the recorder begins with no open minute and no evidence of sleep. */
     private var aggregator = newAggregator()
@@ -76,7 +79,7 @@ internal class SleepMinuteRecorder(
     private var autoHold = SleepHold()
 
     /** False on a watch without an accelerometer: then nothing will ever start. */
-    val hasSensor: Boolean = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null
+    val hasSensor: Boolean = batching.accelerometer != null
 
     override fun apply(plan: RecorderPlan.Plan) {
         if (plan.sleepMinutes) start() else stop()
@@ -123,7 +126,7 @@ internal class SleepMinuteRecorder(
     /** Starts recording. False when the watch has no accelerometer or the registration failed. */
     fun start(): Boolean {
         if (thread != null) return true
-        val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        val accelerometer = batching.accelerometer
         if (accelerometer == null) {
             Log.w(TAG, "No accelerometer")
             return false
@@ -134,11 +137,13 @@ internal class SleepMinuteRecorder(
         worn = true
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
-        val registered = sensorManager.registerListener(
+        // The heart rate's latency, so both batches arrive in one wake-up.
+        val registered = port.register(
+            "sleepMinutes",
             this,
             accelerometer,
-            SAMPLING_PERIOD_MICROS,
-            MAX_REPORT_LATENCY_MICROS,
+            BatchingProfile.ACCELEROMETER_SAMPLING_MICROS,
+            batching.reportLatencyMicros,
             workerHandler,
         )
         if (!registered) {
@@ -160,10 +165,9 @@ internal class SleepMinuteRecorder(
         handler = workerHandler
         wakeSync?.join(this)
         workerHandler.post {
-            bedtime = BedtimeMonitor(context, workerHandler) { applyHold() }.also { it.start() }
+            bedtime = BedtimeMonitor(context, workerHandler, bedtimeSignal) { applyHold() }.also { it.start() }
             applyHold()
         }
-        debug.registered("sleepMinutes", accelerometer, SAMPLING_PERIOD_MICROS, MAX_REPORT_LATENCY_MICROS)
         debug.log(TAG) { "Recording sleep minutes from ${accelerometer.name}" }
         return true
     }
@@ -171,7 +175,7 @@ internal class SleepMinuteRecorder(
     override fun stop() {
         val worker = thread ?: return
         wakeSync?.leave(this)
-        sensorManager.unregisterListener(this)
+        port.unregister(this)
         runCatching { context.unregisterReceiver(receiver) }
         handler?.post {
             bedtime?.stop()
@@ -351,12 +355,6 @@ internal class SleepMinuteRecorder(
 
         /** Standard gravity: the sensor reports m/s², the specification works in g. */
         const val GRAVITY = 9.80665
-
-        /** Five readings a second: enough to count a turn in bed, a fraction of the hub's budget. */
-        const val SAMPLING_PERIOD_MICROS = 200_000
-
-        /** The same latency as the heart rate, so both batches arrive in one wake-up, inside the buffer's 48 seconds. */
-        const val MAX_REPORT_LATENCY_MICROS = 40 * 1_000_000
 
         const val PRUNE_EVERY_MILLIS = 6L * 60 * 60 * 1000
 

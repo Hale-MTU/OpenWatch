@@ -24,6 +24,8 @@ class DebugSnapshots(
     private val handler: Handler,
     private val debug: DebugProtocol,
     private val plan: () -> Map<String, Any?>,
+    /** What of its vendor's the watch has, for the device line: names with a flag or a count. */
+    private val vendorFacts: () -> List<Pair<String, Any?>> = { emptyList() },
 ) {
     private val power = context.getSystemService(PowerManager::class.java)
     private val battery = context.getSystemService(BatteryManager::class.java)
@@ -65,8 +67,8 @@ class DebugSnapshots(
         } else {
             context.registerReceiver(receiver, filter, null, handler)
         }
-        // What this watch's sensors are and which Samsung sources it has, once per service start.
-        debug.event("Sensors", "device", *SensorReport.fields(context))
+        // What this watch's sensors are and what of its vendor's it has, once per service start.
+        debug.event("Sensors", "device", *SensorReport.fields(context, vendorFacts()))
         write("start")
     }
 

@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import tech.mmarca.openwatch.wear.sources.HeartRateSource
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
@@ -20,7 +21,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * The heart rate from the Android sensor (`TYPE_HEART_RATE`), the wake-up
  * variant where the watch has one. One way of running per interval:
  * - [HeartRateInterval.EVERY_10_SECONDS]: the sensor stays registered, batched:
- *   the sensor hub buffers readings for up to [MAX_REPORT_LATENCY_MICROS] and
+ *   the sensor hub buffers readings for up to [BatchingProfile.reportLatencyMicros] and
  *   wakes the CPU once per batch, and every other sensor's buffer is emptied in
  *   the same wake-up ([SensorWakeSync]). Live (a workout's), unbatched: each
  *   reading as it happens, once a second, and the other buffers emptied as
@@ -37,11 +38,13 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 internal class SensorHeartRateSource(
     private val context: Context,
     private val debug: DebugProtocol,
+    /** Registers the sensor; its variant and the batch's latency are [batching]'s. */
+    private val port: SensorPort,
+    private val batching: BatchingProfile,
     /** Told at each batch, so every sensor's buffer is emptied in the same wake-up. */
     private val wakeSync: SensorWakeSync? = null,
 ) : HeartRateSource, SensorEventListener {
 
-    private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
@@ -63,7 +66,7 @@ internal class SensorHeartRateSource(
     private var interval: HeartRateInterval = HeartRateInterval.OFF
     private var live = false
     private var sink: HeartRateSource.Sink? = null
-    private var sensor: Sensor? = null
+    private var sensor: SensorFacts? = null
     private var lastArrivalAt = 0L
     private var lastWakeAt = 0L
     private var lastSkipLogAt = 0L
@@ -77,8 +80,7 @@ internal class SensorHeartRateSource(
     private val closeWindowTask = Runnable { closeWindow() }
 
     /** The wake-up variant empties its batch even while the watch sleeps; the other hands over only what survived. */
-    private fun defaultSensor(): Sensor? =
-        sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE, true) ?: sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE)
+    private fun defaultSensor(): SensorFacts? = batching.heartRate
 
     override val isAvailable: Boolean
         get() = defaultSensor() != null
@@ -106,7 +108,7 @@ internal class SensorHeartRateSource(
         handler?.removeCallbacks(openWindowTask)
         handler?.removeCallbacks(closeWindowTask)
         alarmManager.cancel(alarmPendingIntent)
-        sensorManager.unregisterListener(this)
+        port.unregister(this)
         if (wakeLock.isHeld) wakeLock.release()
         windowOpen = false
         handler = null
@@ -128,11 +130,10 @@ internal class SensorHeartRateSource(
     }
 
     /** Registration for the continuous interval: one reading a second, batched; unbatched when live. */
-    private fun registerContinuous(found: Sensor, workerHandler: Handler): Boolean =
+    private fun registerContinuous(found: SensorFacts, workerHandler: Handler): Boolean =
         try {
-            val latency = if (live) 0 else MAX_REPORT_LATENCY_MICROS
-            sensorManager.registerListener(this, found, SAMPLING_PERIOD_MICROS, latency, workerHandler)
-                .also { if (it) debug.registered(if (live) "heartRateLive" else "heartRate", found, SAMPLING_PERIOD_MICROS, latency) }
+            val latency = if (live) 0 else batching.reportLatencyMicros
+            port.register(if (live) "heartRateLive" else "heartRate", this, found, SAMPLING_PERIOD_MICROS, latency, workerHandler)
         } catch (e: SecurityException) {
             // The grant was revoked between the check and the registration.
             Log.e(TAG, "Heart rate sensor refused", e)
@@ -147,8 +148,7 @@ internal class SensorHeartRateSource(
         windowValues = 0
         wakeLock.acquire(WINDOW_CAP_MILLIS + WAKE_LOCK_SLACK_MILLIS)
         val registered = try {
-            sensorManager.registerListener(this, found, SAMPLING_PERIOD_MICROS, 0, workerHandler)
-                .also { if (it) debug.registered("heartRateWindow", found, SAMPLING_PERIOD_MICROS, 0) }
+            port.register("heartRateWindow", this, found, SAMPLING_PERIOD_MICROS, 0, workerHandler)
         } catch (e: SecurityException) {
             Log.e(TAG, "Heart rate sensor refused", e)
             false
@@ -173,7 +173,7 @@ internal class SensorHeartRateSource(
         if (!windowOpen) return
         handler?.removeCallbacks(closeWindowTask)
         windowOpen = false
-        sensorManager.unregisterListener(this)
+        port.unregister(this)
         if (wakeLock.isHeld) wakeLock.release()
         val duration = SystemClock.elapsedRealtime() - windowOpenedAt
         debug.count("hr.windows")
@@ -225,7 +225,7 @@ internal class SensorHeartRateSource(
      */
     private fun noteWake(arrived: Long) {
         if (interval != HeartRateInterval.EVERY_10_SECONDS && !live) return
-        val due = if (live) arrived - lastWakeAt >= MAX_REPORT_LATENCY_MICROS / 1000 else arrived - lastArrivalAt > BATCH_GAP_MILLIS
+        val due = if (live) arrived - lastWakeAt >= batching.reportLatencyMicros / 1000 else arrived - lastArrivalAt > BATCH_GAP_MILLIS
         if (!due) return
         lastWakeAt = arrived
         wakeSync?.onWake()
@@ -245,16 +245,6 @@ internal class SensorHeartRateSource(
 
         /** One reading a second from the sensor; the recorder keeps one in ten, or every one while live. */
         const val SAMPLING_PERIOD_MICROS = 1_000_000
-
-        /**
-         * How long the sensor hub may hold readings before waking the CPU.
-         * This is the wake-up sensor, so it sets how often the watch wakes at
-         * night, and that must fit inside the accelerometer's buffer: that
-         * sensor cannot wake the watch, its buffer holds 300 readings, 48
-         * seconds at the 6.25 Hz the hub delivers, and everything older is
-         * lost. At a minute the first night kept 30 readings a minute.
-         */
-        const val MAX_REPORT_LATENCY_MICROS = 40 * 1_000_000
 
         /**
          * The safety ceiling on a power-save window: the most time the sensor

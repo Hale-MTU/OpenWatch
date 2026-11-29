@@ -204,6 +204,8 @@ OpenWatch opts out of Android's cloud backup. When you move to a new phone, Andr
 
 OpenWatch sends no reports by itself. What it logs stays in Android's own log on the device. The release builds of the phone app and the watch app log counts, types and reasons, never a value, a record's time, a name or a device address. Debug builds can also log a reading with its time, for diagnosis; a log reaches no one unless you export it yourself.
 
+The watch app can say what the watch is built of: its maker, model and Android version, the app's version, the list of its sensors (each one's type, name, maker, buffer size and whether it wakes the watch), which of them the app listens to and how, and whether the watch has a vendor's own sources. The watch shows it under **Settings › This watch**, and the phone can ask the watch for it and show it to you. It holds no reading, no time, no setting and no permission, and nothing that names you or this one watch: no Bluetooth name or address and no serial number. It goes nowhere unless you copy or share it yourself, for example with a report of a watch OpenWatch does not record well on.
+
 ## Apps You Connect On Your Phone
 
 Other apps on the same phone can ask to use OpenWatch through OpenLink, an interface that

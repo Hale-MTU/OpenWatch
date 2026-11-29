@@ -26,6 +26,9 @@ object WearRoutes {
     const val SENSORS = "sensors"
     const val RECORDING_SETTINGS = "recording_settings"
 
+    /** What the watch is built of: its sensors and how the app listens to them, which the settings open. */
+    const val HARDWARE = "hardware"
+
     /** The link and recorder status: the recording details, which the sensor access screen opens. */
     const val STATUS = "status"
 

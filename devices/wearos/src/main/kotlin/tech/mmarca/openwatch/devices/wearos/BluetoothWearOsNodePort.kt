@@ -16,18 +16,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
+import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
+import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkClient
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
+import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkOutcome
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
-import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WearLinkSession
 import tech.mmarca.openwatch.wearlink.WearLinkSince
-import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
-import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 
 /**
  * Bluetooth Classic RFCOMM implementation of [WearOsNodePort], on AOSP APIs
@@ -119,6 +120,13 @@ class BluetoothWearOsNodePort internal constructor(
         exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_PREFERENCES) { it.pullPreferences() }?.let { unwrap(it) }
     }
 
+    override fun announcedCapabilities(targetAddress: String?): Set<String> = targetAddress?.let { announced[it] }.orEmpty()
+
+    override suspend fun pullHardwareReport(targetAddress: String?, targetName: String?): WearLinkHardware.Report? = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_HARDWARE) { it.pullHardware() }?.let { unwrap(it) }
+    }
+
     override suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
         exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_PREFERENCES) { it.setPreference(key, value) } is WearLinkOutcome.Ok
@@ -179,6 +187,9 @@ class BluetoothWearOsNodePort internal constructor(
     /** The name the watch gave in its last `OK`, for the status card. */
     @Volatile
     private var lastWatchName: String? = null
+
+    /** What each watch announced in its last `OK`, by the address it is registered under. */
+    private val announced = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     /**
      * [block] on the I/O dispatcher, given the caller's job: a session opened for this call
@@ -258,6 +269,7 @@ class BluetoothWearOsNodePort internal constructor(
                 else -> throw failureOf(outcome)
             }
             lastWatchName = session.peer.name
+            if (registeredAddress != null) announced[registeredAddress] = session.peer.capabilities
             WearOsClock.check(session.peer.clockMillis, System.currentTimeMillis())
             // The bond's Classic address is the surest way to find this watch again.
             linkStore.setLinkAddress(registeredAddress, match.address)

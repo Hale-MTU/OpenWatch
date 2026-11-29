@@ -9,7 +9,7 @@ import java.time.ZoneId
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 
 /**
- * Maps the watch's SpO2 spot measurements (the Samsung platform's own
+ * Maps the watch's SpO2 spot measurements (its source's own
  * reading) to Health Connect: one `OxygenSaturationRecord` each, keyed
  * `wearos_spo2_<millis>`. A measurement is final, so a re-pull is the same
  * record.

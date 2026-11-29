@@ -48,15 +48,20 @@ internal class StepRecorder(
     context: Context,
     private val store: MetricStore,
     private val debug: DebugProtocol,
+    /** Registers the counter; the variants and the latency are [batching]'s. */
+    private val port: SensorPort,
+    private val batching: BatchingProfile,
     /** Empties the counter's buffer at each heart rate wake-up; see [SensorWakeSync]. */
     private val wakeSync: SensorWakeSync? = null,
     /** Whether the heart rate's wake-ups bring the readings ([HeartRateRecorder.isDense]); read at each plan. */
     private val heartRateDense: () -> Boolean = { true },
     /** Whether the sleep minutes are being recorded: only then does a long difference wait for their movement. */
     private val movementRecorded: () -> Boolean = { false },
+    /** The wall clock, and the time on it of a sensor event stamped in elapsed-realtime nanoseconds; their own but in a test. */
+    private val now: () -> Long = System::currentTimeMillis,
+    private val eventTime: (elapsedRealtimeNanos: Long) -> Long = SensorTime::epochMillisOf,
 ) : Recorder, SensorEventListener2 {
 
-    private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val boot: Int = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
     private var thread: HandlerThread? = null
     /** Volatile: written on the caller's thread, read by the listener on the worker. */
@@ -73,7 +78,7 @@ internal class StepRecorder(
         get() = thread != null
 
     /** False on a watch without a step counter: then nothing will ever start. */
-    val hasSensor: Boolean = hasStepCounter(context)
+    val hasSensor: Boolean = batching.stepCounter != null
 
     /** True while the heart rate's wake-ups bring the readings; false asks for the waking counter. */
     private var heartRateRunning = true
@@ -94,7 +99,7 @@ internal class StepRecorder(
         if (on == live) return
         live = on
         val workerHandler = handler ?: return
-        sensorManager.unregisterListener(this)
+        port.unregister(this)
         if (!register(workerHandler)) Log.w(TAG, "Step listener not registered again")
     }
 
@@ -103,34 +108,26 @@ internal class StepRecorder(
         if (running == heartRateRunning) return
         heartRateRunning = running
         val workerHandler = handler ?: return
-        sensorManager.unregisterListener(this)
+        port.unregister(this)
         if (!register(workerHandler)) Log.w(TAG, "Step listener not registered again")
     }
 
     /** The waking counter while nothing else wakes the processor and the watch has one, else the non-waking one. */
-    private fun sensor(): Sensor? =
-        sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER, true)?.takeIf { !heartRateRunning }
-            ?: sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+    private fun sensor(): SensorFacts? = batching.stepCounterWaking?.takeIf { !heartRateRunning } ?: batching.stepCounter
 
     private fun register(workerHandler: Handler): Boolean {
         val sensor = sensor() ?: return false
-        val latency = if (live) 0 else MAX_REPORT_LATENCY_MICROS
+        // The heart rate's latency, so both batches arrive in one wake-up.
+        val latency = if (live) 0 else batching.reportLatencyMicros
         val registered = try {
-            sensorManager.registerListener(
-                this,
-                sensor,
-                SensorManager.SENSOR_DELAY_NORMAL,
-                latency,
-                workerHandler,
-            )
+            port.register("steps", this, sensor, SensorManager.SENSOR_DELAY_NORMAL, latency, workerHandler)
         } catch (e: SecurityException) {
             // The grant was revoked between the check and the registration.
             Log.e(TAG, "Step counter refused", e)
             false
         }
         if (registered) {
-            debug.registered("steps", sensor, SensorManager.SENSOR_DELAY_NORMAL, latency)
-            debug.log(TAG) { "Recording steps from ${sensor.name}${if (sensor.isWakeUpSensor) " (waking)" else ""}${if (live) " live" else ""}" }
+            debug.log(TAG) { "Recording steps from ${sensor.name}${if (sensor.wakeUp) " (waking)" else ""}${if (live) " live" else ""}" }
         }
         return registered
     }
@@ -167,7 +164,7 @@ internal class StepRecorder(
     override fun stop() {
         val worker = thread ?: return
         wakeSync?.leave(this)
-        sensorManager.unregisterListener(this)
+        port.unregister(this)
         // Runs before the quit: quitSafely still delivers what is due now.
         handler?.post(::flush)
         worker.quitSafely()
@@ -181,7 +178,7 @@ internal class StepRecorder(
         debug.arrival("steps")
         val counter = counter ?: return
         val total = event.values.firstOrNull()?.toLong() ?: return
-        counter.onTotal(SensorTime.epochMillisOf(event.timestamp), total)
+        counter.onTotal(eventTime(event.timestamp), total)
         settleIfReady()
         scheduleFlush()
     }
@@ -201,7 +198,7 @@ internal class StepRecorder(
     private fun settleIfReady(): Boolean {
         val counter = counter ?: return false
         val waiting = counter.pending ?: return false
-        if (movementRecorded() && !counter.canSettle(movementUpTo, System.currentTimeMillis())) return false
+        if (movementRecorded() && !counter.canSettle(movementUpTo, now())) return false
         val minutes = movementOver(waiting)
         val byMovement = counter.settle(minutes)
         debug.log(TAG) { "Spread ${waiting.steps} steps since ${java.time.Instant.ofEpochMilli(waiting.fromMillis)}, $byMovement by ${minutes.size} sleep minutes" }
@@ -264,7 +261,7 @@ internal class StepRecorder(
             debug.log(TAG) { "Continuing from total ${stored.last.total}" }
             return stored.last to stored.pending
         }
-        val bootedAt = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+        val bootedAt = now() - SystemClock.elapsedRealtime()
         debug.log(TAG) { "New boot: counting from 0 at ${java.time.Instant.ofEpochMilli(bootedAt)}" }
         return StepMinuteCounter.Reading(bootedAt, 0L) to stored.pending
     }
@@ -310,9 +307,6 @@ internal class StepRecorder(
 
         fun hasStepCounter(context: Context): Boolean =
             (context.getSystemService(Context.SENSOR_SERVICE) as SensorManager).getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
-
-        /** The heart rate's latency, so both batches arrive in one wake-up; see `HeartRateRecorder`. */
-        private const val MAX_REPORT_LATENCY_MICROS = 40 * 1_000_000
 
         private const val PRUNE_EVERY_MILLIS = 6L * 60 * 60 * 1000
 

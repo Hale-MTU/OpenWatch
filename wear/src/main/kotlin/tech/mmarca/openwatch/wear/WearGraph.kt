@@ -15,14 +15,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyProfile
-import tech.mmarca.openwatch.wear.samsung.SamsungHealthPlatform
-import tech.mmarca.openwatch.wear.samsung.SamsungHeartRateFeed
-import tech.mmarca.openwatch.wear.samsung.SamsungHeartRateSource
-import tech.mmarca.openwatch.wear.samsung.SamsungIbiSource
-import tech.mmarca.openwatch.wear.samsung.SamsungPlatformAccess
-import tech.mmarca.openwatch.wear.samsung.SamsungPpgSource
-import tech.mmarca.openwatch.wear.samsung.SamsungSpotSource
-import tech.mmarca.openwatch.wear.samsung.SamsungTrackerTypes
+import tech.mmarca.openwatch.wear.sources.BedtimeSignal
+import tech.mmarca.openwatch.wear.sources.DebugCapture
+import tech.mmarca.openwatch.wear.sources.HeartRateSource
+import tech.mmarca.openwatch.wear.sources.HrvWindowSource
+import tech.mmarca.openwatch.wear.sources.SpotSource
+import tech.mmarca.openwatch.wear.sources.VendorSources
+import tech.mmarca.openwatch.wear.vendor.Vendors
 import tech.mmarca.openwatch.wear.workout.ActivityDetectionMonitor
 import tech.mmarca.openwatch.wear.workout.MetricStoreWorkoutRows
 import tech.mmarca.openwatch.wear.workout.WorkoutRecorder
@@ -30,6 +29,7 @@ import tech.mmarca.openwatch.wear.workout.WorkoutState
 import tech.mmarca.openwatch.wear.workout.WorkoutStore
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
+import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 
 /**
@@ -115,36 +115,49 @@ internal class WearGraph(private val app: Application) {
         WearTrustStore(app, linkState, secretKey).also { it.onPending = { pending -> phoneRequests.notify(pending) } }
     }
 
-    val samsungFeed: SamsungHeartRateFeed by lazy { SamsungHeartRateFeed(app, debug) { samsungAccess } }
-
-    /** Whether the Samsung platform last refused this app. The first read loads its file: off the main thread. */
-    val samsungAccess: SamsungPlatformAccess by lazy { SamsungPlatformAccess(app) }
-    val wakeSync: SensorWakeSync by lazy { SensorWakeSync(app, debug) }
-
-    /*
-     * The sources behind their interfaces: the raw sensors everywhere, the
-     * Samsung platform where the watch has it. The recorders see only the
-     * interfaces.
+    /**
+     * The watch's sensors as it lists them, and how the batched recorders register on them:
+     * one latency for all, and the variant each takes, decided from the list. Reads the sensor
+     * list and the package manager.
      */
-    private val sensorHeartRate: HeartRateSource by lazy { SensorHeartRateSource(app, debug, wakeSync) }
-    private val samsungHeartRate: HeartRateSource? by lazy { SamsungHeartRateSource(samsungFeed).takeIf { it.isAvailable } }
-    private val ppgWindows: HrvWindowSource by lazy { PpgWindowSource(app, debug) }
+    private val sensorPort: SensorPort by lazy { AndroidSensorPort(app, debug) }
+    val hardware: WatchHardware get() = sensorPort.hardware
+    val batching: BatchingProfile by lazy { BatchingProfile.decide(hardware) }
+
+    val wakeSync: SensorWakeSync by lazy { SensorWakeSync(app, debug, sensorPort) }
+
+    /**
+     * What the watch is built of and how the app listens to it now: for the phone's `GET_HW` and
+     * the watch's own screen. Reads the package manager and a vendor's settings: not on the main thread.
+     */
+    fun hardwareReport(): WearLinkHardware.Report = SensorReport.report(app, hardware, batching, sensorPort.registrations, vendor.facts())
+
+    /**
+     * What the watch's vendor offers beyond the standard sensors, each part
+     * behind a contract of `sources`: another source of the heart rate, the
+     * HRV windows' sources, SpO2, skin temperature, the bedtime switch. The
+     * recorders and the screens see only the contracts; `vendor/Vendors.kt`
+     * is the one place that names a vendor. Reads the sensor list and the
+     * package manager.
+     */
+    val vendor: VendorSources by lazy { Vendors.sources(app, debug) }
+
+    private val sensorHeartRate: HeartRateSource by lazy { SensorHeartRateSource(app, debug, sensorPort, batching, wakeSync) }
 
     /** The night's HRV windows and a spot HRV take turns with the sensor: one window at a time. */
     private val hrvClaim = SensorClaim()
 
-    /** The night's SpO2 and a spot one take turns with the platform's tracker, which it starts for the first reader only. */
+    /** The night's SpO2 and a spot one take turns with their source's tracker, which serves the first reader only. */
     private val spo2Claim = SensorClaim()
-    private val samsungWindows: HrvWindowSource by lazy { SamsungIbiSource(samsungFeed, debug) }
-    private val samsungPpgWindows: HrvWindowSource by lazy { SamsungPpgSource(samsungFeed, debug) }
-    private val spo2Source: SpotSource<Spo2Reading> by lazy { SamsungSpotSource.spo2(samsungFeed) }
-    private val skinSource: SpotSource<SkinReading> by lazy { SensorSkinTemperatureSource(app, debug).takeIf { it.isAvailable } ?: SamsungSpotSource.skinTemperature(samsungFeed) }
+
+    /** The vendor's own bedtime switch; without one, or where it answers nothing, Do Not Disturb stands in. */
+    val bedtimeSignal: BedtimeSignal? get() = vendor.bedtime
 
     val heartRate: HeartRateRecorder by lazy {
         HeartRateRecorder(
             store,
             sensor = sensorHeartRate,
-            platform = samsungHeartRate,
+            alternatives = vendor.heartRate,
             debug = debug,
             onSourceChanged = { tellHost { replan() } },
             onSample = { at, bpm ->
@@ -161,6 +174,8 @@ internal class WearGraph(private val app: Application) {
             store,
             linkState,
             debug,
+            sensorPort,
+            batching,
             isHeartRateRecording = { heartRate.isDense },
             stepsInMinute = ::stepsInMinute,
             // The heart rate runs at full rate while sleep is held; the plan reads it.
@@ -169,13 +184,14 @@ internal class WearGraph(private val app: Application) {
             syncedHold = { heartRate.isDense && WearSettings.syncedSleepHold(app) },
             // A long difference of the step counter waits for these minutes' movement.
             onMinutesStored = { steps.noteMovementStored(it) },
+            bedtimeSignal = bedtimeSignal,
         )
     }
 
     val steps: StepRecorder by lazy {
-        StepRecorder(app, store, debug, wakeSync, heartRateDense = { heartRate.isDense }, movementRecorded = { sleepMinutes.isRunning })
+        StepRecorder(app, store, debug, sensorPort, batching, wakeSync, heartRateDense = { heartRate.isDense }, movementRecorded = { sleepMinutes.isRunning })
     }
-    val ascent: AscentRecorder by lazy { AscentRecorder(app, store, debug, wakeSync) }
+    val ascent: AscentRecorder by lazy { AscentRecorder(app, store, debug, sensorPort, batching, wakeSync) }
 
     val nightHrv: NightHrvRecorder by lazy {
         NightHrvRecorder(
@@ -183,21 +199,18 @@ internal class WearGraph(private val app: Application) {
             store,
             debug,
             isHolding = { linkState.state.value.sleepHoldActive },
-            ppg = ppgWindows,
-            samsung = samsungWindows,
-            samsungPpg = samsungPpgWindows,
+            sources = NightHrvSources(vendor.hrv.map { HrvChoice(it.id, it.name, it.night, it.isPermitted) }),
             claim = hrvClaim,
         )
     }
 
     val skinTemperature: SkinTemperatureRecorder by lazy {
-        // The Pixel sensor is on-change: its silence means the value stands.
-        val holdLast = if (skinSource is SensorSkinTemperatureSource) SensorSkinTemperatureSource.HOLD_LAST_MILLIS else 0L
-        SkinTemperatureRecorder(store, skinSource, debug, holdLastMillis = holdLast)
+        // A source that reports only a change says how long its last reading stands.
+        SkinTemperatureRecorder(store, vendor.skin?.source ?: SpotSource.absent(), debug, holdLastMillis = vendor.skin?.holdLastMillis ?: 0L)
     }
 
     val spo2: Spo2Recorder by lazy {
-        Spo2Recorder(app, store, spo2Source, debug, isHolding = { linkState.state.value.sleepHoldActive }, claim = spo2Claim)
+        Spo2Recorder(app, store, vendor.nightSpo2 ?: SpotSource.absent(), debug, isHolding = { linkState.state.value.sleepHoldActive }, claim = spo2Claim)
     }
 
     /**
@@ -225,7 +238,8 @@ internal class WearGraph(private val app: Application) {
         ActivityDetectionMonitor(app, store, debug, settings = { settings.value }, workoutRunning = { workout.isActive || workout.isRecovering })
     }
 
-    val ppgLogger: PpgRawLogger by lazy { PpgRawLogger(app) }
+    /** A vendor's research capture of a raw signal, for debuggable builds; null on a watch without one. */
+    val debugCapture: DebugCapture? get() = vendor.debugCapture
 
     /** The heart rate as it happens: the phone's `HR_LIVE` windows. */
     val liveHeartRate: LiveHeartRate by lazy { LiveHeartRate(app, isRecording = { heartRate.isRunning }) }
@@ -242,81 +256,55 @@ internal class WearGraph(private val app: Application) {
         WatchSensors(
             heartRate = liveHeartRate.hasSensor,
             heartBeat = HeartBeatSensor.hasSensor(app),
-            rawPpg = ppgWindows.isAvailable,
+            rawPpg = defaultHrv?.night?.isAvailable == true,
             stepCounter = StepRecorder.hasStepCounter(app),
             barometer = AscentRecorder.hasBarometer(app),
             gps = app.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS),
-            spo2 = spotSpo2Source.isAvailable,
+            spo2 = vendor.spotSpo2?.isAvailable == true,
         )
     }
 
-    /** The Samsung platform's tracker types as it last listed them: empty until the measure list has asked once. */
-    val samsungTrackerTypes: StateFlow<Set<String>> get() = samsungTypes
+    /** The HRV windows' default source, the one the wearer has when nothing else is chosen. */
+    private val defaultHrv get() = vendor.hrv.firstOrNull { it.id == MeasurementSource.RAW_SENSOR }
 
-    private val samsungTypes: MutableStateFlow<Set<String>> by lazy { MutableStateFlow(SamsungTrackerTypes.read(app)) }
+    /** The spot measurements the vendor's platform last listed (an ECG, a body composition): empty until the measure list has asked once. */
+    val listedSpots: StateFlow<Set<SpotKind>> get() = vendor.platformSpots?.listed ?: noSpots
 
-    /** [sensors] with the ECG and body composition the platform lists in [types]. */
-    fun withSamsungTrackers(sensors: WatchSensors, types: Set<String>): WatchSensors = sensors.copy(
-        ecg = samsungFeed.isAvailable && SamsungHealthPlatform.TRACKER_ECG in types,
-        bodyComposition = samsungFeed.isAvailable && SamsungHealthPlatform.TRACKER_BIA in types,
-    )
+    private val noSpots = MutableStateFlow(emptySet<SpotKind>())
+
+    /** [sensors] with the ECG and body composition the platform lists in [listed]. */
+    fun withListedSpots(sensors: WatchSensors, listed: Set<SpotKind>): WatchSensors =
+        sensors.copy(ecg = SpotKind.ECG in listed, bodyComposition = SpotKind.BODY_COMPOSITION in listed)
 
     /**
-     * Asks the Samsung platform again which trackers it has, without waiting, when the wearer opens
-     * the measure list: not at the start of the service, so a wearer who never looks at the list
-     * never has the platform bound for it. The answer reaches [samsungTrackerTypes].
+     * Asks the vendor's platform again which spot measurements it has, without waiting, when the
+     * wearer opens the measure list: not at the start of the service, so a wearer who never looks
+     * at the list never has the platform bound for it. The answer reaches [listedSpots].
      */
-    fun refreshSamsungTrackerTypes() = SamsungTrackerTypes.refresh(app) { samsungTypes.value = it }
-
-    private val spotEcgSource: SpotSource<EcgSample> by lazy { SamsungSpotSource.ecg(samsungFeed) }
-
-    /** The wearer as the platform takes them, from the profile the phone sent; null while any of the four is missing. */
-    private fun platformProfile(profile: BodyProfile): SamsungHealthPlatform.UserProfile? {
-        val height = profile.heightCm ?: return null
-        val weight = profile.weightKg ?: return null
-        val birthYear = profile.birthYear ?: return null
-        val sex = profile.sex ?: return null
-        return SamsungHealthPlatform.UserProfile(
-            heightCm = height.toFloat(),
-            weightKg = weight.toFloat(),
-            male = sex == BiologicalSex.MALE,
-            ageYears = (Year.now().value - birthYear).coerceAtLeast(0),
-        )
+    fun refreshListedSpots() {
+        vendor.platformSpots?.refresh()
     }
 
-    /** A spot SpO2's own source of the platform's tracker, over the same feed: the night's keeps its own sink. */
-    private val spotSpo2Source: SpotSource<Spo2Reading> by lazy { SamsungSpotSource.spo2(samsungFeed) }
+    /** The grant the platform's spot measurements read under; null on a watch without them. */
+    val platformSpotsPermission: String? get() = vendor.platformSpots?.permission
 
     private val heartBeats: HeartBeatSensor by lazy { HeartBeatSensor(app) }
     private val spotPressure: PressureSensor by lazy { PressureSensor(app) }
     private val spotMotion: MotionSensor by lazy { MotionSensor(app) }
 
-    /** A spot HRV's own raw PPG source: the night's holds its window's samples, so the two never share one. */
-    private val spotPpgWindows: HrvWindowSource by lazy {
-        PpgWindowSource(app, debug, minCleanBeats = SpotRules.HRV_MIN_CLEAN_BEATS, windowEvent = "spot_ppg_window")
-    }
-
-    /** A spot HRV's own source of the Samsung platform's intervals, over the same feed, waiting briefly for its last batch. */
-    private val spotSamsungWindows: HrvWindowSource by lazy {
-        SamsungIbiSource(
-            samsungFeed,
-            debug,
-            batchWaitMillis = SPOT_BATCH_WAIT_MILLIS,
-            minCleanBeats = SpotRules.HRV_MIN_CLEAN_BEATS,
-            windowEvent = "spot_samsung_window",
-        )
-    }
-
     /**
-     * The window a spot HRV takes its beats from, chosen when it starts: the Samsung platform's
-     * intervals where the wearer chose them as the HRV source and the watch has the platform, else
-     * the single beats where the watch reports them, else the raw pulse signal; null with none.
+     * The window a spot HRV takes its beats from, chosen when it starts: the source the wearer
+     * chose for the HRV where the watch has it for a spot, else the single beats where the watch
+     * reports them, else the default source; null with none.
      */
-    private fun spotHrvWindow(): HrvWindowSource? = when {
-        WearSettings.hrvSource(app) == WearSettings.Source.SAMSUNG_PLATFORM && samsungFeed.isAvailable -> spotSamsungWindows
-        sensors.heartBeat -> HeartBeatWindowSource(heartBeats)
-        sensors.rawPpg -> spotPpgWindows
-        else -> null
+    private fun spotHrvWindow(): HrvWindowSource? {
+        val wanted = WearSettings.hrvSource(app)
+        val chosen = vendor.hrv.firstOrNull { it.id == wanted && it.id != MeasurementSource.RAW_SENSOR }?.spot?.takeIf { it.isAvailable }
+        return when {
+            chosen != null -> chosen
+            sensors.heartBeat -> HeartBeatWindowSource(heartBeats)
+            else -> defaultHrv?.spot?.takeIf { it.isAvailable }
+        }
     }
 
     /**
@@ -333,16 +321,16 @@ internal class WearGraph(private val app: Application) {
             motion = { spotMotion },
             hrvClaim = hrvClaim,
             pressure = { spotPressure.takeIf { sensors.barometer } },
-            spo2 = { spotSpo2Source.takeIf { sensors.spo2 } },
+            spo2 = { vendor.spotSpo2?.takeIf { sensors.spo2 } },
             spo2Claim = spo2Claim,
             spo2Granted = { WearPermissions.hasOxygenSaturation(app) },
-            ecg = { spotEcgSource.takeIf { withSamsungTrackers(sensors, samsungTypes.value).ecg } },
+            ecg = { vendor.platformSpots?.takeIf { SpotKind.ECG in it.listed.value }?.ecg() },
             bodyComposition = { profile ->
-                platformProfile(profile)?.takeIf { withSamsungTrackers(sensors, samsungTypes.value).bodyComposition }?.let { SamsungSpotSource.bodyComposition(samsungFeed, it) }
+                vendor.platformSpots?.takeIf { SpotKind.BODY_COMPOSITION in it.listed.value }?.bodyComposition(profile)
             },
-            profile = { settings.value.bodyProfile().takeIf { platformProfile(it) != null } },
+            profile = { settings.value.bodyProfile().takeIf { vendor.platformSpots?.takes(it) == true } },
             phoneTakesBodyComposition = { store.state(WearLinkServerHost.PHONE_BODY_COMPOSITION_STATE) != "0" },
-            additionalGranted = { WearPermissions.hasAdditionalHealthData(app) },
+            additionalGranted = { platformSpotsPermission?.let { WearPermissions.isGranted(app, it) } == true },
             heartRateGranted = { WearPermissions.hasHeartRate(app) },
             entries = entries,
             debug = debug,
@@ -377,8 +365,8 @@ internal class WearGraph(private val app: Application) {
             store = store,
             live = liveHeartRate,
             hrvAvailable = { nightHrv.hasSensor },
-            skinAvailable = { skinSource.isAvailable },
-            spo2Available = { spotSpo2Source.isAvailable },
+            skinAvailable = { vendor.skin?.source?.isAvailable == true },
+            spo2Available = { vendor.spotSpo2?.isAvailable == true },
             onPhoneActive = { at -> sleepMinutes.notePhoneActive(at) },
             heldPreferences = { WearPreferenceCodec.encode(WearSettings.read(app), abilities()) },
             setPreference = ::applyPhonePreference,
@@ -387,6 +375,7 @@ internal class WearGraph(private val app: Application) {
             notifications = phoneNotifications,
             localName = ::localName,
             state = linkState,
+            hardwareReport = ::hardwareReport,
         )
     }
 
@@ -402,12 +391,15 @@ internal class WearGraph(private val app: Application) {
 
     /** What the watch can offer the phone's settings screen, which the phone cannot change. */
     fun abilities() = WatchAbilities(
-        samsung = samsungFeed.isAvailable,
+        // What a wearer could choose now: an HRV source behind a grant of its own only once the grant is in.
+        offered = vendor.heartRate.filterValues { it.isAvailable }.keys +
+            vendor.hrv.filter { it.night.isAvailable && it.isPermitted() }.map { it.id },
+        skin = vendor.skin != null,
+        spo2 = vendor.nightSpo2 != null,
+        // A sensor of the watch itself: a platform's tracker is not the skin_sensor the phone asks about.
+        skinSensor = vendor.skin?.isWatchSensor == true,
         skinGranted = WearPermissions.hasSkinTemperature(app),
         spo2Granted = WearPermissions.hasOxygenSaturation(app),
-        // The raw sensor only: a Samsung watch's tracker is not the skin_sensor the phone asks about.
-        skinSensor = skinSource is SensorSkinTemperatureSource,
-        ppgGranted = WearPermissions.hasAdditionalHealthData(app),
     )
 
     /** A setting the phone changed: stored, and the running service follows. Link thread. */
@@ -442,10 +434,5 @@ internal class WearGraph(private val app: Application) {
         if (!WearPermissions.hasBluetooth(app)) return Build.MODEL
         return runCatching { app.getSystemService(BluetoothManager::class.java)?.adapter?.name }.getOrNull()
             ?.takeIf { it.isNotBlank() } ?: Build.MODEL
-    }
-
-    private companion object {
-        /** With the screen on the platform hands its points over soon; past this a spot HRV uses those in hand. */
-        const val SPOT_BATCH_WAIT_MILLIS = 20_000L
     }
 }

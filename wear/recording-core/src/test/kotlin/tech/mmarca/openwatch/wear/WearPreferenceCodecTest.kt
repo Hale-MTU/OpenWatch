@@ -19,9 +19,9 @@ class WearPreferenceCodecTest {
         skinTemperature = false,
         spo2AtNight = false,
     )
-    private val samsung = WatchAbilities(samsung = true, skinGranted = true, spo2Granted = false)
-    private val pixel = WatchAbilities(samsung = false, skinGranted = false, spo2Granted = false)
-    private val pixelRaw = WatchAbilities(samsung = false, skinGranted = true, spo2Granted = false, skinSensor = true)
+    private val samsung = WatchAbilities(offered = setOf(MeasurementSource.SAMSUNG_PLATFORM), skin = true, spo2 = true, skinGranted = true)
+    private val pixel = WatchAbilities()
+    private val pixelRaw = WatchAbilities(skin = true, skinSensor = true, skinGranted = true)
 
     @Test
     fun `every setting and ability goes out as a token`() {
@@ -84,12 +84,12 @@ class WearPreferenceCodecTest {
 
     @Test
     fun `the green PPG is an HRV source only, and only with its grant`() {
-        val granted = samsung.copy(ppgGranted = true)
+        val granted = samsung.copy(offered = samsung.offered + MeasurementSource.SAMSUNG_PPG)
         val chosen = WearPreferenceCodec.apply(defaults, granted, "hrv_source", "samsung_ppg")!!
         assertEquals(MeasurementSource.SAMSUNG_PPG, chosen.hrvSource)
         assertEquals("samsung_ppg", WearPreferenceCodec.encode(chosen, granted)["hrv_source"])
         assertNull("without the grant", WearPreferenceCodec.apply(defaults, samsung, "hrv_source", "samsung_ppg"))
-        assertNull("without the platform", WearPreferenceCodec.apply(defaults, pixel.copy(ppgGranted = true), "hrv_source", "samsung_ppg"))
+        assertNull("without the platform", WearPreferenceCodec.apply(defaults, pixel, "hrv_source", "samsung_ppg"))
         assertNull("never the heart rate's", WearPreferenceCodec.apply(defaults, granted, "hr_source", "samsung_ppg"))
     }
 

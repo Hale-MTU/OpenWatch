@@ -2,7 +2,6 @@ package tech.mmarca.openwatch.wear
 
 import android.content.Context
 import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
@@ -34,9 +33,8 @@ import android.os.SystemClock
  * wake-up and stays, and [release] after a service run leaves it ready for
  * the next.
  */
-class SensorWakeSync(context: Context, private val debug: DebugProtocol) {
+internal class SensorWakeSync(context: Context, private val debug: DebugProtocol, private val port: SensorPort) {
 
-    private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
         .apply { setReferenceCounted(false) }
@@ -63,7 +61,7 @@ class SensorWakeSync(context: Context, private val debug: DebugProtocol) {
             cycleStartedAt = SystemClock.elapsedRealtime()
             wakeLock.acquire(FLUSH_TIMEOUT_MILLIS + WAKE_LOCK_SLACK_MILLIS)
             // flush() is false for a listener with no sensor registered; that one is not waited for.
-            members.filter { sensorManager.flush(it) }.also { pending += it }
+            members.filter { port.flush(it) }.also { pending += it }
         }
         debug.count("wake.cycles")
         if (asked.isEmpty()) finish(timedOut = false) else handler.postDelayed(timeout, FLUSH_TIMEOUT_MILLIS)

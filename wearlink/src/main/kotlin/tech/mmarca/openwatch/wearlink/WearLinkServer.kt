@@ -153,6 +153,14 @@ class WearLinkServer(
                 for ((key, value) in held) writer.line(WearLinkProtocol.formatPreference(key, value))
                 writer.line(WearLinkProtocol.formatEnd(held.size, false))
             }
+            WearLinkProtocol.Request.GetHardware -> {
+                val report = handler.hardwareReport()
+                if (report == null) {
+                    writer.line(WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
+                } else {
+                    for (reply in WearLinkHardware.lines(report)) writer.line(reply)
+                }
+            }
             is WearLinkProtocol.Request.SetPreference -> {
                 val applied = handler.setPreference(request.key, request.value)
                 writer.line(if (applied) WearLinkProtocol.PREFERENCE_OK else WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))

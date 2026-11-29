@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.devices.wearos
 import java.time.Instant
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.RelayedNotification
+import tech.mmarca.openwatch.wearlink.WearLinkHardware
 
 /**
  * What the phone can tell about the OpenWatch Wear OS app on a watch.
@@ -106,7 +107,7 @@ data class WearOsWorkoutPage(
 /** One minute of skin temperature the watch recorded with the Samsung platform. */
 data class WearOsSkinMinute(val time: Instant, val celsius: Double)
 
-/** One SpO2 spot measurement the watch took with the Samsung platform. */
+/** One SpO2 spot measurement the watch took. */
 data class WearOsSpo2Measurement(val time: Instant, val percent: Int)
 
 /** The breathing rate of one night-time window, and how many routes agreed on it. */
@@ -190,6 +191,20 @@ interface WearOsNodePort {
 
     /** Changes one setting on the watch. False when no bonded watch matches or the watch refused it. */
     suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean
+
+    /**
+     * What the watch is built of, as it says itself (`GET_HW`): its model, its sensors and how
+     * the watch app listens to them, with no reading in it. Null when no bonded watch matches or
+     * the watch app is too old to say. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pullHardwareReport(targetAddress: String?, targetName: String?): WearLinkHardware.Report? = null
+
+    /**
+     * What the watch registered under [targetAddress] announced in its last hello
+     * (`WearLinkProtocol.CAP_*`): which series it records and which requests it takes. Empty
+     * until this process has spoken with it. Answered from memory.
+     */
+    fun announcedCapabilities(targetAddress: String?): Set<String> = emptySet()
 
     /**
      * Workouts that started after [since], oldest first, at most a few per page. Empty page: the watch

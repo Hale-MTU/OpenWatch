@@ -189,6 +189,11 @@ class MemoryHandler(
     }
 
     override fun heldPreferences(): Map<String, String> = preferences.toMap()
+
+    /** What the watch says it is built of; null for a watch that cannot say. */
+    var hardware: WearLinkHardware.Report? = null
+
+    override fun hardwareReport(): WearLinkHardware.Report? = hardware
     override fun setPreference(key: String, value: String): Boolean {
         if (key !in preferences) return false
         preferences[key] = value

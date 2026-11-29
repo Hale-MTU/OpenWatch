@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -34,7 +37,7 @@ import tech.mmarca.openwatch.wear.MeasurementSource
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.WearPermissions
-import tech.mmarca.openwatch.wear.WearSettings
+import tech.mmarca.openwatch.wear.sources.SourceChoice
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
@@ -43,9 +46,10 @@ import tech.mmarca.openwatch.wearlink.HeartRateInterval
 internal class RecordingSettingsActions(
     val onHeartRatePowerSave: (Boolean) -> Unit,
     val onSyncedSleepHold: (Boolean) -> Unit,
-    val onHeartRateSource: (WearSettings.Source) -> Unit,
-    val onHrvSource: (WearSettings.Source) -> Unit,
-    /** Switches skin temperature on or off; on asks for the platform's grant first. */
+    /** Chooses a source for the heart rate, and for the HRV; one behind a grant of its own asks for it first. */
+    val onHeartRateSource: (SourceChoice) -> Unit,
+    val onHrvSource: (SourceChoice) -> Unit,
+    /** Switches skin temperature on or off; on asks for its grant first. */
     val onSkinTemperature: (Boolean) -> Unit,
     val onSpo2AtNight: (Boolean) -> Unit,
     val onAutoPause: (Boolean) -> Unit = {},
@@ -55,8 +59,8 @@ internal class RecordingSettingsActions(
 /**
  * The recording settings, `recording_settings`, which Settings opens: the
  * screen over its [RecordingSettingsViewModel]. Switching skin temperature or
- * SpO2 on asks for the permission the Samsung platform checks; without it the
- * setting stays off.
+ * SpO2 on asks for its grant; without it the setting stays off. So does an
+ * HRV source behind a grant of its own; refused, the setting steps past it.
  */
 @Composable
 internal fun RecordingSettingsRoute() {
@@ -69,20 +73,28 @@ internal fun RecordingSettingsRoute() {
     val askSpo2 = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) viewModel.setSpo2AtNight(true)
     }
-    // Refused, the green PPG is passed over and the cycle goes on to the raw sensor.
-    val askPpg = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        viewModel.setHrvSource(if (granted) WearSettings.Source.SAMSUNG_PPG else WearSettings.Source.RAW_SENSOR)
+    // The source whose grant is being asked for, and the choices it is one of.
+    var asked by remember { mutableStateOf<SourceChoice?>(null) }
+    val hrvChoices by rememberUpdatedState(state.hrvChoices)
+    // Refused, the source is passed over and the setting goes on to the one after it.
+    val askSource = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val choice = asked
+        asked = null
+        val next = if (granted) choice else choice?.let { nextChoice(hrvChoices, it.id) }
+        if (next != null) viewModel.setHrvSource(next.id)
     }
-    val actions = remember(viewModel, askSkin, askSpo2, askPpg) {
+    val actions = remember(viewModel, askSkin, askSpo2, askSource) {
         RecordingSettingsActions(
             onHeartRatePowerSave = viewModel::setHeartRatePowerSave,
             onSyncedSleepHold = viewModel::setSyncedSleepHold,
-            onHeartRateSource = viewModel::setHeartRateSource,
-            onHrvSource = { source ->
-                if (source == WearSettings.Source.SAMSUNG_PPG && !WearPermissions.hasAdditionalHealthData(context)) {
-                    askPpg.launch(WearPermissions.additionalHealthData)
+            onHeartRateSource = { viewModel.setHeartRateSource(it.id) },
+            onHrvSource = { choice ->
+                val permission = choice.permission
+                if (permission != null && !WearPermissions.isGranted(context, permission)) {
+                    asked = choice
+                    askSource.launch(permission)
                 } else {
-                    viewModel.setHrvSource(source)
+                    viewModel.setHrvSource(choice.id)
                 }
             },
             onSkinTemperature = { on ->
@@ -102,11 +114,11 @@ internal fun RecordingSettingsRoute() {
  * The watch's own recording settings ([WearSettings]), each with a line on
  * what it does, what it costs and what it loses: the heart rate outside
  * bedtime mode and how a sleep hold works, a workout's pause by itself and
- * the offer of a walk or a run the watch sees, and, on a watch with the
- * Samsung Health Platform, where the heart rate and the HRV windows come
- * from and SpO2; skin temperature wherever the watch has a skin source,
- * the Samsung platform or Pixel's raw sensor. The running service follows a change at once,
- * and a change the phone makes shows at once too.
+ * the offer of a walk or a run the watch sees, and, where the watch's vendor
+ * offers more than the sensor, where the heart rate and the HRV windows come
+ * from; skin temperature and SpO2 wherever the watch has a source of each.
+ * The running service follows a change at once, and a change the phone makes
+ * shows at once too.
  */
 @Composable
 internal fun RecordingSettingsScreen(state: RecordingSettingsUiState, actions: RecordingSettingsActions) {
@@ -121,7 +133,7 @@ internal fun RecordingSettingsScreen(state: RecordingSettingsUiState, actions: R
                 ) { Text(stringResource(R.string.settings_recording)) }
             }
             state.settings?.let { settings ->
-                recordingSettingsItems(settings, state.samsung, state.skin, state.samsung && state.refused, spec, actions)
+                recordingSettingsItems(settings, state, spec, actions)
             }
         }
     }
@@ -129,10 +141,7 @@ internal fun RecordingSettingsScreen(state: RecordingSettingsUiState, actions: R
 
 private fun TransformingLazyColumnScope.recordingSettingsItems(
     settings: WatchPreferences,
-    samsung: Boolean,
-    skinAvailable: Boolean,
-    /** The Samsung platform last refused this app: SpO2 and its skin temperature record nothing until Developer Mode is on. */
-    refused: Boolean,
+    state: RecordingSettingsUiState,
     spec: TransformationSpec,
     actions: RecordingSettingsActions,
 ) {
@@ -154,39 +163,37 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
     setting(spec, if (autoDetect) R.string.settings_auto_detect_on else R.string.settings_auto_detect_off, R.string.settings_auto_detect_explained) {
         actions.onAutoDetect(!autoDetect)
     }
-    if (samsung) {
-        item { Line(stringResource(R.string.status_hrv_source_samsung_note)) }
-        val heartRateSamsung = settings.heartRateSource == MeasurementSource.SAMSUNG_PLATFORM
-        setting(
-            spec,
-            if (heartRateSamsung) R.string.settings_heart_rate_source_samsung else R.string.settings_heart_rate_source_sensor,
-            R.string.settings_heart_rate_source_explained,
-        ) { actions.onHeartRateSource(flip(settings.heartRateSource)) }
-        val hrvLabel = when (settings.hrvSource) {
-            MeasurementSource.RAW_SENSOR -> R.string.status_hrv_source_ppg
-            MeasurementSource.SAMSUNG_PLATFORM -> R.string.status_hrv_source_samsung
-            MeasurementSource.SAMSUNG_PPG -> R.string.status_hrv_source_samsung_ppg
-        }
-        setting(spec, hrvLabel, R.string.settings_hrv_source_explained) {
-            actions.onHrvSource(nextHrvSource(settings.hrvSource))
-        }
+    if (state.heartRateChoices.isNotEmpty() || state.hrvChoices.isNotEmpty()) {
+        state.sourcesNote?.let { note -> item { Line(stringResource(note)) } }
+        sourceSetting(spec, state.heartRateChoices, settings.heartRateSource, R.string.settings_heart_rate_source_explained, actions.onHeartRateSource)
+        sourceSetting(spec, state.hrvChoices, settings.hrvSource, R.string.settings_hrv_source_explained, actions.onHrvSource)
     }
     // Above the two the refusal stops: what happened, and the way out on this watch.
-    if (refused) item { Line(stringResource(R.string.settings_samsung_not_permitted), MaterialTheme.colorScheme.error) }
-    // Skin temperature wherever a skin source exists: Pixel's raw sensor or the Samsung platform.
-    if (skinAvailable) {
+    state.refusedNote?.let { note -> item { Line(stringResource(note), MaterialTheme.colorScheme.error) } }
+    if (state.skin) {
         val skin = settings.skinTemperature
         setting(spec, if (skin) R.string.settings_skin_temperature_on else R.string.settings_skin_temperature_off, R.string.settings_skin_explained) {
             actions.onSkinTemperature(!skin)
         }
     }
-    // SpO2 stays Samsung-only: the platform is its only source.
-    if (samsung) {
+    if (state.spo2) {
         val spo2 = settings.spo2AtNight
         setting(spec, if (spo2) R.string.settings_spo2_on else R.string.settings_spo2_off, R.string.settings_spo2_explained) {
             actions.onSpo2AtNight(!spo2)
         }
     }
+}
+
+/** A source's setting: a button that names the source in use and steps to the next of [choices]; nothing without any. */
+private fun TransformingLazyColumnScope.sourceSetting(
+    spec: TransformationSpec,
+    choices: List<SourceChoice>,
+    chosen: MeasurementSource,
+    @StringRes explained: Int,
+    onChoose: (SourceChoice) -> Unit,
+) {
+    val current = choices.firstOrNull { it.id == chosen } ?: choices.firstOrNull() ?: return
+    setting(spec, current.label, explained) { nextChoice(choices, current.id)?.let(onChoose) }
 }
 
 /** One setting: a button that shows how it stands and switches it, and a line on what it does. */
@@ -214,14 +221,10 @@ private fun Line(text: String, color: Color = MaterialTheme.colorScheme.onSurfac
     )
 }
 
-private fun flip(source: WearSettings.Source): WearSettings.Source =
-    if (source == WearSettings.Source.SAMSUNG_PLATFORM) WearSettings.Source.RAW_SENSOR else WearSettings.Source.SAMSUNG_PLATFORM
-
-/** The HRV's three sources in turn: the raw PPG, the platform's intervals, the platform's green PPG. */
-internal fun nextHrvSource(source: WearSettings.Source): WearSettings.Source = when (source) {
-    WearSettings.Source.RAW_SENSOR -> WearSettings.Source.SAMSUNG_PLATFORM
-    WearSettings.Source.SAMSUNG_PLATFORM -> WearSettings.Source.SAMSUNG_PPG
-    WearSettings.Source.SAMSUNG_PPG -> WearSettings.Source.RAW_SENSOR
+/** The choice after [current] in [choices], round again from the last to the first; null without a choice. */
+internal fun nextChoice(choices: List<SourceChoice>, current: MeasurementSource): SourceChoice? {
+    if (choices.isEmpty()) return null
+    return choices[(choices.indexOfFirst { it.id == current } + 1) % choices.size]
 }
 
 @WearPreviews
@@ -238,7 +241,13 @@ private fun RecordingSettingsScreenPreview() {
     OpenWatchWearTheme {
         AppScaffold {
             RecordingSettingsScreen(
-                RecordingSettingsUiState(settings, samsung = true, refused = true),
+                RecordingSettingsUiState(
+                    settings,
+                    heartRateChoices = listOf(SourceChoice(MeasurementSource.RAW_SENSOR, R.string.settings_heart_rate_source_sensor)),
+                    hrvChoices = listOf(SourceChoice(MeasurementSource.RAW_SENSOR, R.string.status_hrv_source_ppg)),
+                    skin = true,
+                    spo2 = true,
+                ),
                 RecordingSettingsActions({}, {}, {}, {}, {}, {}),
             )
         }

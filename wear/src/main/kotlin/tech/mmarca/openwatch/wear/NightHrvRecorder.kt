@@ -6,6 +6,8 @@ import android.os.HandlerThread
 import android.os.PowerManager
 import android.util.Log
 import tech.mmarca.healthcalculations.signal.NightHrv
+import tech.mmarca.openwatch.wear.sources.HrvWindowSource
+import tech.mmarca.openwatch.wear.sources.NightWindowResult
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
@@ -14,10 +16,9 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * good window.
  *
  * The rule for when to measure is `NightHrvSchedule` (pure); the beats come
- * from an [HrvWindowSource]: Samsung's raw PPG by default ([PpgWindowSource]),
- * or, where the watch has the Samsung Health Platform and the wearer chose
- * one ([WearSettings.hrvSource]), the platform's own intervals
- * (`samsung/SamsungIbiSource`) or its green PPG (`samsung/SamsungPpgSource`).
+ * from an [HrvWindowSource], one of those the watch's vendor offers
+ * ([NightHrvSources]): its default, or the one the wearer chose
+ * ([WearSettings.hrvSource]) where the watch has it and it may be used.
  * This class is the clock, the wake lock and the store around them. A window
  * starts only while the sleep recorder holds the processor awake
  * ([BedtimeHold.HOLDING]: bedtime mode, worn, off the charger) and the last
@@ -28,18 +29,72 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  *
  * Everything runs on one handler thread, which also does the SQLite work.
  */
+/**
+ * One source a night window can read: the [id] the wearer chooses it by, its [name] in the debug
+ * protocol, and whether it may be used now ([isPermitted]: a source behind a grant of its own).
+ */
+internal class HrvChoice(
+    val id: MeasurementSource,
+    val name: String,
+    val source: HrvWindowSource,
+    val isPermitted: () -> Boolean = { true },
+)
+
+/**
+ * The sources a watch has for a night window, and which of them one uses: the wearer's choice
+ * where the watch has it and it may be used, else the default, the one under
+ * [MeasurementSource.RAW_SENSOR]. Once a chosen source's window failed the default stands in
+ * until a setting changes ([resetFallBack]). A watch without the default measures only while
+ * another source is chosen.
+ */
+internal class NightHrvSources(private val all: List<HrvChoice>) {
+
+    /** Set when a chosen source's window failed. */
+    @Volatile
+    private var chosenFailed = false
+
+    /** Whether the watch has any source at all. */
+    val hasSource: Boolean
+        get() = all.any { it.source.isAvailable }
+
+    private val default: HrvChoice?
+        get() = all.firstOrNull { it.id == MeasurementSource.RAW_SENSOR && it.source.isAvailable }
+
+    /** The source a window starting now reads, the wearer having chosen [wanted]; null for none. */
+    fun choose(wanted: MeasurementSource): HrvChoice? {
+        if (chosenFailed) return default
+        val choice = all.firstOrNull { it.id == wanted && it.id != MeasurementSource.RAW_SENSOR && it.source.isAvailable && it.isPermitted() }
+        return choice ?: default
+    }
+
+    /** A window of [finished] ended. True when it is a chosen source that failed, the first time since [resetFallBack]. */
+    fun onFinished(finished: HrvChoice): Boolean {
+        val failed = finished.id != MeasurementSource.RAW_SENSOR && finished.source.lastWindowFailed
+        if (!failed || chosenFailed) return false
+        chosenFailed = true
+        return true
+    }
+
+    fun resetFallBack() {
+        chosenFailed = false
+    }
+
+    /** Drops whatever window any source still holds. */
+    fun cancelAll() {
+        for (choice in all) choice.source.cancel()
+    }
+}
+
 internal class NightHrvRecorder(
     private val context: Context,
     private val store: MetricStore,
     private val debug: DebugProtocol,
     /** Whether bedtime mode holds the processor awake now; read on the recorder's thread. */
     private val isHolding: () -> Boolean,
-    /** Samsung's raw PPG, the default source. */
-    private val ppg: HrvWindowSource,
-    /** The Samsung platform's own intervals, used once chosen. */
-    private val samsung: HrvWindowSource,
-    /** The Samsung platform's green PPG, analysed here like the raw PPG; used once chosen and granted. */
-    private val samsungPpg: HrvWindowSource,
+    /** The sources this watch has for a window, and which of them one uses. */
+    private val sources: NightHrvSources,
+    /** The source the wearer chose; read at each window, on the recorder's thread. */
+    private val chosen: () -> MeasurementSource = { WearSettings.hrvSource(context) },
     /** Shared with the spot HRV: one window at a time reads the sensor. */
     private val claim: SensorClaim = SensorClaim(),
 ) : Recorder {
@@ -55,24 +110,16 @@ internal class NightHrvRecorder(
     // Handler thread only.
     private var nextAllowedAt = 0L
     private var windowStartedAt = 0L
-    private var source: HrvWindowSource? = null
+    private var source: HrvChoice? = null
     /** A finished window whose source has not answered yet. */
     private var finishing = false
     private var pending: Pending? = null
 
-    /** Set when a Samsung window failed; the raw PPG stands in until [resetFallBack]. */
-    @Volatile
-    private var samsungFailed = false
-
     private class Pending(val startMillis: Long, val endMillis: Long, val result: NightWindowResult)
-
-    /** Whether the Samsung Health Platform can be chosen as the source on this watch. */
-    val hasSamsungPlatform: Boolean
-        get() = samsung.isAvailable
 
     /** Whether the watch has any source. Without one there is no HRV. */
     val hasSensor: Boolean
-        get() = ppg.isAvailable || samsung.isAvailable
+        get() = sources.hasSource
 
     override val isRunning: Boolean
         get() = thread != null
@@ -84,20 +131,8 @@ internal class NightHrvRecorder(
         if (enabled && hasSensor) start() else stop()
     }
 
-    /** The source chosen now, or the raw PPG when the choice is not on this watch. */
-    private fun chosenSource(): HrvWindowSource? = when {
-        samsungFailed -> ppg.takeIf { it.isAvailable }
-        WearSettings.hrvSource(context) == WearSettings.Source.SAMSUNG_PLATFORM && samsung.isAvailable -> samsung
-        WearSettings.hrvSource(context) == WearSettings.Source.SAMSUNG_PPG && samsungPpg.isAvailable &&
-            WearPermissions.hasAdditionalHealthData(context) -> samsungPpg
-        ppg.isAvailable -> ppg
-        else -> null
-    }
-
-    /** The wearer changed a setting: the Samsung platform may be tried again. */
-    fun resetFallBack() {
-        samsungFailed = false
-    }
+    /** The wearer changed a setting: a source that failed may be tried again. */
+    fun resetFallBack() = sources.resetFallBack()
 
     private fun start() {
         if (thread != null) return
@@ -150,26 +185,21 @@ internal class NightHrvRecorder(
         store.since(WearMetrics.SLEEP_MINUTES, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
 
     private fun beginWindow(now: Long) {
-        val chosen = chosenSource() ?: return
+        val choice = sources.choose(chosen()) ?: return
         val workerHandler = handler ?: return
         // A spot HRV holds the sensor: the next tick tries again.
         if (!claim.take(CLAIM)) return
-        val started = chosen.begin(workerHandler, now)
+        val started = choice.source.begin(workerHandler, now)
         nextAllowedAt = NightHrvSchedule.nextStartAfter(now, spoiled = !started)
         if (!started) {
             claim.release(CLAIM)
             return
         }
-        source = chosen
+        source = choice
         windowStartedAt = now
         wakeLock.acquire(NightHrv.WINDOW_MILLIS + WAKE_LOCK_SLACK_MILLIS)
-        val name = when {
-            chosen === samsung -> "samsung"
-            chosen === samsungPpg -> "samsung_ppg"
-            else -> "ppg"
-        }
-        Log.i(TAG, if (chosen === ppg) "Window started, raw PPG" else "Window started, Samsung platform")
-        debug.event("NightHrv", "window_started", "source" to name)
+        Log.i(TAG, "Window started")
+        debug.event("NightHrv", "window_started", "source" to choice.name)
     }
 
     /** Ends the window and queues its result until the movement rows can judge it. */
@@ -179,13 +209,11 @@ internal class NightHrvRecorder(
         source = null
         windowStartedAt = 0L
         finishing = true
-        finished.finish(now) { result ->
+        finished.source.finish(now) { result ->
             finishing = false
             claim.release(CLAIM)
-            val platformFailed = (finished === samsung || finished === samsungPpg) && finished.lastWindowFailed
-            if (platformFailed && !samsungFailed) {
-                samsungFailed = true
-                Log.w(TAG, "Samsung platform failed, the next windows use the raw PPG")
+            if (sources.onFinished(finished)) {
+                Log.w(TAG, "The chosen source failed, the next windows use the default")
                 debug.event("NightHrv", "fallback", "startedAt" to started)
             }
             if (wakeLock.isHeld) wakeLock.release()
@@ -201,12 +229,10 @@ internal class NightHrvRecorder(
     }
 
     private fun endWindow() {
-        source?.cancel()
+        source?.source?.cancel()
         source = null
         if (finishing) {
-            ppg.cancel()
-            samsung.cancel()
-            samsungPpg.cancel()
+            sources.cancelAll()
             finishing = false
         }
         if (wakeLock.isHeld) wakeLock.release()

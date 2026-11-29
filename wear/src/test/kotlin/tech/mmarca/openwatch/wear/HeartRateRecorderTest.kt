@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import tech.mmarca.openwatch.wear.sources.HeartRateSource
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
 
 /**
@@ -53,7 +54,7 @@ class HeartRateRecorderTest {
     private val recorder = HeartRateRecorder(
         store,
         sensor = sensor,
-        platform = samsung,
+        alternatives = mapOf(WearSettings.Source.SAMSUNG_PLATFORM to samsung),
         debug = DebugProtocol.off(),
         onSourceChanged = { sourceChanges++ },
         onSample = { at, bpm -> samples += at to bpm },

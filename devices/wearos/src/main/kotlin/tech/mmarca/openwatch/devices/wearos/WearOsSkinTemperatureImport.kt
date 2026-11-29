@@ -16,7 +16,7 @@ import tech.mmarca.healthcalculations.stats.medianOrNull
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 
 /**
- * Turns the watch's skin temperature minutes (the Samsung platform's, recorded
+ * Turns the watch's skin temperature minutes (its own sensor's or its vendor's platform's, recorded
  * while sleep is held) into Health Connect records: one `SkinTemperatureRecord`
  * per night run, wrist, keyed `wearos_skin_<run start millis>`, cut to the
  * minutes asleep ([clipToSleep]).

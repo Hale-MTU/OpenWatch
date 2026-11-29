@@ -79,12 +79,10 @@ class LogCallersRatchetTest {
             "wear/wear/BedtimeMonitor.kt",
             "wear/wear/DebugProtocol.kt",
             "wear/wear/HeartRateRecorder.kt",
-            "wear/wear/HrvWindowSource.kt",
             "wear/wear/LegacyStoreImport.kt",
             "wear/wear/LiveHeartRate.kt",
             "wear/wear/MetricTileService.kt",
             "wear/wear/NightHrvRecorder.kt",
-            "wear/wear/PpgRawLogger.kt",
             // The heart rate sensor's lines, moved out of HeartRateRecorder: a refusal passes the throwable, none carries a reading.
             "wear/wear/SensorHeartRateSource.kt",
             "wear/wear/SkinTemperatureRecorder.kt",
@@ -95,7 +93,10 @@ class LogCallersRatchetTest {
             "wear/wear/WearLinkServerHost.kt",
             "wear/wear/WearPhoneRequests.kt",
             "wear/wear/WornMonitor.kt",
-            "wear/wear/samsung/SamsungHealthPlatform.kt",
+            // The vendor packages: the raw PPG window and its logger, and the Samsung platform's client.
+            "wear/wear/vendor/samsung/PpgRawLogger.kt",
+            "wear/wear/vendor/samsung/PpgWindowSource.kt",
+            "wear/wear/vendor/samsung/SamsungHealthPlatform.kt",
             "wear/wear/workout/WorkoutRecorder.kt",
         )
     }
