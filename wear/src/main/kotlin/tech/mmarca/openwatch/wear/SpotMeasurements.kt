@@ -60,10 +60,11 @@ internal class SpotMeasurements(
     private val heartRateGranted: () -> Boolean,
     private val entries: EntryLog,
     /**
-     * Whether the paired phone knows the lean mass and body water entries: a phone that does not drops the lines
-     * and moves on, so for it they are never logged and its later update brings no loss.
+     * Whether the paired phone may know the lean mass and body water entries: false only for a phone whose hello
+     * said it does not (an unknown phone is taken to, as it skips what it does not know); such a phone is not
+     * sent them, so its later update brings no loss.
      */
-    private val phoneTakesBodyComposition: () -> Boolean = { false },
+    private val phoneTakesBodyComposition: () -> Boolean = { true },
     private val debug: DebugProtocol,
     /** How long a measurement of a kind may take, milliseconds; its own limit but in a test. */
     private val limitMillis: (SpotKind) -> Long = { it.seconds * MILLIS_PER_SECOND },
@@ -287,21 +288,29 @@ internal class SpotMeasurements(
         val worker = HandlerThread("SpotEcg").apply { start() }
         val handler = Handler(worker.looper)
         val batches = Channel<List<EcgSample>>(Channel.UNLIMITED)
-        val errored = AtomicBoolean(false)
+        val errored = AtomicReference<SourceFailure?>(null)
         val sink = sinkOf(batches, errored)
         try {
             if (!onHandler(handler) { source.start(handler, sink) }) return SpotEvent.Failed(SpotFailure.FAILED)
             send(SpotEvent.Progress(0f, SpotHint.TOUCH_ELECTRODES))
             val recording = EcgRecording()
             val complete = withTimeoutOrNull(limitMillis(kind)) {
+                var sinceTrace = TRACE_EVERY_SAMPLES
+                var shownContact = recording.contact
                 for (batch in batches) {
                     for (sample in batch) recording.add(sample.millivolts, sample.touching)
-                    send(SpotEvent.Trace(recording.trace(TRACE_SECONDS), recording.recorded, recording.contact))
+                    sinceTrace += batch.size
+                    // The platform can hand over a few points fifty times a second: the screen draws ten times a second.
+                    if (sinceTrace >= TRACE_EVERY_SAMPLES || recording.contact != shownContact || recording.isComplete) {
+                        send(SpotEvent.Trace(recording.trace(EcgRecording.TRACE_SECONDS), recording.recorded, recording.contact))
+                        sinceTrace = 0
+                        shownContact = recording.contact
+                    }
                     if (recording.isComplete) return@withTimeoutOrNull true
                 }
                 false
             } == true
-            if (!complete) return SpotEvent.Failed(if (errored.get()) SpotFailure.FAILED else SpotFailure.NO_SIGNAL)
+            if (!complete) return SpotEvent.Failed(failureOf(errored))
             val result = EcgHeartRate.of(recording.samples())
             debug.event(TAG, "ecg", "beats" to result?.beatCount, "rhythm" to result?.rhythm?.name)
             return result?.let { SpotEvent.Result(it.bpm.toDouble(), ecg = it) } ?: SpotEvent.Failed(SpotFailure.NO_SIGNAL)
@@ -323,7 +332,7 @@ internal class SpotMeasurements(
         val worker = HandlerThread("SpotBodyComposition").apply { start() }
         val handler = Handler(worker.looper)
         val batches = Channel<List<BodyCompositionReading>>(Channel.UNLIMITED)
-        val errored = AtomicBoolean(false)
+        val errored = AtomicReference<SourceFailure?>(null)
         val sink = sinkOf(batches, errored)
         val run = BodyCompositionRun()
         suspend fun start(): Boolean {
@@ -358,7 +367,7 @@ internal class SpotMeasurements(
                 null
             }
             debug.event(TAG, "body_composition", "restarts" to restarts, "result" to (end is SpotEvent.Result))
-            return end ?: SpotEvent.Failed(if (errored.get()) SpotFailure.FAILED else SpotFailure.NO_SIGNAL)
+            return end ?: SpotEvent.Failed(failureOf(errored))
         } finally {
             handler.post { source.stop() }
             worker.quitSafely()
@@ -366,15 +375,22 @@ internal class SpotMeasurements(
     }
 
     /** A sink that hands each batch to [batches], and closes it on the source's error. */
-    private fun <T> sinkOf(batches: Channel<List<T>>, errored: AtomicBoolean) = object : SpotSource.Sink<T> {
+    private fun <T> sinkOf(batches: Channel<List<T>>, errored: AtomicReference<SourceFailure?>) = object : SpotSource.Sink<T> {
         override fun onReadings(readings: List<T>) {
             batches.trySend(readings)
         }
 
-        override fun onError() {
-            errored.set(true)
+        override fun onError(failure: SourceFailure) {
+            errored.compareAndSet(null, failure)
             batches.close()
         }
+    }
+
+    /** Why a measurement ended without its reading: the platform's refusal, any other failure of the source, or no signal. */
+    private fun failureOf(errored: AtomicReference<SourceFailure?>): SpotFailure = when (errored.get()) {
+        SourceFailure.NOT_PERMITTED -> SpotFailure.NOT_PERMITTED
+        null -> SpotFailure.NO_SIGNAL
+        else -> SpotFailure.FAILED
     }
 
     /**
@@ -424,8 +440,8 @@ internal class SpotMeasurements(
         /** Five a second for three minutes is 900; more than this is not kept. */
         const val MAX_MOTION_READINGS = 2_000
 
-        /** The ECG's trace on the screen: its last three seconds. */
-        const val TRACE_SECONDS = 3
+        /** A trace goes to the screen after this many new samples: a tenth of a second. */
+        const val TRACE_EVERY_SAMPLES = EcgHeartRate.SAMPLE_RATE_HZ / 10
 
         /** A body composition tracker given up waits this long before it starts again. */
         const val RESTART_DELAY_MILLIS = 400L

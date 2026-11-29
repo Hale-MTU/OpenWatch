@@ -11,6 +11,7 @@ import android.os.Looper
 import androidx.wear.tiles.TileService
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import java.time.Year
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyProfile
@@ -242,16 +243,26 @@ internal class WearGraph(private val app: Application) {
             barometer = AscentRecorder.hasBarometer(app),
             gps = app.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS),
             spo2 = spotSpo2Source.isAvailable,
-            ecg = samsungFeed.isAvailable && SamsungHealthPlatform.TRACKER_ECG in samsungTypes,
-            bodyComposition = samsungFeed.isAvailable && SamsungHealthPlatform.TRACKER_BIA in samsungTypes,
         )
     }
 
-    /** Asks the Samsung platform again which trackers it has, without waiting; `WearAppService` at each start. */
-    fun refreshSamsungTrackerTypes() = SamsungTrackerTypes.refresh(app)
+    /** The Samsung platform's tracker types as it last listed them: empty until the measure list has asked once. */
+    val samsungTrackerTypes: StateFlow<Set<String>> get() = samsungTypes
 
-    /** The Samsung platform's tracker types as it last listed them; refreshed at each start of the service. */
-    private val samsungTypes: Set<String> by lazy { SamsungTrackerTypes.read(app) }
+    private val samsungTypes: MutableStateFlow<Set<String>> by lazy { MutableStateFlow(SamsungTrackerTypes.read(app)) }
+
+    /** [sensors] with the ECG and body composition the platform lists in [types]. */
+    fun withSamsungTrackers(sensors: WatchSensors, types: Set<String>): WatchSensors = sensors.copy(
+        ecg = samsungFeed.isAvailable && SamsungHealthPlatform.TRACKER_ECG in types,
+        bodyComposition = samsungFeed.isAvailable && SamsungHealthPlatform.TRACKER_BIA in types,
+    )
+
+    /**
+     * Asks the Samsung platform again which trackers it has, without waiting, when the wearer opens
+     * the measure list: not at the start of the service, so a wearer who never looks at the list
+     * never has the platform bound for it. The answer reaches [samsungTrackerTypes].
+     */
+    fun refreshSamsungTrackerTypes() = SamsungTrackerTypes.refresh(app) { samsungTypes.value = it }
 
     private val spotEcgSource: SpotSource<EcgSample> by lazy { SamsungSpotSource.ecg(samsungFeed) }
 
@@ -321,12 +332,12 @@ internal class WearGraph(private val app: Application) {
             spo2 = { spotSpo2Source.takeIf { sensors.spo2 } },
             spo2Claim = spo2Claim,
             spo2Granted = { WearPermissions.hasOxygenSaturation(app) },
-            ecg = { spotEcgSource.takeIf { sensors.ecg } },
+            ecg = { spotEcgSource.takeIf { withSamsungTrackers(sensors, samsungTypes.value).ecg } },
             bodyComposition = { profile ->
-                platformProfile(profile)?.takeIf { sensors.bodyComposition }?.let { SamsungSpotSource.bodyComposition(samsungFeed, it) }
+                platformProfile(profile)?.takeIf { withSamsungTrackers(sensors, samsungTypes.value).bodyComposition }?.let { SamsungSpotSource.bodyComposition(samsungFeed, it) }
             },
             profile = { settings.value.bodyProfile().takeIf { platformProfile(it) != null } },
-            phoneTakesBodyComposition = { store.state(WearLinkServerHost.PHONE_BODY_COMPOSITION_STATE) == "1" },
+            phoneTakesBodyComposition = { store.state(WearLinkServerHost.PHONE_BODY_COMPOSITION_STATE) != "0" },
             additionalGranted = { WearPermissions.hasAdditionalHealthData(app) },
             heartRateGranted = { WearPermissions.hasHeartRate(app) },
             entries = entries,

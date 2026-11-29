@@ -169,9 +169,11 @@ the tracker takes to deliver its first point outside a reboot, and how the two s
 compare over a night.
 
 **What the watch offers.** The platform is asked for its tracker types (code 5, over a short
-binding of its own, off the main thread) at each start of the watch app's service, and the
-answer is kept (`samsung/SamsungTrackerTypes`, preferences file `samsung_platform`), so what the
-watch offers is read without waiting on the platform. Its ECG and body composition are spot
+binding of its own, off the main thread, ended by an answer, a failed binding or a timeout of
+ten seconds) only when the wearer opens the measure list, never at the service's start: a wearer
+who uses no Samsung source and never looks at the list never has the platform bound, so rule 3
+holds. The answer is kept (`samsung/SamsungTrackerTypes`, preferences file `samsung_platform`), so
+what the watch offers is read without waiting on the platform. Its ECG and body composition are spot
 measurements (`SpotKind.ECG`, `SpotKind.BODY_COMPOSITION`): `WatchSensors` takes them from the
 kept list, so the measure list shows them only where the platform listed the tracker, and not
 before its first answer.

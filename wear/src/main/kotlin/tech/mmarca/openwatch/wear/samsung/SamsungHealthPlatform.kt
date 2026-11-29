@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Parcel
 import android.os.RemoteException
+import android.os.SystemClock
 import android.util.Log
 import java.util.concurrent.Executor
 import tech.mmarca.healthcalculations.signal.IbiPoint
@@ -237,6 +238,7 @@ internal class SamsungHealthPlatform(
         private const val TX_UNSET_LISTENER = 3
         private const val TX_FLUSH = 4
         private const val TX_SUPPORTED_TYPES = 5
+        private const val SUPPORTED_TYPES_TIMEOUT_MILLIS = 10_000L
         private const val TX_SET_PPG_TYPE = 8
         private const val GENDER_FEMALE = 0
         private const val GENDER_MALE = 1
@@ -338,19 +340,34 @@ internal class SamsungHealthPlatform(
 
                 override fun onServiceDisconnected(name: ComponentName) = answer(null)
 
-                private fun answer(types: Set<String>?) {
+                override fun onNullBinding(name: ComponentName) = answer(null)
+
+                override fun onBindingDied(name: ComponentName) = answer(null)
+
+                /** Once, on [handler]'s thread (the connection's callbacks and the timeout run there): unbinds and answers. */
+                fun answer(types: Set<String>?) {
                     if (answered) return
                     answered = true
+                    handler.removeCallbacksAndMessages(this)
                     app.unbindService(this)
                     onResult(types)
                 }
+
+                fun timeOut() = answer(null)
             }
             val bound = try {
                 app.bindService(bindIntent(), Context.BIND_AUTO_CREATE, Executor { handler.post(it) }, connection)
             } catch (_: SecurityException) {
                 false
             }
-            if (!bound) handler.post { onResult(null) }
+            if (bound) {
+                // A service that never connects must not hold the binding and the thread for ever.
+                handler.postAtTime(connection::timeOut, connection, SystemClock.uptimeMillis() + SUPPORTED_TYPES_TIMEOUT_MILLIS)
+            } else {
+                // A failed bind still has to be unbound.
+                runCatching { app.unbindService(connection) }
+                handler.post { onResult(null) }
+            }
         }
 
         private fun readSupportedTypes(service: IBinder): Set<String>? {
@@ -520,7 +537,8 @@ internal class BiaPoint(
 
     /** The result, or null where the platform left a value out. */
     fun toBodyComposition(): BodyComposition? {
-        if (!isResult || fatFreeMassKg.isNaN() || totalBodyWaterKg.isNaN()) return null
+        // A mass the platform left out as 0 is no mass: it would show as 0.0 and the entry would be refused.
+        if (!isResult || fatFreeMassKg.isNaN() || fatFreeMassKg <= 0f || totalBodyWaterKg.isNaN() || totalBodyWaterKg <= 0f) return null
         return BodyComposition(
             bodyFatPercent = bodyFatPercent.toDouble(),
             leanMassKg = fatFreeMassKg.toDouble(),

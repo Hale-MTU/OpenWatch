@@ -48,8 +48,11 @@ class BodyCompositionRun {
     }
 
     fun next(point: Point): Step {
-        // After a restart, a point the run before left behind; the first run takes every point.
-        if (restarts > 0 && point.epochMillis in 1 until startedAt) return Step.Continue
+        // A point from before this run: what the run before left behind, or the finished result the
+        // platform still keeps from the last measurement and replays when a tracker starts.
+        // The first run allows for the platform's clock being a little behind the watch's; a restart does not.
+        val margin = if (restarts > 0) 0L else STALE_MARGIN_MILLIS
+        if (point.epochMillis in 1 until startedAt - margin) return Step.Continue
         if (point.status == STATUS_NO_CALIBRATION) {
             // The first point always; only a run that never gets past it has lost its calibration.
             if (calibrated || ++noCalibrationPoints < NO_CALIBRATION_POINTS) return Step.Continue
@@ -66,6 +69,9 @@ class BodyCompositionRun {
 
     companion object {
         const val STATUS_OK = 0
+
+        /** A point this much before the start still counts: the platform's clock and the watch's differ a little. */
+        const val STALE_MARGIN_MILLIS = 5_000L
 
         /** "NV_NG": the platform's body composition library has no calibration (yet). */
         const val STATUS_NO_CALIBRATION = 2

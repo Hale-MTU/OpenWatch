@@ -311,6 +311,16 @@ class SpotMeasurementsTest {
     }
 
     @Test
+    fun `an ECG's trace goes to the screen a few times a second, not with every small batch`() {
+        val tracker = FakeTracker(listOf(ecgBatches().flatten().chunked(10)))
+
+        val traces = events(spot(ecg = tracker), SpotKind.ECG).filterIsInstance<SpotEvent.Trace>()
+
+        assertTrue("${traces.size} traces", traces.size in 250..350)
+        assertEquals(1f, traces.last().recorded)
+    }
+
+    @Test
     fun `an ECG without the grant, or without enough contact in its time, is none`() {
         granted = false
         assertEquals(listOf(SpotEvent.Failed(SpotFailure.PERMISSION_DENIED)), events(spot(ecg = FakeTracker(listOf(ecgBatches()))), SpotKind.ECG))

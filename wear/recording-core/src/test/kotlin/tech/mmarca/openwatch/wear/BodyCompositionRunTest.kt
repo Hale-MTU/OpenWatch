@@ -39,6 +39,14 @@ class BodyCompositionRunTest {
     }
 
     @Test
+    fun `a finished result the platform kept from an earlier measurement is not this run's`() {
+        val run = BodyCompositionRun().apply { started(10_000_000L) }
+        assertEquals(Step.Continue, run.next(point(10_000_000L - 3_600_000L, progress = 1f, result = true)))
+        // The platform's clock a second behind the watch's still counts.
+        assertEquals(Step.Result, run.next(point(9_999_000L, progress = 1f, result = true)))
+    }
+
+    @Test
     fun `once calibrated, a later point without it is let pass`() {
         val run = BodyCompositionRun().apply { started(1_000L) }
         run.next(point(1_000L))

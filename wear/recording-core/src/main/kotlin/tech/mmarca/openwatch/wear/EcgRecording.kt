@@ -44,5 +44,8 @@ class EcgRecording(seconds: Int = RECORD_SECONDS) {
 
     companion object {
         const val RECORD_SECONDS = 30
+
+        /** The ECG's trace on the screen: its last three seconds; the watch's screen scales its x by it. */
+        const val TRACE_SECONDS = 3
     }
 }

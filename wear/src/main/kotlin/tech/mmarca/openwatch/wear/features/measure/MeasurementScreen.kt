@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.runtime.Composable
@@ -52,6 +54,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import tech.mmarca.openwatch.wear.BodyComposition
 import tech.mmarca.openwatch.wear.EcgHeartRate
+import tech.mmarca.openwatch.wear.EcgRecording
 import tech.mmarca.openwatch.wear.MetricTile
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.SpotEvent
@@ -164,7 +167,8 @@ fun MeasurementScreen(
             { EdgeButton(onClick = onDone) { Text(stringResource(R.string.action_done)) } }
         }
         is MeasureUiState.Failed -> when (state.failure) {
-            SpotFailure.NOT_SUPPORTED -> {
+            // Found before anything ran: a retry fails the same way until the phone has sent the profile.
+            SpotFailure.NOT_SUPPORTED, SpotFailure.NO_PROFILE -> {
                 { EdgeButton(onClick = onDone) { Text(stringResource(R.string.action_back)) } }
             }
             SpotFailure.PERMISSION_DENIED -> {
@@ -235,6 +239,8 @@ private fun MeasurementBody(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                // A result with its rows and notes is taller than a round screen: it scrolls.
+                .then(if (state is MeasureUiState.Done) Modifier.verticalScroll(rememberScrollState()).padding(top = 28.dp) else Modifier)
                 .padding(horizontal = 24.dp)
                 .padding(bottom = if (state is MeasureUiState.Running) 0.dp else 36.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -273,7 +279,8 @@ private fun MeasurementBody(
                 is MeasureUiState.Done -> {
                     Icon(measurement.icon, null, tint = measurement.accentColor, modifier = Modifier.size(24.dp))
                     MetricValueRow(
-                        value = formatMeasurement(state.value),
+                        // A body fat keeps its decimal, as the rows below and the entry do.
+                        value = if (state.body != null) formatOneDecimal(state.value) else formatMeasurement(state.value),
                         unit = stringResource(measurement.unit),
                         valueStyle = MaterialTheme.typography.displayMedium,
                     )
@@ -328,7 +335,7 @@ private fun EcgTrace(millivolts: FloatArray, color: Color) {
         if (millivolts.size < 2) return@Canvas
         val low = millivolts.min()
         val span = (millivolts.max() - low).coerceAtLeast(1e-6f)
-        val shown = TRACE_SECONDS * EcgHeartRate.SAMPLE_RATE_HZ
+        val shown = EcgRecording.TRACE_SECONDS * EcgHeartRate.SAMPLE_RATE_HZ
         var last: Offset? = null
         for (i in millivolts.indices step TRACE_STEP) {
             val point = Offset(
@@ -340,9 +347,6 @@ private fun EcgTrace(millivolts: FloatArray, color: Color) {
         }
     }
 }
-
-/** The seconds of trace the screen shows, as `SpotMeasurements` sends them. */
-private const val TRACE_SECONDS = 3
 
 /** Every third sample: 6 ms, still several points on an R wave. */
 private const val TRACE_STEP = 3

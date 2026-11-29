@@ -315,7 +315,7 @@
     <string name="bia_water">Body water %1$s %2$s</string>
     <string name="bia_muscle">Skeletal muscle %1$s %2$s</string>
     <string name="bia_basal_rate">Basal rate %1$s kcal a day</string>
-    <string name="bia_estimate">Samsung\'s estimate from impedance and your body profile. Sent to the phone at the next sync.</string>
+    <string name="bia_estimate">Samsung\'s estimate from impedance and your body profile.</string>
     <string name="measure_error_additional_permission">OpenWatch needs access to additional health data.</string>
     <string name="measure_error_no_profile">Body composition needs your height, weight, year of birth and sex. Enter them in the body profile on the phone; it sends them at the next sync.</string>
     <string name="detail_recent_entries">Latest entries</string>

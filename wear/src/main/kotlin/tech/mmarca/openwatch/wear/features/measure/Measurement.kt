@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import java.text.NumberFormat
 import kotlin.math.roundToInt
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.SpotFailure
@@ -170,6 +171,10 @@ fun MeasureUiState.endCue(): HapticCue? = when (this) {
 
 /** A measured value as the screen shows it: whole units. */
 fun formatMeasurement(value: Double): String = formatCount(value.roundToInt())
+
+/** A value with its one decimal, in the wearer's number format. */
+fun formatOneDecimal(value: Double): String =
+    NumberFormat.getNumberInstance().apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }.format(value)
 
 /** The altitude that goes with a pressure reading, in the unit system's length unit, with that unit's string. */
 fun formatAltitude(metres: Double, unitSystem: UnitSystem): Pair<String, Int> = when (unitSystem) {

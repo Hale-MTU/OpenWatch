@@ -19,8 +19,11 @@ internal fun NavGraphBuilder.measureDestinations(
     navController: NavHostController,
     state: () -> WearUiState,
     spot: (SpotKind) -> Flow<SpotEvent>,
+    onListOpened: () -> Unit = {},
 ) {
     composable(WearRoutes.MEASURE) {
+        // What the Samsung platform offers is asked once the wearer looks at the list, not before.
+        LaunchedEffect(Unit) { onListOpened() }
         MeasureListScreen(
             sensors = state().sensors,
             onMeasure = { navController.navigate(WearRoutes.measurement(it.kind)) { launchSingleTop = true } },
