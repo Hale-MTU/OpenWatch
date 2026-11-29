@@ -5,7 +5,7 @@ import tech.mmarca.openwatch.wearlink.WorkoutSport
 /**
  * Pauses a running workout when the wearer stops, and goes on when they
  * move again, for the sports where a stop at a crossing or a bench is part
- * of the session: running, hiking and cycling with GPS. It reads the speed of the
+ * of the session: every sport with a route (walking, running, hiking, cycling). It reads the speed of the
  * GPS fixes, which arrive whether the workout is paused or not, and nothing
  * else.
  *
@@ -99,7 +99,7 @@ class AutoPause(sport: WorkoutSport) {
 
         private const val MILLIS_PER_SECOND = 1000.0
 
-        /** The sports that pause by themselves; they need the GPS. */
-        fun appliesTo(sport: WorkoutSport): Boolean = sport == WorkoutSport.RUNNING || sport == WorkoutSport.HIKING || sport == WorkoutSport.BIKING
+        /** The sports that pause by themselves: those with a route, since the GPS speed is all it reads. */
+        fun appliesTo(sport: WorkoutSport): Boolean = sport.gps
     }
 }

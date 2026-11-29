@@ -82,11 +82,11 @@ class AutoPauseTest {
         assertNull(auto.verdict(t0 + 40_000, pausedByThis = false))
     }
 
-    @Test fun `only running, hiking and cycling pause by themselves`() {
+    @Test fun `every sport with a route pauses by itself`() {
         assertTrue(AutoPause.appliesTo(WorkoutSport.RUNNING))
         assertTrue(AutoPause.appliesTo(WorkoutSport.HIKING))
         assertTrue(AutoPause.appliesTo(WorkoutSport.BIKING))
-        assertFalse(AutoPause.appliesTo(WorkoutSport.WALKING))
+        assertTrue(AutoPause.appliesTo(WorkoutSport.WALKING))
         assertFalse(AutoPause.appliesTo(WorkoutSport.TREADMILL))
     }
 }
@@ -173,9 +173,8 @@ class WorkoutTrackerAutoPauseTest {
         assertTrue(tracker.isPaused)
     }
 
-    @Test fun `walking, a workout without a route and a switched off setting never pause`() {
+    @Test fun `a workout without a route and a switched off setting never pause`() {
         val trackers = listOf(
-            WorkoutTracker(WorkoutSport.WALKING, t0),
             WorkoutTracker(WorkoutSport.RUNNING, t0, useGps = false),
             WorkoutTracker(WorkoutSport.RUNNING, t0, useAutoPause = false),
         )
