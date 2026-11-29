@@ -22,6 +22,16 @@ class MetricStatsTest {
     }
 
     @Test
+    fun `the week chart always draws seven days, the ones before the first reading empty`() {
+        // A metric two days old: five empty slots, then its days, today last.
+        assertEquals(listOf(null, null, null, null, null, 33.1, 33.4), weekSlots(listOf(33.1, 33.4)))
+        // A gap inside the week stays where it is.
+        assertEquals(listOf(1.0, null, 3.0, 4.0, 5.0, 6.0, 7.0), weekSlots(listOf(1.0, null, 3.0, 4.0, 5.0, 6.0, 7.0)))
+        // Nothing at all draws no chart.
+        assertEquals(emptyList<Double?>(), weekSlots(emptyList()))
+    }
+
+    @Test
     fun `the heart rate's low and high are its samples', not its line's`() {
         // The line's five-minute means run from 70 to 88; the readings from 60 to 95, the latest one.
         val state = MetricUiState(

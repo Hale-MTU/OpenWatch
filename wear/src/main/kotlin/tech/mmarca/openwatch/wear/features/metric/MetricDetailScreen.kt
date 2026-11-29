@@ -161,9 +161,10 @@ fun MetricDetailScreen(
                     unit = unit,
                 )
             }
-            if (state.week.isNotEmpty()) {
-                // The header counts the days the chart draws: fewer than seven on a watch that is new to the metric.
-                item { ListSubHeader { Text(pluralStringResource(R.plurals.detail_last_days, state.week.size, state.week.size)) } }
+            val week = weekSlots(state.week)
+            if (week.isNotEmpty()) {
+                // Always the whole week: on a watch new to the metric the days before its first reading are empty tracks.
+                item { ListSubHeader { Text(pluralStringResource(R.plurals.detail_last_days, week.size, week.size)) } }
                 item {
                     Column(
                         modifier = Modifier
@@ -171,16 +172,17 @@ fun MetricDetailScreen(
                             .padding(horizontal = SectionPadding),
                     ) {
                         BarChart(
-                            values = state.week,
+                            values = week,
                             color = metric.accentColor,
                             highlightLast = true,
+                            track = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = Emphasis.subtle),
                             // A total is drawn from zero; a level from a floor near its range, or its days all look alike.
                             fromZero = metric.kind == MetricKind.CUMULATIVE,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(ChartHeight),
                         )
-                        state.weekEnd?.let { DayLabels(count = state.week.size, lastDay = it) }
+                        state.weekEnd?.let { DayLabels(count = week.size, lastDay = it) }
                     }
                 }
             }
@@ -305,6 +307,16 @@ private fun DayLabels(count: Int, lastDay: LocalDate) {
         }
     }
 }
+
+/** Days the week chart draws, today last. */
+private const val WEEK_SLOTS = 7
+
+/**
+ * The [week]'s values in [WEEK_SLOTS] slots, oldest first: the days before a metric's first reading
+ * come in empty, so one day of data reads as one day of a week rather than a lone bar. Empty stays empty.
+ */
+internal fun weekSlots(week: List<Double?>): List<Double?> =
+    if (week.isEmpty()) week else List((WEEK_SLOTS - week.size).coerceAtLeast(0)) { null } + week
 
 /** The narrow weekday names of the [count] days that end on [lastDay], oldest first. */
 internal fun weekdayLabels(lastDay: LocalDate, count: Int, locale: Locale): List<String> =
