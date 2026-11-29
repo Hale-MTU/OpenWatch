@@ -93,7 +93,7 @@ class BluetoothWearOsNodePort internal constructor(
     ): WearOsSeriesPage<T>? = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
         // A series the watch does not record costs no request: its hello said so.
-        val outcome = exchange(owner, match, targetAddress, PULL_TIMEOUT_MS, capability = series.key, ask = { it.pullSince(series.key, cursor, PULL_PAGE_LINES) })
+        val outcome = exchange(owner, match, targetAddress, PULL_TIMEOUT_MS, capability = series.key, ask = { it.pullSince(series.key, cursor, series.pageLines) })
             ?: return@onIo WearOsSeriesPage(emptyList(), cursor, hasMore = false)
         val page = unwrap(outcome)
         WearOsSeriesPage(page.lines.mapNotNull(series.parse), page.cursor, page.more)
@@ -267,16 +267,6 @@ class BluetoothWearOsNodePort internal constructor(
 
         /** The most one pull waits for the link and its page. */
         const val PULL_TIMEOUT_MS = 30_000L
-
-        /**
-         * Lines asked per `SINCE` page. A full page of the protocol's 2000 lines is 100 KB or more
-         * (a sleep minute is about 100 bytes) and a watch's Bluetooth link was measured at 9 KB/s,
-         * so one page took 11 to 14 s, longer than the other requests wait for the link, and a
-         * link that broke part way lost all of it. The sync stores its cursor after every page, so
-         * smaller pages lose less and fit the waits; the watch clamps the limit, so any watch
-         * serves it.
-         */
-        const val PULL_PAGE_LINES = 400
 
         /**
          * One live window, the longest another call waits for the link while the live heart rate

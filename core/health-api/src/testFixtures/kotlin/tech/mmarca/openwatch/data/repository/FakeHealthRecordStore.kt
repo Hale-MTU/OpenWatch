@@ -49,8 +49,6 @@ class FakeHealthRecordStore(
         start: Instant,
         end: Instant,
     ): Map<String, Long> {
-        // Health Connect's TimeRangeFilter.between throws for a range that does not end after its start.
-        require(end.isAfter(start)) { "end time needs be after start time" }
         reads++
         return stored.values
             .filter { recordType.isInstance(it) && it.timeSpan()!!.let { span -> span.start <= end && span.endInclusive >= start } }

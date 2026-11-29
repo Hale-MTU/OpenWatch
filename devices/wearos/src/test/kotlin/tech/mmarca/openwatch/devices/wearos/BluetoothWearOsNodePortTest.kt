@@ -83,8 +83,9 @@ class BluetoothWearOsNodePortTest {
     fun `a pull asks for a page the watch's slow link can carry within the other requests' wait`() = runTest {
         pullHeartRate()
 
-        // 2000 lines are 100 KB or more; at the 9 KB/s measured over Bluetooth that is longer than the 10 s others wait.
-        assertTrue("limit ${watch.data.limits}", watch.data.limits.single() in 1..500)
+        // A page is a byte budget: 100 KB and more took longer than the 10 s others wait at the 9 KB/s measured over Bluetooth.
+        val limit = watch.data.limits.single()
+        assertTrue("limit ${watch.data.limits}", limit * WearOsSeries.HEART_RATE.lineBytes <= WearSeries.PAGE_BYTES)
     }
 
     @Test
