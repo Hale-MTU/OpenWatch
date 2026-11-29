@@ -8,19 +8,25 @@ import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.wearlink.WearLinkEntries
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+import tech.mmarca.openwatch.wearlink.WearLinkSince
 
 /**
  * One series the watch keeps one line per value, as the phone pulls it with `SINCE`: the key the
  * watch stores and announces it under, how one of its lines reads, and the time of a value. A
  * series whose values are written one record each also says how ([writes]); the others have a
  * pass of their own in the sync, because a record there is an estimate over many values.
+ * [lineBytes] is about what one line takes on the link, which sizes a `SINCE` page ([pageLines]).
  */
 class WearSeries<T : Any>(
     val key: String,
     val parse: (String) -> T?,
     val timeOf: (T) -> Instant,
     val writes: Writes<T>? = null,
+    val lineBytes: Int = DEFAULT_LINE_BYTES,
 ) {
+    /** Lines to ask per page: [PAGE_BYTES] over [lineBytes], within what the protocol serves. */
+    val pageLines: Int get() = (PAGE_BYTES / lineBytes).coerceIn(1, WearLinkSince.MAX_LIMIT)
+
     /** One Health Connect record per value: the grant it needs, and the record, or null for a value Health Connect would refuse. */
     class Writes<T>(
         val label: String,
@@ -30,6 +36,20 @@ class WearSeries<T : Any>(
     )
 
     override fun toString(): String = "WearSeries($key)"
+
+    companion object {
+        /**
+         * What one page may carry. The watch's Bluetooth link was measured at 9 KB/s and a page
+         * waits as long as the other requests wait for the link (30 s at most), so a page of
+         * 40 KB takes under 5 s; a link that breaks part way loses that much and no more, because
+         * the sync stores its cursor after every page (a series that [newerThan] pulls whole
+         * moves it only after the whole pull).
+         */
+        const val PAGE_BYTES = 40_000
+
+        /** A sleep minute, the longest line; the others say theirs. */
+        const val DEFAULT_LINE_BYTES = 100
+    }
 }
 
 /** Every series the phone pulls from the watch, by the watch's key. */
@@ -39,6 +59,7 @@ object WearOsSeries {
         key = WearLinkProtocol.CAP_HEART_RATE,
         parse = { line -> WearLinkProtocol.parseSample(line)?.let { WearOsHeartRateSample(Instant.ofEpochMilli(it.epochMillis), it.bpm) } },
         timeOf = { it.time },
+        lineBytes = 20,
     )
 
     val SLEEP_MINUTES = WearSeries<WearSleepMinute>(
@@ -51,18 +72,21 @@ object WearOsSeries {
         key = WearLinkProtocol.CAP_STEPS,
         parse = { line -> WearLinkProtocol.parseStepMinute(line)?.let { WearOsStepMinute(Instant.ofEpochMilli(it.epochMillis), it.steps) } },
         timeOf = { it.start },
+        lineBytes = 20,
     )
 
     val ASCENT = WearSeries(
         key = WearLinkProtocol.CAP_ASCENT,
         parse = { line -> WearLinkProtocol.parseAscentMinute(line)?.let { WearOsAscentMinute(Instant.ofEpochMilli(it.epochMillis), it.decimetres / 10.0) } },
         timeOf = { it.start },
+        lineBytes = 20,
     )
 
     val SKIN_TEMPERATURE = WearSeries(
         key = WearLinkProtocol.CAP_SKIN_TEMPERATURE,
         parse = { line -> WearLinkProtocol.parseSkinMinute(line)?.let { WearOsSkinMinute(Instant.ofEpochMilli(it.epochMillis), it.skinCelsius) } },
         timeOf = { it.time },
+        lineBytes = 20,
     )
 
     val HRV = WearSeries(
@@ -70,6 +94,7 @@ object WearOsSeries {
         parse = { line -> WearLinkProtocol.parseHrvWindow(line)?.let { WearOsHrvWindow(Instant.ofEpochMilli(it.epochMillis), it.rmssdMillis, it.beats) } },
         timeOf = { it.start },
         writes = WearSeries.Writes("hrv", HealthSeries.HEART_RATE_VARIABILITY, WearOsHrvImport.writePermission, WearOsHrvImport::record),
+        lineBytes = 30,
     )
 
     val RESPIRATORY_RATE = WearSeries(
@@ -79,6 +104,7 @@ object WearOsSeries {
         },
         timeOf = { it.start },
         writes = WearSeries.Writes("breathing", HealthSeries.RESPIRATORY_RATE, WearOsRespiratoryImport.writePermission, WearOsRespiratoryImport::record),
+        lineBytes = 30,
     )
 
     val SPO2 = WearSeries(
@@ -86,6 +112,7 @@ object WearOsSeries {
         parse = { line -> WearLinkProtocol.parseSpo2(line)?.let { WearOsSpo2Measurement(Instant.ofEpochMilli(it.epochMillis), it.percent) } },
         timeOf = { it.time },
         writes = WearSeries.Writes("spo2", HealthSeries.OXYGEN_SATURATION, WearOsSpo2Import.writePermission, WearOsSpo2Import::record),
+        lineBytes = 20,
     )
 
     /**
@@ -97,6 +124,7 @@ object WearOsSeries {
         key = WearLinkProtocol.CAP_ENTRIES,
         parse = WearLinkEntries::parse,
         timeOf = { Instant.ofEpochMilli(it.epochMillis) },
+        lineBytes = 60,
     )
 
     val ALL: List<WearSeries<*>> = listOf(HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, SKIN_TEMPERATURE, HRV, RESPIRATORY_RATE, SPO2, ENTRIES)

@@ -104,7 +104,7 @@ class BluetoothWearOsNodePort internal constructor(
     ): WearOsSeriesPage<T>? = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
         // A series the watch does not record costs no request: its hello said so.
-        val outcome = exchange(owner, match, targetAddress, PULL_TIMEOUT_MS, capability = series.key, ask = { it.pullSince(series.key, cursor, WearLinkSince.MAX_LIMIT) })
+        val outcome = exchange(owner, match, targetAddress, PULL_TIMEOUT_MS, capability = series.key, ask = { it.pullSince(series.key, cursor, series.pageLines) })
             ?: return@onIo WearOsSeriesPage(emptyList(), cursor, hasMore = false)
         val page = unwrap(outcome)
         WearOsSeriesPage(page.lines.mapNotNull(series.parse), page.cursor, page.more)
@@ -303,7 +303,7 @@ class BluetoothWearOsNodePort internal constructor(
          */
         const val PING_TIMEOUT_MS = 10_000L
 
-        /** A full page over RFCOMM is well under a second; the connect dominates. */
+        /** The most one pull waits for the link and its page. */
         const val PULL_TIMEOUT_MS = 30_000L
 
         /** What one notification line may take, its answer included, for a batch longer than [PULL_TIMEOUT_MS] holds. */

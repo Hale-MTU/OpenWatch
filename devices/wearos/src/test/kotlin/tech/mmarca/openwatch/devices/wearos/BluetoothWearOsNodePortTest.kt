@@ -85,6 +85,15 @@ class BluetoothWearOsNodePortTest {
     }
 
     @Test
+    fun `a pull asks for a page the watch's slow link can carry within the other requests' wait`() = runTest {
+        pullHeartRate()
+
+        // A page is a byte budget: 100 KB and more took longer than the 10 s others wait at the 9 KB/s measured over Bluetooth.
+        val limit = watch.data.limits.single()
+        assertTrue("limit ${watch.data.limits}", limit * WearOsSeries.HEART_RATE.lineBytes <= WearSeries.PAGE_BYTES)
+    }
+
+    @Test
     fun `a sync's requests share one connection and one hello`() = runTest {
         watch.data.heartRatePages += Page(listOf(WearLinkProtocol.HeartRateSample(T0, 61)), more = true)
         watch.data.heartRatePages += Page(listOf(WearLinkProtocol.HeartRateSample(T0 + 10_000, 62)), more = false)
@@ -501,6 +510,7 @@ class BluetoothWearOsNodePortTest {
     /** What the watch holds, and every request it was asked, by word. */
     private class WatchData(private val announced: Set<String>) : WearLinkRequestHandler {
         val asked: MutableList<String> = Collections.synchronizedList(mutableListOf())
+        val limits: MutableList<Int> = Collections.synchronizedList(mutableListOf())
 
         /** The server reads the capabilities once for each hello it answers `OK`. */
         val hellos = AtomicInteger()
@@ -520,6 +530,7 @@ class BluetoothWearOsNodePortTest {
         /** `SINCE`, asked under the series' key in capitals; the heart rate hands out [heartRatePages] in turn. */
         override fun seriesSince(key: String, cursor: String, limit: Int): WearLinkSince.Page {
             asked += key.uppercase()
+            limits += limit
             if (key != WearLinkProtocol.CAP_HEART_RATE) return WearLinkSince.Page(emptyList(), false, cursor)
             val page = synchronized(heartRatePages) { heartRatePages.removeFirstOrNull() } ?: Page(emptyList(), false)
             return WearLinkSince.Page(page.items.map { WearLinkProtocol.formatSample(it.epochMillis, it.bpm) }, page.more, "0123456789abcdef.${asked.size}")

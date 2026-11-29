@@ -62,7 +62,7 @@ internal class WearOsSeriesReader(private val nodePort: WearOsNodePort, private 
     }
 
     private companion object {
-        /** A safety net against a watch that always says "more": two million rows. */
+        /** A safety net against a watch that always says "more": a thousand pages, some hundred thousand rows or more. */
         const val MAX_PAGES = 1000
     }
 }
