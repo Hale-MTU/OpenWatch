@@ -71,7 +71,11 @@ internal class SamsungHeartRateSource(
     }
 
     private companion object {
-        /** The platform's first point came after 125 s on a fresh boot; past this it is taken as silent. */
-        const val FIRST_POINT_TIMEOUT_MILLIS = 5L * 60 * 1000
+        /**
+         * The platform's first point came after 125 s on a fresh boot, and with the screen off it batches by
+         * about five minutes (first deliveries clustered at 299 to 300 s), so a point a second late would
+         * have switched the source off for the rest of the session. Past two batches it is taken as silent.
+         */
+        const val FIRST_POINT_TIMEOUT_MILLIS = 10L * 60 * 1000
     }
 }

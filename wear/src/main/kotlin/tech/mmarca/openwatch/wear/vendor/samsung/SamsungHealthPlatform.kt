@@ -73,7 +73,11 @@ internal class SamsungHealthPlatform(
     /** The wearer as the platform's `TrackerUserProfile` takes them: two floats, then two ints. */
     class UserProfile(val heightCm: Float, val weightKg: Float, val male: Boolean, val ageYears: Int)
 
+    // Read by the thread that starts the platform and by the handler's, which delivers every callback.
+    @Volatile
     private var service: IBinder? = null
+
+    @Volatile
     private var bound = false
     private val trackers = LinkedHashMap<String, Pair<Tracker, Binder>>()
 
@@ -87,6 +91,27 @@ internal class SamsungHealthPlatform(
             service = null
             onError()
         }
+
+        /** The platform was updated or replaced: this binding stays dead, so it is dropped and made again. */
+        override fun onBindingDied(name: ComponentName) {
+            service = null
+            rebind()
+            onError()
+        }
+
+        /** The platform answered the bind with nothing to talk to: a failure the recorders answer as any other. */
+        override fun onNullBinding(name: ComponentName) {
+            service = null
+            onError()
+        }
+    }
+
+    private fun rebind() {
+        if (bound) {
+            runCatching { context.unbindService(connection) }
+            bound = false
+        }
+        start()
     }
 
     /** Binds. False when the platform is not there or refused the bind. */

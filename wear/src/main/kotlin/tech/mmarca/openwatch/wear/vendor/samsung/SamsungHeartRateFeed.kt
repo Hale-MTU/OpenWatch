@@ -59,7 +59,8 @@ internal class SamsungHeartRateFeed(
     private var platform: SamsungHealthPlatform? = null
     private val startedAt = HashMap<String, Long>()
     private val delivered = HashSet<String>()
-    private var flushAskedAt = 0L
+    // Per tracker type, on the feed's own thread: the platform also answers a flush nobody asked for.
+    private val flushAskedAt = HashMap<String, Long>()
 
     val isAvailable: Boolean = SamsungHealthPlatform.isInstalled(context)
 
@@ -114,7 +115,7 @@ internal class SamsungHeartRateFeed(
         // The platform is driven from the feed's own thread; the answer arrives as onFlushed.
         workerHandler.post {
             val asked = client.flush(type)
-            flushAskedAt = if (asked) SystemClock.elapsedRealtime() else 0L
+            if (asked) flushAskedAt[type] = SystemClock.elapsedRealtime() else flushAskedAt.remove(type)
             debug.event("SamsungFeed", "flush_asked", "type" to type, "ok" to asked)
             if (!asked) flushed(type)
         }
@@ -218,10 +219,11 @@ internal class SamsungHeartRateFeed(
     }
 
     private fun flushed(type: String) {
-        val asked = flushAskedAt
+        // Taken once: an answer nobody asked for must not read as a late answer to the last ask.
+        val asked = flushAskedAt.remove(type)
         debug.event(
             "SamsungFeed", "flush_done",
-            "type" to type, "afterMs" to if (asked == 0L) null else SystemClock.elapsedRealtime() - asked,
+            "type" to type, "afterMs" to asked?.let { SystemClock.elapsedRealtime() - it }, "asked" to (asked != null),
         )
         if (type == SamsungHealthPlatform.TRACKER_HEART_RATE) return forEach { it.onFlushed() }
         val readers = synchronized(lock) { rawSubscribers[type]?.toList().orEmpty() }
