@@ -15,7 +15,11 @@ package tech.mmarca.openwatch.wear.vendor.samsung
  */
 internal object RecordedCallbacks {
 
-    /** The class name the values are written under; the device test's parcelable has it. */
+    /**
+     * The class name the values are written under, part of every recorded byte string below:
+     * the device test's parcelable, `RecordedValue`, lives in this package to have it, and does
+     * not move with the Samsung client's code.
+     */
     const val VALUE_CLASS = "tech.mmarca.openwatch.wear.samsung.RecordedValue"
 
     class Callback(val hex: String, val epochMillis: Long, val ints: List<Int>, val lengthPrefixed: Boolean) {

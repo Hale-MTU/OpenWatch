@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wear.vendor.samsung
 
+import java.io.File
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -81,5 +82,21 @@ class SamsungRecordedParcelTest {
         // Fifty thousand points, under the cap, in a parcel of a few kilobytes.
         val many = hr.copyOf().also { java.nio.ByteBuffer.wrap(it).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(0, 50_000) }
         assertTrue(runCatching { SamsungHealthPlatform.readPoints(NativeParcelBytes(many)) }.exceptionOrNull() is IllegalStateException)
+    }
+
+    /**
+     * The device test's parcelable is declared under the name the recording carries. The device
+     * test itself runs only on a watch or an emulator; this holds the name in the gate that runs
+     * everywhere, so the class cannot move with its package unnoticed.
+     */
+    @Test
+    fun `the device test's value class sits where the recorded class name says`() {
+        val name = RecordedCallbacks.VALUE_CLASS
+        val source = File("src/androidTest/kotlin/${name.replace('.', '/')}.kt")
+
+        assertTrue("no ${source.path}", source.isFile)
+        val text = source.readText()
+        assertTrue(text.contains("package ${name.substringBeforeLast('.')}\n"))
+        assertTrue(text.contains("class ${name.substringAfterLast('.')}("))
     }
 }
