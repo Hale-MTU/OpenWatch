@@ -169,7 +169,9 @@ fun MetricDetailScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = SectionPadding),
+                            .padding(horizontal = SectionPadding)
+                            // Room to scroll the weekday row up off the round screen's edge, where its ends are clipped.
+                            .padding(bottom = WeekBottomPadding),
                     ) {
                         BarChart(
                             values = week,
@@ -307,6 +309,9 @@ private fun DayLabels(count: Int, lastDay: LocalDate) {
         }
     }
 }
+
+/** Under the week chart, the last item of the page: a seven-letter row is as wide as the round screen allows there. */
+private val WeekBottomPadding = 16.dp
 
 /** Days the week chart draws, today last. */
 private const val WEEK_SLOTS = 7
