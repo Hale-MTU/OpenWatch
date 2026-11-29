@@ -206,7 +206,7 @@ internal class WearGraph(private val app: Application) {
 
     val skinTemperature: SkinTemperatureRecorder by lazy {
         // A source that reports only a change says how long its last reading stands.
-        SkinTemperatureRecorder(store, vendor.skin?.source ?: SpotSource.absent(), debug, holdLastMillis = vendor.skin?.holdLastMillis ?: 0L)
+        SkinTemperatureRecorder(store, vendor.skin?.source ?: SpotSource.absent(), debug, holdLastMillis = vendor.skin?.holdLastMillis ?: 0L, wakeSync = wakeSync)
     }
 
     val spo2: Spo2Recorder by lazy {
