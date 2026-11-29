@@ -29,6 +29,8 @@ internal class SkinTemperatureRecorder(
     private val holdLastMillis: Long = 0L,
     /** The heart rate's wake-ups, at which the held minutes are written while the watch sleeps. */
     private val wakeSync: SensorWakeSync? = null,
+    /** The wall clock; its own but in a test. */
+    private val now: () -> Long = System::currentTimeMillis,
 ) : Recorder {
 
     private var thread: HandlerThread? = null
@@ -74,7 +76,7 @@ internal class SkinTemperatureRecorder(
         // The open minute is written before the thread ends: quitSafely runs what is posted first.
         ending?.handler?.let { handler ->
             handler.removeCallbacks(ending.tick)
-            handler.post { write(ending.buffer.flush(System.currentTimeMillis())) }
+            handler.post { write(ending.buffer.flush(now())) }
         }
         worker.quitSafely()
         thread = null
@@ -85,19 +87,33 @@ internal class SkinTemperatureRecorder(
     /** One recording's sink, on its own worker thread. */
     private inner class Session(val handler: Handler, val buffer: SkinMinuteBuffer) : SpotSource.Sink<SkinReading> {
 
-        /** Writes the held minutes as time passes, while the watch is awake. */
+        /**
+         * Writes the held minutes as time passes, while the watch is awake. A minute behind: in doze
+         * this stalled delay fires at some wake-up, while the points that waited for it still arrive.
+         */
         val tick: Runnable = object : Runnable {
             override fun run() {
-                write(buffer.tick(System.currentTimeMillis()))
+                write(buffer.tick(now() - TICK_MILLIS))
                 handler.postDelayed(this, TICK_MILLIS)
             }
         }
 
+        /** When the previous heart rate wake-up came; 0 before the first. Its own thread only. */
+        private var previousWakeAt = 0L
+
         /**
-         * The same at each heart rate wake-up: in doze the [tick]'s delay counts only the awake
-         * milliseconds and stalls, and a phone syncing in a long silence would see the night end.
+         * The same at each heart rate wake-up, where in doze the [tick]'s delay stalls: it counts
+         * only the awake milliseconds. Up to the previous wake-up, not to now: a point the sensor
+         * took since waits in its buffer for this wake-up and may reach this thread after the tick,
+         * and its minute must not be written first with the value held before it.
          */
-        val onWake = Runnable { handler.post { write(buffer.tick(System.currentTimeMillis())) } }
+        val onWake = Runnable {
+            handler.post {
+                val before = previousWakeAt
+                previousWakeAt = now()
+                if (before > 0L) write(buffer.tick(before))
+            }
+        }
 
         override fun onError(failure: SourceFailure) {
             debug.event("Skin", if (failure == SourceFailure.NOT_PERMITTED) "not_permitted" else "tracker_error")
@@ -114,7 +130,7 @@ internal class SkinTemperatureRecorder(
         if (rows.isEmpty()) return
         debug.count("skin.rows", rows.size.toLong())
         store.putAll(WearMetrics.SKIN_TEMPERATURE, rows)
-        store.prune(WearMetrics.SKIN_TEMPERATURE, System.currentTimeMillis())
+        store.prune(WearMetrics.SKIN_TEMPERATURE, now())
     }
 
     companion object {
