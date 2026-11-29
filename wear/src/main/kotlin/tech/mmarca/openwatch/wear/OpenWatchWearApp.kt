@@ -63,6 +63,8 @@ fun OpenWatchWearApp(
     spot: (SpotKind) -> Flow<SpotEvent> = { emptyFlow() },
     /** The heart rate now, each reading's bpm while collected (`LiveHeartRate.bpm`), for the heart rate's detail. */
     liveHeartRate: () -> Flow<Int> = { emptyFlow() },
+    /** The measure list was opened: where the watch asks what the Samsung platform offers. */
+    onMeasureListOpened: () -> Unit = {},
     actions: ActivityActions = ActivityActions.NONE,
 ) {
     // The nav graph is built once, so every destination reads the latest
@@ -70,6 +72,7 @@ fun OpenWatchWearApp(
     val currentState by rememberUpdatedState(state)
     val currentLog by rememberUpdatedState(onLog)
     val currentSpot by rememberUpdatedState(spot)
+    val currentListOpened by rememberUpdatedState(onMeasureListOpened)
     val currentLiveHeartRate by rememberUpdatedState(liveHeartRate)
     val currentEditTiles by rememberUpdatedState(onEditTiles)
     val currentResetTiles by rememberUpdatedState(onResetTiles)
@@ -89,7 +92,7 @@ fun OpenWatchWearApp(
             ) {
                 dashboardDestinations(navController, { currentState }, tiles, onStartActivity = openWorkout)
                 metricDestination(navController, { currentState }) { currentLiveHeartRate() }
-                measureDestinations(navController, { currentState }) { kind -> currentSpot(kind) }
+                measureDestinations(navController, { currentState }, spot = { kind -> currentSpot(kind) }, onListOpened = { currentListOpened() })
                 quickLogDestinations(navController, { currentState }, quickLog) { type, value, second -> currentLog(type, value, second) }
                 settingsDestinations(navController, actions)
                 statusDestination(actions)
