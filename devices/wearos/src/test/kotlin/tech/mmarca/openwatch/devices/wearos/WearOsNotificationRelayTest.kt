@@ -18,10 +18,12 @@ import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
 import tech.mmarca.openwatch.devices.FakeSharedPreferences
+import tech.mmarca.openwatch.devices.notifications.NotificationActionMsg
 import tech.mmarca.openwatch.devices.notifications.NotificationMsg
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
 import tech.mmarca.openwatch.wearlink.DaySummary
+import tech.mmarca.openwatch.wearlink.RelayedAction
 
 /**
  * The relay on the test's virtual clock, over a port that records each turn: the burst, the
@@ -265,6 +267,43 @@ class WearOsNotificationRelayTest {
         runCurrent()
 
         assertEquals(WearOsNotificationBatch(deleted = listOf(1)), port.batches.last())
+    }
+
+    @Test
+    fun `a notification goes with its wrist actions, and only what a watch shows there may be acted on, by what it was sent`() = runTest {
+        val relay = relay().also { it.setOn(watch.id, true) }
+        val actions = listOf(
+            NotificationActionMsg(0, "Reply", isReply = true, fireableFromBackground = true),
+            NotificationActionMsg(1, "Open", isReply = false, fireableFromBackground = false),
+        )
+        assertNull(relay.offered(watch.id, 1))
+
+        relay.onNotification(post(1).copy(actions = actions))
+        advanceTimeBy(5_000)
+
+        val sent = listOf(RelayedAction(0, RelayedAction.Kind.REPLY, "Reply"))
+        assertEquals(sent, port.batches.single().posted.single().actions)
+        assertEquals(sent, relay.offered(watch.id, 1))
+        assertNull(relay.offered(watch.id, 2))
+        assertNull(relay.offered("another-watch", 1))
+
+        relay.onNotification(removal(1))
+        assertNull(relay.offered(watch.id, 1))
+        relay.onNotification(post(2))
+        advanceTimeBy(5_000)
+        assertEquals(emptyList<RelayedAction>(), relay.offered(watch.id, 2))
+        relay.setOn(watch.id, false)
+        assertNull(relay.offered(watch.id, 2))
+    }
+
+    @Test
+    fun `the switched-on watches are a flow, read from the store the first time`() = runTest {
+        relay().setOn(watch.id, true)
+        val relay = relay()
+
+        assertEquals(setOf(watch.id), relay.switchedOn().value)
+        relay.setOn(watch.id, false)
+        assertEquals(emptySet<String>(), relay.switchedOn().value)
     }
 
     /** Records every turn; [outcomes] decide them in order, and past its end every turn is delivered. */

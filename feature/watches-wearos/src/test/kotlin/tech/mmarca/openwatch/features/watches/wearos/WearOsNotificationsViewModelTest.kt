@@ -1,6 +1,8 @@
 package tech.mmarca.openwatch.features.watches.wearos
 
 import android.app.Application
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -112,10 +114,13 @@ class WearOsNotificationsViewModelTest {
 
     private class FakeSwitch : WearOsNotificationSwitch {
         val on = linkedMapOf<String, Boolean>()
+        private val ids = MutableStateFlow<Set<String>>(emptySet())
         override fun isOn(deviceId: String): Boolean = on[deviceId] ?: false
         override fun setOn(deviceId: String, on: Boolean) {
             this.on[deviceId] = on
+            ids.value = this.on.filterValues { it }.keys
         }
+        override fun switchedOn(): StateFlow<Set<String>> = ids
     }
 
     private class FakeGateway : WatchNotificationsGateway {

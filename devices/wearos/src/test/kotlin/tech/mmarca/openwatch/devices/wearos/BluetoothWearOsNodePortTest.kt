@@ -59,7 +59,10 @@ class BluetoothWearOsNodePortTest {
     private val idle = TestCoroutineScheduler()
     private var watch = LoopbackWatch(linkStore.tokenFor(REGISTERED, BOND), FULL)
     private val sessions = WearOsSessionCache(CoroutineScope(StandardTestDispatcher(idle)), clock = { now })
-    private val port by lazy { BluetoothWearOsNodePort(linkStore, watch, DefaultDispatcherProvider, sessions) }
+    /** Whether the wrist's listener is open, as the port's hello reads it. */
+    @Volatile
+    private var wristListening = false
+    private val port by lazy { BluetoothWearOsNodePort(linkStore, watch, DefaultDispatcherProvider, sessions, wristListening = { wristListening }) }
 
     @After
     fun closeLinks() = watch.links.forEach { it.dropOnWatch() }
@@ -159,6 +162,20 @@ class BluetoothWearOsNodePortTest {
         )
         assertEquals(setOf(PHONE), watch.data.notificationPeers)
         assertEquals(1, watch.connects.get())
+    }
+
+    @Test
+    fun `the hello announces nb only while the wrist's listener is open`() = runTest {
+        pullHeartRate()
+        assertEquals(setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION), watch.data.phoneCapabilities.last())
+
+        wristListening = true
+        watch.links.single().dropOnWatch()
+        pullHeartRate()
+        assertEquals(
+            setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION, WearLinkProtocol.CAP_WRIST_ACTIONS),
+            watch.data.phoneCapabilities.last(),
+        )
     }
 
     @Test
@@ -487,6 +504,13 @@ class BluetoothWearOsNodePortTest {
 
         /** The server reads the capabilities once for each hello it answers `OK`. */
         val hellos = AtomicInteger()
+
+        /** The capabilities of each hello the watch answered `OK`, in order. */
+        val phoneCapabilities: MutableList<Set<String>> = CopyOnWriteArrayList()
+
+        override fun phoneCapabilities(peerAddress: String, capabilities: Set<String>) {
+            phoneCapabilities += capabilities
+        }
         val heartRatePages = ArrayDeque<Page<WearLinkProtocol.HeartRateSample>>()
 
         private fun <T> asked(word: String, page: Page<T> = Page(emptyList(), false)): Page<T> = page.also { asked += word }

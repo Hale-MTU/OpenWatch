@@ -17,7 +17,7 @@ import tech.mmarca.openwatch.devices.notifications.NotificationSink
 /**
  * The Wear OS watch's bindings, installed by the app's graph from this module: its family by
  * its persisted name, its sync port, the link to the watch app, the relay of the phone's
- * notifications, and what it starts with the process. Its classifier is ranked against the other families' in the app's `DevicesModule`,
+ * notifications and the listener for the wrist's actions on them, and what it starts with the process. Its classifier is ranked against the other families' in the app's `DevicesModule`,
  * since the order is a rule across families.
  */
 @Module
@@ -48,11 +48,21 @@ abstract class WearOsModule {
     @Binds
     abstract fun bindWearOsNotificationSwitch(impl: WearOsNotificationRelay): WearOsNotificationSwitch
 
+    // What the relay sent each watch, which the wrist's requests are checked against.
+    @Binds
+    abstract fun bindWearOsRelayedNotifications(impl: WearOsNotificationRelay): WearOsRelayedNotifications
+
     companion object {
         @Provides
         @IntoSet
         fun provideWearOsPhoneActivityAtStart(activity: WearOsPhoneActivity) =
             // Tells the watches when the phone is unlocked, so they end a sleep hold they started.
             StartupActor("phone activity", activity::start)
+
+        @Provides
+        @IntoSet
+        fun provideWearOsWristListenerAtStart(actor: WearOsWristListenerActor) =
+            // Opens the phone's listener for the wrist's actions while a watch is switched on for notifications.
+            StartupActor("wrist actions", actor::start)
     }
 }

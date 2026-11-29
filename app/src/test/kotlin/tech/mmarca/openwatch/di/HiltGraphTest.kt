@@ -99,6 +99,7 @@ class HiltGraphTest {
             "phone activity",
             "scale listener",
             "sync schedules",
+            "wrist actions",
         ).inOrder()
         assertThat(healthConnect.declaredPermissions).isNotEmpty()
         assertThat(measurementSink.backlog.value).isEmpty()

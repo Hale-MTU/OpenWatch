@@ -7,6 +7,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.withTimeoutOrNull
@@ -18,6 +20,7 @@ import tech.mmarca.openwatch.devices.notifications.NotificationMsg
 import tech.mmarca.openwatch.devices.notifications.NotificationSink
 import tech.mmarca.openwatch.devices.notifications.PendingNotifications
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
+import tech.mmarca.openwatch.wearlink.RelayedAction
 import tech.mmarca.openwatch.wearlink.RelayedNotification
 
 /**
@@ -37,9 +40,13 @@ import tech.mmarca.openwatch.wearlink.RelayedNotification
  * still shows there, so a removal that never arrived is made up for. Switching a watch off, or
  * the global switch, sends it a reconcile with none.
  *
- * What it keeps is in memory: the queues, the ids each watch shows and their apps. A failure of
- * the link or a missing Bluetooth grant is caught and logged as a count, never a notification's
- * text, title or app.
+ * Each notification goes with the actions the wrist may take on it ([wearOsActionsFor]), and the
+ * relay keeps, per watch, what it offered there ([WearOsRelayedNotifications]): the phone acts for
+ * a watch only on a notification it shows there, and only by an action it was sent.
+ *
+ * What it keeps is in memory: the queues, the ids each watch shows, their apps and actions. A
+ * failure of the link or a missing Bluetooth grant is caught and logged as a count, never a
+ * notification's text, title or app.
  */
 @Singleton
 class WearOsNotificationRelay internal constructor(
@@ -52,7 +59,7 @@ class WearOsNotificationRelay internal constructor(
     /** Monotonic milliseconds. */
     private val clock: () -> Long,
     private val timing: Timing = Timing(),
-) : NotificationSink, WearOsNotificationSwitch {
+) : NotificationSink, WearOsNotificationSwitch, WearOsRelayedNotifications {
 
     @Inject
     constructor(
@@ -84,6 +91,9 @@ class WearOsNotificationRelay internal constructor(
         /** Shown there and since gone from the phone: the next turn takes them down. */
         val gone = LinkedHashSet<Int>()
 
+        /** The actions each notification of [relayed] went with: the only ones the wrist may take. */
+        val offered = HashMap<Int, List<RelayedAction>>()
+
         /** The next turn begins with the reconcile: since the app started, and after a failure. */
         var reconcile = true
 
@@ -110,6 +120,9 @@ class WearOsNotificationRelay internal constructor(
     /** The watches whose switch is on, by device id; read from the store once. */
     @Volatile
     private var switchedOn: Set<String>? = null
+
+    /** [switchedOn] as it changes, for the wrist's listener. */
+    private val switchedOnState = MutableStateFlow<Set<String>>(emptySet())
 
     /** A notification or a retry came: a burst that is gathering or lingering takes it. */
     private val arrivals = Channel<Unit>(Channel.CONFLATED)
@@ -145,9 +158,22 @@ class WearOsNotificationRelay internal constructor(
 
     override fun isOn(deviceId: String): Boolean = deviceId in on()
 
+    override fun switchedOn(): StateFlow<Set<String>> {
+        on()
+        return switchedOnState
+    }
+
+    override fun offered(deviceId: String, id: Int): List<RelayedAction>? = synchronized(lock) {
+        val watch = watches[deviceId]?.takeUnless { it.closing } ?: return null
+        if (id !in watch.relayed) return null
+        watch.offered[id].orEmpty()
+    }
+
     override fun setOn(deviceId: String, on: Boolean) {
         switches.set(deviceId, on)
-        switchedOn = if (on) on() + deviceId else on() - deviceId
+        val next = if (on) on() + deviceId else on() - deviceId
+        switchedOn = next
+        switchedOnState.value = next
         synchronized(lock) {
             if (on) {
                 watches[deviceId]?.closing = false
@@ -167,7 +193,10 @@ class WearOsNotificationRelay internal constructor(
     }
 
     private fun on(): Set<String> = switchedOn ?: synchronized(lock) {
-        switchedOn ?: registry.devices.filter { it.isWearOs && switches.isOn(it.id) }.mapTo(HashSet()) { it.id }.also { switchedOn = it }
+        switchedOn ?: registry.devices.filter { it.isWearOs && switches.isOn(it.id) }.mapTo(HashSet()) { it.id }.also {
+            switchedOn = it
+            switchedOnState.value = it
+        }
     }
 
     /** Owes [watch] a reconcile with none, its queue and what it shows dropped. Under [lock]. */
@@ -175,6 +204,7 @@ class WearOsNotificationRelay internal constructor(
         watch.queue.clear()
         watch.relayed.clear()
         watch.gone.clear()
+        watch.offered.clear()
         watch.closing = true
         watch.closingAttempts = 0
         watch.backoffMillis = 0L
@@ -324,9 +354,11 @@ class WearOsNotificationRelay internal constructor(
             watch.relayed -= notification.id
             watch.relayed += notification.id
             watch.gone -= notification.id
+            watch.offered[notification.id] = notification.actions
         }
         // The oldest beyond what a reconcile line or two carries is taken down on the next turn.
         while (watch.relayed.size > MAX_RELAYED) watch.relayed.first().let { oldest -> watch.relayed -= oldest; watch.gone += oldest }
+        watch.offered.keys.retainAll(watch.relayed)
     }
 
     /** No bonded watch matches, or its app shows no notifications: what was taken is dropped, and the watch rests. */
@@ -338,6 +370,7 @@ class WearOsNotificationRelay internal constructor(
         }
         watch.relayed.clear()
         watch.gone.clear()
+        watch.offered.clear()
         watch.reconcile = true
         backOff(watch)
     }
@@ -374,6 +407,7 @@ class WearOsNotificationRelay internal constructor(
         title = message.title,
         body = message.body,
         whenEpochMillis = message.whenEpochMillis,
+        actions = wearOsActionsFor(message),
     )
 
     private companion object {

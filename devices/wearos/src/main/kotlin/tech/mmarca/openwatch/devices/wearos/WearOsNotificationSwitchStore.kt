@@ -5,7 +5,9 @@ import android.content.pm.PackageManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.StateFlow
 import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
+import tech.mmarca.openwatch.wearlink.RelayedAction
 
 /**
  * Whether a Wear OS watch shows the phone's notifications: its own switch, off by default, kept
@@ -35,6 +37,25 @@ interface WearOsNotificationSwitch {
      * every notification the phone shows there. Writes the stored switch; off the main thread.
      */
     fun setOn(deviceId: String, on: Boolean)
+
+    /**
+     * The ids of the Wear OS watches whose switch is on, as they change; whether the watch is
+     * still registered and enabled is the reader's to check. The first call reads the stored
+     * switches; off the main thread.
+     */
+    fun switchedOn(): StateFlow<Set<String>>
+}
+
+/**
+ * What the relay sent each Wear OS watch, for the wrist's way back: the phone acts for a watch only
+ * on a notification it shows there, and only by an action it was sent with.
+ */
+interface WearOsRelayedNotifications {
+    /**
+     * The actions notification [id] went to the watch [deviceId] with, empty for none; null when
+     * the phone does not show [id] there (never sent, taken down, or the watch switched off).
+     */
+    fun offered(deviceId: String, id: Int): List<RelayedAction>?
 }
 
 /**

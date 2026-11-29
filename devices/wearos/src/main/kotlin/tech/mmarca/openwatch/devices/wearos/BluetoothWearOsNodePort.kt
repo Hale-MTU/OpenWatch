@@ -52,14 +52,23 @@ class BluetoothWearOsNodePort internal constructor(
     private val radio: WearOsRadio,
     private val dispatchers: DispatcherProvider,
     private val sessions: WearOsSessionCache,
+    /** Whether the wrist's listener is open: the hello then announces [WearLinkProtocol.CAP_WRIST_ACTIONS]. */
+    private val wristListening: () -> Boolean = { false },
 ) : WearOsNodePort {
 
     @Inject
     constructor(
         @ApplicationContext context: Context,
         linkStore: WearOsLinkStore,
+        wrist: WearOsWristState,
         dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ) : this(linkStore, AndroidWearOsRadio(context), dispatchers, WearOsSessionCache(CoroutineScope(SupervisorJob() + dispatchers.io)))
+    ) : this(
+        linkStore,
+        AndroidWearOsRadio(context),
+        dispatchers,
+        WearOsSessionCache(CoroutineScope(SupervisorJob() + dispatchers.io)),
+        { wrist.listening.value },
+    )
 
     override suspend fun checkStatus(
         targetAddress: String?,
@@ -236,9 +245,11 @@ class BluetoothWearOsNodePort internal constructor(
     private fun open(match: BondedWatch, registeredAddress: String?, guard: WearOsLinkGuard): WearLinkSession {
         val connection = radio.connect(match, guard)
         try {
+            // nb: the watch offers the notifications' actions, and tells of a dismissal, only to a phone that listens.
+            val wrist = if (wristListening()) setOf(WearLinkProtocol.CAP_WRIST_ACTIONS) else emptySet()
             val hello = WearLinkProtocol.Hello(
                 version = WearLinkProtocol.VERSION,
-                capabilities = setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION),
+                capabilities = setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION) + wrist,
                 token = linkStore.tokenFor(registeredAddress, match.address),
                 name = radio.localName(),
             )
