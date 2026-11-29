@@ -44,6 +44,26 @@ class SensorWakeSyncTest {
     fun release() = sync.release()
 
     @Test
+    fun `every wake-up runs the wake listeners, inside a cycle and with no member too`() {
+        var runs = 0
+        val listener = Runnable { runs++ }
+        sync.onEachWake(listener)
+
+        sync.onWake()
+        assertEquals("no member: the cycle is empty, the listener still runs", 1, runs)
+
+        sync.join(accelerometer)
+        sync.onWake()
+        // A batch inside a cycle that is still waiting for its flush: time still passes.
+        sync.onWake()
+        assertEquals(3, runs)
+
+        sync.removeWakeListener(listener)
+        sync.onWake()
+        assertEquals(3, runs)
+    }
+
+    @Test
     fun `a wake-up asks every member that holds a sensor for its buffer, and none twice while they answer`() {
         listOf(accelerometer, barometer, idle).forEach(sync::join)
 

@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
 import android.os.SystemClock
+import java.util.concurrent.CopyOnWriteArraySet
 
 /**
  * Lets every sensor ride on the one wake-up the heart rate sensor causes.
@@ -47,7 +48,27 @@ internal class SensorWakeSync(context: Context, private val debug: DebugProtocol
     private val pending = HashSet<SensorEventListener>()
     private var cycleStartedAt = 0L
 
+    /** Called at every wake-up: work that must keep time while the watch sleeps, where a `Handler` delay stalls. */
+    private val wakeListeners = CopyOnWriteArraySet<Runnable>()
+
     fun join(member: SensorEventListener) = synchronized(lock) { members += member }
+
+    /**
+     * Runs [listener] at each heart rate wake-up, on the heart rate's thread: it should only post
+     * its work. For time kept while the watch sleeps: a `Handler` delay counts the processor's
+     * awake time only, a few dozen milliseconds of each wake-up in doze.
+     */
+    fun onEachWake(listener: Runnable) {
+        wakeListeners += listener
+    }
+
+    fun removeWakeListener(listener: Runnable) {
+        wakeListeners -= listener
+    }
+
+    /** How many listeners [onEachWake] holds: a stopped recorder leaves none behind. */
+    internal val wakeListenerCount: Int
+        get() = wakeListeners.size
 
     fun leave(member: SensorEventListener) = synchronized(lock) {
         members -= member
@@ -56,6 +77,7 @@ internal class SensorWakeSync(context: Context, private val debug: DebugProtocol
 
     /** The processor is awake for a heart rate batch: empty every member's buffer now. */
     fun onWake() {
+        wakeListeners.forEach { it.run() }
         val asked = synchronized(lock) {
             if (pending.isNotEmpty() || members.isEmpty()) return
             cycleStartedAt = SystemClock.elapsedRealtime()
