@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.wearlink
 import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -107,6 +108,14 @@ class WearLinkLoopbackTest {
         assertEquals(WearLinkOutcome.Ok(mapOf("hr_day" to "600")), session.pullPreferences())
         assertTrue(session.setPreference("nope", "1") !is WearLinkOutcome.Ok)
         assertEquals(listOf(1_700_000_200_000L), watch.phoneActive)
+        // A watch that cannot say what it is built of refuses; one that can sends it whole.
+        assertTrue(session.pullHardware() is WearLinkOutcome.Refused)
+        val built = WearLinkHardware.Report(
+            device = WearLinkHardware.Device(35, 2_000_000_019, "hub-40s", "maker", "A watch", "codename", "0.5.1"),
+            sensors = listOf(WearLinkHardware.Sensor("android.sensor.accelerometer", false, 0, 300, 10_000, 200_000, 0, 1, "Accelerometer", "A vendor")),
+        )
+        watch.hardware = built
+        assertEquals(WearLinkOutcome.Ok(built), session.pullHardware())
         assertFalse(link.serverReturned())
         session.close()
         assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())
@@ -217,6 +226,68 @@ class WearLinkLoopbackTest {
         assertEquals(3, seen.size)
         session.close()
         assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())
+    }
+
+    @Test
+    fun `notifications arrive whole, a long and a non-ASCII text too, and one the watch refuses is counted while the rest go on`() {
+        val loopback = trusted().also { it.handler.announced += WearLinkProtocol.CAP_NOTIFICATIONS }
+        loopback.handler.refusedIds = setOf(3)
+        val link = loopback.connect()
+        val session = (WearLinkClient.hello(link.clientConnection, hello()) as WearLinkOutcome.Ok).value
+        val long = RelayedNotification(1, "Mail", "Report", "x".repeat(2500), 1_764_400_000_000L)
+        val greek = RelayedNotification(2, "Σήμα", "Άννα", "Καλημέρα 👋", 1_764_400_001_000L)
+        val refused = RelayedNotification(3, "Bank", "Code", "Long text ".repeat(80), 1L)
+
+        assertEquals(WearLinkOutcome.Ok(1), session.pushNotifications(keep = null, deleted = emptyList(), posted = listOf(long, refused, greek)))
+
+        assertEquals("x".repeat(WearLinkNotifications.MAX_BODY), loopback.handler.shown.getValue(1).second.body)
+        assertEquals(loopback.phoneAddress to greek, loopback.handler.shown.getValue(2))
+        assertEquals(setOf(1, 2), loopback.handler.shown.keys)
+        assertEquals(WearLinkOutcome.Ok(0), session.pushNotifications(keep = setOf(2), deleted = listOf(9), posted = emptyList()))
+        assertEquals(setOf(2), loopback.handler.shown.keys)
+        assertEquals(WearLinkOutcome.Ok(Unit), session.ping())
+        session.close()
+        assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())
+    }
+
+    @Test
+    fun `a bad chunk or a line out of order is refused, and the connection goes on`() {
+        val loopback = trusted().also { it.handler.announced += WearLinkProtocol.CAP_NOTIFICATIONS }
+        val link = loopback.connect()
+        WearLinkClient.hello(link.clientConnection, hello()) as WearLinkOutcome.Ok
+        val writer = LineWriter(link.clientConnection.output)
+        val reader = LineReader(link.clientConnection.input)
+
+        for (line in listOf("NT_PUT 3 0 1 title not/base64", "NT_PUT 3 4 1 when 1", "NT_KEEP 0 1 1,x")) {
+            writer.line(line)
+            writer.flush()
+            assertEquals(line, "ERROR bad_request", reader.readLine())
+        }
+        writer.line("NT_PUT 3 0 1 title SGk")
+        writer.flush()
+        assertEquals("END 0 0", reader.readLine())
+        assertEquals("Hi", loopback.handler.shown.getValue(3).second.title)
+        link.clientConnection.close()
+        assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())
+    }
+
+    @Test
+    fun `the watch learns what a trusted phone announced, and an unknown phone's hello tells it nothing`() {
+        val loopback = trusted()
+        val link = loopback.connect()
+        val asked = hello().copy(capabilities = setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION))
+
+        (WearLinkClient.hello(link.clientConnection, asked) as WearLinkOutcome.Ok).value.close()
+
+        // The watch is handed them after its `OK` is on the wire, so the phone has its answer first: wait for the watch's side.
+        assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())
+        assertEquals(setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION), loopback.handler.phoneAnnounced)
+
+        val stranger = Loopback()
+        val other = stranger.connect()
+        WearLinkClient.hello(other.clientConnection, asked)
+        assertEquals(WearLinkServer.Outcome.PENDING, other.serverOutcome())
+        assertNull(stranger.handler.phoneAnnounced)
     }
 
     @Test

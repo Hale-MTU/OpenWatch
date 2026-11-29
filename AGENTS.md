@@ -32,10 +32,10 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `feature/connectedapps` (`:feature:connectedapps`) — the apps that use OpenWatch over OpenLink: allow, block, the switches per capability, forget. It depends on `:link-host`.
 - `feature/settings` (`:feature:settings`) — Settings and the body profile, with its exchange with OpenVitals over OpenLink (`:link-host`). The version name comes in through Hilt (`@AppVersionName`).
 - `feature/home` (`:feature:home`) — Home's frame: a slot for each family's section, which the app's `features/home/HomeRoute` fills, Health Connect's and Settings' rows, and the empty side of the list-detail layout.
-- `feature/device` (`:feature:device`) — the screens every device family shares, which name none: the device route and the device screen with the generic panel, Home's watch list with the add-a-watch flow and its "Other devices" section with the app's own add flow, a sync's summary, and the contributions a family's screens plug in through (`features/device/DeviceContributions.kt`). Its test fixture is `routeHandle()`, a route's SavedStateHandle for a ViewModel test.
+- `feature/device` (`:feature:device`) — the screens every device family shares, which name none: the device route and the device screen with the generic panel, Home's watch list with the add-a-watch flow and its "Other devices" section with the app's own add flow, a sync's summary, the phone's notifications on the watch (the apps that send, which every watch's panel opens), and the contributions a family's screens plug in through (`features/device/DeviceContributions.kt`). Its test fixture is `routeHandle()`, a route's SavedStateHandle for a ViewModel test.
 - `feature/watches-wearos` (`:feature:watches-wearos`) — the Wear OS watch's screens: its panel in the device screen and its pairing in the add-a-watch flow, bound under the family's name (`WearOsFeatureModule`). It depends on `:devices:wearos` and `:feature:device`.
 - `feature/scales-xiaomi` (`:feature:scales-xiaomi`) — the S400 scale's screens: Home's scale section with its add flow, and the scale's own destination, bound under the family's name (`XiaomiScaleFeatureModule`). It depends on `:devices:xiaomi` and `:feature:device`.
-- `feature/watches-garmin` (`:feature:watches-garmin`) — the Garmin watches' screens: their panel in the device screen and their pairing in the add-a-watch flow, bound under the family's name (`GarminFeatureModule`), and the screens the panel opens (the data, the notifications' apps, the alarms, the settings tree, the point), whose routes it declares. It depends on `:devices:garmin` and `:feature:device`.
+- `feature/watches-garmin` (`:feature:watches-garmin`) — the Garmin watches' screens: their panel in the device screen and their pairing in the add-a-watch flow, bound under the family's name (`GarminFeatureModule`), and the screens the panel opens (the data, the alarms, the settings tree, the point), whose routes it declares; the notifications' apps are `:feature:device`'s. It depends on `:devices:garmin` and `:feature:device`.
 - `core/model` (`:core:model`) and `core/fit` (`:core:fit`) — pure Kotlin on the JDK, with
   the app's package names: `domain/model`, `domain/preferences` and `core/geo` in the first, the
   FIT codec `core/fit` in the second. The unit-system provider that reads the platform's locale
@@ -56,8 +56,9 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   the dial and its redial, the MTU, discovery, notifications, writes) and the BLE scanner
   (`BleScanner`), companion pairing and its service (`OpenWatchCompanionDeviceService`, in the
   module's manifest), and the sync controller, its schedule, worker, budget and wake lock; and
-  the phone's sources a watch relays, each in its own package: the notification listener and
-  its filter (`devices/notifications`, with `WatchNotificationPrefsStore`), the media sessions
+  the phone's sources a watch relays, each in its own package: the notification listener, its
+  filter and the wrist actions every family carries out on the phone (`devices/notifications`,
+  with `WatchNotificationPrefsStore`), the media sessions
   (`devices/media`), the weather broadcasts (`devices/weather`) and the CoMaps guidance feed
   (`comaps`); the BLE discovery scan the add-a-device flows share (`sensors/ble`); the FIT activity file import (`activityimport`) and the app's foreground gate
   (`core/performance/AppForegroundGate`). Its test fixtures are `FakeSharedPreferences`,
@@ -72,8 +73,10 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   own; the app implements them.
 - `devices/wearos` (`:devices:wearos`) — the phone side of the watch app, a device module: the
   RFCOMM link and its session cache, the series sync and its Health Connect mapping, the
-  onboarding, the family, the link states' strings, and `WearOsModule`, which binds its family,
-  sync port and node port. The preferences it reads are its own contract
+  relay of the phone's notifications to the watches switched on for them and the phone's own
+  RFCOMM listener for the wrist's actions on them, the onboarding, the family, the link states'
+  strings, and `WearOsModule`, which binds its family, sync port, node port, notification sink
+  and startup actors. The preferences it reads are its own contract
   (`WearOsSyncPreferences`); `OpenWatchPreferences` implements it.
 - `devices/xiaomi` (`:devices:xiaomi`) — the S400 scale's platform half, a device module: the
   scan, the receiver and the listening service (in its manifest), the listener and its worker,
@@ -124,6 +127,11 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `wear/` — the watch app, no DI. `wear/recording-core/` — its pure core (`:wear:recording-core`):
   what the recorders decide and compute, with the watch app's packages, pure JVM. `wearlink/` —
   the protocol and a workout's figures (`WorkoutMetrics`, over health-calculations), pure JVM.
+  - `wear/.../wear/sources` — what a recorder reads a measurement from, as contracts
+    (`HeartRateSource`, `HrvWindowSource`, `SpotSource`), whoever serves it.
+  - `wear/.../wear/vendor/<name>` — what only one watch vendor has: `vendor/samsung` (the Samsung
+    Health Platform's client, Samsung's raw PPG sensor), `vendor/google` (the Pixel Watch's skin
+    temperature sensor). Each hands back contracts of `sources`.
 - `build-logic/` — the convention plugins (SDK levels, signing, build types, lint, locking) the
   modules apply by id; an included build.
 
@@ -136,7 +144,7 @@ Do not break these without an explicit decision.
 - **The watch app is offline too.** Its manifest removes the same three network permissions.
   It reads the raw Android sensors; Health Services and the Samsung Health Sensor SDK are not
   dependencies, and the SDK's `.aar` never enters the repository or a build. The one Samsung
-  source is the clean-room Binder client in `wear/.../samsung/`, opt-in and offered only on a
+  source is the clean-room Binder client in `wear/.../vendor/samsung/`, opt-in and offered only on a
   watch that has the Samsung Health Platform. Why, and what
   a Samsung source would have to respect: `docs/engineering/samsung-health-and-privacy.md`.
 - **One foreground service, and only for the scale.** The 45-second `ScaleListeningService`
@@ -190,8 +198,17 @@ Do not break these without an explicit decision.
   `SuspendRunCatchingRatchetTest`, `GattConnectionRatchetTest`, `PackageDirectionTest` (which
   package may import which), `LogCallersRatchetTest` (which files may write to the log) and
   `HealthPermissionsTest`. The file-size, function-length, `runBlocking` and log ratchets cover
-  the watch app and `:wear:recording-core` too, and `WearPackageDirectionTest` holds the watch
-  app's package direction. When one fails, fix the code, not the test.
+  the watch app and `:wear:recording-core` too, `WearPackageDirectionTest` holds the watch
+  app's package direction and `WearVendorNamesRatchetTest` where it may name a watch vendor.
+  When one fails, fix the code, not the test.
+- **A watch vendor is a package, and a sensor's quirk is a fact.** What only one Wear OS vendor
+  has (a private service, a vendor sensor type, a vendor settings key, a vendor permission) is
+  reached from `wear/.../vendor/<name>` and handed back as a contract of `wear/.../sources`; no
+  recorder, screen or pure-core class names a vendor, beyond the stored and sent names that are
+  never renamed (`MeasurementSource`, the link's tokens). How a standard sensor behaves on one
+  watch (no buffer, no waking variant) is decided from the sensor's own facts, never from
+  `Build.MANUFACTURER` or a model name. One APK serves every watch. Each vendor, what is reached
+  of it and under which grant: `docs/engineering/watch-vendors.md`.
 - **A health permission is in the catalog, or it is not declared.**
   `healthconnect/HealthDataCatalog` lists every health permission of both manifests by the
   device its data comes from; the app shows that list, and `HealthPermissionsTest` holds the

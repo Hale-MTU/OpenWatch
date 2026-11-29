@@ -27,6 +27,10 @@ The OpenWatch watch app runs on Wear OS 3 or later (Android 11, API 30). The pho
 | Google Pixel Watch | | Expected | Recognised by name; a test is under way | [#76](https://github.com/Hale-MTU/OpenWatch/issues/76) |
 | Amazfit (Wear OS models) | | Expected | Recognised by name | |
 
+### Reporting a watch
+
+A watch that is not in the table, or one that records badly, is easiest to help with its hardware report: what the watch says it is built of. On the phone, open the watch's device screen and tap **Read from the watch** under **Watch hardware report**. The phone shows the whole text before anything leaves it; **Copy** or **Share** it into the issue. It holds the watch's maker, model and Android version, the watch app's version, every sensor with its buffer size and whether it wakes the watch, and which sensors the watch app listens to and how. It holds no reading, no time, no setting, and nothing that names you or the watch (no Bluetooth name or address, no serial number). The watch shows the same under **Settings › This watch**. Not yet tried on a watch.
+
 ### Expected battery use
 
 Measured on a Galaxy Watch7 (SM-L310, about 300 mAh) with the debug build of 0.5.0, from 2026-11-20 to 2026-11-26, using the watch app's measurement protocol (`scripts/wear-debug-report.py`). Each figure is how fast the **whole watch** drained in that state, not only OpenWatch: the watch face, the system and other apps are in it too. Only states recorded for at least five hours are listed.

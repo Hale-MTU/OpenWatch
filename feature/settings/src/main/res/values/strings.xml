@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_notification_access_title">Notification access</string>
-    <string name="settings_notification_access_body">Lets a paired Garmin watch show the phone\'s notifications. Off.</string>
+    <string name="settings_notification_access_body">Lets your paired watch show the phone\'s notifications. Off.</string>
     <string name="settings_notification_access_granted">Granted. Tap to change it in Android settings.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">What OpenWatch reads, writes and keeps. Opens in the browser.</string>

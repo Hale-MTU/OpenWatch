@@ -16,17 +16,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
+import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
+import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkClient
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
+import tech.mmarca.openwatch.wearlink.WearLinkHardware
+import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkOutcome
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
-import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WearLinkSession
 import tech.mmarca.openwatch.wearlink.WearLinkSince
-import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
-import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 
 /**
  * Bluetooth Classic RFCOMM implementation of [WearOsNodePort], on AOSP APIs
@@ -51,14 +53,23 @@ class BluetoothWearOsNodePort internal constructor(
     private val radio: WearOsRadio,
     private val dispatchers: DispatcherProvider,
     private val sessions: WearOsSessionCache,
+    /** Whether the wrist's listener is open: the hello then announces [WearLinkProtocol.CAP_WRIST_ACTIONS]. */
+    private val wristListening: () -> Boolean = { false },
 ) : WearOsNodePort {
 
     @Inject
     constructor(
         @ApplicationContext context: Context,
         linkStore: WearOsLinkStore,
+        wrist: WearOsWristState,
         dispatchers: DispatcherProvider = DefaultDispatcherProvider,
-    ) : this(linkStore, AndroidWearOsRadio(context), dispatchers, WearOsSessionCache(CoroutineScope(SupervisorJob() + dispatchers.io)))
+    ) : this(
+        linkStore,
+        AndroidWearOsRadio(context),
+        dispatchers,
+        WearOsSessionCache(CoroutineScope(SupervisorJob() + dispatchers.io)),
+        { wrist.listening.value },
+    )
 
     override suspend fun checkStatus(
         targetAddress: String?,
@@ -109,6 +120,13 @@ class BluetoothWearOsNodePort internal constructor(
         exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_PREFERENCES) { it.pullPreferences() }?.let { unwrap(it) }
     }
 
+    override fun announcedCapabilities(targetAddress: String?): Set<String> = targetAddress?.let { announced[it] }.orEmpty()
+
+    override suspend fun pullHardwareReport(targetAddress: String?, targetName: String?): WearLinkHardware.Report? = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_HARDWARE) { it.pullHardware() }?.let { unwrap(it) }
+    }
+
     override suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
         exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_PREFERENCES) { it.setPreference(key, value) } is WearLinkOutcome.Ok
@@ -130,6 +148,20 @@ class BluetoothWearOsNodePort internal constructor(
             days.asSequence().map(session::putDay).firstOrNull { it !is WearLinkOutcome.Ok } ?: WearLinkOutcome.Ok(Unit)
         } ?: return@onIo false
         unwrap(outcome)
+        true
+    }
+
+    override suspend fun pushNotifications(targetAddress: String?, targetName: String?, batch: WearOsNotificationBatch): Boolean = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
+        // The whole batch in one turn; a long one gets the time its lines take.
+        val lines = (batch.keep?.let { WearLinkNotifications.keepLines(it).size } ?: 0) + batch.deleted.size +
+            batch.posted.sumOf { WearLinkNotifications.putLines(it).size }
+        val timeout = maxOf(PULL_TIMEOUT_MS, lines * NOTIFICATION_LINE_MS)
+        val outcome = exchange(owner, match, targetAddress, timeout, WearLinkProtocol.CAP_NOTIFICATIONS) { session ->
+            session.pushNotifications(batch.keep, batch.deleted, batch.posted)
+        } ?: return@onIo false
+        val refused = unwrap(outcome)
+        if (refused > 0) WearOsLog.log("notifications: the watch refused $refused of a batch")
         true
     }
 
@@ -155,6 +187,9 @@ class BluetoothWearOsNodePort internal constructor(
     /** The name the watch gave in its last `OK`, for the status card. */
     @Volatile
     private var lastWatchName: String? = null
+
+    /** What each watch announced in its last `OK`, by the address it is registered under. */
+    private val announced = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     /**
      * [block] on the I/O dispatcher, given the caller's job: a session opened for this call
@@ -221,9 +256,11 @@ class BluetoothWearOsNodePort internal constructor(
     private fun open(match: BondedWatch, registeredAddress: String?, guard: WearOsLinkGuard): WearLinkSession {
         val connection = radio.connect(match, guard)
         try {
+            // nb: the watch offers the notifications' actions, and tells of a dismissal, only to a phone that listens.
+            val wrist = if (wristListening()) setOf(WearLinkProtocol.CAP_WRIST_ACTIONS) else emptySet()
             val hello = WearLinkProtocol.Hello(
                 version = WearLinkProtocol.VERSION,
-                capabilities = setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION),
+                capabilities = setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION) + wrist,
                 token = linkStore.tokenFor(registeredAddress, match.address),
                 name = radio.localName(),
             )
@@ -232,6 +269,7 @@ class BluetoothWearOsNodePort internal constructor(
                 else -> throw failureOf(outcome)
             }
             lastWatchName = session.peer.name
+            if (registeredAddress != null) announced[registeredAddress] = session.peer.capabilities
             WearOsClock.check(session.peer.clockMillis, System.currentTimeMillis())
             // The bond's Classic address is the surest way to find this watch again.
             linkStore.setLinkAddress(registeredAddress, match.address)
@@ -267,6 +305,9 @@ class BluetoothWearOsNodePort internal constructor(
 
         /** The most one pull waits for the link and its page. */
         const val PULL_TIMEOUT_MS = 30_000L
+
+        /** What one notification line may take, its answer included, for a batch longer than [PULL_TIMEOUT_MS] holds. */
+        const val NOTIFICATION_LINE_MS = 150L
 
         /**
          * One live window, the longest another call waits for the link while the live heart rate

@@ -31,27 +31,6 @@
     <string name="settings_watch_high_mtu">Suured Bluetoothi paketid</string>
     <string name="settings_watch_high_mtu_body">Küsib kellalt suuremaid Bluetoothi pakette, mis teeb sünkroonimise palju kiiremaks. Lülita välja, kui kell kaotab pidevalt ühenduse või sünkroonimine ei käivitu kunagi.</string>
     <string name="dashboard_summary_today">Täna</string>
-    <string name="settings_watch_notifications_section">Teavitused</string>
-    <string name="settings_watch_notifications_title">Saada teavitused kella</string>
-    <string name="settings_watch_notifications_body">Telefoni teavitused ilmuvad su randmele. Neid loetakse selles seadmes ja saadetakse ainult sellesse kella.</string>
-    <string name="settings_watch_notifications_grant">Luba juurdepääs teavitustele</string>
-    <string name="settings_watch_notifications_grant_body">Android küsib seda oma seadete ekraanil. OpenWatch ei saa seda siit küsida.</string>
-    <string name="settings_watch_notifications_apps_none">Kõik rakendused saadavad kella</string>
-    <plurals name="settings_watch_notifications_apps_blocked">
-        <item quantity="one">%1$d rakendus vaigistatud</item>
-        <item quantity="other">%1$d rakendust vaigistatud</item>
-    </plurals>
-    <string name="settings_watch_notifications_apps_intro">Lülita rakendus välja, et selle teavitused kella ei jõuaks. Kõik ülejäänu tuleb edasi.</string>
-    <string name="settings_watch_notifications_apps_intro_allowed">Lülita rakendus sisse, et selle teavitused kella jõuaksid. Midagi muud edasi ei tule.</string>
-    <string name="settings_watch_notifications_apps_allowed_none">Ükski rakendus ei saada veel kella</string>
-    <plurals name="settings_watch_notifications_apps_allowed">
-        <item quantity="one">%1$d rakendus saadab kella</item>
-        <item quantity="other">%1$d rakendust saadavad kella</item>
-    </plurals>
-    <string name="settings_watch_notifications_only_allowed">Ainult minu valitud rakendused</string>
-    <string name="settings_watch_notifications_only_allowed_body">Kui see on sees, saadavad ainult allpool sisse lülitatud rakendused. Kui see on väljas, saadavad kõik rakendused peale välja lülitatute. Mõlemad loendid jäävad alles.</string>
-    <string name="settings_watch_notifications_hide_sensitive">Peida tundlik sisu</string>
-    <string name="settings_watch_notifications_hide_sensitive_body">Kui Androidi teavitusseaded peidavad lukustuskuval rakenduse tundliku sisu, saab kell ainult pealkirja.</string>
     <string name="settings_watch_pair_title">Seo see kell</string>
     <string name="settings_watch_pair_body">OpenWatch seob end kellaga ja kopeerib seejärel selle salvestatud tegevus-, une- ja tervisefailid. Kinnita kellal kuvatav kood, kui see ilmub.</string>
     <string name="settings_watch_step_bonding">Kellaga sidumine</string>
@@ -165,7 +144,6 @@
     <string name="settings_watch_navigation">CoMapsi juhised kellal</string>
     <string name="settings_watch_navigation_body">Kui CoMaps navigeerib, näita kellal järgmist pööret, kaugust selleni ja tänavat teavitusena, mis uueneb kohapeal. Salvestamist pole vaja; töötab ka selle ajal.</string>
     <string name="settings_watch_navigation_no_permission">Juurdepääs CoMapsile keelati, seega pole midagi saata. Anna see süsteemi seadetes või paigalda CoMaps.</string>
-    <string name="settings_watch_notifications_apps_empty">Rakendusi ei leitud.</string>
     <string name="settings_watch_action_data">Andmed</string>
     <string name="settings_watch_action_sync">Sünkrooni</string>
     <string name="settings_watch_action_alarms">Äratused</string>

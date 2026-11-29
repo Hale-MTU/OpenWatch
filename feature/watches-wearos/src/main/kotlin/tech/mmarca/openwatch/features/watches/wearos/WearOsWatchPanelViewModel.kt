@@ -42,6 +42,7 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.features.watches.WatchPermissionRequest
 import tech.mmarca.openwatch.navigation.DeviceDetail
 import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /** What the Wear OS panel of the device view shows: the link's status, the watch's own settings and what its sync still waits for. */
 @Immutable
@@ -61,10 +62,20 @@ data class WearOsWatchPanelUiState(
     val isAssociatingWearOs: Boolean = false,
     /** The watch's own settings as it last reported them; null until read or when it cannot serve them. */
     val watchSettings: Map<String, String>? = null,
+    /** What the watch announced in the hello its settings were read in: which night measurements it has a source for. */
+    val watchCapabilities: Set<String> = emptySet(),
     /** True while the watch's settings are read or one is being changed. */
     val isWatchSettingsBusy: Boolean = false,
     /** Why the last read or change of the watch's settings failed. */
     val watchSettingsError: ScreenError? = null,
+    /** What the watch says it is built of, as text to show, copy and share; null until read, and once dismissed. */
+    val hardwareReport: String? = null,
+    /** True while the watch is asked for its hardware report. */
+    val isHardwareReportBusy: Boolean = false,
+    /** The watch was asked and cannot say: its app is older than the report. */
+    val hardwareReportUnavailable: Boolean = false,
+    /** Why the last read of the hardware report failed. */
+    val hardwareReportError: ScreenError? = null,
     /** A grant for the screen to ask for, once; held until [WearOsWatchPanelViewModel.onPermissionRequestHandled]. */
     val permissionRequest: WatchPermissionRequest.Runtime? = null,
     /**
@@ -84,16 +95,13 @@ data class WearOsWatchPanelUiState(
 }
 
 /**
- * Whether the watch offers skin temperature at night: from the Samsung platform or from its
- * raw skin-temperature sensor (the Pixel's). An older watch sends no [Preferences.SKIN_SENSOR]
- * token at all, so its absence reads as no sensor — exactly what [Preferences.OFF] would say.
+ * Whether the watch offers skin temperature at night: it announces the series (`sk`) where it has
+ * a source of it, a sensor of its own or its vendor's platform, whichever vendor's it is.
  */
-internal fun skinOfferedByWatch(settings: Map<String, String>): Boolean =
-    settings[Preferences.SAMSUNG_AVAILABLE] == Preferences.ON || settings[Preferences.SKIN_SENSOR] == Preferences.ON
+internal fun skinOfferedByWatch(capabilities: Set<String>): Boolean = WearLinkProtocol.CAP_SKIN_TEMPERATURE in capabilities
 
-/** Whether the watch offers night SpO2: the Samsung platform only, so no sensor token opens it. */
-internal fun spo2OfferedByWatch(settings: Map<String, String>): Boolean =
-    settings[Preferences.SAMSUNG_AVAILABLE] == Preferences.ON
+/** Whether the watch offers SpO2 at night: it announces the series (`o2`) where it has a source of it. */
+internal fun spo2OfferedByWatch(capabilities: Set<String>): Boolean = WearLinkProtocol.CAP_SPO2 in capabilities
 
 /**
  * One Wear OS watch's panel: the link check, the association, the watch's settings, its live
@@ -257,7 +265,9 @@ class WearOsWatchPanelViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val held = companionManager.watchSettings(device.address, device.bluetoothName)
-                localState.update { it.copy(watchSettings = held, watchSettingsError = null) }
+                // The read said hello: what the watch announced in it is fresh.
+                val announced = companionManager.watchCapabilities(device.address)
+                localState.update { it.copy(watchSettings = held, watchCapabilities = announced, watchSettingsError = null) }
             } catch (e: Exception) {
                 localState.update { it.copy(watchSettingsError = e.toScreenError(logTag = TAG, logMessage = "Watch settings read failed")) }
             } finally {
@@ -265,6 +275,29 @@ class WearOsWatchPanelViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * Asks the watch what it is built of, only when the wearer asks: the text is shown before
+     * anything is copied or shared, and nothing of it is kept.
+     */
+    fun loadHardwareReport() {
+        val device = currentDevice() ?: return
+        if (!device.isWearOs || localState.value.isHardwareReportBusy) return
+        localState.update { it.copy(isHardwareReportBusy = true, hardwareReportUnavailable = false, hardwareReportError = null) }
+        viewModelScope.launch {
+            try {
+                val text = companionManager.hardwareReport(device.address, device.bluetoothName)
+                localState.update { it.copy(hardwareReport = text, hardwareReportUnavailable = text == null) }
+            } catch (e: Exception) {
+                localState.update { it.copy(hardwareReportError = e.toScreenError(logTag = TAG, logMessage = "Watch hardware report read failed")) }
+            } finally {
+                localState.update { it.copy(isHardwareReportBusy = false) }
+            }
+        }
+    }
+
+    /** The wearer closed the report: it is dropped. */
+    fun dismissHardwareReport() = localState.update { it.copy(hardwareReport = null) }
 
     /** Changes one of the watch's settings, then reads them all back: the watch is the truth. */
     fun setWatchSetting(key: String, value: String) {
@@ -278,7 +311,8 @@ class WearOsWatchPanelViewModel @Inject constructor(
                 // A goal the watch took is shared with the connected apps; one it refused, or an older
                 // watch app without goals, changes nothing there.
                 if (held?.get(key) == value) WatchGoals.goalOf(key, value)?.let { (goal, number) -> sharedGoals.set(goal, number) }
-                localState.update { it.copy(watchSettings = held, watchSettingsError = null) }
+                val announced = companionManager.watchCapabilities(device.address)
+                localState.update { it.copy(watchSettings = held, watchCapabilities = announced, watchSettingsError = null) }
             } catch (e: Exception) {
                 localState.update { it.copy(watchSettingsError = e.toScreenError(logTag = TAG, logMessage = "Watch setting change failed")) }
             } finally {

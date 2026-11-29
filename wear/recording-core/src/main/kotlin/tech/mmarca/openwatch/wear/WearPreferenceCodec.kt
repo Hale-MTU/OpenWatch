@@ -73,16 +73,21 @@ data class WatchPreferences(
 }
 
 /**
- * What the watch can offer, which the phone reads but cannot change. [ppgGranted]: the grant the
- * platform checks for its green PPG, which only the watch can ask for.
+ * What the watch can offer, which the phone reads but cannot change.
  */
 data class WatchAbilities(
-    val samsung: Boolean,
-    val skinGranted: Boolean,
-    val spo2Granted: Boolean,
-    /** Raw skin-temperature sensor present (Pixel), independent of samsung. */
+    /**
+     * The sources a wearer could choose now beside the sensor, for the heart rate or the HRV: one
+     * behind a grant of its own, which only the watch can ask for, counts once the grant is in.
+     */
+    val offered: Set<MeasurementSource> = emptySet(),
+    /** Whether the watch has a source of the night's skin temperature, and of its SpO2. */
+    val skin: Boolean = false,
+    val spo2: Boolean = false,
+    /** The skin temperature's source is a sensor of the watch itself, not a vendor's platform. */
     val skinSensor: Boolean = false,
-    val ppgGranted: Boolean = false,
+    val skinGranted: Boolean = false,
+    val spo2Granted: Boolean = false,
 )
 
 /**
@@ -107,7 +112,7 @@ object WearPreferenceCodec {
         Preferences.GOAL_STEPS to (preferences.stepGoal ?: 0).toString(),
         Preferences.GOAL_ACTIVE_KCAL to (preferences.activeKcalGoal ?: 0).toString(),
         Preferences.GOAL_WATER_ML to preferences.waterGoalMl.toString(),
-        Preferences.SAMSUNG_AVAILABLE to flag(abilities.samsung),
+        Preferences.SAMSUNG_AVAILABLE to flag(MeasurementSource.SAMSUNG_PLATFORM in abilities.offered),
         Preferences.SKIN_SENSOR to flag(abilities.skinSensor),
         Preferences.SKIN_GRANTED to flag(abilities.skinGranted),
         Preferences.SPO2_GRANTED to flag(abilities.spo2Granted),
@@ -115,8 +120,8 @@ object WearPreferenceCodec {
 
     /**
      * [preferences] with [key] set to [value], or null for a key the phone may
-     * not change or a value it does not take. A Samsung choice on a watch
-     * without the platform is refused.
+     * not change or a value it does not take. A source the watch does not
+     * offer is refused.
      */
     fun apply(preferences: WatchPreferences, abilities: WatchAbilities, key: String, value: String): WatchPreferences? = when (key) {
         Preferences.HEART_RATE_DAY -> HeartRateInterval.fromWire(value)
@@ -130,8 +135,8 @@ object WearPreferenceCodec {
             Preferences.SYNCED -> preferences.copy(syncedSleepHold = true)
             else -> null
         }
-        Preferences.SKIN_TEMPERATURE -> flag(value)?.takeIf { !it || abilities.samsung || abilities.skinSensor }?.let { preferences.copy(skinTemperature = it) }
-        Preferences.SPO2 -> flag(value)?.takeIf { !it || abilities.samsung }?.let { preferences.copy(spo2AtNight = it) }
+        Preferences.SKIN_TEMPERATURE -> flag(value)?.takeIf { !it || abilities.skin }?.let { preferences.copy(skinTemperature = it) }
+        Preferences.SPO2 -> flag(value)?.takeIf { !it || abilities.spo2 }?.let { preferences.copy(spo2AtNight = it) }
         Preferences.HEART_RATE_MAX -> bpm(value, MAX_HEART_RATE_RANGE)?.let { preferences.copy(maxHeartRate = it.takeIf { bpm -> bpm > 0 }) }
         Preferences.HEART_RATE_REST -> bpm(value, RESTING_HEART_RATE_RANGE)?.let { preferences.copy(restingHeartRate = it.takeIf { bpm -> bpm > 0 }) }
         Preferences.BODY_WEIGHT -> whole(value, WEIGHT_HECTOGRAM_RANGE)?.let { preferences.copy(weightHectograms = it.takeIf { hg -> hg > 0 }) }
@@ -177,9 +182,9 @@ object WearPreferenceCodec {
 
     private fun source(value: String, abilities: WatchAbilities): MeasurementSource? = when (value) {
         Preferences.SENSOR -> MeasurementSource.RAW_SENSOR
-        Preferences.SAMSUNG -> MeasurementSource.SAMSUNG_PLATFORM.takeIf { abilities.samsung }
-        // Needs a grant only the watch can ask for.
-        Preferences.SAMSUNG_PPG -> MeasurementSource.SAMSUNG_PPG.takeIf { abilities.samsung && abilities.ppgGranted }
+        Preferences.SAMSUNG -> MeasurementSource.SAMSUNG_PLATFORM.takeIf { it in abilities.offered }
+        // Offered only once its grant is in, which only the watch can ask for.
+        Preferences.SAMSUNG_PPG -> MeasurementSource.SAMSUNG_PPG.takeIf { it in abilities.offered }
         else -> null
     }
 

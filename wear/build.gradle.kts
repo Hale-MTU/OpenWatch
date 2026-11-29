@@ -70,6 +70,9 @@ android {
         disable += "MissingTranslation"
     }
 
+    // Robolectric reads the app's merged resources: the phone notifications' channel is named from them.
+    testOptions.unitTests.isIncludeAndroidResources = true
+
     // The store tests run twice: on the JVM under Robolectric, in every watch gate, and on a
     // watch as instrumented tests, against the watch's own SQLite.
     sourceSets.getByName("test").kotlin.directories.add("src/sharedTest/kotlin")

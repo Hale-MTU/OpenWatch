@@ -23,17 +23,18 @@ internal class AscentRecorder(
     context: Context,
     private val store: MetricStore,
     private val debug: DebugProtocol,
+    /** Registers the barometer; its variant and the latency are [batching]'s. */
+    private val port: SensorPort,
+    private val batching: BatchingProfile,
     /** Empties the barometer's buffer at each heart rate wake-up; see [SensorWakeSync]. */
     private val wakeSync: SensorWakeSync? = null,
 ) : Recorder, SensorEventListener2 {
-
-    private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private var thread: HandlerThread? = null
     private var counter: AscentMinuteCounter? = null
     private var lastPrunedAt = 0L
 
     /** False on a watch without a barometer: then nothing will ever start. */
-    val hasSensor: Boolean = hasBarometer(context)
+    val hasSensor: Boolean = batching.barometer != null
 
     override val isRunning: Boolean
         get() = thread != null
@@ -45,20 +46,15 @@ internal class AscentRecorder(
     /** Starts recording. False when the watch has no barometer or the registration failed. */
     fun start(): Boolean {
         if (thread != null) return true
-        val sensor = sensorManager.getDefaultSensor(Sensor.TYPE_PRESSURE)
+        val sensor = batching.barometer
         if (sensor == null) {
             Log.w(TAG, "No barometer")
             return false
         }
         val worker = HandlerThread("AscentRecorder").apply { start() }
         Handler(worker.looper).post { counter = AscentMinuteCounter(store.latest(WearMetrics.ASCENT)) }
-        val registered = sensorManager.registerListener(
-            this,
-            sensor,
-            SAMPLING_PERIOD_MICROS,
-            MAX_REPORT_LATENCY_MICROS,
-            Handler(worker.looper),
-        )
+        // The heart rate's latency, so both batches arrive in one wake-up.
+        val registered = port.register("ascent", this, sensor, SAMPLING_PERIOD_MICROS, batching.reportLatencyMicros, Handler(worker.looper))
         if (!registered) {
             worker.quitSafely()
             Log.w(TAG, "Barometer listener not registered")
@@ -66,7 +62,6 @@ internal class AscentRecorder(
         }
         thread = worker
         wakeSync?.join(this)
-        debug.registered("ascent", sensor, SAMPLING_PERIOD_MICROS, MAX_REPORT_LATENCY_MICROS)
         debug.log(TAG) { "Recording ascent from ${sensor.name}" }
         return true
     }
@@ -74,7 +69,7 @@ internal class AscentRecorder(
     override fun stop() {
         val worker = thread ?: return
         wakeSync?.leave(this)
-        sensorManager.unregisterListener(this)
+        port.unregister(this)
         worker.quitSafely()
         thread = null
         Log.i(TAG, "Stopped recording ascent")
@@ -108,9 +103,6 @@ internal class AscentRecorder(
     companion object {
         private const val TAG = "AscentRecorder"
         private const val SAMPLING_PERIOD_MICROS = 1_000_000
-
-        /** The heart rate's latency, so both batches arrive in one wake-up; see `HeartRateRecorder`. */
-        private const val MAX_REPORT_LATENCY_MICROS = 40 * 1_000_000
 
         private const val PRUNE_EVERY_MILLIS = 6L * 60 * 60 * 1000
 

@@ -86,7 +86,7 @@ object RecorderPlan {
         } else {
             HeartRateInterval.OFF
         }
-        // Skin temperature comes only from the Samsung platform, and only while sleep is held on the wrist.
+        // Skin temperature is a night's measurement: only while sleep is held on the wrist.
         val night = granted && inputs.worn && inputs.sleepHolding
         val live = heartRate != HeartRateInterval.OFF && active
         val steps = inputs.stepsGranted && inputs.hasStepCounter

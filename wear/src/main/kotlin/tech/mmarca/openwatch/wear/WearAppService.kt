@@ -103,8 +103,8 @@ class WearAppService : Service(), WearGraph.Host {
         }
         // Off the main thread: a week of heart rate is tens of thousands of rows.
         Thread({ LegacyStoreImport.run(this, graph.store) }, "LegacyStoreImport").start()
-        bedtimeMonitor = BedtimeMonitor(this, mainHandler) { reconcileRecorders() }
-        debugSnapshots = DebugSnapshots(this, mainHandler, graph.debug, ::debugPlan)
+        bedtimeMonitor = BedtimeMonitor(this, mainHandler, graph.bedtimeSignal) { reconcileRecorders() }
+        debugSnapshots = DebugSnapshots(this, mainHandler, graph.debug, ::debugPlan) { graph.vendor.facts() }
         isForeground = startInForeground()
         if (!isForeground) {
             stopSelf()
@@ -137,9 +137,11 @@ class WearAppService : Service(), WearGraph.Host {
         if (!isForeground) return START_NOT_STICKY
         when (intent?.action) {
             ACTION_TOGGLE_PPG_LOG -> {
-                val logger = graph.ppgLogger
-                if (logger.isRunning) logger.stop() else logger.start()
-                graph.linkState.update { it.copy(ppgLogging = logger.isRunning) }
+                val capture = graph.debugCapture
+                if (capture != null) {
+                    if (capture.isRunning) capture.stop() else capture.start()
+                    graph.linkState.update { it.copy(ppgLogging = capture.isRunning) }
+                }
             }
             ACTION_HEART_RATE_ALARM -> {
                 graph.debug.count("hr.alarms")
@@ -410,7 +412,7 @@ class WearAppService : Service(), WearGraph.Host {
             mainHandler.removeCallbacksAndMessages(null)
             for (recorder in graph.recorders) recorder.stop()
             graph.workout.release()
-            graph.ppgLogger.stop()
+            graph.debugCapture?.stop()
             graph.linkState.update { it.copy(ppgLogging = false) }
         }
         graph.link.stop()
@@ -423,7 +425,8 @@ class WearAppService : Service(), WearGraph.Host {
         private const val CHANNEL_ID = "phone_link"
         private const val WORKOUT_CHANNEL_ID = "workout"
         private const val NOTIFICATION_ID = 1
-        // 2 is WearPhoneRequests.NOTIFICATION_ID, 4 SyncReminder's, 5 ActivityDetectionMonitor's.
+        // 2 is WearPhoneRequests.NOTIFICATION_ID, 4 SyncReminder's, 5 ActivityDetectionMonitor's. The phone's
+        // notifications (PhoneNotifications) are tagged `phone`, their summaries `phone_group`, so their ids never meet these.
         private const val WORKOUT_NOTIFICATION_ID = 3
         private const val MILLIS_PER_SECOND = 1_000L
         private const val ACTION_TOGGLE_PPG_LOG = "tech.mmarca.openwatch.wear.TOGGLE_PPG_LOG"

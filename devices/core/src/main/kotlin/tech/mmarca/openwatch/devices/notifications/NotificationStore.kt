@@ -1,59 +1,28 @@
 package tech.mmarca.openwatch.devices.notifications
 
+import android.service.notification.StatusBarNotification
 
 /**
- * The notifications on their way to the watch, shared by the listener service and the
- * forwarder: memory only and bounded, never persisted. The setting of what to forward is
- * `WatchNotificationPrefsStore`'s.
+ * The live notifications a wrist action can still reach, shared by the listener service, which
+ * keeps them, and [NotificationActions], which acts on them: memory only and bounded, never
+ * persisted. What is on its way to a watch is each family's own ([PendingNotifications]); the
+ * setting of what to forward is `WatchNotificationPrefsStore`'s.
  */
 object NotificationStore {
 
-    /** Notifications waiting for the forwarder. Twenty is generous against the watch's ten. */
-    private const val MAX_PENDING = 20
-
-    private val pending = ArrayDeque<NotificationMsg>()
-
     /**
-     * Notifications that stay actionable. A `PendingIntent` cannot be rebuilt
-     * from an id. Matches the ten the GNCS handler keeps.
+     * Notifications that stay actionable. A `PendingIntent` cannot be rebuilt from an id.
+     * Matches the 64 the Garmin watch's notification handler keeps answerable, since the watch
+     * acts by id long after the announcement.
      */
-    private const val MAX_ACTIONABLE = 10
+    internal const val MAX_ACTIONABLE = 64
 
     /** Our stable id → the live notification, oldest first. */
-    private val actionable = LinkedHashMap<Long, android.service.notification.StatusBarNotification>()
-
-    // The pending buffer.
-
-    /** Buffers [message], dropping the oldest if the buffer is full. */
-    @Synchronized
-    fun offer(message: NotificationMsg) {
-        while (pending.size >= MAX_PENDING) {
-            pending.removeFirst()
-        }
-        pending.addLast(message)
-    }
-
-    /** Drains everything buffered. */
-    @Synchronized
-    fun takePending(): List<NotificationMsg> {
-        val taken = pending.toList()
-        pending.clear()
-        return taken
-    }
-
-    @Synchronized
-    fun clearPending() {
-        pending.clear()
-    }
-
-    @Synchronized
-    fun hasPending(): Boolean = pending.isNotEmpty()
-
-    // Actionable notifications.
+    private val actionable = LinkedHashMap<Long, StatusBarNotification>()
 
     /** Remembers [sbn] under [id] so its actions can be fired later. */
     @Synchronized
-    fun retain(id: Long, sbn: android.service.notification.StatusBarNotification) {
+    fun retain(id: Long, sbn: StatusBarNotification) {
         // Re-inserted, so an edited notification does not age out early.
         actionable.remove(id)
         actionable[id] = sbn
@@ -64,8 +33,7 @@ object NotificationStore {
     }
 
     @Synchronized
-    fun actionable(id: Long): android.service.notification.StatusBarNotification? =
-        actionable[id]
+    fun actionable(id: Long): StatusBarNotification? = actionable[id]
 
     @Synchronized
     fun forget(id: Long) {

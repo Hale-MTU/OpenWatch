@@ -15,8 +15,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import tech.mmarca.openwatch.wear.sources.BedtimeSignal
 
-/** The monitor that bounds a Do Not Disturb bedtime by the night window (`BedtimeWindowTest`, in `:wear:recording-core`). */
+/**
+ * The monitor that bounds a Do Not Disturb bedtime by the night window (`BedtimeWindowTest`, in
+ * `:wear:recording-core`), and follows a vendor's own bedtime switch before it.
+ */
 @RunWith(AndroidJUnit4::class)
 class BedtimeMonitorTest {
 
@@ -30,6 +34,21 @@ class BedtimeMonitorTest {
     private var now = at(10, 15)
     private val changes = ArrayList<Boolean>()
     private val monitor = BedtimeMonitor(context, Handler(Looper.getMainLooper()), clock = { now }, zone = { zone }) { changes += it }
+
+    /** A vendor's switch: [state] is what it reads, null for a watch without it or a refused read. */
+    private class FakeSignal(var state: Boolean?) : BedtimeSignal {
+        var onChange: (() -> Unit)? = null
+
+        override fun read(): Boolean? = state
+
+        override fun observe(handler: Handler, onChange: () -> Unit): AutoCloseable {
+            this.onChange = onChange
+            return AutoCloseable { this.onChange = null }
+        }
+    }
+
+    private fun monitorOver(signal: FakeSignal) =
+        BedtimeMonitor(context, Handler(Looper.getMainLooper()), signal, clock = { now }, zone = { zone }) { changes += it }
 
     init {
         // Setting the filter needs the policy grant, here as on a watch.
@@ -60,6 +79,42 @@ class BedtimeMonitorTest {
 
         assertFalse(monitor.isBedtime)
         assertEquals(listOf(true, false), changes)
+    }
+
+    @Test
+    fun `a vendor's switch is followed, whatever Do Not Disturb says`() {
+        val signal = FakeSignal(state = true)
+        val monitor = monitorOver(signal)
+        // By day and with Do Not Disturb off: the switch alone says bedtime.
+        monitor.start()
+        assertTrue(monitor.isBedtime)
+
+        // Off at night under a Do Not Disturb: no bedtime, the fallback is not asked.
+        notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+        now = at(10, 23)
+        signal.state = false
+        signal.onChange!!()
+
+        assertFalse(monitor.isBedtime)
+        assertEquals(listOf(false), changes)
+        monitor.stop()
+        assertEquals(null, signal.onChange)
+    }
+
+    @Test
+    fun `a switch that cannot be read leaves bedtime to Do Not Disturb, and is asked again at each read`() {
+        val signal = FakeSignal(state = null)
+        val monitor = monitorOver(signal)
+        notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+        now = at(10, 23)
+        monitor.start()
+        assertTrue(monitor.isBedtime)
+
+        signal.state = false
+        signal.onChange!!()
+
+        assertFalse(monitor.isBedtime)
+        monitor.stop()
     }
 
     @Test

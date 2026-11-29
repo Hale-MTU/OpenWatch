@@ -37,4 +37,8 @@
     <string name="watch_settings_spo2_explained">Кислород в крови не чаще раза в час во время сна, около 15 с красного света. Несколько мА·ч за ночь; пропускается, если рука двигается.</string>
     <string name="settings_watch_wearos_companion_missing">Android не связал эти часы с OpenWatch. Без этой связи OpenWatch не может записывать тренировки, которые другое приложение запускает на часах.</string>
     <string name="settings_watch_wearos_companion_link">Связать часы</string>
+    <string name="settings_watch_wearos_notifications_switch">Показывать уведомления телефона</string>
+    <string name="settings_watch_wearos_notifications_switch_body">Уведомления телефона появляются и на этих часах. Приложения, которые их отправляют, выбираются ниже, для всех часов.</string>
+    <string name="settings_watch_wearos_notifications_held_back">Сейчас телефон не отправляет уведомления ни на одни часы. Включите их ниже.</string>
+    <string name="settings_watch_wearos_notifications_twice">Установлено приложение Galaxy Wearable или Pixel Watch: часы могут показывать каждое уведомление дважды. Отключите для них уведомления в этом приложении.</string>
 </resources>

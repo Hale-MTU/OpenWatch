@@ -10,6 +10,8 @@
 // other family.
 plugins {
     id("openwatch.android.library")
+    // The wrist actions' tests fire real PendingIntents and RemoteInput results.
+    id("openwatch.robolectric")
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
 }
@@ -90,4 +92,6 @@ dependencies {
     testImplementation(libs.truth)
     // Real org.json for the weather payload's tests (the android.jar copy is a throwing stub).
     testImplementation(libs.org.json)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

@@ -114,4 +114,30 @@
     <string name="device_readings_waiting_grant">%1$s. Povolte OpenWatch je zapisovat do Health Connect a uloží se.</string>
     <string name="settings_watch_wearos_companion_required">Android hodinky s OpenWatch nepropojil, takže nebyly přidány. OpenWatch toto propojení potřebuje k záznamu tréninků, které na hodinkách spustí jiná aplikace. Klepněte znovu na Spárovat a žádost povolte.</string>
     <string name="settings_sensors_open_bluetooth">Otevřít nastavení Bluetooth</string>
+    <string name="settings_watch_notifications_section">Oznámení</string>
+    <string name="settings_watch_notifications_title">Posílat oznámení na hodinky</string>
+    <string name="settings_watch_notifications_body">Oznámení z telefonu se objeví na zápěstí. Čtou se v tomto zařízení a odesílají se jen na vaše hodinky.</string>
+    <string name="settings_watch_notifications_grant">Povolit přístup k oznámením</string>
+    <string name="settings_watch_notifications_grant_body">Android o to žádá na vlastní obrazovce nastavení. OpenWatch o to odsud požádat nemůže.</string>
+    <string name="settings_watch_notifications_apps_none">Na hodinky posílají všechny aplikace</string>
+    <plurals name="settings_watch_notifications_apps_blocked">
+        <item quantity="one">%1$d aplikace umlčena</item>
+        <item quantity="few">%1$d aplikace umlčeny</item>
+        <item quantity="many">%1$d aplikace umlčeno</item>
+        <item quantity="other">%1$d aplikací umlčeno</item>
+    </plurals>
+    <string name="settings_watch_notifications_apps_intro">Vypněte aplikaci, aby její oznámení nechodila na hodinky. Všechno ostatní chodí dál.</string>
+    <string name="settings_watch_notifications_apps_intro_allowed">Zapněte aplikaci, aby její oznámení chodila na hodinky. Nic jiného nechodí.</string>
+    <string name="settings_watch_notifications_apps_allowed_none">Na hodinky zatím neposílá žádná aplikace</string>
+    <plurals name="settings_watch_notifications_apps_allowed">
+        <item quantity="one">%1$d aplikace posílá na hodinky</item>
+        <item quantity="few">%1$d aplikace posílají na hodinky</item>
+        <item quantity="many">%1$d aplikace posílá na hodinky</item>
+        <item quantity="other">%1$d aplikací posílá na hodinky</item>
+    </plurals>
+    <string name="settings_watch_notifications_only_allowed">Jen aplikace, které vyberu</string>
+    <string name="settings_watch_notifications_only_allowed_body">Zapnuto: posílají jen aplikace zapnuté níže. Vypnuto: posílají všechny kromě vypnutých. Oba seznamy zůstanou zachovány.</string>
+    <string name="settings_watch_notifications_hide_sensitive">Skrýt citlivý obsah</string>
+    <string name="settings_watch_notifications_hide_sensitive_body">Pokud nastavení oznámení v Androidu skrývá citlivý obsah aplikace na obrazovce uzamčení, hodinky dostanou jen nadpis.</string>
+    <string name="settings_watch_notifications_apps_empty">Nebyly nalezeny žádné aplikace.</string>
 </resources>

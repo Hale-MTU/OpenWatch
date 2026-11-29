@@ -21,6 +21,12 @@ class WearLinkServerHostTest {
         )
 
     @Test
+    fun `every watch says it can tell what it is built of`() {
+        assertTrue(WearLinkProtocol.CAP_HARDWARE in caps())
+        assertTrue(WearLinkProtocol.CAP_HARDWARE in caps(live = false, hrv = false, skin = false, spo2 = false))
+    }
+
+    @Test
     fun `a Pixel's raw skin sensor announces skin without SpO2`() {
         val capabilities = caps(skin = true, spo2 = false)
         assertTrue(WearLinkProtocol.CAP_SKIN_TEMPERATURE in capabilities)
@@ -54,6 +60,12 @@ class WearLinkServerHostTest {
         assertFalse(WearLinkProtocol.CAP_HRV in capabilities)
         assertFalse(WearLinkProtocol.CAP_RESPIRATORY_RATE in capabilities)
         assertTrue(WearLinkProtocol.CAP_HRV in caps(hrv = true))
+    }
+
+    @Test
+    fun `every watch takes the phone's notifications, whatever its sensors`() {
+        assertTrue(WearLinkProtocol.CAP_NOTIFICATIONS in caps())
+        assertTrue(WearLinkProtocol.CAP_NOTIFICATIONS in caps(live = false, hrv = false, skin = false, spo2 = false))
     }
 
     @Test

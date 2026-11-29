@@ -43,6 +43,14 @@
     <string name="status_phone_bond_lost">%1$s is no longer paired</string>
     <string name="action_open_bluetooth">Bluetooth settings</string>
     <string name="link_requests_channel_name">Phone requests</string>
+    <string name="phone_notifications_channel_name">Phone notifications</string>
+    <!-- The buttons on a phone notification shown on the watch, when the phone gives no title of its own: a reply's, and a call's. -->
+    <string name="phone_notification_reply">Reply</string>
+    <string name="phone_notification_answer">Answer</string>
+    <string name="phone_notification_decline">Decline</string>
+    <!-- A ringing call of the phone's on the watch: its notification channel, and the line under the caller on its call screen. -->
+    <string name="phone_calls_channel_name">Phone calls</string>
+    <string name="phone_call_incoming">Incoming call</string>
     <string name="status_samsung_diagnostics_off">Samsung diagnostics: off</string>
     <string name="status_samsung_diagnostics_on">Samsung diagnostics: on · turn off in Settings</string>
     <string name="settings_heart_rate_every_10_seconds">Heart rate: every 10 s</string>
@@ -295,6 +303,29 @@
     <string name="measure_spo2_description">About 15 seconds, arm still</string>
     <string name="measure_error_permission_spo2">OpenWatch needs access to blood oxygen data.</string>
     <string name="measure_error_busy_spo2">The watch is measuring your night\'s blood oxygen right now. Try again in a minute.</string>
+    <string name="measure_ecg">ECG</string>
+    <string name="measure_ecg_description">30 seconds, a finger on the upper button</string>
+    <string name="measure_instruction_ecg">Rest a finger of the other hand on the upper button and keep still</string>
+    <string name="ecg_recording">Recording · keep the finger on</string>
+    <string name="ecg_rhythm_sinus_like">Even beats with a P wave before them, as in a sinus rhythm</string>
+    <string name="ecg_rhythm_regular">Even beats; no P wave made out</string>
+    <string name="ecg_rhythm_irregular">Uneven: the time between beats jumps</string>
+    <string name="ecg_rhythm_unclear">Rhythm unclear from this trace</string>
+    <string name="ecg_not_medical">A description of this trace, not checked against clinical recordings. Not a medical finding, and not stored.</string>
+    <string name="measure_body_composition">Body composition</string>
+    <string name="measure_body_composition_description">About 15 seconds, two fingers on the buttons</string>
+    <string name="measure_instruction_body_composition">Hold the middle and ring finger of the other hand on the two buttons, arms away from the body</string>
+    <string name="bia_fingers">Put both fingers on the buttons</string>
+    <string name="bia_wrist">Wear the watch snug on the wrist</string>
+    <string name="bia_dry">The fingers are too dry · moisten them</string>
+    <string name="bia_apart">Keep the hands apart; the fingers touch only the buttons</string>
+    <string name="bia_lean">Lean mass %1$s %2$s</string>
+    <string name="bia_water">Body water %1$s %2$s</string>
+    <string name="bia_muscle">Skeletal muscle %1$s %2$s</string>
+    <string name="bia_basal_rate">Basal rate %1$s kcal a day</string>
+    <string name="bia_estimate">Samsung\'s estimate from impedance and your body profile.</string>
+    <string name="measure_error_additional_permission">OpenWatch needs access to additional health data.</string>
+    <string name="measure_error_no_profile">Body composition needs your height, weight, year of birth and sex. Enter them in the body profile on the phone; it sends them at the next sync.</string>
     <string name="detail_recent_entries">Latest entries</string>
     <string name="metric_body_fat">Body fat</string>
     <string name="metric_body_temperature">Body temperature</string>
@@ -321,6 +352,9 @@
     <string name="recovery_one_minute">Recovery after 1 min</string>
     <string name="recovery_two_minutes">Recovery after 2 min</string>
     <string name="settings_recording">Recording</string>
+    <string name="settings_hardware">This watch</string>
+    <string name="settings_hardware_description">Sensors and how they report</string>
+    <string name="hardware_note">What this watch is built of, and how OpenWatch listens to it. No readings. To send it with a report, open this watch in OpenWatch on the phone.</string>
     <string name="settings_recording_description">Power save, sleep, sources</string>
     <string name="settings_heart_rate_every_10_seconds_explained">A heart rate every 10 seconds all day, in batches that wake the watch about every 40 seconds: the day\'s curve, the zones and the sleep minutes are whole.</string>
     <string name="settings_sleep_hold_explained">How a sleep hold keeps every minute: a wake lock keeps the watch awake; synced wake-ups let it sleep between the heart rate sensor\'s wake-ups and empty every sensor then, with the heart rate from the sensor only.</string>

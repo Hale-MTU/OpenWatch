@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_notification_access_title">الوصول إلى الإشعارات</string>
-    <string name="settings_notification_access_body">يتيح لساعة Garmin مقترنة عرض إشعارات الهاتف. غير مفعّل.</string>
+    <string name="settings_notification_access_body">يتيح لساعتك المقترنة عرض إشعارات الهاتف. غير مفعّل.</string>
     <string name="settings_notification_access_granted">ممنوح. انقر لتغييره في إعدادات Android.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">ما يقرؤه OpenWatch ويكتبه ويحتفظ به. يُفتح في المتصفح.</string>

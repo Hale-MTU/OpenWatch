@@ -158,9 +158,21 @@ class MemoryHandler(
         rows += Row(key, time, line, ++seq)
     }
 
+    /** What the last trusted phone announced in its hello. */
+    @Volatile
+    var phoneAnnounced: Set<String>? = null
+
     override fun localName(): String = name
     override fun capabilities(): Set<String> = announced
     override fun nowMillis(): Long = now
+
+    /** The capabilities each phone said hello with, as the watch was handed them after its `OK`. */
+    val phoneCapabilities: MutableMap<String, Set<String>> = java.util.concurrent.ConcurrentHashMap()
+
+    override fun phoneCapabilities(peerAddress: String, capabilities: Set<String>) {
+        phoneAnnounced = capabilities
+        phoneCapabilities[peerAddress] = capabilities
+    }
 
     @Synchronized
     override fun seriesSince(key: String, cursor: String, limit: Int): WearLinkSince.Page? {
@@ -177,6 +189,11 @@ class MemoryHandler(
     }
 
     override fun heldPreferences(): Map<String, String> = preferences.toMap()
+
+    /** What the watch says it is built of; null for a watch that cannot say. */
+    var hardware: WearLinkHardware.Report? = null
+
+    override fun hardwareReport(): WearLinkHardware.Report? = hardware
     override fun setPreference(key: String, value: String): Boolean {
         if (key !in preferences) return false
         preferences[key] = value
@@ -202,4 +219,45 @@ class MemoryHandler(
         live.forEach(emit)
         return live.size
     }
+
+    /** The watch's clock for the notifications' assembly; a test moves it. */
+    var notificationClock: Long = 0L
+    private val assembler = WearLinkNotifications.Assembler(clock = { notificationClock })
+
+    /** The notifications shown, by id, with the phone that sent each, as the watch keeps them. */
+    val shown: MutableMap<Int, Pair<String, RelayedNotification>> = linkedMapOf()
+
+    /** How many times a notification was posted or replaced. */
+    var posts: Int = 0
+
+    /** Ids whose lines this watch refuses, as it would a notification it cannot take. */
+    var refusedIds: Set<Int> = emptySet()
+
+    @Synchronized
+    override fun putNotification(peerAddress: String, line: WearLinkNotifications.PutLine): Boolean =
+        if (line.id in refusedIds) false else when (val result = assembler.put(peerAddress, line)) {
+            WearLinkNotifications.Assembler.Result.Taken -> true
+            WearLinkNotifications.Assembler.Result.Refused -> false
+            is WearLinkNotifications.Assembler.Result.Complete -> {
+                shown[result.value.id] = peerAddress to result.value
+                posts++
+                true
+            }
+        }
+
+    @Synchronized
+    override fun deleteNotification(peerAddress: String, id: Int) {
+        shown.remove(id)
+    }
+
+    @Synchronized
+    override fun keepNotifications(peerAddress: String, line: WearLinkNotifications.KeepLine): Boolean =
+        when (val result = assembler.keep(peerAddress, line)) {
+            WearLinkNotifications.Assembler.Result.Taken -> true
+            WearLinkNotifications.Assembler.Result.Refused -> false
+            is WearLinkNotifications.Assembler.Result.Complete -> {
+                shown.entries.removeAll { (id, sent) -> sent.first == peerAddress && id !in result.value }
+                true
+            }
+        }
 }

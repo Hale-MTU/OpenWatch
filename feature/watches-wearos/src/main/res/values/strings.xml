@@ -21,6 +21,14 @@
     <string name="watch_settings_not_read">The watch keeps these settings itself. Read them to change them here.</string>
     <string name="watch_settings_unreachable">The watch did not answer. Is it near and its OpenWatch app running?</string>
     <string name="watch_settings_read">Read from the watch</string>
+    <string name="watch_hardware_title">Watch hardware report</string>
+    <string name="watch_hardware_body">What this watch is built of: its model, its sensors and how OpenWatch listens to them. No readings, and nothing that names you or the watch. Send it with a report when a watch records badly.</string>
+    <string name="watch_hardware_read">Read from the watch</string>
+    <string name="watch_hardware_unavailable">The watch app is too old to say. Update OpenWatch on the watch.</string>
+    <string name="watch_hardware_unreachable">The watch did not answer. Keep it close and try again.</string>
+    <string name="watch_hardware_copy">Copy</string>
+    <string name="watch_hardware_share">Share</string>
+    <string name="watch_hardware_close">Close</string>
     <string name="watch_settings_power_save">Power-save heart rate</string>
     <string name="watch_settings_power_save_body">About every 10 minutes outside bedtime mode. Bedtime mode always measures every 10 seconds.</string>
     <string name="watch_settings_synced">Synced wake-ups during sleep</string>
@@ -40,4 +48,8 @@
     <string name="watch_settings_goal_active_kcal">Active energy goal (kcal)</string>
     <string name="watch_settings_goal_water_ml">Water goal (ml)</string>
     <string name="watch_settings_goal_none">No goal</string>
+    <string name="settings_watch_wearos_notifications_switch">Show phone notifications</string>
+    <string name="settings_watch_wearos_notifications_switch_body">The phone\'s notifications appear on this watch too. The apps that send are chosen below, for every watch.</string>
+    <string name="settings_watch_wearos_notifications_held_back">The phone sends notifications to no watch right now. Switch them on below.</string>
+    <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable or the Pixel Watch app is installed: the watch may show each notification twice. Turn its notifications off in that app.</string>
 </resources>

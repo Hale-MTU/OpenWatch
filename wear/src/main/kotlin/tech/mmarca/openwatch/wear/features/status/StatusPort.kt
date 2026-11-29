@@ -3,14 +3,12 @@ package tech.mmarca.openwatch.wear.features.status
 import android.content.Context
 import android.database.sqlite.SQLiteException
 import tech.mmarca.openwatch.wear.PendingPhone
-import tech.mmarca.openwatch.wear.SamsungDiagnostics
 import tech.mmarca.openwatch.wear.StepRecorder
 import tech.mmarca.openwatch.wear.SyncRetention
 import tech.mmarca.openwatch.wear.WearAppService
 import tech.mmarca.openwatch.wear.WearGraph
 import tech.mmarca.openwatch.wear.WearMetrics
 import tech.mmarca.openwatch.wear.WearPermissions
-import tech.mmarca.openwatch.wear.samsung.SamsungHealthPlatform
 
 /**
  * What the status screen reads and changes, apart from the screen: the
@@ -35,7 +33,6 @@ internal class GraphStatusPort(private val context: Context, private val graph: 
 
     // What the watch has does not change while the process lives.
     private val hasStepCounter by lazy { StepRecorder.hasStepCounter(context) }
-    private val samsungPlatform by lazy { SamsungHealthPlatform.isInstalled(context) }
 
     override fun read(): StatusReadings? {
         val store = graph.store
@@ -52,9 +49,8 @@ internal class GraphStatusPort(private val context: Context, private val graph: 
                 heartRateSamples = store.count(WearMetrics.HEART_RATE),
                 sleepMinutes = store.count(WearMetrics.SLEEP_MINUTES),
                 stepMinutes = store.count(WearMetrics.STEPS),
-                samsungDiagnostics = SamsungDiagnostics.consentOn(context.contentResolver),
-                samsungPlatform = samsungPlatform,
-                ppgLogAvailable = graph.ppgLogger.isAvailable,
+                vendorNotes = graph.vendor.statusNotes(),
+                ppgLogAvailable = graph.debugCapture?.isAvailable == true,
                 readAtMillis = now,
                 lastPulledMillis = lastPulled,
                 syncWarning = SyncRetention.warning(now, lastPulled, firstTrusted),

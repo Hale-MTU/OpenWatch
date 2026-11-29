@@ -68,6 +68,28 @@
     </issue>
 
     <issue
+        id="MissingQuantity"
+        message="For locale &quot;it&quot; (Italian) the following quantity should also be defined: `many`"
+        errorLine1="    &lt;plurals name=&quot;settings_watch_notifications_apps_blocked&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-it/strings.xml"
+            line="115"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;pt&quot; (Portuguese) the following quantity should also be defined: `many`"
+        errorLine1="    &lt;plurals name=&quot;settings_watch_notifications_apps_blocked&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-pt/strings.xml"
+            line="115"
+            column="5"/>
+    </issue>
+
+    <issue
         id="UnusedQuantity"
         message="For language &quot;zh&quot; (Chinese) the following quantities are not relevant: `one`"
         errorLine1="    &lt;plurals name=&quot;settings_watch_wearos_synced_samples&quot;>"
@@ -130,6 +152,28 @@
         <location
             file="src/main/res/values-ja/strings.xml"
             line="75"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;ja&quot; (Japanese) the following quantities are not relevant: `one`"
+        errorLine1="    &lt;plurals name=&quot;settings_watch_notifications_apps_blocked&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ja/strings.xml"
+            line="111"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedQuantity"
+        message="For language &quot;zh&quot; (Chinese) the following quantities are not relevant: `one`"
+        errorLine1="    &lt;plurals name=&quot;settings_watch_notifications_apps_blocked&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-zh-rCN/strings.xml"
+            line="111"
             column="5"/>
     </issue>
 

@@ -1,6 +1,8 @@
 package tech.mmarca.openwatch.wear
 
 import android.os.Handler
+import tech.mmarca.openwatch.wear.sources.HrvWindowSource
+import tech.mmarca.openwatch.wear.sources.NightWindowResult
 
 /**
  * A window of single beats from a heart-beat sensor (`TYPE_HEART_BEAT`,

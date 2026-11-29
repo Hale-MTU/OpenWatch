@@ -170,7 +170,7 @@ private val Record.clientId: String
  * instant-or-interval interfaces internal). Null for any other type: `ImportedRecordWritesTest`
  * checks every type in `HealthDataCatalog` has one.
  */
-internal fun Record.timeSpan(): ClosedRange<Instant>? = when (this) {
+fun Record.timeSpan(): ClosedRange<Instant>? = when (this) {
     is ActiveCaloriesBurnedRecord -> startTime..endTime
     is CyclingPedalingCadenceRecord -> startTime..endTime
     is DistanceRecord -> startTime..endTime

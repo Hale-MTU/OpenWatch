@@ -35,4 +35,8 @@
     <string name="watch_settings_spo2_explained">Veren happipitoisuus enintään kerran tunnissa unen aikana, noin 15 s punaista valoa. Muutama mAh yössä; ohitetaan, kun käsi liikkuu.</string>
     <string name="settings_watch_wearos_companion_missing">Android ei ole linkittänyt tätä kelloa OpenWatchiin. Ilman linkkiä OpenWatch ei voi tallentaa harjoituksia, jotka toinen sovellus käynnistää kellossa.</string>
     <string name="settings_watch_wearos_companion_link">Linkitä kello</string>
+    <string name="settings_watch_wearos_notifications_switch">Näytä puhelimen ilmoitukset</string>
+    <string name="settings_watch_wearos_notifications_switch_body">Puhelimen ilmoitukset näkyvät myös tässä kellossa. Lähettävät sovellukset valitaan alla, kaikille kelloille.</string>
+    <string name="settings_watch_wearos_notifications_held_back">Puhelin ei lähetä nyt ilmoituksia mihinkään kelloon. Ota ne käyttöön alla.</string>
+    <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable tai Pixel Watch -sovellus on asennettu: kello voi näyttää jokaisen ilmoituksen kahdesti. Poista sen ilmoitukset käytöstä siinä sovelluksessa.</string>
 </resources>

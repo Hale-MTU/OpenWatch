@@ -98,6 +98,53 @@ class WearLinkVersionGoldenTest {
     }
 
     @Test
+    fun `a watch that announces nt is posted, updated, cleared and reconciled, line for line`() {
+        val loopback = Loopback().also { it.trust.tokens[it.phoneAddress] = token }
+        loopback.handler.announced += WearLinkProtocol.CAP_NOTIFICATIONS
+        val transcript = Transcript()
+        val link = loopback.connect(transcript)
+        val session = (WearLinkClient.hello(link.clientConnection, newHello) as WearLinkOutcome.Ok).value
+        val ana = RelayedNotification(42, "Signal", "Ana", "On my way", 1_764_400_000_000L)
+        val bo = RelayedNotification(7, "Signal", "Bo", null, 1_764_400_060_000L)
+        // Left on the watch from before the phone's app restarted: the reconcile takes it down.
+        loopback.handler.shown[5] = loopback.phoneAddress to RelayedNotification(5, title = "Stale")
+
+        // The first contact since the phone's app started: the reconcile, then what is new.
+        session.pushNotifications(keep = emptySet(), deleted = emptyList(), posted = listOf(ana, bo))
+        session.pushNotifications(keep = null, deleted = emptyList(), posted = listOf(ana.copy(body = "Here")))
+        session.pushNotifications(keep = null, deleted = listOf(42), posted = emptyList())
+        // After a link that failed: what the phone still shows on this watch.
+        session.pushNotifications(keep = setOf(7), deleted = emptyList(), posted = emptyList())
+        session.close()
+
+        val end = "< END 0 0"
+        assertEquals(
+            listOf(
+                "> HELLO 5 bc,tm $token Pixel 6 Pro",
+                "< OK 5 as,hr,hv,nt,sm,st,tm 1763800000000 Galaxy Watch8 (89FZ)",
+                "> NT_KEEP 0 1 -", end,
+                "> NT_PUT 42 0 0 app U2lnbmFs", end,
+                "> NT_PUT 42 1 0 title QW5h", end,
+                "> NT_PUT 42 2 0 body T24gbXkgd2F5", end,
+                "> NT_PUT 42 3 1 when 1764400000000", end,
+                "> NT_PUT 7 0 0 app U2lnbmFs", end,
+                "> NT_PUT 7 1 0 title Qm8", end,
+                "> NT_PUT 7 2 1 when 1764400060000", end,
+                "> NT_PUT 42 0 0 app U2lnbmFs", end,
+                "> NT_PUT 42 1 0 title QW5h", end,
+                "> NT_PUT 42 2 0 body SGVyZQ", end,
+                "> NT_PUT 42 3 1 when 1764400000000", end,
+                "> NT_DEL 42", end,
+                "> NT_KEEP 0 1 7", end,
+            ),
+            transcript.lines,
+        )
+        assertEquals(setOf(7), loopback.handler.shown.keys)
+        assertEquals(3, loopback.handler.posts)
+        assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())
+    }
+
+    @Test
     fun `a phone a version ahead says hello again at the watch's highest, on a new connection`() {
         val loopback = Loopback(options = WearLinkServer.Options(versions = 5..5)).also { it.trust.tokens[it.phoneAddress] = token }
         val first = Transcript()

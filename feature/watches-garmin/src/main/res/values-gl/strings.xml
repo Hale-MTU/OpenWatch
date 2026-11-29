@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="settings_watch_notifications_apps_blocked">
-        <item quantity="one">%1$d app silenciada</item>
-        <item quantity="other">%1$d apps silenciadas</item>
-    </plurals>
     <string name="settings_watch_music">Controis de música no reloxo</string>
     <string name="settings_watch_music_body">Mostra no reloxo o que soa no teléfono, e reproduce, pausa, salta e cambia o volume desde o pulso. Funciona mentres o reloxo segue conectado.</string>
     <string name="settings_watch_music_no_access">O acceso ás notificacións está desactivado. Android só mostra os reprodutores do teléfono a unha app que o ten. Concédeo nos axustes do sistema.</string>
@@ -38,29 +34,12 @@
     <string name="settings_watch_high_mtu">Paquetes Bluetooth grandes</string>
     <string name="settings_watch_high_mtu_body">Pídelle ao reloxo paquetes Bluetooth máis grandes, o que fai a sincronización moito máis rápida. Desactívao se o reloxo perde a conexión unha e outra vez ou se unha sincronización nunca arrinca.</string>
     <string name="dashboard_summary_today">Hoxe</string>
-    <string name="settings_watch_notifications_apps_intro">Desactiva unha app para que as súas notificacións non cheguen ao reloxo. Todo o demais segue chegando.</string>
-    <string name="settings_watch_notifications_apps_intro_allowed">Activa unha app para que as súas notificacións cheguen ao reloxo. Non chega nada máis.</string>
-    <string name="settings_watch_notifications_apps_allowed_none">Ningunha app envía aínda ao reloxo</string>
-    <plurals name="settings_watch_notifications_apps_allowed">
-        <item quantity="one">%1$d app envía ao reloxo</item>
-        <item quantity="other">%1$d apps envían ao reloxo</item>
-    </plurals>
-    <string name="settings_watch_notifications_only_allowed">Só as apps que eu escolla</string>
-    <string name="settings_watch_notifications_only_allowed_body">Activado, só envían as apps activadas abaixo. Desactivado, envían todas agás as desactivadas. Consérvanse as dúas listas.</string>
-    <string name="settings_watch_notifications_hide_sensitive">Ocultar contido sensible</string>
-    <string name="settings_watch_notifications_hide_sensitive_body">Cando os axustes de notificacións de Android ocultan o contido sensible dunha app na pantalla de bloqueo, o reloxo só recibe o título.</string>
     <string name="settings_watch_pair_title">Emparellar este reloxo</string>
     <string name="settings_watch_pair_body">OpenWatch emparellarase co reloxo e despois copiará os seus ficheiros de actividade, sono e saúde. Confirma o código que mostre o reloxo cando apareza.</string>
     <string name="settings_watch_step_bonding">Emparellando co reloxo</string>
     <string name="settings_watch_step_associating">Pedindo acceso a Android</string>
     <string name="settings_watch_step_associating_hint">Opcional. Permitilo fai que a sincronización continúe de forma fiable en segundo plano.</string>
     <string name="settings_watch_step_probing">Comprobando o que admite o reloxo</string>
-    <string name="settings_watch_notifications_section">Notificacións</string>
-    <string name="settings_watch_notifications_title">Enviar notificacións ao reloxo</string>
-    <string name="settings_watch_notifications_body">As notificacións do teléfono aparecen no teu pulso. Lense neste dispositivo e envíanse só a este reloxo.</string>
-    <string name="settings_watch_notifications_grant">Permitir o acceso ás notificacións</string>
-    <string name="settings_watch_notifications_grant_body">Android pídeo na súa propia pantalla de axustes. OpenWatch non pode solicitalo desde aquí.</string>
-    <string name="settings_watch_notifications_apps_none">Todas as apps envían ao reloxo</string>
     <string name="settings_watch_find_stop">Deter</string>
     <string name="settings_watch_find_ringing">Escoita o teu reloxo</string>
     <string name="settings_watch_find_failed">O reloxo non respondeu. Achégao e téntao de novo.</string>
@@ -165,7 +144,6 @@
     <string name="settings_watch_average_prefix">Media %1$s</string>
     <string name="settings_watch_pair_unreachable">Non se puido contactar co reloxo. Espértao, achégao e téntao de novo.</string>
     <string name="settings_watch_pair_not_completed">Non se completou o emparellamento. Confirma o código no reloxo para rematar.</string>
-    <string name="settings_watch_notifications_apps_empty">Non se atoparon apps.</string>
     <string name="settings_watch_action_data">Datos</string>
     <string name="settings_watch_action_sync">Sincronizar</string>
     <string name="settings_watch_action_alarms">Alarmas</string>

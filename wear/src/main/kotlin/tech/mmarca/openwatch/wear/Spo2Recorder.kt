@@ -5,6 +5,9 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
 import android.util.Log
+import tech.mmarca.openwatch.wear.sources.SourceFailure
+import tech.mmarca.openwatch.wear.sources.Spo2Reading
+import tech.mmarca.openwatch.wear.sources.SpotSource
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**

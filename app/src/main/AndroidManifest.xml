@@ -150,6 +150,10 @@
         <package android:name="tech.mmarca.openvitals.debug" />
         <package android:name="com.google.android.apps.healthdata" />
         <package android:name="com.android.vending" />
+        <!-- The vendors' watch apps, which relay notifications too: a Wear OS watch's switch warns of doubles. -->
+        <package android:name="com.samsung.android.app.watchmanager" />
+        <package android:name="com.google.android.apps.wear.companion" />
+        <package android:name="com.google.android.wearable.app" />
         <!-- CoMaps live-navigation provider: both the packages and the authorities. -->
         <package android:name="app.comaps" />
         <package android:name="app.comaps.fdroid" />

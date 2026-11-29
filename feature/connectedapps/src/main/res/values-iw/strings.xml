@@ -20,7 +20,6 @@
     <string name="connected_apps_block">חסימה</string>
     <string name="connected_apps_forget">הסרה</string>
     <string name="connected_apps_unblock">ביטול החסימה</string>
-    <string name="connected_apps_capability_devices">לראות את השעונים והמשקל שלך, את הסוללה והסנכרון האחרון שלהם, ולהפעיל סנכרון</string>
     <string name="connected_apps_capability_profile">לשתף את פרופיל הגוף שלך (שנת לידה, מין, גובה, משקל) עם OpenWatch, בשני הכיוונים</string>
     <string name="connected_apps_capability_recording">להשאיר את השעון שלך משדר בזמן שהוא מקליט פעילות</string>
     <string name="connected_apps_capability_live">לקבל את הדופק והצעדים מהשעון שלך בזמן שהוא מקליט</string>

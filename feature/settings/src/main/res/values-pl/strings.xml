@@ -6,7 +6,7 @@
     <string name="connected_apps_title">Połączone aplikacje</string>
     <string name="connected_apps_settings_body">Aplikacje, które przez OpenWatch korzystają z zegarków, wagi i profilu ciała, oraz co każda może robić</string>
     <string name="settings_notification_access_title">Dostęp do powiadomień</string>
-    <string name="settings_notification_access_body">Pozwala sparowanemu zegarkowi Garmin pokazywać powiadomienia z telefonu. Wyłączone.</string>
+    <string name="settings_notification_access_body">Pozwala sparowanemu zegarkowi pokazywać powiadomienia z telefonu. Wyłączone.</string>
     <string name="settings_notification_access_granted">Udzielono. Dotknij, aby zmienić to w ustawieniach Androida.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">Co OpenWatch odczytuje, zapisuje i przechowuje. Otwiera się w przeglądarce.</string>

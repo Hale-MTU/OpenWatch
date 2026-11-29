@@ -43,6 +43,7 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
 
     /** Read once, off the main thread: the sensor list and the package manager. */
     private val sensors = flow { emit(graph.sensors) }.flowOn(Dispatchers.IO)
+        .combine(graph.listedSpots) { sensors, listed -> graph.withListedSpots(sensors, listed) }
 
     val uiState: StateFlow<WearUiState> =
         combine(

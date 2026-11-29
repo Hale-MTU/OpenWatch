@@ -114,4 +114,30 @@
     <string name="device_readings_waiting_grant">%1$s. Разрешите OpenWatch записывать их в Health Connect, и они будут сохранены.</string>
     <string name="settings_watch_wearos_companion_required">Android не связал часы с OpenWatch, поэтому они не были добавлены. Эта связь нужна OpenWatch, чтобы записывать тренировки, которые другое приложение запускает на часах. Нажмите «Сопрячь» ещё раз и разрешите запрос.</string>
     <string name="settings_sensors_open_bluetooth">Открыть настройки Bluetooth</string>
+    <string name="settings_watch_notifications_section">Уведомления</string>
+    <string name="settings_watch_notifications_title">Отправлять уведомления на часы</string>
+    <string name="settings_watch_notifications_body">Уведомления телефона отображаются на вашем запястье. Они читаются на этом устройстве и отправляются только на ваши часы.</string>
+    <string name="settings_watch_notifications_grant">Разрешить доступ к уведомлениям</string>
+    <string name="settings_watch_notifications_grant_body">Android самостоятельно запрашивает это разрешение на экране системных настроек. OpenWatch не может запросить его отсюда.</string>
+    <string name="settings_watch_notifications_apps_none">Все приложения отправляют уведомления на часы</string>
+    <plurals name="settings_watch_notifications_apps_blocked">
+        <item quantity="one">Отключено приложений: %1$d</item>
+        <item quantity="few">Отключено приложений: %1$d</item>
+        <item quantity="many">Отключено приложений: %1$d</item>
+        <item quantity="other">Отключено приложений: %1$d</item>
+    </plurals>
+    <string name="settings_watch_notifications_apps_intro">Отключите приложение, чтобы его уведомления не поступали на часы. Уведомления всех остальных приложений продолжат поступать.</string>
+    <string name="settings_watch_notifications_apps_intro_allowed">Включите приложение, чтобы его уведомления поступали на часы. Уведомления остальных приложений не поступают.</string>
+    <string name="settings_watch_notifications_apps_allowed_none">Пока ни одно приложение не отправляет уведомления на часы</string>
+    <plurals name="settings_watch_notifications_apps_allowed">
+        <item quantity="one">%1$d приложение отправляет уведомления на часы</item>
+        <item quantity="few">%1$d приложения отправляют уведомления на часы</item>
+        <item quantity="many">%1$d приложений отправляют уведомления на часы</item>
+        <item quantity="other">%1$d приложения отправляют уведомления на часы</item>
+    </plurals>
+    <string name="settings_watch_notifications_only_allowed">Только выбранные мной приложения</string>
+    <string name="settings_watch_notifications_only_allowed_body">Если включено, уведомления отправляют только приложения, включённые ниже. Если выключено, отправляют все приложения, кроме отключённых. Оба списка сохраняются.</string>
+    <string name="settings_watch_notifications_hide_sensitive">Скрывать конфиденциальное содержимое</string>
+    <string name="settings_watch_notifications_hide_sensitive_body">Если настройки уведомлений Android скрывают конфиденциальное содержимое приложения на заблокированном экране, на часы приходит только заголовок.</string>
+    <string name="settings_watch_notifications_apps_empty">Приложения не найдены.</string>
 </resources>

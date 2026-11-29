@@ -61,6 +61,7 @@ class WearOsEntrySyncTest {
         override suspend fun pullWorkouts(targetAddress: String?, targetName: String?, since: Instant): WearOsWorkoutPage? = null
         override suspend fun notifyPhoneActive(targetAddress: String?, targetName: String?, at: Instant) = false
         override suspend fun pushDays(targetAddress: String?, targetName: String?, days: List<tech.mmarca.openwatch.wearlink.DaySummary>) = false
+        override suspend fun pushNotifications(targetAddress: String?, targetName: String?, batch: WearOsNotificationBatch) = false
     }
 
     private val reader = WearOsSeriesReader(

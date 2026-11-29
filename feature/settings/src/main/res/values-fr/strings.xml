@@ -6,7 +6,7 @@
     <string name="connected_apps_title">Applications connectées</string>
     <string name="connected_apps_settings_body">Les applications qui utilisent vos montres, votre balance et votre profil corporel via OpenWatch, et ce que chacune peut faire</string>
     <string name="settings_notification_access_title">Accès aux notifications</string>
-    <string name="settings_notification_access_body">Permet à une montre Garmin associée d\'afficher les notifications du téléphone. Désactivé.</string>
+    <string name="settings_notification_access_body">Permet à votre montre associée d\'afficher les notifications du téléphone. Désactivé.</string>
     <string name="settings_notification_access_granted">Accordé. Appuyez pour le modifier dans les paramètres Android.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">Ce qu\'OpenWatch lit, écrit et conserve. S\'ouvre dans le navigateur.</string>

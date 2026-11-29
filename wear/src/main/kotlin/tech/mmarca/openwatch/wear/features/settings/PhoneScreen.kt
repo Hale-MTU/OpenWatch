@@ -89,7 +89,7 @@ internal fun InfoRow(label: String, value: String, modifier: Modifier = Modifier
 @WearPreviews
 @Composable
 private fun PhoneScreenPreview() {
-    val phone = TrustedPhone(address = "AA:BB", name = "Pixel 7", trustedAtMillis = 0L)
+    val phone = TrustedPhone(address = "AA:BB", name = "Phone", trustedAtMillis = 0L)
     OpenWatchWearTheme {
         AppScaffold {
             PhoneScreen(

@@ -23,8 +23,8 @@ import tech.mmarca.openwatch.devices.notifications.NotificationSink
 /**
  * The Garmin watches' bindings, installed by the app's graph from this module: the family by
  * its persisted name, the records of the hydration widget's drinks, the sync port, the radio,
- * the notification bridge (the watches' presence observer and the one sink the notification
- * listener feeds), the stores, and what
+ * the notification bridge (the watches' presence observer and the family's sink in the set the
+ * notification listener feeds), the stores, and what
  * the family starts with the process. Its classifiers are ranked against the other families'
  * in the app's `DevicesModule`, and the app binds every watch's auto-sync interval to
  * [GarminDeviceStateStore] there, since that store keeps them all under their old key.
@@ -59,8 +59,9 @@ abstract class GarminModule {
     @IntoSet
     abstract fun bindWatchPresenceObserver(impl: GarminNotificationBridge): CompanionPresenceObserver
 
-    // The one integration that mirrors the phone's notifications today.
+    // One sink per family that mirrors the phone's notifications; the listener hands each its own copy.
     @Binds
+    @IntoSet
     abstract fun bindNotificationSink(impl: GarminNotificationBridge): NotificationSink
 
     companion object {

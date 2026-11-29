@@ -20,7 +20,6 @@
     <string name="connected_apps_block">حظر</string>
     <string name="connected_apps_forget">نسيان</string>
     <string name="connected_apps_unblock">إلغاء الحظر</string>
-    <string name="connected_apps_capability_devices">رؤية ساعاتك وميزانك وبطاريتها وآخر مزامنة لها، وبدء مزامنة</string>
     <string name="connected_apps_capability_profile">مشاركة ملفك الجسدي (سنة الميلاد والجنس والطول والوزن) مع OpenWatch في الاتجاهين</string>
     <string name="connected_apps_capability_recording">إبقاء ساعتك في البث أثناء تسجيلها نشاطًا</string>
     <string name="connected_apps_capability_live">تلقي معدل نبض القلب والخطوات من ساعتك أثناء التسجيل</string>

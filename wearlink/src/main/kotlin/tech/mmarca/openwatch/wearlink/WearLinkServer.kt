@@ -96,11 +96,12 @@ class WearLinkServer(
             }
             writer.line(WearLinkProtocol.formatHelloReply(reply))
             writer.flush()
+            handler.phoneCapabilities(connection.peerAddress, hello.capabilities)
             watchdog.reset(options.idleTimeoutMillis)
             while (true) {
                 val request = readRequest(reader) ?: return if (watchdog.hasFired) Outcome.IDLE else Outcome.SERVED
                 watchdog.reset(options.idleTimeoutMillis)
-                answer(writer, request)
+                answer(writer, request, connection.peerAddress)
                 writer.flush()
             }
         } finally {
@@ -142,7 +143,7 @@ class WearLinkServer(
         return WearLinkProtocol.HelloReply.Ok(hello.version, handler.capabilities(), handler.localName(), clock)
     }
 
-    private fun answer(writer: LineWriter, line: String) {
+    private fun answer(writer: LineWriter, line: String, peerAddress: String) {
         when (val request = WearLinkProtocol.parseRequest(line)) {
             null -> writer.line(WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
             WearLinkProtocol.Request.Ping -> writer.line(WearLinkProtocol.PONG)
@@ -151,6 +152,14 @@ class WearLinkServer(
                 val held = handler.heldPreferences()
                 for ((key, value) in held) writer.line(WearLinkProtocol.formatPreference(key, value))
                 writer.line(WearLinkProtocol.formatEnd(held.size, false))
+            }
+            WearLinkProtocol.Request.GetHardware -> {
+                val report = handler.hardwareReport()
+                if (report == null) {
+                    writer.line(WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
+                } else {
+                    for (reply in WearLinkHardware.lines(report)) writer.line(reply)
+                }
             }
             is WearLinkProtocol.Request.SetPreference -> {
                 val applied = handler.setPreference(request.key, request.value)
@@ -165,6 +174,14 @@ class WearLinkServer(
                 val kept = handler.putDay(request.day)
                 writer.line(if (kept) WearLinkDaily.DAY_OK else WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
             }
+            is WearLinkProtocol.Request.NotificationPut ->
+                writer.line(endOrRefusal(handler.putNotification(peerAddress, request.line)))
+            is WearLinkProtocol.Request.NotificationDelete -> {
+                handler.deleteNotification(peerAddress, request.id)
+                writer.line(WearLinkProtocol.formatEnd(0, false))
+            }
+            is WearLinkProtocol.Request.NotificationKeep ->
+                writer.line(endOrRefusal(handler.keepNotifications(peerAddress, request.line)))
             is WearLinkProtocol.Request.PhoneActive -> {
                 handler.phoneActive(request.epochMillis)
                 writer.line(WearLinkProtocol.formatEnd(0, false))
@@ -179,6 +196,9 @@ class WearLinkServer(
             }
         }
     }
+
+    private fun endOrRefusal(taken: Boolean): String =
+        if (taken) WearLinkProtocol.formatEnd(0, false) else WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST)
 
     /** The series' stored lines as they are; one that would not travel as one line is left out, the cursor past it. */
     private fun answerSeries(writer: LineWriter, request: WearLinkProtocol.Request.SeriesSince) {

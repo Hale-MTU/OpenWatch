@@ -137,8 +137,7 @@ class StatusViewModelTest {
                 heartRateSamples = 4_210,
                 sleepMinutes = 1_380,
                 stepMinutes = 610,
-                samsungDiagnostics = null,
-                samsungPlatform = false,
+                vendorNotes = emptyList(),
                 ppgLogAvailable = false,
             )
         }

@@ -6,7 +6,7 @@
     <string name="connected_apps_title">Připojené aplikace</string>
     <string name="connected_apps_settings_body">Aplikace, které přes OpenWatch používají vaše hodinky, váhu a tělesný profil, a co která smí</string>
     <string name="settings_notification_access_title">Přístup k oznámením</string>
-    <string name="settings_notification_access_body">Umožní spárovaným hodinkám Garmin zobrazovat oznámení z telefonu. Vypnuto.</string>
+    <string name="settings_notification_access_body">Umožní vašim spárovaným hodinkám zobrazovat oznámení z telefonu. Vypnuto.</string>
     <string name="settings_notification_access_granted">Uděleno. Klepnutím to změníte v nastavení Androidu.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">Co OpenWatch čte, zapisuje a uchovává. Otevře se v prohlížeči.</string>

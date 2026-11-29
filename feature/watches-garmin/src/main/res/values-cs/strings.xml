@@ -31,31 +31,6 @@
     <string name="settings_watch_high_mtu">Velké Bluetooth pakety</string>
     <string name="settings_watch_high_mtu_body">Žádá hodinky o větší Bluetooth pakety, díky čemuž je synchronizace mnohem rychlejší. Vypněte, pokud hodinky stále ztrácejí spojení nebo se synchronizace nikdy nerozběhne.</string>
     <string name="dashboard_summary_today">Dnes</string>
-    <string name="settings_watch_notifications_section">Oznámení</string>
-    <string name="settings_watch_notifications_title">Posílat oznámení na hodinky</string>
-    <string name="settings_watch_notifications_body">Oznámení z telefonu se objeví na zápěstí. Čtou se v tomto zařízení a odesílají se jen na tyto hodinky.</string>
-    <string name="settings_watch_notifications_grant">Povolit přístup k oznámením</string>
-    <string name="settings_watch_notifications_grant_body">Android o to žádá na vlastní obrazovce nastavení. OpenWatch o to odsud požádat nemůže.</string>
-    <string name="settings_watch_notifications_apps_none">Na hodinky posílají všechny aplikace</string>
-    <plurals name="settings_watch_notifications_apps_blocked">
-        <item quantity="one">%1$d aplikace umlčena</item>
-        <item quantity="few">%1$d aplikace umlčeny</item>
-        <item quantity="many">%1$d aplikace umlčeno</item>
-        <item quantity="other">%1$d aplikací umlčeno</item>
-    </plurals>
-    <string name="settings_watch_notifications_apps_intro">Vypněte aplikaci, aby její oznámení nechodila na hodinky. Všechno ostatní chodí dál.</string>
-    <string name="settings_watch_notifications_apps_intro_allowed">Zapněte aplikaci, aby její oznámení chodila na hodinky. Nic jiného nechodí.</string>
-    <string name="settings_watch_notifications_apps_allowed_none">Na hodinky zatím neposílá žádná aplikace</string>
-    <plurals name="settings_watch_notifications_apps_allowed">
-        <item quantity="one">%1$d aplikace posílá na hodinky</item>
-        <item quantity="few">%1$d aplikace posílají na hodinky</item>
-        <item quantity="many">%1$d aplikace posílá na hodinky</item>
-        <item quantity="other">%1$d aplikací posílá na hodinky</item>
-    </plurals>
-    <string name="settings_watch_notifications_only_allowed">Jen aplikace, které vyberu</string>
-    <string name="settings_watch_notifications_only_allowed_body">Zapnuto: posílají jen aplikace zapnuté níže. Vypnuto: posílají všechny kromě vypnutých. Oba seznamy zůstanou zachovány.</string>
-    <string name="settings_watch_notifications_hide_sensitive">Skrýt citlivý obsah</string>
-    <string name="settings_watch_notifications_hide_sensitive_body">Pokud nastavení oznámení v Androidu skrývá citlivý obsah aplikace na obrazovce uzamčení, hodinky dostanou jen nadpis.</string>
     <string name="settings_watch_pair_title">Spárovat tyto hodinky</string>
     <string name="settings_watch_pair_body">OpenWatch se s hodinkami spáruje a pak zkopíruje jejich zaznamenané soubory s aktivitou, spánkem a zdravím. Až se objeví kód na hodinkách, potvrďte ho.</string>
     <string name="settings_watch_step_bonding">Párování s hodinkami</string>
@@ -169,7 +144,6 @@
     <string name="settings_watch_navigation">Navigace CoMaps na hodinkách</string>
     <string name="settings_watch_navigation_body">Kdykoli CoMaps naviguje, zobrazí na hodinkách další odbočku, vzdálenost k ní a ulici jako oznámení, které se aktualizuje na místě. Není potřeba nahrávat; funguje i během nahrávání.</string>
     <string name="settings_watch_navigation_no_permission">Přístup k CoMaps byl odmítnut, takže není co posílat. Udělte jej v nastavení systému nebo nainstalujte CoMaps.</string>
-    <string name="settings_watch_notifications_apps_empty">Nebyly nalezeny žádné aplikace.</string>
     <string name="settings_watch_action_data">Data</string>
     <string name="settings_watch_action_sync">Synchronizovat</string>
     <string name="settings_watch_action_alarms">Budíky</string>

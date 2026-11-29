@@ -1,10 +1,6 @@
 package tech.mmarca.openwatch.devices.garmin
 
 import android.content.Context
-import android.content.Intent
-import android.os.Bundle
-import android.util.Log
-import androidx.core.app.RemoteInput
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import java.time.LocalDateTime
@@ -18,10 +14,10 @@ import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.devices.core.pairing.CompanionPresenceObserver
+import tech.mmarca.openwatch.devices.notifications.NotificationActions
 import tech.mmarca.openwatch.devices.notifications.NotificationMsg
 import tech.mmarca.openwatch.devices.notifications.NotificationSink
-import tech.mmarca.openwatch.devices.notifications.NotificationStore
-import tech.mmarca.openwatch.devices.notifications.OpenWatchNotificationListenerService
+import tech.mmarca.openwatch.devices.notifications.PendingNotifications
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import kotlinx.coroutines.plus
 import tech.mmarca.openwatch.core.performance.ApplicationScope
@@ -33,8 +29,9 @@ import tech.mmarca.openwatch.core.performance.DispatcherProvider
 
 /**
  * The seam between Android's notification listener and the Garmin stack:
- * drain the buffer, resolve the paired watch, convert each notification, and
- * perform what the wearer chose. Reads the registry and the buffer, writes
+ * queue what the listener hands over, drain the queue, resolve the paired
+ * watch, convert each notification, and have [NotificationActions] perform
+ * what the wearer chose. Reads the registry and its own queue, writes
  * nothing. Runs on a single-threaded scope: the forwarder assumes it.
  */
 @Singleton
@@ -57,12 +54,11 @@ class GarminNotificationBridge @Inject constructor(
     private val radioLeases: RadioLeaseRegistry,
     // Lazy: the controller reaches the sync ports, and the bridge must not wait on them at start.
     private val syncController: dagger.Lazy<DeviceSyncController>,
+    private val notificationActions: NotificationActions,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
 ) : CompanionPresenceObserver, NotificationSink {
 
     private companion object {
-        const val TAG = "OVNotifyBridge"
-
         /** What a live link streams. The watch offers more on the same mechanism. */
         val LIVE_SERVICES = setOf(
             GarminRealtimeService.HEART_RATE,
@@ -72,6 +68,9 @@ class GarminNotificationBridge @Inject constructor(
 
     /** Sequential on purpose. `limitedParallelism(1)` is FIFO. */
     private val scope = appScope + dispatchers.default.limitedParallelism(1)
+
+    /** What the listener handed over and the forwarder has not taken yet: this family's own queue. */
+    private val pending = PendingNotifications()
 
     private var forwarder: GarminNotificationForwarder? = null
 
@@ -94,16 +93,17 @@ class GarminNotificationBridge @Inject constructor(
         musicRelay.onState = { state -> scope.launch { forwarder?.pushMusic(state) } }
     }
 
-    /** Called by the listener service after it buffered something. Thread-safe. */
-    override fun onNotificationsPending() {
+    /** Called by the listener service with each notification it kept. Thread-safe. */
+    override fun onNotification(message: NotificationMsg) {
+        pending.offer(message)
         scope.launch { drain() }
     }
 
     /** Called after the configuration changed. Off or unpaired tears the link down. */
-    fun onConfigChanged() {
+    override fun onConfigChanged() {
         scope.launch {
             // A setting can only narrow forwarding when it changes, so what was buffered is suspect.
-            if (!settings.enabled) NotificationStore.clearPending()
+            if (!settings.enabled) pending.clear()
             val current = forwarder ?: return@launch
             if (!settings.enabled || forwarderAddress != pairedWatchAddress()) {
                 GarminLog.log("[GARMIN-NOTIFY] configuration changed; stopping the forwarder")
@@ -112,16 +112,16 @@ class GarminNotificationBridge @Inject constructor(
         }
     }
 
-    /** Moves everything the listener buffered into the forwarder. */
+    /** Moves everything the listener handed over into the forwarder. */
     private fun drain() {
-        val pending = NotificationStore.takePending()
-        if (pending.isEmpty()) return
+        val taken = pending.takeAll()
+        if (taken.isEmpty()) return
         val target = forwarderFor(pairedWatchAddress()) ?: run {
             GarminLog.log("[GARMIN-NOTIFY] no Garmin watch paired; nothing to forward to")
             return
         }
-        GarminLog.log("[GARMIN-NOTIFY] draining ${pending.size} notification(s)")
-        for (message in pending) {
+        GarminLog.log("[GARMIN-NOTIFY] draining ${taken.size} notification(s)")
+        for (message in taken) {
             if (message.removed) {
                 target.withdraw(message.id)
             } else {
@@ -435,12 +435,13 @@ class GarminNotificationBridge @Inject constructor(
     /**
      * Performs what the wearer chose. Dismiss is ours and maps onto the
      * listener's cancel; everything else is the app's own button, by index.
+     * The phone side is every family's ([NotificationActions]).
      */
     private suspend fun performAction(request: GarminNotificationActionRequest) {
         val performed = if (request.action.isSynthetic) {
-            dismissNotification(request.notificationId)
+            notificationActions.dismiss(request.notificationId)
         } else {
-            performNotificationAction(
+            notificationActions.perform(
                 request.notificationId,
                 request.action.androidIndex,
                 request.replyText,
@@ -452,76 +453,9 @@ class GarminNotificationBridge @Inject constructor(
                 "[GARMIN-NOTIFY] \"${request.action.label}\" could not be " +
                     "performed on ${request.notificationId}",
             )
-        }
-    }
-
-    private fun performNotificationAction(
-        id: Long,
-        actionIndex: Int,
-        replyText: String?,
-    ): Boolean {
-        val sbn = NotificationStore.actionable(id)
-        if (sbn == null) {
-            Log.w(TAG, "no notification $id left to act on")
-            return false
-        }
-        val notification = sbn.notification
-        if (notification == null) {
-            Log.w(TAG, "notification $id has no payload")
-            return false
-        }
-        // The same enumeration the actions were captured from.
-        val action = OpenWatchNotificationListenerService
-            .wristActions(notification)
-            .getOrNull(actionIndex)
-        if (action?.actionIntent == null) {
-            Log.w(TAG, "notification $id has no action at $actionIndex")
-            return false
-        }
-        return try {
-            val remoteInputs = action.remoteInputs
-            if (remoteInputs.isNullOrEmpty()) {
-                // A plain button: fire its PendingIntent.
-                action.actionIntent!!.send()
-            } else {
-                // A reply must be delivered through RemoteInput's results bundle,
-                // or most apps post an empty message.
-                val results = Bundle()
-                for (remoteInput in remoteInputs) {
-                    results.putCharSequence(remoteInput.resultKey, replyText ?: "")
-                }
-                // Filled in from a service with no task of its own.
-                val intent = Intent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                RemoteInput.addResultsToIntent(remoteInputs, intent, results)
-                // Some apps read the reply as free-form text only.
-                RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
-                action.actionIntent!!.send(context, 0, intent)
-            }
+        } else if (!request.action.isSynthetic) {
             // GarminLog is silent in release builds.
-            GarminLog.log("[GARMIN-NOTIFY] performed action $actionIndex on $id")
-            GarminLog.log("[GARMIN-NOTIFY]   that action was \"${action.title}\"")
-            true
-        } catch (error: Throwable) {
-            // Normal for a notification the app has already torn down.
-            Log.w(TAG, "could not perform action $actionIndex on $id: $error")
-            false
+            GarminLog.log("[GARMIN-NOTIFY] performed action ${request.action.androidIndex} on ${request.notificationId}")
         }
-    }
-
-    private fun dismissNotification(id: Long): Boolean {
-        val sbn = NotificationStore.actionable(id)
-        if (sbn == null) {
-            Log.w(TAG, "no notification $id left to dismiss")
-            return false
-        }
-        val service = OpenWatchNotificationListenerService.instance
-        if (service == null) {
-            // Only when the OS has unbound us, so notification access is off anyway.
-            Log.w(TAG, "not bound; cannot dismiss $id")
-            return false
-        }
-        val dismissed = service.dismiss(sbn.key)
-        if (dismissed) NotificationStore.forget(id)
-        return dismissed
     }
 }

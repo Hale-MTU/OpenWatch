@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="settings_watch_notifications_apps_blocked">
-        <item quantity="one">%1$d 個のアプリをミュート</item>
-        <item quantity="other">%1$d 個のアプリをミュート</item>
-    </plurals>
     <string name="settings_watch_music">ウォッチで音楽を操作</string>
     <string name="settings_watch_music_body">スマートフォンで再生中の内容をウォッチに表示し、手首から再生、一時停止、スキップ、音量の変更ができます。ウォッチが接続されている間だけ動作します。</string>
     <string name="settings_watch_music_no_access">通知へのアクセスがオフです。Android は、このアクセスを持つアプリにだけスマートフォンのプレーヤーを見せます。システム設定で許可してください。</string>
@@ -38,28 +34,12 @@
     <string name="settings_watch_high_mtu">大きな Bluetooth パケット</string>
     <string name="settings_watch_high_mtu_body">ウォッチに大きな Bluetooth パケットを要求し、同期を大幅に速くします。ウォッチの接続が何度も切れる場合や、同期がまったく始まらない場合はオフにしてください。</string>
     <string name="dashboard_summary_today">今日</string>
-    <string name="settings_watch_notifications_apps_intro">アプリをオフにすると、その通知はウォッチに届かなくなります。それ以外は引き続き届きます。</string>
-    <string name="settings_watch_notifications_apps_intro_allowed">アプリをオンにすると、その通知がウォッチに送られます。それ以外は届きません。</string>
-    <string name="settings_watch_notifications_apps_allowed_none">ウォッチに送信するアプリはまだありません</string>
-    <plurals name="settings_watch_notifications_apps_allowed">
-        <item quantity="other">%1$d 個のアプリがウォッチに送信</item>
-    </plurals>
-    <string name="settings_watch_notifications_only_allowed">選んだアプリのみ</string>
-    <string name="settings_watch_notifications_only_allowed_body">オンのときは、下でオンにしたアプリだけが送信します。オフのときは、オフにしたアプリを除くすべてのアプリが送信します。どちらのリストも保持されます。</string>
-    <string name="settings_watch_notifications_hide_sensitive">機密性の高い内容を非表示</string>
-    <string name="settings_watch_notifications_hide_sensitive_body">Android の通知設定でアプリの機密性の高い内容をロック画面に表示しないようにしている場合、ウォッチにはタイトルだけが届きます。</string>
     <string name="settings_watch_pair_title">このウォッチをペアリング</string>
     <string name="settings_watch_pair_body">OpenWatch はウォッチとペアリングし、記録されたアクティビティ、睡眠、健康のファイルをコピーします。ウォッチにコードが表示されたら確認してください。</string>
     <string name="settings_watch_step_bonding">ウォッチとペアリング中</string>
     <string name="settings_watch_step_associating">Android にアクセスを要求中</string>
     <string name="settings_watch_step_associating_hint">任意。許可するとバックグラウンドでの同期が安定して続きます。</string>
     <string name="settings_watch_step_probing">ウォッチの対応機能を確認中</string>
-    <string name="settings_watch_notifications_section">通知</string>
-    <string name="settings_watch_notifications_title">通知をウォッチに送る</string>
-    <string name="settings_watch_notifications_body">スマートフォンの通知が手首に表示されます。このデバイスで読み取り、このウォッチにのみ送ります。</string>
-    <string name="settings_watch_notifications_grant">通知へのアクセスを許可</string>
-    <string name="settings_watch_notifications_grant_body">Android は独自の設定画面でこれを求めます。OpenWatch からは要求できません。</string>
-    <string name="settings_watch_notifications_apps_none">すべてのアプリがウォッチに送信</string>
     <string name="settings_watch_find_stop">停止</string>
     <string name="settings_watch_find_ringing">ウォッチの音を聞いてください</string>
     <string name="settings_watch_find_failed">ウォッチが応答しませんでした。近づけてもう一度お試しください。</string>
@@ -164,7 +144,6 @@
     <string name="settings_watch_average_prefix">平均 %1$s</string>
     <string name="settings_watch_pair_unreachable">ウォッチに接続できませんでした。ウォッチのスリープを解除して近くに置き、もう一度お試しください。</string>
     <string name="settings_watch_pair_not_completed">ペアリングが完了しませんでした。完了するには、ウォッチでコードを確認してください。</string>
-    <string name="settings_watch_notifications_apps_empty">アプリが見つかりません。</string>
     <string name="settings_watch_action_data">データ</string>
     <string name="settings_watch_action_sync">同期</string>
     <string name="settings_watch_action_alarms">アラーム</string>

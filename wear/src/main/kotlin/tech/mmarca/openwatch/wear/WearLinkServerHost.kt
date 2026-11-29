@@ -10,6 +10,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
+import tech.mmarca.openwatch.wearlink.WearLinkNotifications
+import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WearLinkRequestHandler
@@ -27,11 +29,11 @@ class WearLinkServerHost(
     trust: WearTrustStore,
     store: MetricStore,
     live: LiveHeartRate,
-    /** Whether the watch has the raw PPG sensor a night-time HRV window needs. */
+    /** Whether the watch has any source of a night-time HRV window. */
     hrvAvailable: () -> Boolean,
-    /** Whether the watch has a skin-temperature source, Pixel's raw sensor or the Samsung platform. */
+    /** Whether the watch has a skin-temperature source, a sensor of its own or a vendor's platform. */
     skinAvailable: () -> Boolean,
-    /** Whether the watch has the Samsung platform, the only source of SpO2. */
+    /** Whether the watch has a source of SpO2. */
     spo2Available: () -> Boolean,
     /** The phone reported the wearer active at the given time. Called on the link's thread. */
     onPhoneActive: (Long) -> Unit,
@@ -43,10 +45,17 @@ class WearLinkServerHost(
     workouts: (sinceEpochMillis: Long, limit: Int) -> Page<WearLinkWorkout>,
     /** Keeps the phone's figures for a day (`PUT_DAY`); false when refused. Called on the link's thread. */
     putDay: (DaySummary) -> Boolean,
+    /** Shows, replaces and takes down the phone's notifications (`NT_PUT`, `NT_DEL`, `NT_KEEP`). Called on the link's threads. */
+    notifications: PhoneNotifications,
     private val localName: () -> String,
     private val state: WearLinkState,
+    /** What the watch is built of (`GET_HW`), for a report of a watch the app does not know. Called on the link's thread. */
+    hardwareReport: () -> WearLinkHardware.Report? = { null },
 ) {
-    private val server = WearLinkServer(trust, Handler(store, live, hrvAvailable, skinAvailable, spo2Available, onPhoneActive, heldPreferences, setPreference, workouts, putDay, localName))
+    private val server = WearLinkServer(
+        trust,
+        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, localName, hardwareReport),
+    )
 
     @Volatile
     private var serverSocket: BluetoothServerSocket? = null
@@ -136,9 +145,20 @@ class WearLinkServerHost(
         private val setPreference: (String, String) -> Boolean,
         private val workouts: (Long, Int) -> Page<WearLinkWorkout>,
         private val putDay: (DaySummary) -> Boolean,
+        private val notifications: PhoneNotifications,
         private val localName: () -> String,
+        private val hardwareReport: () -> WearLinkHardware.Report?,
     ) : WearLinkRequestHandler {
         override fun localName(): String = localName.invoke()
+
+        /**
+         * Whether the phone takes a body composition's every value, kept for the next measurement,
+         * and whether it listens for the wrist's actions, which its notifications' actions wait on.
+         */
+        override fun phoneCapabilities(peerAddress: String, capabilities: Set<String>) {
+            store.setState(PHONE_BODY_COMPOSITION_STATE, if (WearLinkProtocol.CAP_BODY_COMPOSITION in capabilities) "1" else "0")
+            notifications.phoneCapabilities(peerAddress, capabilities)
+        }
 
         override fun capabilities(): Set<String> = capabilitiesFor(
             liveHeartRate = live.hasSensor,
@@ -166,13 +186,27 @@ class WearLinkServerHost(
 
         override fun setPreference(key: String, value: String): Boolean = setPreference.invoke(key, value)
 
+        override fun hardwareReport(): WearLinkHardware.Report? = hardwareReport.invoke()
+
         override fun putDay(day: DaySummary): Boolean = putDay.invoke(day)
+
+        override fun putNotification(peerAddress: String, line: WearLinkNotifications.PutLine): Boolean = notifications.put(peerAddress, line)
+
+        override fun deleteNotification(peerAddress: String, id: Int) = notifications.delete(peerAddress, id)
+
+        override fun keepNotifications(peerAddress: String, line: WearLinkNotifications.KeepLine): Boolean = notifications.keep(peerAddress, line)
 
         override fun liveHeartRate(seconds: Int, emit: (WearLinkProtocol.HeartRateSample) -> Unit): Int =
             live.window(seconds, emit)
     }
 
     internal companion object {
+        /**
+         * "1" once the phone last connected announced it knows the entry tokens of a body composition's lean mass and
+         * body water (`bc`), "0" when it did not, none before any phone did.
+         */
+        const val PHONE_BODY_COMPOSITION_STATE = "phone_body_composition"
+
         /**
          * What the link announces for a watch with these sensors: every metric
          * key less what no available source can back. Skin and SpO2 gate apart
@@ -191,6 +225,9 @@ class WearLinkServerHost(
                 add(WearLinkProtocol.CAP_PHONE_ACTIVE)
                 add(WearLinkProtocol.CAP_PREFERENCES)
                 add(WearLinkProtocol.CAP_DAY_SUMMARY)
+                // Shown by the system: a watch without the notification grant takes them and shows nothing.
+                add(WearLinkProtocol.CAP_NOTIFICATIONS)
+                add(WearLinkProtocol.CAP_HARDWARE)
                 // The metric list holds the workouts' pauses and route too; only the header key is a capability.
                 remove("wp")
                 remove("wr")

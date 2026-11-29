@@ -46,6 +46,20 @@ class WearLinkSession internal constructor(
         }
     }
 
+    /** What the watch is built of. Only call when the peer advertised [WearLinkProtocol.CAP_HARDWARE]. */
+    fun pullHardware(): WearLinkOutcome<WearLinkHardware.Report> {
+        val lines = ArrayList<String>()
+        return exchange(WearLinkProtocol.Request.GetHardware) { line ->
+            if (WearLinkHardware.isLine(line)) {
+                lines += line
+                return@exchange Reply.More
+            }
+            if (WearLinkProtocol.parseEnd(line) == null) return@exchange Reply.Unexpected
+            val report = WearLinkHardware.parse(lines + line)
+            if (report != null) Reply.Done(report) else Reply.Mismatch("an empty hardware report")
+        }
+    }
+
     /** Changes one setting on the watch. An unknown key or value comes back as a refusal. */
     fun setPreference(key: String, value: String): WearLinkOutcome<Unit> =
         exchange(WearLinkProtocol.Request.SetPreference(key, value)) { line ->
@@ -90,6 +104,52 @@ class WearLinkSession internal constructor(
     fun putDay(day: DaySummary): WearLinkOutcome<Unit> =
         exchange(WearLinkProtocol.Request.PutDay(day)) { line ->
             if (line.trim() == WearLinkDaily.DAY_OK) Reply.Done(Unit) else Reply.Unexpected
+        }
+
+    /**
+     * Hands the watch the phone's notifications in one go ([WearLinkNotifications]): the reconcile
+     * first when [keep] is given, then the removals, then each of [posted], line by line. A line the
+     * watch refuses leaves that notification out (its other lines are not sent) and the rest go on;
+     * the count of notifications the watch refused, the reconcile and the removals included, is the
+     * answer. Any other outcome ends the batch there. Only call when the peer advertised
+     * [WearLinkProtocol.CAP_NOTIFICATIONS].
+     */
+    fun pushNotifications(keep: Collection<Int>?, deleted: Collection<Int>, posted: List<RelayedNotification>): WearLinkOutcome<Int> {
+        var refused = 0
+        val groups = ArrayList<List<WearLinkProtocol.Request>>()
+        keep?.let { ids -> groups += WearLinkNotifications.keepLines(ids).map { WearLinkProtocol.Request.NotificationKeep(it) } }
+        deleted.forEach { groups += listOf(WearLinkProtocol.Request.NotificationDelete(it)) }
+        posted.forEach { notification -> groups += WearLinkNotifications.putLines(notification).map { WearLinkProtocol.Request.NotificationPut(it) } }
+        for (group in groups) {
+            for (request in group) {
+                when (val outcome = notificationLine(request)) {
+                    is WearLinkOutcome.Ok -> Unit
+                    is WearLinkOutcome.Refused -> {
+                        refused++
+                        break
+                    }
+                    else -> return outcome.notAnswered()
+                }
+            }
+        }
+        return WearLinkOutcome.Ok(refused)
+    }
+
+    /** A failure as the outcome of any request: none of them carries a value. */
+    private fun WearLinkOutcome<*>.notAnswered(): WearLinkOutcome<Nothing> = when (this) {
+        is WearLinkOutcome.Ok -> error("an answer")
+        WearLinkOutcome.Pending -> WearLinkOutcome.Pending
+        is WearLinkOutcome.Unauthorized -> this
+        is WearLinkOutcome.VersionMismatch -> this
+        is WearLinkOutcome.Refused -> this
+        is WearLinkOutcome.ProtocolError -> this
+        WearLinkOutcome.Closed -> WearLinkOutcome.Closed
+    }
+
+    /** One line of [pushNotifications], answered `END`. */
+    private fun notificationLine(request: WearLinkProtocol.Request): WearLinkOutcome<Unit> =
+        exchange(request) { line ->
+            if (WearLinkProtocol.parseEnd(line) != null) Reply.Done(Unit) else Reply.Unexpected
         }
 
     /** Tells the watch the wearer used the phone at [epochMillis]. */

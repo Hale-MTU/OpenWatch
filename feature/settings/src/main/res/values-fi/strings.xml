@@ -6,7 +6,7 @@
     <string name="connected_apps_title">Yhdistetyt sovellukset</string>
     <string name="connected_apps_settings_body">Sovellukset, jotka käyttävät kellojasi, vaakaasi ja kehoprofiiliasi OpenWatchin kautta, ja mitä kukin saa tehdä</string>
     <string name="settings_notification_access_title">Ilmoitusten käyttöoikeus</string>
-    <string name="settings_notification_access_body">Antaa pariksi liitetyn Garmin-kellon näyttää puhelimen ilmoitukset. Pois päältä.</string>
+    <string name="settings_notification_access_body">Antaa pariksi liitetyn kellosi näyttää puhelimen ilmoitukset. Pois päältä.</string>
     <string name="settings_notification_access_granted">Myönnetty. Muuta sitä Androidin asetuksissa napauttamalla.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">Mitä OpenWatch lukee, kirjoittaa ja säilyttää. Avautuu selaimessa.</string>

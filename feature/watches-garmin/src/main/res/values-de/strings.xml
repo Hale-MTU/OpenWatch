@@ -31,27 +31,6 @@
     <string name="settings_watch_high_mtu">Große Bluetooth-Pakete</string>
     <string name="settings_watch_high_mtu_body">Fordert von der Uhr größere Bluetooth-Pakete an, was die Synchronisierung deutlich beschleunigt. Ausschalten, wenn die Uhr die Verbindung immer wieder verliert oder eine Synchronisierung nie in Gang kommt.</string>
     <string name="dashboard_summary_today">Heute</string>
-    <string name="settings_watch_notifications_section">Benachrichtigungen</string>
-    <string name="settings_watch_notifications_title">Benachrichtigungen an die Uhr senden</string>
-    <string name="settings_watch_notifications_body">Telefonbenachrichtigungen erscheinen an deinem Handgelenk. Sie werden auf diesem Gerät gelesen und nur an diese Uhr gesendet.</string>
-    <string name="settings_watch_notifications_grant">Benachrichtigungszugriff erlauben</string>
-    <string name="settings_watch_notifications_grant_body">Android fragt das auf einem eigenen Einstellungsbildschirm ab. OpenWatch kann es von hier aus nicht anfordern.</string>
-    <string name="settings_watch_notifications_apps_none">Alle Apps senden an die Uhr</string>
-    <plurals name="settings_watch_notifications_apps_blocked">
-        <item quantity="one">%1$d App stummgeschaltet</item>
-        <item quantity="other">%1$d Apps stummgeschaltet</item>
-    </plurals>
-    <string name="settings_watch_notifications_apps_intro">Schalte eine App aus, damit ihre Benachrichtigungen die Uhr nicht mehr erreichen. Alles andere kommt weiterhin durch.</string>
-    <string name="settings_watch_notifications_apps_intro_allowed">Schalte eine App ein, damit ihre Benachrichtigungen an die Uhr gehen. Sonst kommt nichts durch.</string>
-    <string name="settings_watch_notifications_apps_allowed_none">Noch sendet keine App an die Uhr</string>
-    <plurals name="settings_watch_notifications_apps_allowed">
-        <item quantity="one">%1$d App sendet an die Uhr</item>
-        <item quantity="other">%1$d Apps senden an die Uhr</item>
-    </plurals>
-    <string name="settings_watch_notifications_only_allowed">Nur ausgewählte Apps</string>
-    <string name="settings_watch_notifications_only_allowed_body">An: Es senden nur die unten eingeschalteten Apps. Aus: Jede App sendet außer den ausgeschalteten. Beide Listen bleiben erhalten.</string>
-    <string name="settings_watch_notifications_hide_sensitive">Sensible Inhalte ausblenden</string>
-    <string name="settings_watch_notifications_hide_sensitive_body">Wenn die Benachrichtigungseinstellungen von Android die sensiblen Inhalte einer App auf dem Sperrbildschirm ausblenden, erhält die Uhr nur den Titel.</string>
     <string name="settings_watch_pair_title">Diese Uhr koppeln</string>
     <string name="settings_watch_pair_body">OpenWatch koppelt sich mit der Uhr und überträgt dann ihre aufgezeichneten Aktivitäts-, Schlaf- und Gesundheitsdateien. Bestätige den Code, der auf der Uhr erscheint.</string>
     <string name="settings_watch_step_bonding">Mit der Uhr koppeln</string>
@@ -165,7 +144,6 @@
     <string name="settings_watch_navigation">CoMaps-Navigation auf der Uhr</string>
     <string name="settings_watch_navigation_body">Wenn CoMaps navigiert, zeigt die Uhr die nächste Abbiegung, die Entfernung dorthin und die Straße als Benachrichtigung, die sich an Ort und Stelle aktualisiert. Keine Aufzeichnung nötig; funktioniert auch während einer.</string>
     <string name="settings_watch_navigation_no_permission">Der Zugriff auf CoMaps wurde abgelehnt, es gibt also nichts zu senden. Erteile ihn in den Systemeinstellungen oder installiere CoMaps.</string>
-    <string name="settings_watch_notifications_apps_empty">Keine Apps gefunden.</string>
     <string name="settings_watch_action_data">Daten</string>
     <string name="settings_watch_action_sync">Synchronisieren</string>
     <string name="settings_watch_action_alarms">Wecker</string>

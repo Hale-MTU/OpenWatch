@@ -38,6 +38,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Duration
 import java.time.Instant
@@ -86,11 +88,23 @@ fun WearOsWatchPanelRoute(
     sync: DeviceSyncUiState,
     onSync: () -> Unit,
     onAllowSyncGrants: (Set<String>) -> Unit,
+    /** Opens the shared screen of the apps that send notifications, for this watch. */
+    onOpenNotifications: () -> Unit,
     viewModel: WearOsWatchPanelViewModel = hiltViewModel(),
+    notificationsViewModel: WearOsNotificationsViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val liveHeartRateBpm by viewModel.liveHeartRateBpm.collectAsStateWithLifecycle()
+    val notifications by notificationsViewModel.uiState.collectAsStateWithLifecycle()
+
+    // Notification access and the global switch change on other screens, so they are read again on the way back.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationsViewModel.refresh() }
+    LaunchedEffect(notifications.openNotifications) {
+        if (!notifications.openNotifications) return@LaunchedEffect
+        onOpenNotifications()
+        notificationsViewModel.onOpenNotificationsHandled()
+    }
 
     val runtimePermissions = rememberRuntimePermissionRequester { granted ->
         viewModel.onRuntimePermissionResult(granted.allGranted())
@@ -112,6 +126,7 @@ fun WearOsWatchPanelRoute(
             state = state,
             liveHeartRateBpm = liveHeartRateBpm,
             sync = sync,
+            notifications = notifications,
             actions = WearOsWatchPanelActions(
                 onSync = onSync,
                 onAllowSyncGrants = onAllowSyncGrants,
@@ -120,6 +135,10 @@ fun WearOsWatchPanelRoute(
                 onAssociate = viewModel::associateWearOs,
                 onLoadSettings = viewModel::loadWatchSettings,
                 onSetSetting = viewModel::setWatchSetting,
+                onLoadHardwareReport = viewModel::loadHardwareReport,
+                onDismissHardwareReport = viewModel::dismissHardwareReport,
+                onNotificationsChange = notificationsViewModel::setOn,
+                onOpenNotifications = onOpenNotifications,
             ),
         ),
     )
@@ -135,11 +154,16 @@ class WearOsWatchPanelActions(
     val onAssociate: () -> Unit = {},
     val onLoadSettings: () -> Unit = {},
     val onSetSetting: (key: String, value: String) -> Unit = { _, _ -> },
+    val onLoadHardwareReport: () -> Unit = {},
+    val onDismissHardwareReport: () -> Unit = {},
+    val onNotificationsChange: (Boolean) -> Unit = {},
+    val onOpenNotifications: () -> Unit = {},
 )
 
 /**
  * A Wear OS watch's panel: under the header the link's status and the watch's own sync card,
- * which words the sync itself; before the Device section the watch's own settings.
+ * which words the sync itself; before the Device section the watch's own settings; after the
+ * schedule the phone's notifications on the watch.
  */
 internal fun wearOsWatchPanel(
     device: BleSensorDevice,
@@ -147,6 +171,7 @@ internal fun wearOsWatchPanel(
     liveHeartRateBpm: Int?,
     sync: DeviceSyncUiState,
     actions: WearOsWatchPanelActions,
+    notifications: WearOsNotificationsUiState = WearOsNotificationsUiState(),
 ): WatchDevicePanel = WatchDevicePanel(
     afterHeader = {
         SectionHeader(stringResource(R.string.settings_watch_wearos_status_section))
@@ -166,10 +191,26 @@ internal fun wearOsWatchPanel(
         SectionHeader(stringResource(R.string.watch_settings_section))
         WearOsWatchSettingsCard(
             settings = state.watchSettings,
+            capabilities = state.watchCapabilities,
             busy = state.isWatchSettingsBusy,
             error = state.watchSettingsError,
             onLoad = actions.onLoadSettings,
             onSet = actions.onSetSetting,
+        )
+        WearOsHardwareReportCard(
+            report = state.hardwareReport,
+            busy = state.isHardwareReportBusy,
+            unavailable = state.hardwareReportUnavailable,
+            failed = state.hardwareReportError != null,
+            onLoad = actions.onLoadHardwareReport,
+            onDismiss = actions.onDismissHardwareReport,
+        )
+    },
+    afterSchedule = {
+        WearOsNotificationsSection(
+            state = notifications,
+            onSwitch = actions.onNotificationsChange,
+            onOpenApps = actions.onOpenNotifications,
         )
     },
 )
@@ -416,16 +457,16 @@ private val SettingPadding = PaddingValues(horizontal = Spacing.lg, vertical = S
 /**
  * The watch's own settings, read from and written to the watch over the
  * link (`GET_PREF`, `SET_PREF`): the same switches its recording settings
- * have, each with the same line on what it does. The Samsung ones appear
- * only when the watch reports the Samsung platform; skin temperature
- * appears when the watch offers it from either the Samsung platform or its
- * raw sensor ([skinOfferedByWatch]), SpO2 stays Samsung-only
- * ([spo2OfferedByWatch]). Each switch is one setting; the watch answers
- * with all of them again.
+ * have, each with the same line on what it does. The Samsung platform's
+ * sources appear only when the watch reports the platform; skin temperature
+ * and SpO2 appear when the watch announces the series, whatever source it
+ * has for each ([skinOfferedByWatch], [spo2OfferedByWatch]). Each switch is
+ * one setting; the watch answers with all of them again.
  */
 @Composable
 private fun WearOsWatchSettingsCard(
     settings: Map<String, String>?,
+    capabilities: Set<String>,
     busy: Boolean,
     error: ScreenError?,
     onLoad: () -> Unit,
@@ -487,7 +528,7 @@ private fun WearOsWatchSettingsCard(
                     onCheckedChange = { onSet(Preferences.HRV_SOURCE, if (it) Preferences.SAMSUNG else Preferences.SENSOR) },
                 )
             }
-            if (skinOfferedByWatch(settings)) {
+            if (skinOfferedByWatch(capabilities)) {
                 SwitchRow(
                     title = stringResource(R.string.watch_settings_skin),
                     body = stringResource(
@@ -499,7 +540,7 @@ private fun WearOsWatchSettingsCard(
                     onCheckedChange = { onSet(Preferences.SKIN_TEMPERATURE, if (it) Preferences.ON else Preferences.OFF) },
                 )
             }
-            if (spo2OfferedByWatch(settings)) {
+            if (spo2OfferedByWatch(capabilities)) {
                 SwitchRow(
                     title = stringResource(R.string.watch_settings_spo2),
                     body = stringResource(

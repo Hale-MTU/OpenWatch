@@ -19,6 +19,7 @@ import tech.mmarca.openwatch.features.device.DevicePanelContribution
 import tech.mmarca.openwatch.features.device.WatchOnboardResult
 import tech.mmarca.openwatch.features.device.WatchOnboarding
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
+import tech.mmarca.openwatch.navigation.WatchNotifications
 
 /** The Wear OS watch's part of the device screen: its panel. */
 class WearOsDevicePanel @Inject constructor() : DevicePanelContribution {
@@ -34,6 +35,7 @@ class WearOsDevicePanel @Inject constructor() : DevicePanelContribution {
             sync = sync,
             onSync = actions.onSync,
             onAllowSyncGrants = actions.onAllowSyncGrants,
+            onOpenNotifications = { actions.host.navigate(WatchNotifications(device.id)) },
             content = content,
         )
     }

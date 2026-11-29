@@ -4,6 +4,9 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import kotlin.math.roundToInt
+import tech.mmarca.openwatch.wear.sources.SkinReading
+import tech.mmarca.openwatch.wear.sources.SourceFailure
+import tech.mmarca.openwatch.wear.sources.SpotSource
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
@@ -16,7 +19,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * Runs only while sleep is held and the wearer switched it on
  * ([WearSettings.skinTemperature]). In the bench test on a Galaxy Watch7 the
  * tracker delivered nothing; the debug protocol counts what arrives
- * (`samsung.skinPoints`, `skin.*`).
+ * (`samsung.points.SKIN_TEMPERATURE_CONTINUOUS`, `skin.*`).
  */
 internal class SkinTemperatureRecorder(
     private val store: MetricStore,

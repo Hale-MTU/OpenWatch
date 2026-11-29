@@ -2,6 +2,8 @@ package tech.mmarca.openwatch.devices.wearos
 
 import java.time.Instant
 import tech.mmarca.openwatch.wearlink.DaySummary
+import tech.mmarca.openwatch.wearlink.RelayedNotification
+import tech.mmarca.openwatch.wearlink.WearLinkHardware
 
 /**
  * What the phone can tell about the OpenWatch Wear OS app on a watch.
@@ -105,7 +107,7 @@ data class WearOsWorkoutPage(
 /** One minute of skin temperature the watch recorded with the Samsung platform. */
 data class WearOsSkinMinute(val time: Instant, val celsius: Double)
 
-/** One SpO2 spot measurement the watch took with the Samsung platform. */
+/** One SpO2 spot measurement the watch took. */
 data class WearOsSpo2Measurement(val time: Instant, val percent: Int)
 
 /** The breathing rate of one night-time window, and how many routes agreed on it. */
@@ -121,6 +123,19 @@ data class WearOsSeriesPage<T>(
     val cursor: String,
     val hasMore: Boolean,
 )
+
+/**
+ * What the phone tells one watch of its notifications in one turn ([WearOsNodePort.pushNotifications]),
+ * in this order: the reconcile, when [keep] is given (the watch takes down every notification of
+ * this phone not in it); the notifications gone from the phone; what was posted or changed.
+ */
+data class WearOsNotificationBatch(
+    val keep: Set<Int>? = null,
+    val deleted: List<Int> = emptyList(),
+    val posted: List<RelayedNotification> = emptyList(),
+) {
+    val isEmpty: Boolean get() = keep == null && deleted.isEmpty() && posted.isEmpty()
+}
 
 /**
  * Port for talking to the OpenWatch app on a Wear OS watch.
@@ -178,6 +193,20 @@ interface WearOsNodePort {
     suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean
 
     /**
+     * What the watch is built of, as it says itself (`GET_HW`): its model, its sensors and how
+     * the watch app listens to them, with no reading in it. Null when no bonded watch matches or
+     * the watch app is too old to say. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pullHardwareReport(targetAddress: String?, targetName: String?): WearLinkHardware.Report? = null
+
+    /**
+     * What the watch registered under [targetAddress] announced in its last hello
+     * (`WearLinkProtocol.CAP_*`): which series it records and which requests it takes. Empty
+     * until this process has spoken with it. Answered from memory.
+     */
+    fun announcedCapabilities(targetAddress: String?): Set<String> = emptySet()
+
+    /**
      * Workouts that started after [since], oldest first, at most a few per page. Empty page: the watch
      * app is too old to record workouts. Null: no bonded watch matches. Any other failure throws
      * [WearOsLinkFailure].
@@ -208,5 +237,16 @@ interface WearOsNodePort {
         targetAddress: String?,
         targetName: String?,
         days: List<DaySummary>,
+    ): Boolean
+
+    /**
+     * Hands the watch [batch] in one turn (`NT_KEEP`, `NT_DEL`, `NT_PUT`). A notification the watch
+     * refuses is left out and the rest go on. False when no bonded watch matches or the watch app
+     * does not show notifications (`nt`). Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pushNotifications(
+        targetAddress: String?,
+        targetName: String?,
+        batch: WearOsNotificationBatch,
     ): Boolean
 }

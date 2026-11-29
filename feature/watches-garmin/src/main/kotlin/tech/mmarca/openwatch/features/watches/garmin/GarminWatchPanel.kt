@@ -238,7 +238,7 @@ private fun GarminWatchStatus(
     }
     // `supports` treats an unknown capability as present, so an unsynced watch gets the row.
     if (state.supports(GarminCapability.GNCS)) {
-        SectionHeader(stringResource(R.string.settings_watch_notifications_section))
+        SectionHeader(stringResource(DeviceR.string.settings_watch_notifications_section))
         NotificationsRow(onOpen = actions.onOpenNotifications)
     }
     // The watch's answer to the upload is the real gate; this only hides the obvious no.
@@ -569,7 +569,7 @@ private fun SendPointRow(onOpen: () -> Unit) {
 /** Mirrors phone notifications to the watch. The switches live on the notifications screen. */
 @Composable
 private fun NotificationsRow(onOpen: () -> Unit) {
-    NavigationRow(Icons.Outlined.NotificationsActive, R.string.settings_watch_notifications_title, R.string.settings_watch_notifications_body, onOpen)
+    NavigationRow(Icons.Outlined.NotificationsActive, DeviceR.string.settings_watch_notifications_title, DeviceR.string.settings_watch_notifications_body, onOpen)
 }
 
 @Preview(showBackground = true)
