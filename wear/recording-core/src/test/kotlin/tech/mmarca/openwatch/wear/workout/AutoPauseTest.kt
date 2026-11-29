@@ -82,8 +82,9 @@ class AutoPauseTest {
         assertNull(auto.verdict(t0 + 40_000, pausedByThis = false))
     }
 
-    @Test fun `only running and cycling pause by themselves`() {
+    @Test fun `only running, hiking and cycling pause by themselves`() {
         assertTrue(AutoPause.appliesTo(WorkoutSport.RUNNING))
+        assertTrue(AutoPause.appliesTo(WorkoutSport.HIKING))
         assertTrue(AutoPause.appliesTo(WorkoutSport.BIKING))
         assertFalse(AutoPause.appliesTo(WorkoutSport.WALKING))
         assertFalse(AutoPause.appliesTo(WorkoutSport.TREADMILL))
