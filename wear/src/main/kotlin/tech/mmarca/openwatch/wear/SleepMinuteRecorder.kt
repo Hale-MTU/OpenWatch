@@ -52,12 +52,17 @@ internal class SleepMinuteRecorder(
     private val wakeSync: SensorWakeSync? = null,
     /** Whether a sleep hold may rest on [wakeSync] instead of a lasting wake lock ([WearSettings.syncedSleepHold]). */
     private val syncedHold: () -> Boolean = { false },
+    /** Called on the handler thread with the newest minute's start once minutes are stored; the steps wait for them. */
+    private val onMinutesStored: (lastMinuteStartMillis: Long) -> Unit = {},
 ) : Recorder, SensorEventListener2 {
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
 
     /** New at each [start]: a run of the recorder begins with no open minute and no evidence of sleep. */
     private var aggregator = newAggregator()
+
+    /** Volatile: [isRunning] is read by the step recorder's thread too. */
+    @Volatile
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
     private var lastPrunedAt = 0L
@@ -329,7 +334,7 @@ internal class SleepMinuteRecorder(
         if (closed.isEmpty()) return
         feedAutoHold(closed)
         applyHold()
-        store.putAll(WearMetrics.SLEEP_MINUTES, closed)
+        if (store.putAll(WearMetrics.SLEEP_MINUTES, closed)) onMinutesStored(closed.last().epochMillis)
         debug.log(TAG) { "Stored ${closed.size} minute(s) up to ${closed.last().epochMillis}" }
         if (now - lastPrunedAt > PRUNE_EVERY_MILLIS) {
             lastPrunedAt = now
