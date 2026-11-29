@@ -57,6 +57,9 @@ internal class StepRecorder(
     private val heartRateDense: () -> Boolean = { true },
     /** Whether the sleep minutes are being recorded: only then does a long difference wait for their movement. */
     private val movementRecorded: () -> Boolean = { false },
+    /** The wall clock, and the time on it of a sensor event stamped in elapsed-realtime nanoseconds; their own but in a test. */
+    private val now: () -> Long = System::currentTimeMillis,
+    private val eventTime: (elapsedRealtimeNanos: Long) -> Long = SensorTime::epochMillisOf,
 ) : Recorder, SensorEventListener2 {
 
     private val boot: Int = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
@@ -175,7 +178,7 @@ internal class StepRecorder(
         debug.arrival("steps")
         val counter = counter ?: return
         val total = event.values.firstOrNull()?.toLong() ?: return
-        counter.onTotal(SensorTime.epochMillisOf(event.timestamp), total)
+        counter.onTotal(eventTime(event.timestamp), total)
         settleIfReady()
         scheduleFlush()
     }
@@ -195,7 +198,7 @@ internal class StepRecorder(
     private fun settleIfReady(): Boolean {
         val counter = counter ?: return false
         val waiting = counter.pending ?: return false
-        if (movementRecorded() && !counter.canSettle(movementUpTo, System.currentTimeMillis())) return false
+        if (movementRecorded() && !counter.canSettle(movementUpTo, now())) return false
         val minutes = movementOver(waiting)
         val byMovement = counter.settle(minutes)
         debug.log(TAG) { "Spread ${waiting.steps} steps since ${java.time.Instant.ofEpochMilli(waiting.fromMillis)}, $byMovement by ${minutes.size} sleep minutes" }
@@ -258,7 +261,7 @@ internal class StepRecorder(
             debug.log(TAG) { "Continuing from total ${stored.last.total}" }
             return stored.last to stored.pending
         }
-        val bootedAt = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+        val bootedAt = now() - SystemClock.elapsedRealtime()
         debug.log(TAG) { "New boot: counting from 0 at ${java.time.Instant.ofEpochMilli(bootedAt)}" }
         return StepMinuteCounter.Reading(bootedAt, 0L) to stored.pending
     }

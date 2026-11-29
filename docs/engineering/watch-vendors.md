@@ -76,6 +76,12 @@ A TicWatch Pro 5 was checked for the tiles only. A watch of a vendor not named h
 
 The watch says what it is built of under **Settings › This watch**, and answers the phone's `GET_HW` with the same (`WearLinkHardware`): its maker, model and Android version, the app's version, every sensor in the watch's order with its buffer sizes and waking flag, what the recorders hold registered, and each vendor's facts. It carries no reading and nothing that names the wearer or the one watch. A report sent with an issue is the watch's section on this page, and its `HW` lines are a test fixture as they are.
 
+## How a watch is tested without the watch
+
+The batched recorders reach the sensors through `SensorPort`, so a test gives one its own (`FakeSensorPort`, in the watch app's tests): the sensors a watch lists, as `WatchHardware`, every registration kept, and an event delivered on the thread the recorder registered with. `StepRecorderTest` drives the step recorder that way on its own thread and over a real store: which variant of the counter it takes and when, readings that come at once, and a reading that comes late, as from a counter with no buffer, which waits for the sleep minutes and lands on the minutes that moved, also over a restart. `SensorWakeSyncTest` holds who is asked for a buffer at a wake-up and what ends a cycle; `BatchedRecordersTest` holds how the heart rate, the barometer and the accelerometer register on a Galaxy Watch's sensors.
+
+The sensors in those tests are the facts written on this page, not a watch's whole list. A watch's own list comes with its hardware report: its `HW` lines read back as they are (`WearLinkHardware.parse`), and a fixture per watch is those lines in a file, once a report of each watch is in hand. The sleep minutes' handling of the accelerometer's readings is tested in its pure core (`MinuteAggregatorTest`), not yet through the recorder: its minutes close by the wall clock, which a test of the recorder cannot move.
+
 ## What is not known yet
 
 - Sensor lists of any watch but the Watch7 and Watch8: buffer sizes and waking variants on a Pixel Watch, on a Galaxy Watch 5 or 6.
