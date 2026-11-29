@@ -23,10 +23,16 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * sleeps. Every reading carries the running total, so a dropped batch loses
  * resolution, not steps. It reports with the heart rate's latency, so both
  * arrive in one wake-up. Without the heart rate nothing of ours wakes the
- * processor, and a reading could come hours late, past the hour
- * [StepMinuteCounter] spreads over; so while the heart rate is not running
- * ([setHeartRateRunning]) the counter's waking variant is used, where the
- * watch has one.
+ * processor, and a reading could come hours late; so while the heart rate is
+ * not running ([setHeartRateRunning]) the counter's waking variant is used,
+ * where the watch has one.
+ *
+ * A counter without a buffer (the OnePlus Watch 2R's) reports only when the
+ * processor wakes for something else, minutes to hours apart. Such a
+ * difference waits ([StepMinuteCounter.pending]) until the sleep minutes of
+ * its span are stored ([noteMovementStored]), and is spread by their
+ * movement. While they are not recorded ([movementRecorded]) it is spread by
+ * time at once.
  *
  * While the watch app is on screen the plan asks for the steps live
  * ([RecorderPlan.Plan.stepsLive]): the counter registers again without
@@ -34,8 +40,9 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * screens, which follow the store's writes, count it as it happens.
  *
  * A batch is written once, a second after its last event, in one
- * transaction with the last reading. So a restart neither loses nor
- * double-counts steps: what was not written is in the next difference.
+ * transaction with the last reading and the difference still waiting. So a
+ * restart neither loses nor double-counts steps: what was not written is in
+ * the next difference, or waits again.
  */
 internal class StepRecorder(
     context: Context,
@@ -45,6 +52,8 @@ internal class StepRecorder(
     private val wakeSync: SensorWakeSync? = null,
     /** Whether the heart rate's wake-ups bring the readings ([HeartRateRecorder.isDense]); read at each plan. */
     private val heartRateDense: () -> Boolean = { true },
+    /** Whether the sleep minutes are being recorded: only then does a long difference wait for their movement. */
+    private val movementRecorded: () -> Boolean = { false },
 ) : Recorder, SensorEventListener2 {
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
@@ -56,6 +65,9 @@ internal class StepRecorder(
     private var flushPending = false
     private var counter: StepMinuteCounter? = null
     private var lastPrunedAt = 0L
+
+    /** The start of the newest sleep minute stored. Worker thread. */
+    private var movementUpTo: Long? = null
 
     override val isRunning: Boolean
         get() = thread != null
@@ -136,7 +148,10 @@ internal class StepRecorder(
         thread = worker
         handler = workerHandler
         workerHandler.post {
-            counter = StepMinuteCounter(lastReading(), store.latest(WearMetrics.STEPS))
+            val (reading, pending) = storedState()
+            counter = StepMinuteCounter(reading, storedMinutes(pending), pending)
+            movementUpTo = store.latest(WearMetrics.SLEEP_MINUTES)?.epochMillis
+            if (settleIfReady()) scheduleFlush()
         }
         if (!register(workerHandler)) {
             thread = null
@@ -167,10 +182,43 @@ internal class StepRecorder(
         val counter = counter ?: return
         val total = event.values.firstOrNull()?.toLong() ?: return
         counter.onTotal(SensorTime.epochMillisOf(event.timestamp), total)
-        if (!flushPending) {
-            flushPending = true
-            handler?.postDelayed(::flush, FLUSH_DELAY_MILLIS)
+        settleIfReady()
+        scheduleFlush()
+    }
+
+    /** The sleep minutes up to the one that starts at [minuteStartMillis] are stored. Any thread. */
+    fun noteMovementStored(minuteStartMillis: Long) {
+        handler?.post {
+            movementUpTo = maxOf(movementUpTo ?: Long.MIN_VALUE, minuteStartMillis)
+            if (settleIfReady()) scheduleFlush()
         }
+    }
+
+    /**
+     * Spreads the waiting difference once its minutes' movement is stored, at
+     * once while there is none to wait for. True when it did. Worker thread.
+     */
+    private fun settleIfReady(): Boolean {
+        val counter = counter ?: return false
+        val waiting = counter.pending ?: return false
+        if (movementRecorded() && !counter.canSettle(movementUpTo, System.currentTimeMillis())) return false
+        val minutes = movementOver(waiting)
+        val byMovement = counter.settle(minutes)
+        debug.log(TAG) { "Spread ${waiting.steps} steps since ${java.time.Instant.ofEpochMilli(waiting.fromMillis)}, $byMovement by ${minutes.size} sleep minutes" }
+        return true
+    }
+
+    /** The sleep minutes stored over [waiting]'s span, oldest first. */
+    private fun movementOver(waiting: StepMinuteCounter.Pending): List<WearLinkProtocol.SleepMinute> {
+        val first = minuteOf(waiting.fromMillis)
+        val minutes = ((waiting.toMillis - first) / MINUTE_MILLIS + 2).coerceAtMost(MAX_MOVEMENT_MINUTES)
+        return store.since(WearMetrics.SLEEP_MINUTES, first - 1, minutes.toInt(), untilEpochMillis = waiting.toMillis + 1)
+    }
+
+    private fun scheduleFlush() {
+        if (flushPending) return
+        flushPending = true
+        handler?.postDelayed(::flush, FLUSH_DELAY_MILLIS)
     }
 
     /** Minutes a failed write left unsaved, by their start; the next flush writes them with its own. Worker thread. */
@@ -184,7 +232,8 @@ internal class StepRecorder(
         // A minute's row is its whole count so far: a newer row for a minute replaces an unsaved one.
         for (row in counter.drain()) unsaved[row.epochMillis] = row
         val rows = unsaved.values.toList()
-        if (!store.putAll(WearMetrics.STEPS, rows, STATE_KEY, "$boot,${last.total},${last.epochMillis}")) {
+        val state = StepMinuteCounter.Stored(boot.toLong(), last, counter.pending).format()
+        if (!store.putAll(WearMetrics.STEPS, rows, STATE_KEY, state)) {
             // Kept for the next flush, a day of minutes at most.
             while (unsaved.size > MAX_UNSAVED_MINUTES) unsaved.remove(unsaved.firstKey())
             return
@@ -198,27 +247,39 @@ internal class StepRecorder(
     }
 
     /**
-     * Where to count from. On the same boot, the stored reading. On a new
-     * boot the counter restarted at 0, so its first total is every step since
-     * the boot. With no stored reading at all, the app is new on this watch:
-     * the first reading is the baseline, so steps from before the install are
-     * not counted.
+     * Where to count from, and the difference that still waits. On the same
+     * boot, the stored reading. On a new boot the counter restarted at 0, so
+     * its first total is every step since the boot; a difference still
+     * waiting from before it still waits. With no stored reading at all, the
+     * app is new on this watch: the first reading is the baseline, so steps
+     * from before the install are not counted.
      */
-    private fun lastReading(): StepMinuteCounter.Reading? {
-        val fields = store.state(STATE_KEY)?.split(',')?.mapNotNull { it.toLongOrNull() }
-        if (fields == null || fields.size != 3) {
+    private fun storedState(): Pair<StepMinuteCounter.Reading?, StepMinuteCounter.Pending?> {
+        val stored = StepMinuteCounter.Stored.parse(store.state(STATE_KEY))
+        if (stored == null) {
             Log.i(TAG, "No stored reading: the first reading sets the baseline")
-            return null
+            return null to null
         }
-        val (storedBoot, total, at) = fields
-        if (storedBoot == boot.toLong()) {
-            debug.log(TAG) { "Continuing from total $total" }
-            return StepMinuteCounter.Reading(at, total)
+        if (stored.boot == boot.toLong()) {
+            debug.log(TAG) { "Continuing from total ${stored.last.total}" }
+            return stored.last to stored.pending
         }
         val bootedAt = System.currentTimeMillis() - SystemClock.elapsedRealtime()
         debug.log(TAG) { "New boot: counting from 0 at ${java.time.Instant.ofEpochMilli(bootedAt)}" }
-        return StepMinuteCounter.Reading(bootedAt, 0L)
+        return StepMinuteCounter.Reading(bootedAt, 0L) to stored.pending
     }
+
+    /** The stored minutes a spread may add to: the newest, and those of [pending]'s span. */
+    private fun storedMinutes(pending: StepMinuteCounter.Pending?): List<WearLinkProtocol.StepMinute> = buildList {
+        if (pending != null) {
+            val first = minuteOf(pending.fromMillis)
+            val minutes = ((pending.toMillis - first) / MINUTE_MILLIS + 2).coerceAtMost(MAX_MOVEMENT_MINUTES)
+            addAll(store.since(WearMetrics.STEPS, first - 1, minutes.toInt(), untilEpochMillis = pending.toMillis + 1))
+        }
+        store.latest(WearMetrics.STEPS)?.let(::add)
+    }
+
+    private fun minuteOf(epochMillis: Long): Long = epochMillis - Math.floorMod(epochMillis, MINUTE_MILLIS)
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
@@ -256,5 +317,10 @@ internal class StepRecorder(
         private const val PRUNE_EVERY_MILLIS = 6L * 60 * 60 * 1000
 
         private const val MAX_UNSAVED_MINUTES = 24 * 60
+
+        private const val MINUTE_MILLIS = 60_000L
+
+        /** The most minutes a spread reads: the sleep minutes are kept a week. */
+        private const val MAX_MOVEMENT_MINUTES = 8L * 24 * 60
     }
 }

@@ -167,10 +167,14 @@ internal class WearGraph(private val app: Application) {
             onSleepHoldChange = { tellHost { replan() } },
             wakeSync = wakeSync,
             syncedHold = { heartRate.isDense && WearSettings.syncedSleepHold(app) },
+            // A long difference of the step counter waits for these minutes' movement.
+            onMinutesStored = { steps.noteMovementStored(it) },
         )
     }
 
-    val steps: StepRecorder by lazy { StepRecorder(app, store, debug, wakeSync, heartRateDense = { heartRate.isDense }) }
+    val steps: StepRecorder by lazy {
+        StepRecorder(app, store, debug, wakeSync, heartRateDense = { heartRate.isDense }, movementRecorded = { sleepMinutes.isRunning })
+    }
     val ascent: AscentRecorder by lazy { AscentRecorder(app, store, debug, wakeSync) }
 
     val nightHrv: NightHrvRecorder by lazy {
