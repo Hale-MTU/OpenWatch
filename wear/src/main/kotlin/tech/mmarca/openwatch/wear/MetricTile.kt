@@ -144,7 +144,7 @@ enum class MetricTile(
         MetricSource.LOGGED,
     ),
 
-    /** Degrees Celsius at the wrist, at night. Recorded from the Samsung platform while sleep is held. */
+    /** Degrees Celsius at the wrist, at night. Recorded from the watch's skin temperature source while sleep is held. */
     SKIN_TEMPERATURE(
         R.string.metric_skin_temperature,
         Icons.Outlined.Thermostat,

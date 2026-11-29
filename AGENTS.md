@@ -207,7 +207,8 @@ Do not break these without an explicit decision.
   recorder, screen or pure-core class names a vendor, beyond the stored and sent names that are
   never renamed (`MeasurementSource`, the link's tokens). How a standard sensor behaves on one
   watch (no buffer, no waking variant) is decided from the sensor's own facts, never from
-  `Build.MANUFACTURER` or a model name. One APK serves every watch.
+  `Build.MANUFACTURER` or a model name. One APK serves every watch. Each vendor, what is reached
+  of it and under which grant: `docs/engineering/watch-vendors.md`.
 - **A health permission is in the catalog, or it is not declared.**
   `healthconnect/HealthDataCatalog` lists every health permission of both manifests by the
   device its data comes from; the app shows that list, and `HealthPermissionsTest` holds the

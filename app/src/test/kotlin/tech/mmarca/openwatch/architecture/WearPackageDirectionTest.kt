@@ -112,19 +112,13 @@ class WearPackageDirectionTest {
             "BodyCompositionRun",
             "MeasurementSource",
             "SpotKind",
+            "SpotRules",
         )
 
         /** Imports against the direction, each with its reason. */
         val Allowed = setOf(
             // The dashboard's tile model sits in the root package and carries the theme's colours.
             "MetricTile.kt -> ui",
-            // The graph still builds each vendor's sources itself, until the chooser hands it one holder.
-            "WearGraph.kt -> vendor.samsung",
-            "WearGraph.kt -> vendor.google",
-            // The debug report's device line says whether the Samsung platform, sensor and settings are there.
-            "SensorReport.kt -> vendor.samsung",
-            // The status screen shows Samsung's diagnostics consent, and asks whether the platform is there.
-            "features/status/StatusPort.kt -> vendor.samsung",
         )
     }
 }

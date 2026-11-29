@@ -6,10 +6,6 @@ import android.hardware.SensorManager
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
-import tech.mmarca.openwatch.wear.vendor.samsung.PpgRawLogger
-import tech.mmarca.openwatch.wear.vendor.samsung.SamsungBedtimeSetting
-import tech.mmarca.openwatch.wear.vendor.samsung.SamsungDiagnostics
-import tech.mmarca.openwatch.wear.vendor.samsung.SamsungHealthPlatform
 
 /**
  * What this watch's sensors are, for the debug protocol: a `device` line at
@@ -22,7 +18,8 @@ import tech.mmarca.openwatch.wear.vendor.samsung.SamsungHealthPlatform
  * - The batching the recorders use ([BATCHING_PROFILE]). Each registration is
  *   also its own `registered` line ([DebugProtocol.registered]): the variant
  *   the recorder took, its sampling period and its report latency.
- * - Whether the Samsung sources are there: the Health Platform and its
+ * - What of its vendor's the watch has, as each vendor's package says it
+ *   (`VendorSources.facts`): on a Samsung watch the Health Platform and its
  *   version, the raw PPG sensor the night HRV windows read, the bedtime-mode
  *   setting the sleep hold follows, and the diagnostics consent.
  */
@@ -38,7 +35,7 @@ internal object SensorReport {
     const val BATCHING_PROFILE = "hub-40s"
 
     /** The `device` line's fields. Reads the sensor list and the package manager: cheap, but not for the main thread of a screen. */
-    fun fields(context: Context): Array<Pair<String, Any?>> {
+    fun fields(context: Context, vendorFacts: List<Pair<String, Any?>> = emptyList()): Array<Pair<String, Any?>> {
         val sensors = (context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager)?.getSensorList(Sensor.TYPE_ALL).orEmpty()
         return arrayOf(
             "manufacturer" to Build.MANUFACTURER,
@@ -46,11 +43,7 @@ internal object SensorReport {
             "sdk" to Build.VERSION.SDK_INT,
             "batching" to BATCHING_PROFILE,
             "sensors" to JSONArray().apply { sensors.forEach { put(describe(it)) } },
-            "samsungPlatform" to SamsungHealthPlatform.isInstalled(context),
-            "samsungPlatformVersion" to SamsungHealthPlatform.versionCode(context),
-            "samsungHrRaw" to sensors.any { it.stringType == PpgRawLogger.SENSOR_TYPE },
-            "samsungBedtimeSetting" to SamsungBedtimeSetting.isPresent(context),
-            "samsungDiagnosticsSetting" to (SamsungDiagnostics.consentOn(context.contentResolver) != null),
+            *vendorFacts.toTypedArray(),
         )
     }
 

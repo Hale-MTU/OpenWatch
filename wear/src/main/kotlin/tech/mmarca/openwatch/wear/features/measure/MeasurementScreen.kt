@@ -62,6 +62,7 @@ import tech.mmarca.openwatch.wear.SpotFailure
 import tech.mmarca.openwatch.wear.SpotHint
 import tech.mmarca.openwatch.wear.SpotKind
 import tech.mmarca.openwatch.wear.UnitSystem
+import tech.mmarca.openwatch.wear.wearGraph
 import tech.mmarca.openwatch.wear.WearPermissions
 import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wear.ui.ambient.AmbientAware
@@ -124,7 +125,7 @@ internal fun MeasurementRoute(
                         MeasureGrant.HEART_RATE -> WearPermissions.heartRate.takeUnless { WearPermissions.hasHeartRate(context) }
                         MeasureGrant.OXYGEN_SATURATION -> WearPermissions.oxygenSaturation.takeUnless { WearPermissions.hasOxygenSaturation(context) }
                         MeasureGrant.ADDITIONAL_HEALTH_DATA ->
-                            WearPermissions.additionalHealthData.takeUnless { WearPermissions.hasAdditionalHealthData(context) }
+                            context.wearGraph.platformSpotsPermission?.takeUnless { WearPermissions.isGranted(context, it) }
                     }
                     if (missing != null) askGrant.launch(missing) else viewModel.start()
                 },

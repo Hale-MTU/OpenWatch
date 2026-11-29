@@ -34,6 +34,17 @@ internal interface SpotSource<T> {
         /** The source failed, and why. */
         fun onError(failure: SourceFailure)
     }
+
+    companion object {
+        /** The source of a watch that has none: never available, and it refuses every start. */
+        fun <T> absent(): SpotSource<T> = object : SpotSource<T> {
+            override val isAvailable = false
+
+            override fun start(handler: Handler, sink: Sink<T>) = false
+
+            override fun stop() = Unit
+        }
+    }
 }
 
 /** Why a source, or one of the Samsung platform's trackers, failed. */

@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
                 onEditQuickLog = viewModel::editQuickLog,
                 onResetQuickLog = viewModel::resetQuickLog,
                 spot = graph.spot::run,
-                onMeasureListOpened = graph::refreshSamsungTrackerTypes,
+                onMeasureListOpened = graph::refreshListedSpots,
                 liveHeartRate = graph.liveHeartRate::bpm,
                 actions = actions,
             )

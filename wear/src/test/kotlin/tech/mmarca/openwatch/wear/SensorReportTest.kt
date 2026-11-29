@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowSensor
+import tech.mmarca.openwatch.wear.vendor.Vendors
 
 /** The debug protocol's device line: every sensor, the batching profile, and which Samsung sources are there. */
 @RunWith(AndroidJUnit4::class)
@@ -26,7 +27,7 @@ class SensorReportTest {
         sensors.addSensor(ShadowSensor.newInstance(Sensor.TYPE_HEART_RATE).also { shadowOf(it).setWakeUpFlag(true) })
         sensors.addSensor(ShadowSensor.newInstance(Sensor.TYPE_ACCELEROMETER))
 
-        val fields = SensorReport.fields(app).toMap()
+        val fields = SensorReport.fields(app, Vendors.sources(app, DebugProtocol.off()).facts()).toMap()
 
         val listed = (fields.getValue("sensors") as JSONArray).let { array -> List(array.length()) { array.get(it) as JSONObject } }
         assertEquals(
@@ -39,6 +40,7 @@ class SensorReportTest {
         assertNull(fields["samsungPlatformVersion"])
         assertEquals(false, fields["samsungHrRaw"])
         assertEquals(false, fields["samsungBedtimeSetting"])
+        assertEquals(false, fields["googleSkinSensor"])
     }
 
     @Test

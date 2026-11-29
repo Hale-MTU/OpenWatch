@@ -96,9 +96,7 @@ internal fun StatusContent(state: StatusUiState, actions: StatusActions) {
             item { StatusLine(stringResource(linkLine(readings?.bluetoothGranted, state.link))) }
             if (readings != null) syncItems(readings)
             if (state.needsGrant) statusButton(spec, R.string.action_grant, onClick = actions.onGrant)
-            readings?.samsungDiagnostics?.let { on ->
-                item { StatusLine(stringResource(if (on) R.string.status_samsung_diagnostics_on else R.string.status_samsung_diagnostics_off)) }
-            }
+            readings?.vendorNotes?.forEach { note -> item { StatusLine(stringResource(note)) } }
 
 
             phoneItems(state.link, spec, actions.onAllow, actions.onBlock, actions.onOpenBluetoothSettings)
@@ -237,8 +235,7 @@ private fun StatusContentPreview() {
                         heartRateSamples = 4_210,
                         sleepMinutes = 1_380,
                         stepMinutes = 610,
-                        samsungDiagnostics = null,
-                        samsungPlatform = false,
+                        vendorNotes = emptyList(),
                         ppgLogAvailable = false,
                         readAtMillis = 1_700_000_000_000,
                         lastPulledMillis = 1_700_000_000_000 - 3 * 60 * 60 * 1000,

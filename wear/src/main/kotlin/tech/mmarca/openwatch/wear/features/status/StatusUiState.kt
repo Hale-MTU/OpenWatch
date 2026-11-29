@@ -14,10 +14,8 @@ internal data class StatusReadings(
     val heartRateSamples: Long,
     val sleepMinutes: Long,
     val stepMinutes: Long,
-    /** Samsung's diagnostics consent; null on a watch without the setting. */
-    val samsungDiagnostics: Boolean?,
-    /** Whether the watch has the Samsung Health Platform, which adds its settings. */
-    val samsungPlatform: Boolean,
+    /** Lines the watch's vendor adds, as string resources: a consent of its own that is on or off. */
+    val vendorNotes: List<Int>,
     /** The raw PPG log of a debuggable build, started by a long press on the header. */
     val ppgLogAvailable: Boolean,
     /** When these were read, the "now" of [lastPulledMillis] and [syncWarning]. */

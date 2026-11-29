@@ -82,15 +82,6 @@ class WearVendorNamesRatchetTest {
             // Kept for good: the report says which watch this is, and the link's fallback name is its model.
             "wear/wear/SensorReport.kt",
             "wear/wear/WearGraph.kt",
-            // Still to move behind a contract of wear/sources; each leaves the list as it does.
-            "wear/wear/MainActivity.kt",
-            "wear/wear/WearAppViewModel.kt",
-            "wear/wear/WearPermissions.kt",
-            "wear/wear/features/settings/RecordingSettingsScreen.kt",
-            "wear/wear/features/settings/RecordingSettingsViewModel.kt",
-            "wear/wear/features/status/StatusPort.kt",
-            "wear/wear/features/status/StatusScreen.kt",
-            "wear/wear/features/status/StatusUiState.kt",
         )
     }
 }

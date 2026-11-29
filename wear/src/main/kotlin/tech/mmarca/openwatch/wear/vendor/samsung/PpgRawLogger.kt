@@ -16,6 +16,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import tech.mmarca.openwatch.wear.SensorTime
+import tech.mmarca.openwatch.wear.sources.DebugCapture
 
 /**
  * A research spike, debuggable builds only: dumps the Samsung raw PPG
@@ -29,7 +30,7 @@ import tech.mmarca.openwatch.wear.SensorTime
  * The sensor is found by its string type, never a numeric constant, so a
  * watch without it simply reports the spike unavailable.
  */
-class PpgRawLogger(private val context: Context) : SensorEventListener {
+internal class PpgRawLogger(private val context: Context) : SensorEventListener, DebugCapture {
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private var thread: HandlerThread? = null
@@ -40,10 +41,10 @@ class PpgRawLogger(private val context: Context) : SensorEventListener {
     private var startedAt = 0L
 
     /** Only a debuggable build may run it, and only a watch that has the sensor. */
-    val isAvailable: Boolean
+    override val isAvailable: Boolean
         get() = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 && sensor() != null
 
-    val isRunning: Boolean
+    override val isRunning: Boolean
         get() = thread != null
 
     /** The file being written, or null. */
@@ -53,7 +54,7 @@ class PpgRawLogger(private val context: Context) : SensorEventListener {
     private fun sensor(): Sensor? = sensorManager.getSensorList(Sensor.TYPE_ALL).firstOrNull { it.stringType == SENSOR_TYPE }
 
     /** Starts a new log; false when unavailable or refused. */
-    fun start(): Boolean {
+    override fun start(): Boolean {
         if (thread != null) return true
         if (!isAvailable) return false
         val sensor = sensor() ?: return false
@@ -91,7 +92,7 @@ class PpgRawLogger(private val context: Context) : SensorEventListener {
         return true
     }
 
-    fun stop() {
+    override fun stop() {
         val worker = thread ?: return
         sensorManager.unregisterListener(this)
         Handler(worker.looper).post {

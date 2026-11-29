@@ -28,11 +28,11 @@ class WearLinkServerHost(
     trust: WearTrustStore,
     store: MetricStore,
     live: LiveHeartRate,
-    /** Whether the watch has the raw PPG sensor a night-time HRV window needs. */
+    /** Whether the watch has any source of a night-time HRV window. */
     hrvAvailable: () -> Boolean,
-    /** Whether the watch has a skin-temperature source, Pixel's raw sensor or the Samsung platform. */
+    /** Whether the watch has a skin-temperature source, a sensor of its own or a vendor's platform. */
     skinAvailable: () -> Boolean,
-    /** Whether the watch has the Samsung platform, the only source of SpO2. */
+    /** Whether the watch has a source of SpO2. */
     spo2Available: () -> Boolean,
     /** The phone reported the wearer active at the given time. Called on the link's thread. */
     onPhoneActive: (Long) -> Unit,
