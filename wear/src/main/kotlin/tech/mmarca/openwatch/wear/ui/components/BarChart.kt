@@ -49,7 +49,8 @@ internal fun barShares(values: List<Double?>, fromZero: Boolean): List<Float?> {
  * zero; levels ([fromZero] false) from a floor near their range
  * ([barShares]). A zero still draws a stub, so an empty hour reads as
  * "nothing"; a null draws no bar at all, so a day without data reads as a
- * gap in the data.
+ * gap in the data. A [track] color draws every slot's full height behind its
+ * bar, so a day without data still shows as an empty day of the week.
  */
 @Composable
 fun BarChart(
@@ -58,6 +59,7 @@ fun BarChart(
     modifier: Modifier = Modifier,
     highlightLast: Boolean = false,
     fromZero: Boolean = true,
+    track: Color? = null,
 ) {
     Spacer(
         modifier.drawWithCache {
@@ -67,6 +69,16 @@ fun BarChart(
             val radius = CornerRadius(minOf(barWidth / 2, 3.dp.toPx()))
             val heights = barShares(values, fromZero).map { share -> share?.let { maxOf(it * size.height, stub) } }
             onDrawBehind {
+                if (track != null) {
+                    heights.indices.forEach { index ->
+                        drawRoundRect(
+                            color = track,
+                            topLeft = Offset(index * slot + (slot - barWidth) / 2, 0f),
+                            size = Size(barWidth, size.height),
+                            cornerRadius = radius,
+                        )
+                    }
+                }
                 heights.forEachIndexed { index, height ->
                     if (height == null) return@forEachIndexed
                     val dimmed = highlightLast && index != heights.lastIndex
