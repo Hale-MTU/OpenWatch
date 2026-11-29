@@ -37,13 +37,13 @@ class AutoPause(sport: WorkoutSport) {
         lastFix = fix
         val speed = fix.speedMetresPerSecond ?: before?.let { derived(it, fix) } ?: return
         lastFixAt = fix.epochMillis
-        if (speed >= stopSpeed) {
-            lastMovingAt = fix.epochMillis
-            awaitingMovement = false
-        } else if (lastMovingAt == null && !awaitingMovement) {
-            lastMovingAt = fix.epochMillis
-        }
         fastFixes = if (speed >= resumeSpeed) fastFixes + 1 else 0
+        if (awaitingMovement) {
+            // Going on by hand waits for the same evidence as going on by itself.
+            if (fastFixes < RESUME_FIXES) return
+            awaitingMovement = false
+        }
+        if (speed >= stopSpeed || lastMovingAt == null) lastMovingAt = fix.epochMillis
     }
 
     /** What to do at [now], given whether this class holds the workout paused ([pausedByThis]); null for nothing. */
@@ -57,7 +57,7 @@ class AutoPause(sport: WorkoutSport) {
     /** When the movement was last seen: where a pause should begin. */
     val pauseAt: Long? get() = lastMovingAt
 
-    /** A new run of movement counts from [now]; called when the workout goes on. */
+    /** A new run of movement counts from [now]; called when the workout goes on by itself, right after [WorkoutTracker.resume]. */
     fun restart(now: Long) {
         lastMovingAt = now
         awaitingMovement = false
@@ -65,8 +65,10 @@ class AutoPause(sport: WorkoutSport) {
     }
 
     /**
-     * The wearer went on by hand: no pause until they have moved. Without it the stop that
-     * paused the workout is still the last movement seen, and the next second pauses it again.
+     * The workout goes on, by a tap, by itself (undone by [restart] straight after) or at its
+     * end: no pause until [RESUME_FIXES] fixes in a row show the wearer moving. Without it the
+     * stop that paused the workout is still the last movement seen, and the next second pauses
+     * it again.
      */
     fun holdUntilMoving() {
         lastMovingAt = null

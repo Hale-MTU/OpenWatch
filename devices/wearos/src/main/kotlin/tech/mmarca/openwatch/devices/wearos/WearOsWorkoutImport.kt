@@ -72,8 +72,7 @@ object WearOsWorkoutImport {
             endZoneOffset = endOffset,
             metadata = metadata(importKey(workout.start, salt)),
             exerciseType = workout.exerciseType,
-            segments = workout.pauses
-                .filter { it.start >= workout.start && it.endInclusive <= workout.end && it.start < it.endInclusive }
+            segments = mergedPauses(workout)
                 .map { ExerciseSegment(it.start, it.endInclusive, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE) },
             exerciseRoute = route.takeIf { it.isNotEmpty() }?.let(::ExerciseRoute),
             laps = laps,
@@ -90,6 +89,23 @@ object WearOsWorkoutImport {
             )
         }
         return listOfNotNull(session, distance)
+    }
+
+    /**
+     * The pauses inside the workout, overlapping ones joined: Health Connect refuses a session with
+     * overlapping segments, and a watch that paused twice around one tapped Resume sent such pairs.
+     */
+    private fun mergedPauses(workout: WearOsWorkout): List<ClosedRange<Instant>> {
+        val merged = ArrayList<ClosedRange<Instant>>()
+        for (pause in workout.pauses.filter { it.start >= workout.start && it.endInclusive <= workout.end && it.start < it.endInclusive }.sortedBy { it.start }) {
+            val last = merged.lastOrNull()
+            if (last != null && pause.start < last.endInclusive) {
+                if (pause.endInclusive > last.endInclusive) merged[merged.lastIndex] = last.start..pause.endInclusive
+            } else {
+                merged += pause
+            }
+        }
+        return merged
     }
 
     fun importKey(start: Instant, salt: String = ""): String = saltedRecordId("$KEY_PREFIX${start.toEpochMilli()}", salt)

@@ -60,6 +60,22 @@ class WearOsWorkoutImportTest {
     }
 
     @Test
+    fun `overlapping pauses become one segment, Health Connect refuses overlaps`() {
+        val overlapping = run().copy(
+            pauses = listOf(
+                start.plusSeconds(900)..start.plusSeconds(960),
+                start.plusSeconds(600)..start.plusSeconds(700),
+                start.plusSeconds(650)..start.plusSeconds(720),
+            ),
+        )
+        val segments = WearOsWorkoutImport.records(overlapping, zone).filterIsInstance<ExerciseSessionRecord>().single().segments
+        assertEquals(
+            listOf(start.plusSeconds(600) to start.plusSeconds(720), start.plusSeconds(900) to start.plusSeconds(960)),
+            segments.map { it.startTime to it.endTime },
+        )
+    }
+
+    @Test
     fun `an indoor workout asks only for the session`() {
         val records = WearOsWorkoutImport.records(run(route = false, distance = null), zone)
         assertTrue(records.single() is ExerciseSessionRecord)

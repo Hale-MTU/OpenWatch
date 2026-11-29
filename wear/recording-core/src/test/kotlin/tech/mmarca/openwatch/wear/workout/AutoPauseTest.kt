@@ -132,6 +132,34 @@ class WorkoutTrackerAutoPauseTest {
         for (s in 81..90) tracker.onFix(fix(s, 3.0, 90.0 + (s - 80) * 3.0))
         for (s in 91..110) tracker.onFix(fix(s, 0.0, 120.0))
         assertTrue(tracker.autoPauseStep(t0 + 110_000))
+
+        val pauses = tracker.finish(t0 + 120_000).pauses
+        assertEquals(2, pauses.size)
+        assertTrue(pauses[1].startMillis >= pauses[0].endMillis)
+    }
+
+    @Test fun `a manual pause then a manual resume holds too`() {
+        val tracker = WorkoutTracker(WorkoutSport.RUNNING, t0)
+        for (s in 0..30) tracker.onFix(fix(s, 3.0, s * 3.0))
+        tracker.pause(t0 + 30_000)
+        tracker.resume(t0 + 32_000)
+        for (s in 32..70) {
+            tracker.onFix(fix(s, 0.0, 90.0))
+            assertFalse(tracker.autoPauseStep(t0 + s * 1000L))
+        }
+    }
+
+    @Test fun `one jittery fix after a tapped resume does not end the hold`() {
+        val auto = AutoPause(WorkoutSport.RUNNING)
+        for (s in 0..10) auto.onFix(fix(s, 3.0, s * 3.0))
+        auto.holdUntilMoving()
+        auto.onFix(fix(11, 0.6, 30.0))
+        for (s in 12..30) auto.onFix(fix(s, 0.0, 30.0))
+        assertEquals(null, auto.verdict(t0 + 30_000, pausedByThis = false))
+
+        for (s in 31..33) auto.onFix(fix(s, 3.0, 30.0 + (s - 30) * 3.0))
+        for (s in 34..50) auto.onFix(fix(s, 0.0, 39.0))
+        assertEquals(AutoPause.Verdict.PAUSE, auto.verdict(t0 + 50_000, pausedByThis = false))
     }
 
     @Test fun `a pause the wearer made is not undone`() {
