@@ -13,12 +13,12 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * the activity. The power-save interval and its alarm come from OpenVitals.
  *
  * The readings come from a [HeartRateSource]: the Android sensor ([sensor],
- * every watch) or the Samsung Health Platform ([platform], Samsung watches
- * only, [WearSettings.Source.SAMSUNG_PLATFORM]). The platform is used only
- * when chosen; when it refuses, fails or stays silent, the sensor takes over
- * at the same interval until a setting changes ([resetFallBack]). One stored
- * sample every ten seconds from either; while the plan asks for the heart rate
- * live (a workout), the sensor's every reading, one a second.
+ * every watch) or one of the [alternatives] a watch's vendor offers, each
+ * under the [MeasurementSource] the wearer chooses it by. An alternative is
+ * used only when chosen; when it refuses, fails or stays silent, the sensor
+ * takes over at the same interval until a setting changes ([resetFallBack]).
+ * One stored sample every ten seconds from either; while the plan asks for
+ * the heart rate live (a workout), the sensor's every reading, one a second.
  *
  * [setPlan] is the only entry point; the service calls it with the plan in
  * force, and an unchanged one does nothing. The source runs on the
@@ -29,8 +29,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 internal class HeartRateRecorder(
     private val store: MetricStore,
     private val sensor: HeartRateSource,
-    /** The Samsung platform's source; null on a watch without it. */
-    private val platform: HeartRateSource?,
+    /** The sources this watch has beside the sensor, by what the wearer chooses each as; none on most watches. */
+    private val alternatives: Map<MeasurementSource, HeartRateSource> = emptyMap(),
     private val debug: DebugProtocol,
     /** The source in use changed by itself (a fall-back to the sensor). Called on the recorder's thread. */
     private val onSourceChanged: () -> Unit = {},
@@ -53,12 +53,12 @@ internal class HeartRateRecorder(
 
     /** The source in use while running. Read on any thread. */
     @Volatile
-    internal var source: WearSettings.Source = WearSettings.Source.RAW_SENSOR
+    internal var source: MeasurementSource = MeasurementSource.RAW_SENSOR
         private set
 
     /** The source the plan asked for; [source] differs from it after a fall-back. */
     @Volatile
-    private var requestedSource: WearSettings.Source = WearSettings.Source.RAW_SENSOR
+    private var requestedSource: MeasurementSource = MeasurementSource.RAW_SENSOR
 
     /** What the plan asked for: the readings live, unbatched, and every one kept ([RecorderPlan.Plan.heartRateLive]). */
     @Volatile
@@ -68,9 +68,9 @@ internal class HeartRateRecorder(
     val isLive: Boolean
         get() = live && thread != null
 
-    /** Set when the Samsung platform failed; the sensor stands in until [resetFallBack]. */
+    /** Set when an alternative failed; the sensor stands in until [resetFallBack]. */
     @Volatile
-    private var platformFailed = false
+    private var alternativeFailed = false
 
     private var lastStoredAt = 0L
     private var lastPrunedAt = 0L
@@ -80,7 +80,7 @@ internal class HeartRateRecorder(
 
     /** Whether the heart rate arrives every few seconds and wakes the processor: the full rate from the sensor. Any thread. */
     val isDense: Boolean
-        get() = interval == HeartRateSchedule.FULL_RATE && source == WearSettings.Source.RAW_SENSOR
+        get() = interval == HeartRateSchedule.FULL_RATE && source == MeasurementSource.RAW_SENSOR
 
     override fun apply(plan: RecorderPlan.Plan) {
         setPlan(plan.heartRate, plan.heartRateSource, plan.heartRateLive)
@@ -92,7 +92,7 @@ internal class HeartRateRecorder(
      * [wanted] is not off and the source could not start (no sensor, a refused
      * registration or bind).
      */
-    internal fun setPlan(wanted: HeartRateInterval, wantedSource: WearSettings.Source, live: Boolean = false): Boolean {
+    internal fun setPlan(wanted: HeartRateInterval, wantedSource: MeasurementSource, live: Boolean = false): Boolean {
         val running = wanted != HeartRateInterval.OFF && thread != null
         val unchanged = wanted == interval && (wanted == HeartRateInterval.OFF || (running && wantedSource == requestedSource && live == isLive))
         if (unchanged) return true
@@ -100,8 +100,8 @@ internal class HeartRateRecorder(
         requestedSource = wantedSource
         this.live = live && wanted != HeartRateInterval.OFF
         if (wanted == HeartRateInterval.OFF) return true
-        val usePlatform = wantedSource == WearSettings.Source.SAMSUNG_PLATFORM && platform?.isAvailable == true && !platformFailed
-        val started = if (usePlatform) startPlatform(wanted) else startSensor(wanted)
+        val alternative = alternatives[wantedSource]?.takeIf { it.isAvailable && !alternativeFailed }
+        val started = if (alternative != null) startAlternative(wanted, wantedSource, alternative) else startSensor(wanted)
         debug.event("HeartRate", "plan", "intervalSec" to wanted.seconds, "source" to source.name, "live" to live, "started" to started)
         return started
     }
@@ -113,7 +113,7 @@ internal class HeartRateRecorder(
         }
         val workerHandler = startThread()
         interval = wanted
-        source = WearSettings.Source.RAW_SENSOR
+        source = MeasurementSource.RAW_SENSOR
         if (!sensor.start(wanted, workerHandler, this, live)) {
             Log.w(TAG, "Heart rate listener not registered")
             stop()
@@ -123,19 +123,18 @@ internal class HeartRateRecorder(
         return true
     }
 
-    private fun startPlatform(wanted: HeartRateInterval): Boolean {
-        val samsung = platform ?: return startSensor(wanted)
+    private fun startAlternative(wanted: HeartRateInterval, id: MeasurementSource, alternative: HeartRateSource): Boolean {
         val workerHandler = startThread()
         interval = wanted
-        source = WearSettings.Source.SAMSUNG_PLATFORM
-        if (!samsung.start(wanted, workerHandler, this, live)) {
-            Log.w(TAG, "Samsung platform refused")
+        source = id
+        if (!alternative.start(wanted, workerHandler, this, live)) {
+            Log.w(TAG, "The chosen source refused")
             stop()
-            platformFailed = true
+            alternativeFailed = true
             debug.event("HeartRate", "fallback", "why" to "bind_refused")
             return startSensor(wanted)
         }
-        Log.i(TAG, "Recording heart rate from the Samsung platform")
+        Log.i(TAG, "Recording heart rate from the chosen source")
         return true
     }
 
@@ -151,7 +150,7 @@ internal class HeartRateRecorder(
         val worker = thread ?: return
         handler?.removeCallbacksAndMessages(null)
         sensor.stop()
-        platform?.stop()
+        for (alternative in alternatives.values) alternative.stop()
         worker.quitSafely()
         thread = null
         handler = null
@@ -166,7 +165,7 @@ internal class HeartRateRecorder(
      * changed: cancelling the alarm races the alarm already having fired.
      */
     fun onAlarmFired() {
-        if (handler == null || interval != HeartRateInterval.POWER_SAVE || source != WearSettings.Source.RAW_SENSOR) return
+        if (handler == null || interval != HeartRateInterval.POWER_SAVE || source != MeasurementSource.RAW_SENSOR) return
         sensor.onAlarm()
     }
 
@@ -174,21 +173,21 @@ internal class HeartRateRecorder(
 
     override fun onNoContact(epochMillis: Long) = onContact(epochMillis, false)
 
-    /** The Samsung platform failed or stayed silent: the sensor takes over at the same interval. Recorder thread. */
+    /** The alternative in use failed or stayed silent: the sensor takes over at the same interval. Recorder thread. */
     override fun onFailed(why: String) {
-        if (source != WearSettings.Source.SAMSUNG_PLATFORM || thread == null) return
+        if (source == MeasurementSource.RAW_SENSOR || thread == null) return
         val keep = interval
-        Log.w(TAG, "Samsung platform failed, falling back to the sensor")
+        Log.w(TAG, "The chosen source failed, falling back to the sensor")
         debug.event("HeartRate", "fallback", "why" to why)
-        platformFailed = true
+        alternativeFailed = true
         stop()
         startSensor(keep)
         onSourceChanged()
     }
 
-    /** The wearer changed a setting: the Samsung platform may be tried again. */
+    /** The wearer changed a setting: an alternative may be tried again. */
     fun resetFallBack() {
-        platformFailed = false
+        alternativeFailed = false
     }
 
     private fun keep(at: Long, bpm: Int) {

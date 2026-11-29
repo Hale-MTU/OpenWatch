@@ -54,7 +54,7 @@ class HeartRateRecorderTest {
     private val recorder = HeartRateRecorder(
         store,
         sensor = sensor,
-        platform = samsung,
+        alternatives = mapOf(WearSettings.Source.SAMSUNG_PLATFORM to samsung),
         debug = DebugProtocol.off(),
         onSourceChanged = { sourceChanges++ },
         onSample = { at, bpm -> samples += at to bpm },

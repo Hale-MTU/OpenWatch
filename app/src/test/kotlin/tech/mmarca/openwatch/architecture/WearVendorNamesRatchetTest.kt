@@ -84,9 +84,7 @@ class WearVendorNamesRatchetTest {
             "wear/wear/WearGraph.kt",
             // Still to move behind a contract of wear/sources; each leaves the list as it does.
             "wear/wear/BedtimeMonitor.kt",
-            "wear/wear/HeartRateRecorder.kt",
             "wear/wear/MainActivity.kt",
-            "wear/wear/NightHrvRecorder.kt",
             "wear/wear/WearAppViewModel.kt",
             "wear/wear/WearPermissions.kt",
             "wear/wear/features/settings/RecordingSettingsScreen.kt",

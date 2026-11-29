@@ -153,7 +153,7 @@ internal class WearGraph(private val app: Application) {
         HeartRateRecorder(
             store,
             sensor = sensorHeartRate,
-            platform = samsungHeartRate,
+            alternatives = listOfNotNull(samsungHeartRate?.let { MeasurementSource.SAMSUNG_PLATFORM to it }).toMap(),
             debug = debug,
             onSourceChanged = { tellHost { replan() } },
             onSample = { at, bpm ->
@@ -192,9 +192,13 @@ internal class WearGraph(private val app: Application) {
             store,
             debug,
             isHolding = { linkState.state.value.sleepHoldActive },
-            ppg = ppgWindows,
-            samsung = samsungWindows,
-            samsungPpg = samsungPpgWindows,
+            sources = NightHrvSources(
+                listOf(
+                    HrvChoice(MeasurementSource.RAW_SENSOR, "ppg", ppgWindows),
+                    HrvChoice(MeasurementSource.SAMSUNG_PLATFORM, "samsung", samsungWindows),
+                    HrvChoice(MeasurementSource.SAMSUNG_PPG, "samsung_ppg", samsungPpgWindows) { WearPermissions.hasAdditionalHealthData(app) },
+                ),
+            ),
             claim = hrvClaim,
         )
     }
