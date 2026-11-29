@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_notification_access_title">גישה להתראות</string>
-    <string name="settings_notification_access_body">מאפשרת לשעון Garmin מותאם להציג את ההתראות של הטלפון. כבויה.</string>
+    <string name="settings_notification_access_body">מאפשרת לשעון המותאם שלך להציג את ההתראות של הטלפון. כבויה.</string>
     <string name="settings_notification_access_granted">ניתנה. אפשר להקיש כדי לשנות אותה בהגדרות של Android.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">מה OpenWatch קורא, כותב ושומר. נפתח בדפדפן.</string>

@@ -5,14 +5,12 @@ import kotlinx.serialization.Serializable
 /*
  * The Garmin watch's own destinations, which its panel opens through DeviceScreenHost.navigate
  * and its screens read back with toRoute. Declared here with the screens, under the names they
- * have always had; the app's graph holds them.
+ * have always had; the app's graph holds them. Its notifications' screen is every watch's, and
+ * its route `:feature:device`'s (`WatchNotifications`).
  */
 
 @Serializable
 data class WatchData(val deviceId: String)
-
-@Serializable
-data class WatchNotifications(val deviceId: String)
 
 /** Alarms kept on the phone, for a watch with no settings tree. */
 @Serializable

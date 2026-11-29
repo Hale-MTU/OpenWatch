@@ -34,4 +34,8 @@
     <string name="watch_settings_spo2_explained">睡眠时最多每小时测量一次血氧，每次约 15 秒红光。每晚耗电几 mAh；手臂移动时跳过。</string>
     <string name="settings_watch_wearos_companion_missing">Android 尚未将此手表关联到 OpenWatch。没有此关联，OpenWatch 无法记录其他应用在手表上开始的锻炼。</string>
     <string name="settings_watch_wearos_companion_link">关联手表</string>
+    <string name="settings_watch_wearos_notifications_switch">显示手机通知</string>
+    <string name="settings_watch_wearos_notifications_switch_body">手机通知也会显示在这块手表上。发送通知的应用在下方选择，适用于所有手表。</string>
+    <string name="settings_watch_wearos_notifications_held_back">手机目前不向任何手表发送通知。请在下方开启。</string>
+    <string name="settings_watch_wearos_notifications_twice">已安装 Galaxy Wearable 或 Pixel Watch 应用：手表可能会把每条通知显示两次。请在该应用中关闭它的通知。</string>
 </resources>

@@ -37,4 +37,8 @@
     <string name="watch_settings_spo2_explained">Natlenienie krwi najwyżej raz na godzinę podczas snu, około 15 s czerwonego światła. Kilka mAh na noc; pomijane, gdy ręka się rusza.</string>
     <string name="settings_watch_wearos_companion_missing">Android nie powiązał tego zegarka z OpenWatch. Bez powiązania OpenWatch nie może nagrywać treningów, które inna aplikacja uruchamia na zegarku.</string>
     <string name="settings_watch_wearos_companion_link">Powiąż zegarek</string>
+    <string name="settings_watch_wearos_notifications_switch">Pokazuj powiadomienia z telefonu</string>
+    <string name="settings_watch_wearos_notifications_switch_body">Powiadomienia z telefonu pojawiają się też na tym zegarku. Aplikacje, które je wysyłają, wybierasz poniżej, dla wszystkich zegarków.</string>
+    <string name="settings_watch_wearos_notifications_held_back">Telefon nie wysyła teraz powiadomień do żadnego zegarka. Włącz je poniżej.</string>
+    <string name="settings_watch_wearos_notifications_twice">Zainstalowana jest aplikacja Galaxy Wearable lub Pixel Watch: zegarek może pokazywać każde powiadomienie dwa razy. Wyłącz dla niego powiadomienia w tamtej aplikacji.</string>
 </resources>

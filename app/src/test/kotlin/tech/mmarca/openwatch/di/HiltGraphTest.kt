@@ -18,6 +18,7 @@ import tech.mmarca.openwatch.devices.core.measure.MeasurementSink
 import tech.mmarca.openwatch.devices.core.pairing.CompanionPresenceObserver
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncController
+import tech.mmarca.openwatch.devices.notifications.NotificationSink
 import tech.mmarca.openwatch.features.device.DevicePanelContribution
 import tech.mmarca.openwatch.features.device.DeviceScreenContribution
 import tech.mmarca.openwatch.features.device.WatchOnboarding
@@ -40,6 +41,7 @@ class HiltGraphTest {
 
     @Inject lateinit var syncPorts: Set<@JvmSuppressWildcards DeviceSyncPort>
     @Inject lateinit var presenceObservers: Set<@JvmSuppressWildcards CompanionPresenceObserver>
+    @Inject lateinit var notificationSinks: Set<@JvmSuppressWildcards NotificationSink>
     @Inject lateinit var syncController: DeviceSyncController
     @Inject lateinit var deviceClassifiers: List<@JvmSuppressWildcards DeviceClassifier>
     @Inject lateinit var families: Map<String, @JvmSuppressWildcards DeviceFamily>
@@ -60,6 +62,9 @@ class HiltGraphTest {
             .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService")
         assertThat(presenceObservers.map { it::class.simpleName })
             .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector")
+        // Each family that mirrors the phone's notifications, as its own module binds it into the
+        // set the listener hands every message to.
+        assertThat(notificationSinks.map { it::class.simpleName }).containsExactly("GarminNotificationBridge", "WearOsNotificationRelay")
         // Each family by its persisted name, whether the app or its own module binds it.
         assertThat(families.mapValues { it.value::class.simpleName })
             .containsExactly(
@@ -94,6 +99,7 @@ class HiltGraphTest {
             "phone activity",
             "scale listener",
             "sync schedules",
+            "wrist actions",
         ).inOrder()
         assertThat(healthConnect.declaredPermissions).isNotEmpty()
         assertThat(measurementSink.backlog.value).isEmpty()

@@ -38,6 +38,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Duration
 import java.time.Instant
@@ -86,11 +88,23 @@ fun WearOsWatchPanelRoute(
     sync: DeviceSyncUiState,
     onSync: () -> Unit,
     onAllowSyncGrants: (Set<String>) -> Unit,
+    /** Opens the shared screen of the apps that send notifications, for this watch. */
+    onOpenNotifications: () -> Unit,
     viewModel: WearOsWatchPanelViewModel = hiltViewModel(),
+    notificationsViewModel: WearOsNotificationsViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val liveHeartRateBpm by viewModel.liveHeartRateBpm.collectAsStateWithLifecycle()
+    val notifications by notificationsViewModel.uiState.collectAsStateWithLifecycle()
+
+    // Notification access and the global switch change on other screens, so they are read again on the way back.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationsViewModel.refresh() }
+    LaunchedEffect(notifications.openNotifications) {
+        if (!notifications.openNotifications) return@LaunchedEffect
+        onOpenNotifications()
+        notificationsViewModel.onOpenNotificationsHandled()
+    }
 
     val runtimePermissions = rememberRuntimePermissionRequester { granted ->
         viewModel.onRuntimePermissionResult(granted.allGranted())
@@ -112,6 +126,7 @@ fun WearOsWatchPanelRoute(
             state = state,
             liveHeartRateBpm = liveHeartRateBpm,
             sync = sync,
+            notifications = notifications,
             actions = WearOsWatchPanelActions(
                 onSync = onSync,
                 onAllowSyncGrants = onAllowSyncGrants,
@@ -120,6 +135,8 @@ fun WearOsWatchPanelRoute(
                 onAssociate = viewModel::associateWearOs,
                 onLoadSettings = viewModel::loadWatchSettings,
                 onSetSetting = viewModel::setWatchSetting,
+                onNotificationsChange = notificationsViewModel::setOn,
+                onOpenNotifications = onOpenNotifications,
             ),
         ),
     )
@@ -135,11 +152,14 @@ class WearOsWatchPanelActions(
     val onAssociate: () -> Unit = {},
     val onLoadSettings: () -> Unit = {},
     val onSetSetting: (key: String, value: String) -> Unit = { _, _ -> },
+    val onNotificationsChange: (Boolean) -> Unit = {},
+    val onOpenNotifications: () -> Unit = {},
 )
 
 /**
  * A Wear OS watch's panel: under the header the link's status and the watch's own sync card,
- * which words the sync itself; before the Device section the watch's own settings.
+ * which words the sync itself; before the Device section the watch's own settings; after the
+ * schedule the phone's notifications on the watch.
  */
 internal fun wearOsWatchPanel(
     device: BleSensorDevice,
@@ -147,6 +167,7 @@ internal fun wearOsWatchPanel(
     liveHeartRateBpm: Int?,
     sync: DeviceSyncUiState,
     actions: WearOsWatchPanelActions,
+    notifications: WearOsNotificationsUiState = WearOsNotificationsUiState(),
 ): WatchDevicePanel = WatchDevicePanel(
     afterHeader = {
         SectionHeader(stringResource(R.string.settings_watch_wearos_status_section))
@@ -170,6 +191,13 @@ internal fun wearOsWatchPanel(
             error = state.watchSettingsError,
             onLoad = actions.onLoadSettings,
             onSet = actions.onSetSetting,
+        )
+    },
+    afterSchedule = {
+        WearOsNotificationsSection(
+            state = notifications,
+            onSwitch = actions.onNotificationsChange,
+            onOpenApps = actions.onOpenNotifications,
         )
     },
 )

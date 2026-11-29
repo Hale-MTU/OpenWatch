@@ -43,6 +43,12 @@
     <string name="status_phone_bond_lost">%1$s ist nicht mehr gekoppelt</string>
     <string name="action_open_bluetooth">Bluetooth-Einstellungen</string>
     <string name="link_requests_channel_name">Anfragen vom Telefon</string>
+    <string name="phone_notifications_channel_name">Benachrichtigungen vom Telefon</string>
+    <string name="phone_notification_reply">Antworten</string>
+    <string name="phone_notification_answer">Annehmen</string>
+    <string name="phone_notification_decline">Ablehnen</string>
+    <string name="phone_calls_channel_name">Anrufe vom Telefon</string>
+    <string name="phone_call_incoming">Eingehender Anruf</string>
     <string name="status_samsung_diagnostics_off">Samsung-Diagnose: aus</string>
     <string name="status_samsung_diagnostics_on">Samsung-Diagnose: an · in den Einstellungen ausschalten</string>
     <string name="settings_heart_rate_every_10_seconds">Puls: alle 10 s</string>

@@ -17,7 +17,7 @@ import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.core.presentation.ScreenError
 import tech.mmarca.openwatch.core.presentation.toScreenError
 import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
-import tech.mmarca.openwatch.devices.garmin.GarminLog
+import tech.mmarca.openwatch.devices.core.DeviceLog
 
 /** One app the user can silence, with its current blocklist state. */
 @Immutable
@@ -76,6 +76,8 @@ class WatchNotificationAppsViewModel @Inject constructor(
 
     private val ioDispatcher: CoroutineContext = dispatchers.io
 
+    private val log = DeviceLog("WatchNotifications")
+
     private val state = MutableStateFlow(WatchNotificationsUiState())
     val uiState: StateFlow<WatchNotificationsUiState> = state.asStateFlow()
 
@@ -97,8 +99,8 @@ class WatchNotificationAppsViewModel @Inject constructor(
                     loading = false,
                 )
             }
-            // Told on every refresh, so the bridge lets go of a link it no longer needs: the
-            // paired watch can change without this switch moving.
+            // Told on every refresh, so each watch family lets go of a link it no longer needs:
+            // the paired watch can change without this switch moving.
             pushConfig()
         }
     }
@@ -228,7 +230,7 @@ class WatchNotificationAppsViewModel @Inject constructor(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                GarminLog.log("[GARMIN-NOTIFY] could not push the config: $error")
+                log.log("could not push the setting: ${error::class.java.simpleName}")
             }
         }
     }
@@ -239,7 +241,7 @@ class WatchNotificationAppsViewModel @Inject constructor(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            GarminLog.log("[GARMIN-NOTIFY] could not read notification access: $error")
+            log.log("could not read notification access: ${error::class.java.simpleName}")
             false
         }
     }

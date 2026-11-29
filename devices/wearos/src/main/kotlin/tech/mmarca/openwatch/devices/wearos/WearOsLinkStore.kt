@@ -70,6 +70,18 @@ class WearOsLinkStore(private val prefs: SharedPreferences, private val seal: Se
     }
 
     /**
+     * The token the phone presents to the watch added under [registeredAddress], reached through
+     * the bond at [bondAddress], or null while it has none. Reads only: the wrist's listener checks
+     * a watch's hello against it, and a hello must never make one.
+     */
+    @Synchronized
+    fun knownTokenFor(registeredAddress: String?, bondAddress: String): String? {
+        val key = tokenKey(registeredAddress?.takeIf { it.isNotBlank() } ?: bondAddress)
+        prefs.getString(key, null)?.let { stored -> seal.open(stored)?.takeIf(WearLinkToken::isWellFormed)?.let { return it } }
+        return prefs.getString(legacyTokenKey(bondAddress), null)?.takeIf(WearLinkToken::isWellFormed)
+    }
+
+    /**
      * The Classic address the watch registered under [registeredAddress]
      * (the scan address) last answered a hello from, or null. The registry
      * keys devices by that scan address, so the port can look it up.

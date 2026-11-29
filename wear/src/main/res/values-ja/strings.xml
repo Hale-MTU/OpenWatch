@@ -43,6 +43,12 @@
     <string name="status_phone_bond_lost">%1$s とのペア設定が解除されています</string>
     <string name="action_open_bluetooth">Bluetooth 設定</string>
     <string name="link_requests_channel_name">スマートフォンからのリクエスト</string>
+    <string name="phone_notifications_channel_name">スマートフォンの通知</string>
+    <string name="phone_notification_reply">返信</string>
+    <string name="phone_notification_answer">応答</string>
+    <string name="phone_notification_decline">拒否</string>
+    <string name="phone_calls_channel_name">スマートフォンの通話</string>
+    <string name="phone_call_incoming">着信</string>
     <string name="status_samsung_diagnostics_off">Samsung の診断: オフ</string>
     <string name="status_samsung_diagnostics_on">Samsung の診断: オン · 設定でオフにできます</string>
     <string name="settings_heart_rate_every_10_seconds">心拍数: 10 秒ごと</string>

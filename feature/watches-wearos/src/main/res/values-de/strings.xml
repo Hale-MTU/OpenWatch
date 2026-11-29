@@ -40,4 +40,8 @@
     <string name="watch_settings_goal_active_kcal">Ziel aktive Energie (kcal)</string>
     <string name="watch_settings_goal_water_ml">Wasserziel (ml)</string>
     <string name="watch_settings_goal_none">Kein Ziel</string>
+    <string name="settings_watch_wearos_notifications_switch">Telefonbenachrichtigungen anzeigen</string>
+    <string name="settings_watch_wearos_notifications_switch_body">Die Benachrichtigungen des Telefons erscheinen auch auf dieser Uhr. Welche Apps senden, legst du unten fest, für alle Uhren.</string>
+    <string name="settings_watch_wearos_notifications_held_back">Das Telefon sendet gerade an keine Uhr Benachrichtigungen. Schalte sie unten ein.</string>
+    <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable oder die Pixel Watch-App ist installiert: Die Uhr zeigt jede Benachrichtigung womöglich doppelt. Schalte ihre Benachrichtigungen in dieser App aus.</string>
 </resources>

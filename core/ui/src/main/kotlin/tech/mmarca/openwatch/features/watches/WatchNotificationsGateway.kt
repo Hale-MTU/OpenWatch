@@ -22,6 +22,6 @@ interface WatchNotificationsGateway {
     /** Every launchable app, via the manifest `<queries>`, never QUERY_ALL_PACKAGES. */
     fun listLaunchableApps(): List<InstalledApp>
 
-    /** Tells the forwarder the setting changed, so a link it no longer needs is let go. */
+    /** Tells every watch family the setting changed, so a link or a queue it no longer needs is let go. */
     fun pushConfiguration()
 }

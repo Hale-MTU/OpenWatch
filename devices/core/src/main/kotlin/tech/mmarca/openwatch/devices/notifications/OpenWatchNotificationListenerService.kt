@@ -15,19 +15,21 @@ import javax.inject.Inject
 import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 
 /**
- * Reads the phone's notifications so they can be mirrored to a paired Garmin
- * watch. Bound by the system once the user grants notification access.
+ * Reads the phone's notifications so they can be mirrored to your paired
+ * watches. Bound by the system once the user grants notification access.
  *
- * Does as little as possible: reduce the notification to what GNCS carries,
+ * Does as little as possible: reduce the notification to what a watch is sent,
  * ask [NotificationFilter] whether it is worth anything (the biggest battery
- * decision in the feature), buffer the survivors and poke the forwarder.
+ * decision in the feature), and hand the survivors to every watch family with
+ * a watch ([NotificationSink]), each of which queues and forwards its own.
  * Touches no Bluetooth and writes nothing to disk.
  */
 @AndroidEntryPoint
 class OpenWatchNotificationListenerService : NotificationListenerService() {
 
+    /** Every family that mirrors notifications, each bound `@IntoSet` by its own module. */
     @Inject
-    lateinit var sink: NotificationSink
+    lateinit var sinks: Set<@JvmSuppressWildcards NotificationSink>
 
     @Inject
     lateinit var settings: WatchNotificationPrefsStore
@@ -37,7 +39,7 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
 
         /**
          * The bound instance, or null. Dismissing is an instance method, and
-         * the request arrives from the forwarder.
+         * the request arrives from a watch, through [NotificationActions].
          */
         @Volatile
         var instance: OpenWatchNotificationListenerService? = null
@@ -103,6 +105,65 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
         }
 
         /**
+         * The mark Android's CallStyle, and AndroidX's, put in the extras of
+         * the answer and decline they build into the action list. Private to
+         * the platform, and the same in both.
+         */
+        private const val EXTRA_CALL_STYLE_ACTION = "key_action_priority"
+
+        /**
+         * The posting app's actions as a watch is sent them, in [wristActions]
+         * order, the index of each its place there. The index travels to the
+         * watch and back, so capture and execution must both use [wristActions].
+         * An action with a `RemoteInput` expects text; one without a title or
+         * an intent is left out.
+         */
+        fun wristActionMessages(notification: Notification): List<NotificationActionMsg> {
+            // The call actions sit past the app's own, in [callActions] order.
+            val own = ownActions(notification)
+            val calls = callActions(notification)
+            return (own + calls.map { it.action }).mapIndexedNotNull { index, action ->
+                val title = action.title?.toString()
+                if (title.isNullOrBlank()) return@mapIndexedNotNull null
+                // No intent means a button that does nothing.
+                val intent = action.actionIntent ?: return@mapIndexedNotNull null
+                NotificationActionMsg(
+                    index = index,
+                    title = title,
+                    isReply = !action.remoteInputs.isNullOrEmpty(),
+                    // An activity intent cannot be fired from here. Reported, not filtered.
+                    fireableFromBackground = intent.isFireableFromBackground(),
+                    role = calls.getOrNull(index - own.size)?.role ?: NotificationActionRole.NONE,
+                    repeats = if (index < own.size) repeatedCallAction(action, index, calls) else NotificationActionRole.NONE,
+                )
+            }
+        }
+
+        /**
+         * The call action [action], the app's own at [index], repeats, or
+         * NONE. CallStyle puts the answer and decline it is given into the
+         * action list too, with the same intents: the same `PendingIntent`
+         * (its `equals` compares the system's token, so it holds across
+         * apps) is the surest sign. An action CallStyle built, marked as
+         * such, is one even with another intent: its decline is always the
+         * first. On a ringing call an action the app marked as a call
+         * ([NotificationCompat.Action.SEMANTIC_ACTION_CALL]) is its answer.
+         */
+        private fun repeatedCallAction(
+            action: NotificationCompat.Action,
+            index: Int,
+            calls: List<CallAction>,
+        ): NotificationActionRole {
+            if (calls.isEmpty()) return NotificationActionRole.NONE
+            calls.firstOrNull { it.action.actionIntent == action.actionIntent }?.let { return it.role }
+            if (action.extras.getBoolean(EXTRA_CALL_STYLE_ACTION)) {
+                return if (index == 0) NotificationActionRole.DECLINE_CALL else NotificationActionRole.ANSWER_CALL
+            }
+            if (action.semanticAction == NotificationCompat.Action.SEMANTIC_ACTION_CALL) return NotificationActionRole.ANSWER_CALL
+            return NotificationActionRole.NONE
+        }
+
+        /**
          * Whether a call notification is ringing. CallStyle says so. An older
          * dialer is read as ringing unless it shows a call timer, which only
          * a connected call does.
@@ -116,6 +177,12 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
     }
 
     private var connected = false
+
+    private val handOff by lazy {
+        NotificationHandOff(sinks) { error ->
+            Log.w(TAG, "a watch family could not take a notification", error)
+        }
+    }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -156,10 +223,11 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
     private fun handle(sbn: StatusBarNotification?, removed: Boolean) {
         val notification = sbn?.notification ?: return
         try {
+            val targets = handOff.targets()
             val config = NotificationFilter.Config(
                 enabled = settings.enabled,
                 blockedPackages = settings.blockedPackages,
-                hasWatch = sink.hasTarget(),
+                hasWatch = targets.isNotEmpty(),
                 onlyAllowed = settings.onlyAllowed,
                 allowedPackages = settings.allowedPackages,
                 hideSensitiveContent = settings.hideSensitiveContent,
@@ -208,17 +276,9 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
             }
 
             val id = stableId(sbn)
-            if (gone) {
-                // Gone from the phone, so its actions cannot be fired.
-                NotificationStore.forget(id)
-            } else {
-                // Kept so the wrist can act on it: a PendingIntent cannot be rebuilt from an id.
-                NotificationStore.retain(id, sbn)
-            }
-
             val content = NotificationFilter.content(candidate, config)
-            NotificationStore.offer(
-                NotificationMsg(
+            handOff.handOff(
+                message = NotificationMsg(
                     id = id,
                     packageName = sbn.packageName,
                     appLabel = appLabel(sbn.packageName),
@@ -236,39 +296,20 @@ class OpenWatchNotificationListenerService : NotificationListenerService() {
                     actions = if (gone || content.redacted) emptyList() else actionsOf(notification),
                     dismissable = sbn.isClearable,
                 ),
+                sbn = sbn,
+                // Single process: each family's forwarder is right there.
+                targets = targets,
             )
-            // Single process: the forwarder is right there.
-            sink.onNotificationsPending()
         } catch (error: Throwable) {
             // A listener that throws is unbound, and the user must re-grant access.
             Log.w(TAG, "failed to handle a notification", error)
         }
     }
 
-    /**
-     * The posting app's actions, in its own order. The index travels to the
-     * watch and back, so capture and execution must both use [wristActions].
-     * An action with a `RemoteInput` expects text.
-     */
+    /** The posting app's actions, in its own order ([wristActionMessages]), their structure logged at debug level. */
     private fun actionsOf(notification: Notification): List<NotificationActionMsg> {
         describeActions(notification)
-        // The call actions sit past the app's own, in [callActions] order.
-        val ownCount = ownActions(notification).size
-        val calls = callActions(notification)
-        return wristActions(notification).mapIndexedNotNull { index, action ->
-            val title = action.title?.toString()
-            if (title.isNullOrBlank()) return@mapIndexedNotNull null
-            // No intent means a button that does nothing.
-            if (action.actionIntent == null) return@mapIndexedNotNull null
-            NotificationActionMsg(
-                index = index,
-                title = title,
-                isReply = !action.remoteInputs.isNullOrEmpty(),
-                // An activity intent cannot be fired from here. Reported, not filtered.
-                fireableFromBackground = action.actionIntent!!.isFireableFromBackground(),
-                role = calls.getOrNull(index - ownCount)?.role ?: NotificationActionRole.NONE,
-            )
-        }
+        return wristActionMessages(notification)
     }
 
     /** Logs a notification's action structure, never its text. Debug level. */

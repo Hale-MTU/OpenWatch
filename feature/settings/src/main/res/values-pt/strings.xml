@@ -6,7 +6,7 @@
     <string name="connected_apps_title">Apps ligadas</string>
     <string name="connected_apps_settings_body">Apps que usam os relógios, a balança e o perfil corporal através do OpenWatch, e o que cada uma pode fazer</string>
     <string name="settings_notification_access_title">Acesso a notificações</string>
-    <string name="settings_notification_access_body">Permite que um relógio Garmin emparelhado mostre as notificações do telemóvel. Desligado.</string>
+    <string name="settings_notification_access_body">Permite que o seu relógio emparelhado mostre as notificações do telemóvel. Desligado.</string>
     <string name="settings_notification_access_granted">Concedido. Toque para o alterar nas definições do Android.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">O que o OpenWatch lê, escreve e guarda. Abre no navegador.</string>

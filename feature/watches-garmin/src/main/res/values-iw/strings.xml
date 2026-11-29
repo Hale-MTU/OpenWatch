@@ -34,29 +34,6 @@
     <string name="settings_watch_high_mtu">מנות Bluetooth גדולות</string>
     <string name="settings_watch_high_mtu_body">בקשה מהשעון למנות Bluetooth גדולות יותר, כדי שהסנכרון יהיה מהיר בהרבה. כדאי לכבות את האפשרות אם השעון מתנתק שוב ושוב או שהסנכרון אף פעם לא מתחיל.</string>
     <string name="dashboard_summary_today">היום</string>
-    <string name="settings_watch_notifications_section">התראות</string>
-    <string name="settings_watch_notifications_title">שליחת התראות לשעון</string>
-    <string name="settings_watch_notifications_body">התראות הטלפון מופיעות על פרק כף היד שלך. הן נקראות במכשיר הזה ונשלחות רק לשעון הזה.</string>
-    <string name="settings_watch_notifications_grant">מתן גישה להתראות</string>
-    <string name="settings_watch_notifications_grant_body">את הגישה הזו Android מבקש במסך ההגדרות שלו. OpenWatch לא יכול לבקש אותה מכאן.</string>
-    <string name="settings_watch_notifications_apps_none">כל האפליקציות שולחות לשעון</string>
-    <plurals name="settings_watch_notifications_apps_blocked">
-        <item quantity="one">%1$d אפליקציה מושתקת</item>
-        <item quantity="two">%1$d אפליקציות מושתקות</item>
-        <item quantity="other">%1$d אפליקציות מושתקות</item>
-    </plurals>
-    <string name="settings_watch_notifications_apps_intro">כשמכבים אפליקציה, ההתראות שלה לא מגיעות לשעון. כל שאר ההתראות ממשיכות להגיע.</string>
-    <string name="settings_watch_notifications_apps_intro_allowed">כשמפעילים אפליקציה, ההתראות שלה נשלחות לשעון. שום התראה אחרת לא מגיעה.</string>
-    <string name="settings_watch_notifications_apps_allowed_none">עדיין אין אפליקציה ששולחת לשעון</string>
-    <plurals name="settings_watch_notifications_apps_allowed">
-        <item quantity="one">%1$d אפליקציה שולחת לשעון</item>
-        <item quantity="two">%1$d אפליקציות שולחות לשעון</item>
-        <item quantity="other">%1$d אפליקציות שולחות לשעון</item>
-    </plurals>
-    <string name="settings_watch_notifications_only_allowed">רק אפליקציות שאבחר</string>
-    <string name="settings_watch_notifications_only_allowed_body">כשהאפשרות מופעלת, רק האפליקציות שהופעלו למטה שולחות. כשהיא כבויה, כל האפליקציות שולחות חוץ מאלה שכובו. כל רשימה נשמרת.</string>
-    <string name="settings_watch_notifications_hide_sensitive">הסתרת תוכן רגיש</string>
-    <string name="settings_watch_notifications_hide_sensitive_body">כשהגדרות ההתראות של Android מסתירות תוכן רגיש של אפליקציה במסך הנעילה, השעון מקבל רק את הכותרת.</string>
     <string name="settings_watch_pair_title">התאמת השעון הזה</string>
     <string name="settings_watch_pair_body">תתבצע התאמה בין OpenWatch לשעון, ואחר כך יועתקו קובצי הפעילות, השינה והבריאות שהוא תיעד. כשהקוד יופיע בשעון, יש לאשר אותו.</string>
     <string name="settings_watch_step_bonding">התאמה עם השעון</string>
@@ -167,7 +144,6 @@
     <string name="settings_watch_average_prefix">ממוצע %1$s</string>
     <string name="settings_watch_pair_unreachable">לא ניתן היה להגיע לשעון. הער אותו והשאר אותו קרוב, ואז נסה שוב.</string>
     <string name="settings_watch_pair_not_completed">ההתאמה לא הושלמה. אשר את הקוד בשעון כדי לסיים.</string>
-    <string name="settings_watch_notifications_apps_empty">לא נמצאו אפליקציות.</string>
     <string name="settings_watch_action_data">נתונים</string>
     <string name="settings_watch_action_sync">סנכרון</string>
     <string name="settings_watch_action_alarms">שעונים מעוררים</string>

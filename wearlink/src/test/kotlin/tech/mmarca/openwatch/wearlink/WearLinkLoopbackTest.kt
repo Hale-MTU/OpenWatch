@@ -221,6 +221,49 @@ class WearLinkLoopbackTest {
     }
 
     @Test
+    fun `notifications arrive whole, a long and a non-ASCII text too, and one the watch refuses is counted while the rest go on`() {
+        val loopback = trusted().also { it.handler.announced += WearLinkProtocol.CAP_NOTIFICATIONS }
+        loopback.handler.refusedIds = setOf(3)
+        val link = loopback.connect()
+        val session = (WearLinkClient.hello(link.clientConnection, hello()) as WearLinkOutcome.Ok).value
+        val long = RelayedNotification(1, "Mail", "Report", "x".repeat(2500), 1_764_400_000_000L)
+        val greek = RelayedNotification(2, "Σήμα", "Άννα", "Καλημέρα 👋", 1_764_400_001_000L)
+        val refused = RelayedNotification(3, "Bank", "Code", "Long text ".repeat(80), 1L)
+
+        assertEquals(WearLinkOutcome.Ok(1), session.pushNotifications(keep = null, deleted = emptyList(), posted = listOf(long, refused, greek)))
+
+        assertEquals("x".repeat(WearLinkNotifications.MAX_BODY), loopback.handler.shown.getValue(1).second.body)
+        assertEquals(loopback.phoneAddress to greek, loopback.handler.shown.getValue(2))
+        assertEquals(setOf(1, 2), loopback.handler.shown.keys)
+        assertEquals(WearLinkOutcome.Ok(0), session.pushNotifications(keep = setOf(2), deleted = listOf(9), posted = emptyList()))
+        assertEquals(setOf(2), loopback.handler.shown.keys)
+        assertEquals(WearLinkOutcome.Ok(Unit), session.ping())
+        session.close()
+        assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())
+    }
+
+    @Test
+    fun `a bad chunk or a line out of order is refused, and the connection goes on`() {
+        val loopback = trusted().also { it.handler.announced += WearLinkProtocol.CAP_NOTIFICATIONS }
+        val link = loopback.connect()
+        WearLinkClient.hello(link.clientConnection, hello()) as WearLinkOutcome.Ok
+        val writer = LineWriter(link.clientConnection.output)
+        val reader = LineReader(link.clientConnection.input)
+
+        for (line in listOf("NT_PUT 3 0 1 title not/base64", "NT_PUT 3 4 1 when 1", "NT_KEEP 0 1 1,x")) {
+            writer.line(line)
+            writer.flush()
+            assertEquals(line, "ERROR bad_request", reader.readLine())
+        }
+        writer.line("NT_PUT 3 0 1 title SGk")
+        writer.flush()
+        assertEquals("END 0 0", reader.readLine())
+        assertEquals("Hi", loopback.handler.shown.getValue(3).second.title)
+        link.clientConnection.close()
+        assertEquals(WearLinkServer.Outcome.SERVED, link.serverOutcome())
+    }
+
+    @Test
     fun `the watch learns what a trusted phone announced, and an unknown phone's hello tells it nothing`() {
         val loopback = trusted()
         val link = loopback.connect()

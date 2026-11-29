@@ -49,11 +49,17 @@ interface WearLinkRequestHandler {
 
     fun capabilities(): Set<String>
 
-    /** The capabilities a trusted phone announced in its hello, for what the watch logs from now on. Called on the link's thread. */
-    fun phoneCapabilities(capabilities: Set<String>) = Unit
-
     /** The watch's clock, sent in `OK` to a phone that announced [WearLinkProtocol.CAP_CLOCK]. */
     fun nowMillis(): Long = System.currentTimeMillis()
+
+    /**
+     * The trusted phone at [peerAddress] said hello with [capabilities] and was answered `OK`:
+     * called once per connection, before its first request, on the link's thread. The watch reads
+     * from it what it does from now on: [WearLinkProtocol.CAP_BODY_COMPOSITION], whether that phone
+     * takes a body composition's every value, and [WearLinkProtocol.CAP_WRIST_ACTIONS], whether it
+     * takes the wrist's actions on its notifications.
+     */
+    fun phoneCapabilities(peerAddress: String, capabilities: Set<String>) = Unit
 
     /**
      * Up to [limit] stored lines of the series [key] after [cursor], in the order they were
@@ -83,6 +89,24 @@ interface WearLinkRequestHandler {
      * [WearLinkProtocol.CAP_DAY_SUMMARY].
      */
     fun putDay(day: DaySummary): Boolean
+
+    /**
+     * One `NT_PUT` line of a notification from the phone at [peerAddress] ([WearLinkNotifications]):
+     * the watch puts the notification together and shows it on its last line. False when the watch
+     * does not take the line, which the phone sees as `ERROR bad_request`. Only called when the
+     * watch advertised [WearLinkProtocol.CAP_NOTIFICATIONS]. A watch without it keeps the default.
+     */
+    fun putNotification(peerAddress: String, line: WearLinkNotifications.PutLine): Boolean = false
+
+    /** The phone at [peerAddress] took its notification [id] down (`NT_DEL`). Only called with [WearLinkProtocol.CAP_NOTIFICATIONS]. */
+    fun deleteNotification(peerAddress: String, id: Int) = Unit
+
+    /**
+     * One `NT_KEEP` line from the phone at [peerAddress]: on the last, the watch takes down every
+     * notification of that phone the list does not name. False when the watch does not take the
+     * line. Only called with [WearLinkProtocol.CAP_NOTIFICATIONS].
+     */
+    fun keepNotifications(peerAddress: String, line: WearLinkNotifications.KeepLine): Boolean = false
 
     /**
      * Blocks for up to [seconds], handing each heart rate reading to [emit]

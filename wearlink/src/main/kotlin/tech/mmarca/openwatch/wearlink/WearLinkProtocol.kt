@@ -13,8 +13,10 @@ import java.util.UUID
  * Every connection opens with one hello from the phone and one reply from the
  * watch; requests follow only after `OK`:
  * - `HELLO <version> <caps> <token> <name...>` — the highest version the phone speaks,
- *   its capabilities (`tm`, `bc` or `-`), the secret it holds for this watch
- *   (`WearLinkToken`) and its Bluetooth name, the rest of the line.
+ *   its capabilities (`tm`, `bc`, `nb` or `-`), the secret it holds for this watch
+ *   (`WearLinkToken`) and its Bluetooth name, the rest of the line. `nb` says the phone
+ *   listens for the wrist's actions on its own service ([PHONE_SERVICE_UUID]); a watch
+ *   keeps, per phone, whether its last hello said so.
  * - `OK <version> <caps> <name...>` — the watch knows that token for this phone.
  *   To a phone that announced `tm` it is `OK <version> <caps,tm> <epochMillis>
  *   <name...>`: the watch's clock as it answered, so the phone can see skew.
@@ -29,7 +31,8 @@ import java.util.UUID
  *   A phone that speaks one in that range too says hello once more with the
  *   highest both speak; a watch answers `OK` with the phone's version, the
  *   highest both speak. With none in common the range names who is behind.
- * - `ERROR <bad_hello|bad_request|busy|internal>` — the watch could not serve.
+ * - `ERROR <bad_hello|bad_request|busy|internal>` — the watch could not serve. (`gone` is the
+ *   phone's alone, on the way back.)
  *
  * Requests:
  * - `PING` → `PONG`. Liveness only.
@@ -57,6 +60,15 @@ import java.util.UUID
  *   less than the watch's idle timeout), one `HR` line as each reading
  *   arrives, then `END <count> 0`. Only a watch announcing `hl` serves it; a
  *   watch off the wrist answers `END 0 0` at once. Nothing is stored for it.
+ * - `NT_PUT <id> <seq> <last> <field> <chunk>`, `NT_DEL <id>` and
+ *   `NT_KEEP <seq> <last> <ids>` → `END 0 0` each: the phone's notifications
+ *   on the watch, a notification's text and its actions in base64url over as
+ *   many lines as they take, posted on its last line; a removal; and the
+ *   reconcile, which takes down every notification of this phone the list does
+ *   not name ([WearLinkNotifications]). Only a watch announcing `nt` is sent
+ *   them; added without a version bump. The watch holds them in memory and
+ *   shows them as its own notifications, with their actions only for a phone
+ *   that announced `nb`.
  *
  * Reply lines:
  * - `HR <epochMillis> <bpm>` — one heart rate sample.
@@ -92,6 +104,12 @@ import java.util.UUID
  *
  * A line the receiver cannot parse is skipped, never fatal. A data line may grow
  * at its end: a reader takes the fields it knows and ignores any after them.
+ *
+ * The other way, from the watch to the phone, is a connection of its own: the
+ * watch dials the phone's [PHONE_SERVICE_UUID] to carry what the wearer did on a
+ * relayed notification, a dismissal, an action or a reply, says the same hello
+ * with the token the phone gave it, and sends one request ([WearLinkWrist]).
+ * Only a phone that announced `nb` is dialled.
  */
 object WearLinkProtocol {
 
@@ -110,6 +128,13 @@ object WearLinkProtocol {
      * so an OpenVitals phone app never claims an OpenWatch watch, nor the reverse.
      */
     val SERVICE_UUID: UUID = UUID.fromString("cb9ccfd8-9e75-4773-ad00-08dd1df39c13")
+
+    /**
+     * The RFCOMM service record the phone listens on and the watch dials back to, with the
+     * wearer's actions on a relayed notification ([WearLinkWrist]). Open only while the phone
+     * relays notifications to a Wear OS watch; a phone that has it open announces [CAP_WRIST_ACTIONS].
+     */
+    val PHONE_SERVICE_UUID: UUID = UUID.fromString("7eb5777e-6127-45e4-8bac-971a7fa17f6c")
 
     const val HELLO: String = "HELLO"
     const val OK: String = "OK"
@@ -184,6 +209,16 @@ object WearLinkProtocol {
     /** The watch takes `PUT_DAY`: it shows the phone's figures for a day ([WearLinkDaily]). */
     const val CAP_DAY_SUMMARY: String = "dy"
 
+    /** The watch takes `NT_PUT`, `NT_DEL` and `NT_KEEP`: it shows the phone's notifications ([WearLinkNotifications]). */
+    const val CAP_NOTIFICATIONS: String = "nt"
+
+    /**
+     * The phone, in its hello: it listens on [PHONE_SERVICE_UUID] for the wearer's actions on its
+     * notifications ([WearLinkWrist]). A watch offers a notification's actions, and tells the
+     * phone of a dismissal, only for a phone whose last hello announced it.
+     */
+    const val CAP_WRIST_ACTIONS: String = "nb"
+
     const val NO_CAPABILITIES: String = "-"
 
     /** The phone's opening line. */
@@ -204,6 +239,9 @@ object WearLinkProtocol {
         BAD_REQUEST("bad_request"),
         BUSY("busy"),
         INTERNAL("internal"),
+
+        /** The phone's answer to a wrist request ([WearLinkWrist]) on a notification it no longer has. */
+        GONE("gone"),
         ;
 
         companion object {
@@ -231,6 +269,15 @@ object WearLinkProtocol {
         data class LiveHeartRate(val seconds: Int) : Request()
         data class SeriesSince(val key: String, val cursor: String, val limit: Int) : Request()
         data class PutDay(val day: DaySummary) : Request()
+
+        /** One line of a notification ([WearLinkNotifications.PutLine]). */
+        data class NotificationPut(val line: WearLinkNotifications.PutLine) : Request()
+
+        /** The phone's notification [id] is gone. */
+        data class NotificationDelete(val id: Int) : Request()
+
+        /** One line of the reconcile ([WearLinkNotifications.KeepLine]). */
+        data class NotificationKeep(val line: WearLinkNotifications.KeepLine) : Request()
     }
 
     fun formatHello(hello: Hello): String =
@@ -294,6 +341,9 @@ object WearLinkProtocol {
         is Request.LiveHeartRate -> "$HEART_RATE_LIVE ${request.seconds.coerceIn(1, MAX_LIVE_SECONDS)}"
         is Request.SeriesSince -> WearLinkSince.formatRequest(request)
         is Request.PutDay -> WearLinkDaily.format(request.day)
+        is Request.NotificationPut -> WearLinkNotifications.format(request.line)
+        is Request.NotificationDelete -> WearLinkNotifications.formatDelete(request.id)
+        is Request.NotificationKeep -> WearLinkNotifications.format(request.line)
     }
 
     /** Null unless [line] is a well-formed request. */
@@ -306,6 +356,9 @@ object WearLinkProtocol {
         parsePreferenceRequest(line)?.let { return it }
         parseLiveRequest(line)?.let { return Request.LiveHeartRate(it) }
         WearLinkDaily.parse(line)?.let { return Request.PutDay(it) }
+        WearLinkNotifications.parsePut(line)?.let { return Request.NotificationPut(it) }
+        WearLinkNotifications.parseDelete(line)?.let { return Request.NotificationDelete(it) }
+        WearLinkNotifications.parseKeep(line)?.let { return Request.NotificationKeep(it) }
         return null
     }
 

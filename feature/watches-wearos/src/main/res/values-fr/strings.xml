@@ -36,4 +36,8 @@
     <string name="watch_settings_spo2_explained">L\'oxygène sanguin au plus une fois par heure pendant votre sommeil, environ 15 s de lumière rouge. Quelques mAh par nuit ; ignoré si le bras bouge.</string>
     <string name="settings_watch_wearos_companion_missing">Android n\'a pas associé cette montre à OpenWatch. Sans cette association, OpenWatch ne peut pas enregistrer les entraînements qu\'une autre application lance sur la montre.</string>
     <string name="settings_watch_wearos_companion_link">Associer la montre</string>
+    <string name="settings_watch_wearos_notifications_switch">Afficher les notifications du téléphone</string>
+    <string name="settings_watch_wearos_notifications_switch_body">Les notifications du téléphone s\'affichent aussi sur cette montre. Les applications qui en envoient se choisissent ci-dessous, pour toutes les montres.</string>
+    <string name="settings_watch_wearos_notifications_held_back">Le téléphone n\'envoie pour l\'instant de notifications à aucune montre. Activez-les ci-dessous.</string>
+    <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable ou l\'application Pixel Watch est installée : la montre risque d\'afficher chaque notification deux fois. Désactivez ses notifications dans cette application.</string>
 </resources>

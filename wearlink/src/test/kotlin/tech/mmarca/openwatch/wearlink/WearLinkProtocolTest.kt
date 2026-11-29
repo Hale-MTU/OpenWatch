@@ -215,6 +215,10 @@ class WearLinkProtocolTest {
             WearLinkProtocol.Request.PhoneActive(5),
             WearLinkProtocol.Request.LiveHeartRate(5),
             WearLinkProtocol.Request.SeriesSince("rr", "0123456789abcdef.12", 7),
+            WearLinkProtocol.Request.NotificationPut(WearLinkNotifications.PutLine(2_147_483_647, 3, true, "body", "SGVsbG8")),
+            WearLinkProtocol.Request.NotificationDelete(0),
+            WearLinkProtocol.Request.NotificationKeep(WearLinkNotifications.KeepLine(1, false, listOf(7, 2_147_483_647))),
+            WearLinkProtocol.Request.NotificationKeep(WearLinkNotifications.KeepLine(0, true, emptyList())),
         )
         for (request in requests) {
             assertEquals(request, WearLinkProtocol.parseRequest(WearLinkProtocol.formatRequest(request)))

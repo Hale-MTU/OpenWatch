@@ -35,4 +35,8 @@
     <string name="watch_settings_spo2_explained">Vere hapnikusisaldus une ajal kõige rohkem kord tunnis, umbes 15 s punast valgust. Paar mAh öö kohta; jäetakse vahele, kui käsi liigub.</string>
     <string name="settings_watch_wearos_companion_missing">Android pole seda kella OpenWatchiga sidunud. Ilma seoseta ei saa OpenWatch salvestada treeninguid, mille mõni teine rakendus kellas käivitab.</string>
     <string name="settings_watch_wearos_companion_link">Seo kell</string>
+    <string name="settings_watch_wearos_notifications_switch">Näita telefoni teavitusi</string>
+    <string name="settings_watch_wearos_notifications_switch_body">Telefoni teavitused ilmuvad ka sellesse kella. Rakendused, mis neid saadavad, valitakse allpool, kõigi kellade jaoks.</string>
+    <string name="settings_watch_wearos_notifications_held_back">Telefon ei saada praegu ühtegi kella teavitusi. Lülita need allpool sisse.</string>
+    <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable või Pixel Watchi rakendus on paigaldatud: kell võib iga teavitust kaks korda näidata. Lülita selle teavitused selles rakenduses välja.</string>
 </resources>

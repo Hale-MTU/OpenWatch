@@ -6,7 +6,7 @@
     <string name="connected_apps_title">Подключённые приложения</string>
     <string name="connected_apps_settings_body">Приложения, которые используют ваши часы, весы и профиль тела через OpenWatch, и что разрешено каждому</string>
     <string name="settings_notification_access_title">Доступ к уведомлениям</string>
-    <string name="settings_notification_access_body">Позволяет сопряжённым часам Garmin показывать уведомления телефона. Выключено.</string>
+    <string name="settings_notification_access_body">Позволяет вашим сопряжённым часам показывать уведомления телефона. Выключено.</string>
     <string name="settings_notification_access_granted">Предоставлен. Нажмите, чтобы изменить это в настройках Android.</string>
     <string name="settings_about_version">OpenWatch %1$s</string>
     <string name="settings_privacy_policy_body">Что OpenWatch читает, записывает и хранит. Открывается в браузере.</string>

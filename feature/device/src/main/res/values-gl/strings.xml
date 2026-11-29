@@ -104,4 +104,26 @@
     <string name="device_readings_waiting_grant">%1$s. Permite que OpenWatch as escriba en Health Connect e gardaranse.</string>
     <string name="settings_watch_wearos_companion_required">Android non vinculou o reloxo con OpenWatch, así que non se engadiu. OpenWatch precisa este vínculo para gravar os adestramentos que outra app inicia no reloxo. Toca Emparellar de novo e acepta a solicitude.</string>
     <string name="settings_sensors_open_bluetooth">Abrir os axustes de Bluetooth</string>
+    <string name="settings_watch_notifications_section">Notificacións</string>
+    <string name="settings_watch_notifications_title">Enviar notificacións ao reloxo</string>
+    <string name="settings_watch_notifications_body">As notificacións do teléfono aparecen no teu pulso. Lense neste dispositivo e envíanse só aos teus reloxos.</string>
+    <string name="settings_watch_notifications_grant">Permitir o acceso ás notificacións</string>
+    <string name="settings_watch_notifications_grant_body">Android pídeo na súa propia pantalla de axustes. OpenWatch non pode solicitalo desde aquí.</string>
+    <string name="settings_watch_notifications_apps_none">Todas as apps envían ao reloxo</string>
+    <plurals name="settings_watch_notifications_apps_blocked">
+        <item quantity="one">%1$d app silenciada</item>
+        <item quantity="other">%1$d apps silenciadas</item>
+    </plurals>
+    <string name="settings_watch_notifications_apps_intro">Desactiva unha app para que as súas notificacións non cheguen ao reloxo. Todo o demais segue chegando.</string>
+    <string name="settings_watch_notifications_apps_intro_allowed">Activa unha app para que as súas notificacións cheguen ao reloxo. Non chega nada máis.</string>
+    <string name="settings_watch_notifications_apps_allowed_none">Ningunha app envía aínda ao reloxo</string>
+    <plurals name="settings_watch_notifications_apps_allowed">
+        <item quantity="one">%1$d app envía ao reloxo</item>
+        <item quantity="other">%1$d apps envían ao reloxo</item>
+    </plurals>
+    <string name="settings_watch_notifications_only_allowed">Só as apps que eu escolla</string>
+    <string name="settings_watch_notifications_only_allowed_body">Activado, só envían as apps activadas abaixo. Desactivado, envían todas agás as desactivadas. Consérvanse as dúas listas.</string>
+    <string name="settings_watch_notifications_hide_sensitive">Ocultar contido sensible</string>
+    <string name="settings_watch_notifications_hide_sensitive_body">Cando os axustes de notificacións de Android ocultan o contido sensible dunha app na pantalla de bloqueo, o reloxo só recibe o título.</string>
+    <string name="settings_watch_notifications_apps_empty">Non se atoparon apps.</string>
 </resources>

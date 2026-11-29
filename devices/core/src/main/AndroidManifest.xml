@@ -21,7 +21,7 @@
         </service>
         <!--
             devices/notifications: reads the phone's notifications so they can be
-            mirrored to a paired Garmin watch. The system alone may bind this; the
+            mirrored to your paired watch. The system alone may bind this; the
             user grants notification access from a system settings screen. What it
             reads never leaves the phone by any route but the watch: a bounded
             in-memory buffer, no file, no database, and no INTERNET permission.

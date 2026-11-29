@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.devices.wearos
 
 import java.time.Instant
 import tech.mmarca.openwatch.wearlink.DaySummary
+import tech.mmarca.openwatch.wearlink.RelayedNotification
 
 /**
  * What the phone can tell about the OpenWatch Wear OS app on a watch.
@@ -123,6 +124,19 @@ data class WearOsSeriesPage<T>(
 )
 
 /**
+ * What the phone tells one watch of its notifications in one turn ([WearOsNodePort.pushNotifications]),
+ * in this order: the reconcile, when [keep] is given (the watch takes down every notification of
+ * this phone not in it); the notifications gone from the phone; what was posted or changed.
+ */
+data class WearOsNotificationBatch(
+    val keep: Set<Int>? = null,
+    val deleted: List<Int> = emptyList(),
+    val posted: List<RelayedNotification> = emptyList(),
+) {
+    val isEmpty: Boolean get() = keep == null && deleted.isEmpty() && posted.isEmpty()
+}
+
+/**
  * Port for talking to the OpenWatch app on a Wear OS watch.
  *
  * A missing Bluetooth permission surfaces as a [SecurityException], so the
@@ -208,5 +222,16 @@ interface WearOsNodePort {
         targetAddress: String?,
         targetName: String?,
         days: List<DaySummary>,
+    ): Boolean
+
+    /**
+     * Hands the watch [batch] in one turn (`NT_KEEP`, `NT_DEL`, `NT_PUT`). A notification the watch
+     * refuses is left out and the rest go on. False when no bonded watch matches or the watch app
+     * does not show notifications (`nt`). Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pushNotifications(
+        targetAddress: String?,
+        targetName: String?,
+        batch: WearOsNotificationBatch,
     ): Boolean
 }

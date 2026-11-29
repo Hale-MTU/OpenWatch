@@ -37,4 +37,8 @@
     <string name="watch_settings_spo2_explained">Okysličení krve nejvýš jednou za hodinu během spánku, asi 15 s červeného světla. Pár mAh za noc; vynechá se, když se paže hýbe.</string>
     <string name="settings_watch_wearos_companion_missing">Android tyto hodinky s OpenWatch nepropojil. Bez propojení nemůže OpenWatch zaznamenávat tréninky, které na hodinkách spustí jiná aplikace.</string>
     <string name="settings_watch_wearos_companion_link">Propojit hodinky</string>
+    <string name="settings_watch_wearos_notifications_switch">Zobrazovat oznámení z telefonu</string>
+    <string name="settings_watch_wearos_notifications_switch_body">Oznámení z telefonu se zobrazí i na těchto hodinkách. Které aplikace je posílají, zvolíte níže, pro všechny hodinky.</string>
+    <string name="settings_watch_wearos_notifications_held_back">Telefon teď neposílá oznámení na žádné hodinky. Zapněte je níže.</string>
+    <string name="settings_watch_wearos_notifications_twice">Je nainstalována aplikace Galaxy Wearable nebo Pixel Watch: hodinky mohou každé oznámení zobrazit dvakrát. Vypněte pro ně oznámení v této aplikaci.</string>
 </resources>
