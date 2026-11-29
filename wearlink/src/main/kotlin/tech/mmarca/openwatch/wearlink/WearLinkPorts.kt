@@ -82,6 +82,24 @@ interface WearLinkRequestHandler {
     fun putDay(day: DaySummary): Boolean
 
     /**
+     * One `NT_PUT` line of a notification from the phone at [peerAddress] ([WearLinkNotifications]):
+     * the watch puts the notification together and shows it on its last line. False when the watch
+     * does not take the line, which the phone sees as `ERROR bad_request`. Only called when the
+     * watch advertised [WearLinkProtocol.CAP_NOTIFICATIONS]. A watch without it keeps the default.
+     */
+    fun putNotification(peerAddress: String, line: WearLinkNotifications.PutLine): Boolean = false
+
+    /** The phone at [peerAddress] took its notification [id] down (`NT_DEL`). Only called with [WearLinkProtocol.CAP_NOTIFICATIONS]. */
+    fun deleteNotification(peerAddress: String, id: Int) = Unit
+
+    /**
+     * One `NT_KEEP` line from the phone at [peerAddress]: on the last, the watch takes down every
+     * notification of that phone the list does not name. False when the watch does not take the
+     * line. Only called with [WearLinkProtocol.CAP_NOTIFICATIONS].
+     */
+    fun keepNotifications(peerAddress: String, line: WearLinkNotifications.KeepLine): Boolean = false
+
+    /**
      * Blocks for up to [seconds], handing each heart rate reading to [emit]
      * on the caller's thread as it arrives; returns how many. Returns 0 at
      * once when the watch is off the wrist or cannot measure.
