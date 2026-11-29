@@ -51,6 +51,7 @@ class PhoneNotificationActionsTest {
         dialer = { dialer },
         notifications = notifications,
         count = { counted += it },
+        clock = { now },
     )
 
     private val ana = RelayedNotification(
@@ -133,6 +134,30 @@ class PhoneNotificationActionsTest {
         assertEquals(1, manager.activeNotifications.count { it.tag == PhoneNotifications.SUMMARY_TAG })
         send(ana)
         assertNotNull(shown(42))
+    }
+
+    @Test
+    fun `one swipe's delete intent fired again within seconds dials once, a later dismissal dials again`() {
+        listens()
+        send(ana)
+        val swiped = intentOf(shown(42)!!.deleteIntent)
+        manager.cancel(PhoneNotifications.TAG, 42)
+
+        // A Galaxy Watch8 fired the intent three times for one swipe.
+        sender.send(swiped)
+        now += 500
+        sender.send(swiped)
+        now += 500
+        sender.send(swiped)
+
+        assertEquals(listOf(Sent(PHONE, token, WearLinkWrist.Request.Dismiss(42))), dialer.sent)
+        assertEquals(listOf("notifications.wrist.done", "notifications.wrist.repeat", "notifications.wrist.repeat"), counted)
+
+        // Shown again later and swiped again: a dismissal of its own.
+        now += 11_000
+        send(ana)
+        sender.send(intentOf(shown(42)!!.deleteIntent))
+        assertEquals(2, dialer.sent.size)
     }
 
     @Test

@@ -136,9 +136,16 @@ internal class PhoneWristSender(
     private val notifications: PhoneNotifications,
     /** Counts an outcome in the debug protocol ([DebugProtocol.count]). */
     private val count: (String) -> Unit,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    /** When each notification's dismissal last went to its phone, by phone and id; seconds-old ones only. */
+    private val dismissedAt = HashMap<Pair<String, Int>, Long>()
+
     fun send(intent: Intent) {
         val (phone, request) = PhoneNotificationActions.requestOf(intent) ?: return count(COUNT_PREFIX + "unreadable")
+        // The system can fire a notification's delete intent more than once for one swipe (seen on a
+        // Galaxy Watch8, 2026-11-29); the phone already answered the first, so a repeat stays here.
+        if (request is WearLinkWrist.Request.Dismiss && isRepeat(phone, request.id)) return count(COUNT_PREFIX + "repeat")
         if (request is WearLinkWrist.Request.Dismiss) notifications.dismissed(phone, request.id) else notifications.acted(phone, request.id)
         if (request is WearLinkWrist.Request.Reply && request.text.isBlank()) {
             notifications.replied(phone, request.id, sent = null)
@@ -159,7 +166,20 @@ internal class PhoneWristSender(
         }
     }
 
+    /** Whether [id]'s dismissal went to [phone] within [REPEAT_WINDOW_MILLIS]; otherwise it is noted as going now. */
+    private fun isRepeat(phone: String, id: Int): Boolean = synchronized(dismissedAt) {
+        val now = clock()
+        dismissedAt.values.removeAll { now - it > REPEAT_WINDOW_MILLIS }
+        val key = phone to id
+        if (key in dismissedAt) return true
+        dismissedAt[key] = now
+        false
+    }
+
     private companion object {
         const val COUNT_PREFIX = "notifications.wrist."
+
+        /** A second dismissal of one notification this soon is the same swipe, not a new one. */
+        const val REPEAT_WINDOW_MILLIS = 10_000L
     }
 }
