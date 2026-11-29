@@ -38,6 +38,9 @@ object NightHrvSchedule {
      */
     const val MAX_WINDOW_MOVEMENT10 = 10
 
+    /** A minute the window covers for less than this is an edge of it and is not judged by [wasStill]. */
+    const val MIN_EDGE_OVERLAP_MILLIS = 30_000L
+
     /** The earliest the next window may start, given when the last one did and whether it was spoiled. */
     fun nextStartAfter(lastStartMillis: Long, spoiled: Boolean): Long =
         lastStartMillis + if (spoiled) RETRY_GAP_MILLIS else MIN_GAP_MILLIS
@@ -59,16 +62,23 @@ object NightHrvSchedule {
     }
 
     /**
-     * Whether every minute that touches the window [startMillis, endMillis]
-     * is recorded and (near) still. A minute missing from [minutes] is not
-     * proof of stillness.
+     * Whether every minute the window [startMillis, endMillis] covers for at
+     * least [MIN_EDGE_OVERLAP_MILLIS] is recorded and (near) still. A minute
+     * missing from [minutes] is not proof of stillness. The first and the last
+     * minute of a window overlap it by seconds, and what moved in them mostly
+     * moved before or after it: a window that began 7 s before a minute ended
+     * was dropped for the 4.2 of that minute's movement, which was the watch
+     * waking up.
      */
     fun wasStill(minutes: List<SleepMinute>, startMillis: Long, endMillis: Long): Boolean {
         val byMinute = minutes.associateBy { it.epochMillis }
         var minute = startMillis - startMillis % MINUTE_MILLIS
         while (minute <= endMillis) {
-            val row = byMinute[minute] ?: return false
-            if (!hasNoDisturbance(row) || row.movement10 > MAX_WINDOW_MOVEMENT10) return false
+            val overlap = minOf(endMillis, minute + MINUTE_MILLIS) - maxOf(startMillis, minute)
+            if (overlap >= MIN_EDGE_OVERLAP_MILLIS) {
+                val row = byMinute[minute] ?: return false
+                if (!hasNoDisturbance(row) || row.movement10 > MAX_WINDOW_MOVEMENT10) return false
+            }
             minute += MINUTE_MILLIS
         }
         return true

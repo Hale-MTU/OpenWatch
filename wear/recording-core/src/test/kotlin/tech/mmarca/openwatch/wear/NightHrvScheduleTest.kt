@@ -92,6 +92,22 @@ class NightHrvScheduleTest {
     }
 
     @Test
+    fun `a minute the window covers for seconds is an edge and is not judged`() {
+        // The window starts 7 s before its first minute ends and ends 5 s into its last one.
+        val from = start + 53_000
+        val to = start + 5 * 60_000 + 5_000
+        val edges = still(12).toMutableList().also {
+            it[0] = minute(0, movement10 = 42)
+            it[5] = minute(5, movement10 = 42)
+        }
+        assertTrue(NightHrvSchedule.wasStill(edges, from, to))
+        // The minutes between are judged as ever, and a missing edge row does not count against it.
+        val restlessInside = edges.toMutableList().also { it[3] = minute(3, movement10 = 40) }
+        assertFalse(NightHrvSchedule.wasStill(restlessInside, from, to))
+        assertTrue(NightHrvSchedule.wasStill(still(12).filterIndexed { i, _ -> i != 0 && i != 5 }, from, to))
+    }
+
+    @Test
     fun `the rows cover a window once the minute it ended in is there`() {
         val end = start + 5 * 60_000 + 30_000
         assertFalse(NightHrvSchedule.covers(still(5), end))
