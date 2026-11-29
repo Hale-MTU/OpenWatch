@@ -2,12 +2,12 @@ package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.os.Build
 import android.os.Parcel
-import android.os.Parcelable
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import tech.mmarca.openwatch.wear.samsung.RecordedValue
 
 /**
  * The recorded callbacks ([RecordedCallbacks]) on a watch: read through the
@@ -37,6 +37,12 @@ class SamsungRecordedParcelDeviceTest {
     }
 
     @Test
+    fun theValueIsWrittenUnderTheNameTheRecordingCarries() {
+        // Parcel.writeList writes this name before each value: a moved or renamed class would write other bytes.
+        assertEquals(RecordedCallbacks.VALUE_CLASS, RecordedValue::class.java.name)
+    }
+
+    @Test
     fun thisWatchWritesTheRecordedLayout() {
         // Android 13 put a length before each value of a written list.
         val recorded = if (Build.VERSION.SDK_INT >= 33) RecordedCallbacks.HEART_RATE_API_33 else RecordedCallbacks.HEART_RATE_API_30
@@ -51,26 +57,5 @@ class SamsungRecordedParcelDeviceTest {
         } finally {
             parcel.recycle()
         }
-    }
-}
-
-/** A value as the platform writes one: an int, a float and a long. Its class name is [RecordedCallbacks.VALUE_CLASS]. */
-class RecordedValue(private val value: Int) : Parcelable {
-
-    override fun describeContents(): Int = 0
-
-    override fun writeToParcel(dest: Parcel, flags: Int) {
-        dest.writeInt(value)
-        dest.writeFloat(0f)
-        dest.writeLong(0L)
-    }
-
-    companion object CREATOR : Parcelable.Creator<RecordedValue> {
-        override fun createFromParcel(source: Parcel): RecordedValue = RecordedValue(source.readInt()).also {
-            source.readFloat()
-            source.readLong()
-        }
-
-        override fun newArray(size: Int): Array<RecordedValue?> = arrayOfNulls(size)
     }
 }
