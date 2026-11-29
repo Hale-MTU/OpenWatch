@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openwatch.wear.sources.BedtimeSignal
 import tech.mmarca.openwatch.wear.sources.EcgSample
 import tech.mmarca.openwatch.wear.sources.HeartRateSource
 import tech.mmarca.openwatch.wear.sources.HrvWindowSource
@@ -24,6 +25,7 @@ import tech.mmarca.openwatch.wear.sources.SpotSource
 import tech.mmarca.openwatch.wear.vendor.google.SensorSkinTemperatureSource
 import tech.mmarca.openwatch.wear.vendor.samsung.PpgRawLogger
 import tech.mmarca.openwatch.wear.vendor.samsung.PpgWindowSource
+import tech.mmarca.openwatch.wear.vendor.samsung.SamsungBedtimeSetting
 import tech.mmarca.openwatch.wear.vendor.samsung.SamsungHealthPlatform
 import tech.mmarca.openwatch.wear.vendor.samsung.SamsungHeartRateFeed
 import tech.mmarca.openwatch.wear.vendor.samsung.SamsungHeartRateSource
@@ -149,6 +151,9 @@ internal class WearGraph(private val app: Application) {
     private val spo2Source: SpotSource<Spo2Reading> by lazy { SamsungSpotSource.spo2(samsungFeed) }
     private val skinSource: SpotSource<SkinReading> by lazy { SensorSkinTemperatureSource(app, debug).takeIf { it.isAvailable } ?: SamsungSpotSource.skinTemperature(samsungFeed) }
 
+    /** The vendor's own bedtime switch; it answers nothing on a watch without one, and Do Not Disturb stands in. */
+    val bedtimeSignal: BedtimeSignal by lazy { SamsungBedtimeSetting(app, debug) }
+
     val heartRate: HeartRateRecorder by lazy {
         HeartRateRecorder(
             store,
@@ -178,6 +183,7 @@ internal class WearGraph(private val app: Application) {
             syncedHold = { heartRate.isDense && WearSettings.syncedSleepHold(app) },
             // A long difference of the step counter waits for these minutes' movement.
             onMinutesStored = { steps.noteMovementStored(it) },
+            bedtimeSignal = bedtimeSignal,
         )
     }
 

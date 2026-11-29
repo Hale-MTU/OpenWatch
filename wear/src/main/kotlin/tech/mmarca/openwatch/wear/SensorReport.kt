@@ -7,6 +7,7 @@ import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 import tech.mmarca.openwatch.wear.vendor.samsung.PpgRawLogger
+import tech.mmarca.openwatch.wear.vendor.samsung.SamsungBedtimeSetting
 import tech.mmarca.openwatch.wear.vendor.samsung.SamsungDiagnostics
 import tech.mmarca.openwatch.wear.vendor.samsung.SamsungHealthPlatform
 
@@ -48,7 +49,7 @@ internal object SensorReport {
             "samsungPlatform" to SamsungHealthPlatform.isInstalled(context),
             "samsungPlatformVersion" to SamsungHealthPlatform.versionCode(context),
             "samsungHrRaw" to sensors.any { it.stringType == PpgRawLogger.SENSOR_TYPE },
-            "samsungBedtimeSetting" to BedtimeMonitor.hasSamsungSetting(context),
+            "samsungBedtimeSetting" to SamsungBedtimeSetting.isPresent(context),
             "samsungDiagnosticsSetting" to (SamsungDiagnostics.consentOn(context.contentResolver) != null),
         )
     }

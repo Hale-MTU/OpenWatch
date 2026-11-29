@@ -16,6 +16,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import java.util.TimeZone
+import tech.mmarca.openwatch.wear.sources.BedtimeSignal
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
@@ -54,6 +55,8 @@ internal class SleepMinuteRecorder(
     private val syncedHold: () -> Boolean = { false },
     /** Called on the handler thread with the newest minute's start once minutes are stored; the steps wait for them. */
     private val onMinutesStored: (lastMinuteStartMillis: Long) -> Unit = {},
+    /** The vendor's own bedtime switch, which [BedtimeMonitor] asks before Do Not Disturb; null on a watch without one. */
+    private val bedtimeSignal: BedtimeSignal? = null,
 ) : Recorder, SensorEventListener2 {
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
@@ -160,7 +163,7 @@ internal class SleepMinuteRecorder(
         handler = workerHandler
         wakeSync?.join(this)
         workerHandler.post {
-            bedtime = BedtimeMonitor(context, workerHandler) { applyHold() }.also { it.start() }
+            bedtime = BedtimeMonitor(context, workerHandler, bedtimeSignal) { applyHold() }.also { it.start() }
             applyHold()
         }
         debug.registered("sleepMinutes", accelerometer, SAMPLING_PERIOD_MICROS, MAX_REPORT_LATENCY_MICROS)

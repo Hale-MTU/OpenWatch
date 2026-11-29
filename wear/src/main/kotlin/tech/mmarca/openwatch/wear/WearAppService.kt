@@ -103,7 +103,7 @@ class WearAppService : Service(), WearGraph.Host {
         }
         // Off the main thread: a week of heart rate is tens of thousands of rows.
         Thread({ LegacyStoreImport.run(this, graph.store) }, "LegacyStoreImport").start()
-        bedtimeMonitor = BedtimeMonitor(this, mainHandler) { reconcileRecorders() }
+        bedtimeMonitor = BedtimeMonitor(this, mainHandler, graph.bedtimeSignal) { reconcileRecorders() }
         debugSnapshots = DebugSnapshots(this, mainHandler, graph.debug, ::debugPlan)
         isForeground = startInForeground()
         if (!isForeground) {
