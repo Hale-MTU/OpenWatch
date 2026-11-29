@@ -7,6 +7,10 @@ The watch app is one build for every Wear OS watch. Watches differ in two ways, 
 
 `WearPackageDirectionTest` and `WearVendorNamesRatchetTest` hold both rules (`architecture.md`, "The watch's pure core").
 
+## How a sensor's facts are read
+
+`AndroidSensorPort` reads the watch's sensor list once into `WatchHardware` (`:wear:recording-core`): per sensor its place in the list, its string type, whether it wakes the processor, its buffer sizes and its reporting mode. `BatchingProfile.decide(hardware)` turns that into how the batched recorders register: the one report latency they share and the variant each takes. Today there is one profile, `hub-40s`, tuned on the Galaxy hub; the heart rate takes the waking variant where the watch has one, the accelerometer, the barometer and the step counter the non-waking ones, and the step counter's waking variant is kept for while the heart rate's batches do not wake the watch. The recorders register through the port and hold no latency of their own. A second profile needs a watch to tune it on; what would change for a watch that is not a Galaxy is listed under "What is not known yet".
+
 ## How the app takes a vendor's sources
 
 Each vendor's package has one entry (`SamsungSources`, `GoogleSources`) that answers, on whatever watch the app runs, what of that vendor's the watch has, as a `VendorSources`: every part a contract of `sources`, and a part the watch lacks null or empty. `vendor/Vendors.kt` asks every vendor and joins the answers; it is the only file that imports a vendor's package, and its order is the precedence where two offer the same part (a sensor of the watch itself before a platform's tracker). `WearGraph` takes the joined `VendorSources` and names no vendor.

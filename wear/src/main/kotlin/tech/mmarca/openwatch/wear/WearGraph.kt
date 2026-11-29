@@ -114,7 +114,16 @@ internal class WearGraph(private val app: Application) {
         WearTrustStore(app, linkState, secretKey).also { it.onPending = { pending -> phoneRequests.notify(pending) } }
     }
 
-    val wakeSync: SensorWakeSync by lazy { SensorWakeSync(app, debug) }
+    /**
+     * The watch's sensors as it lists them, and how the batched recorders register on them:
+     * one latency for all, and the variant each takes, decided from the list. Reads the sensor
+     * list and the package manager.
+     */
+    private val sensorPort: SensorPort by lazy { AndroidSensorPort(app, debug) }
+    val hardware: WatchHardware get() = sensorPort.hardware
+    val batching: BatchingProfile by lazy { BatchingProfile.decide(hardware) }
+
+    val wakeSync: SensorWakeSync by lazy { SensorWakeSync(app, debug, sensorPort) }
 
     /**
      * What the watch's vendor offers beyond the standard sensors, each part
@@ -126,7 +135,7 @@ internal class WearGraph(private val app: Application) {
      */
     val vendor: VendorSources by lazy { Vendors.sources(app, debug) }
 
-    private val sensorHeartRate: HeartRateSource by lazy { SensorHeartRateSource(app, debug, wakeSync) }
+    private val sensorHeartRate: HeartRateSource by lazy { SensorHeartRateSource(app, debug, sensorPort, batching, wakeSync) }
 
     /** The night's HRV windows and a spot HRV take turns with the sensor: one window at a time. */
     private val hrvClaim = SensorClaim()
@@ -158,6 +167,8 @@ internal class WearGraph(private val app: Application) {
             store,
             linkState,
             debug,
+            sensorPort,
+            batching,
             isHeartRateRecording = { heartRate.isDense },
             stepsInMinute = ::stepsInMinute,
             // The heart rate runs at full rate while sleep is held; the plan reads it.
@@ -171,9 +182,9 @@ internal class WearGraph(private val app: Application) {
     }
 
     val steps: StepRecorder by lazy {
-        StepRecorder(app, store, debug, wakeSync, heartRateDense = { heartRate.isDense }, movementRecorded = { sleepMinutes.isRunning })
+        StepRecorder(app, store, debug, sensorPort, batching, wakeSync, heartRateDense = { heartRate.isDense }, movementRecorded = { sleepMinutes.isRunning })
     }
-    val ascent: AscentRecorder by lazy { AscentRecorder(app, store, debug, wakeSync) }
+    val ascent: AscentRecorder by lazy { AscentRecorder(app, store, debug, sensorPort, batching, wakeSync) }
 
     val nightHrv: NightHrvRecorder by lazy {
         NightHrvRecorder(

@@ -25,14 +25,8 @@ import org.json.JSONObject
  */
 internal object SensorReport {
 
-    /**
-     * The one batching the recorders use, tuned on the Galaxy Watch7 and
-     * Watch8 sensor hub: the heart rate, the accelerometer, the barometer and
-     * the step counter share a 40-second report latency, so their batches
-     * arrive in one wake-up. A profile tested on another watch is still to
-     * come; the `registered` lines show whether a watch's FIFOs hold a batch.
-     */
-    const val BATCHING_PROFILE = "hub-40s"
+    /** The batching the recorders use, by its name; [BatchingProfile] holds what it is. */
+    const val BATCHING_PROFILE = BatchingProfile.HUB_40S
 
     /** The `device` line's fields. Reads the sensor list and the package manager: cheap, but not for the main thread of a screen. */
     fun fields(context: Context, vendorFacts: List<Pair<String, Any?>> = emptyList()): Array<Pair<String, Any?>> {
