@@ -1,7 +1,7 @@
 # Samsung services on the watch: sources, privacy, and the SDK
 
 > **Status (2026-11-24):** The research of 2026-11-07, and what the watch app has built on it
-> since: the clean-room client in `wear/.../samsung/` (see "In the watch app" below). Its heart
+> since: the clean-room client in `wear/.../vendor/samsung/` (see "In the watch app" below). Its heart
 > rate, intervals, SpO2 and skin temperature have run on the watch; its ECG, body composition
 > and raw PPG were written from the platform's code and have **not run on a watch yet**. Every
 > claim says how it was established: **device** (measured or queried on a Galaxy Watch7, SM-L310, worn overnight at
@@ -146,7 +146,7 @@ a heart rate as not dense and the step counter wakes the watch itself), and the 
 windows. The platform checks a permission per tracker (`PermissionUtil`): from Android 16 the Health Connect one, `READ_HEART_RATE` for the heart rate, `READ_OXYGEN_SATURATION` for SpO2, `READ_SKIN_TEMPERATURE` for skin temperature, and `READ_ADDITIONAL_HEALTH_DATA` (Samsung's) for raw PPG, ECG and BIA; before Android 16 `BODY_SENSORS` for all. Without it the tracker is refused with an error callback; that is why skin temperature delivered nothing in the bench test. The watch asks for the permission when its switch is turned on. The same binding carries the platform's other trackers, one per type (the platform keeps one client per package with one tracker per type): skin temperature at night and SpO2 spot measurements, each switched on by itself on a watch with the platform. The night-time HRV windows take their beats from an `HrvWindowSource`:
 `PpgWindowSource` (Samsung's raw PPG, beats found by `PpgBeats`) by default, or
 `SamsungIbiSource` (the platform's own intervals, through `SamsungHealthPlatform`, the
-clean-room client in `wear/.../samsung/`) or `SamsungPpgSource` (the platform's green PPG,
+clean-room client in `wear/.../vendor/samsung/`) or `SamsungPpgSource` (the platform's green PPG,
 tracker type `PPG_CONTINUOUS`, set up with transaction 8, `setPpgType(appId, type, colours)`, before
 its listener; each point carries the green value and its status at ints 0 and 1, and only status 0
 is kept; it waits for a batch stamped after the window, like the interval source, and a window
@@ -172,7 +172,7 @@ compare over a night.
 binding of its own, off the main thread, ended by an answer, a failed binding or a timeout of
 ten seconds) only when the wearer opens the measure list, never at the service's start: a wearer
 who uses no Samsung source and never looks at the list never has the platform bound, so rule 3
-holds. The answer is kept (`samsung/SamsungTrackerTypes`, preferences file `samsung_platform`), so
+holds. The answer is kept (`vendor/samsung/SamsungTrackerTypes`, preferences file `samsung_platform`), so
 what the watch offers is read without waiting on the platform. Its ECG and body composition are spot
 measurements (`SpotKind.ECG`, `SpotKind.BODY_COMPOSITION`): `WatchSensors` takes them from the
 kept list, so the measure list shows them only where the platform listed the tracker, and not
@@ -182,7 +182,7 @@ before its first answer.
 Samsung's `READ_ADDITIONAL_HEALTH_DATA` from Android 16 (`BODY_SENSORS` before); the watch
 asks for it when one of them is first chosen.
 - *Green PPG* is a third choice for the night HRV windows (`MeasurementSource.SAMSUNG_PPG`,
-  token `samsung_ppg`, `samsung/SamsungPpgSource`): the platform's green channel, analysed like
+  token `samsung_ppg`, `vendor/samsung/SamsungPpgSource`): the platform's green channel, analysed like
   the raw sensor's. It gains nothing over the raw sensor on a watch that has `hr_raw`; it is
   there for a watch that does not, and because the same tracker carries red and infrared, which
   no ordinary sensor does. Only the watch can choose it, since the grant is asked there.

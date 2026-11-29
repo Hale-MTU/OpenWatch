@@ -3,14 +3,14 @@ package tech.mmarca.openwatch.wear.features.status
 import android.content.Context
 import android.database.sqlite.SQLiteException
 import tech.mmarca.openwatch.wear.PendingPhone
-import tech.mmarca.openwatch.wear.SamsungDiagnostics
 import tech.mmarca.openwatch.wear.StepRecorder
 import tech.mmarca.openwatch.wear.SyncRetention
 import tech.mmarca.openwatch.wear.WearAppService
 import tech.mmarca.openwatch.wear.WearGraph
 import tech.mmarca.openwatch.wear.WearMetrics
 import tech.mmarca.openwatch.wear.WearPermissions
-import tech.mmarca.openwatch.wear.samsung.SamsungHealthPlatform
+import tech.mmarca.openwatch.wear.vendor.samsung.SamsungDiagnostics
+import tech.mmarca.openwatch.wear.vendor.samsung.SamsungHealthPlatform
 
 /**
  * What the status screen reads and changes, apart from the screen: the

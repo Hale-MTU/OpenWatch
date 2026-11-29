@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.wear
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
+import tech.mmarca.openwatch.wear.sources.HeartRateSource
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 

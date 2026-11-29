@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.content.pm.ApplicationInfo
 import android.os.Parcel
@@ -8,7 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import tech.mmarca.openwatch.wear.SourceFailure
+import tech.mmarca.openwatch.wear.sources.SourceFailure
 
 @RunWith(AndroidJUnit4::class)
 class SamsungHealthPlatformTest {

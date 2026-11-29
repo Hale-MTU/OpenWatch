@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.content.ContentResolver
 import android.provider.Settings

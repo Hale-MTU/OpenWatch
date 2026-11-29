@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import tech.mmarca.openwatch.wear.sources.HeartRateSource
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 

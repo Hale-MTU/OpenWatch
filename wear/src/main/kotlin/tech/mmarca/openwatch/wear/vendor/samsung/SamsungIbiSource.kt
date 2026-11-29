@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.os.Handler
 import android.os.SystemClock
@@ -7,8 +7,8 @@ import tech.mmarca.healthcalculations.signal.IbiPoint
 import tech.mmarca.healthcalculations.signal.RespiratoryRate
 import tech.mmarca.healthcalculations.signal.SamsungIbiWindow
 import tech.mmarca.openwatch.wear.DebugProtocol
-import tech.mmarca.openwatch.wear.HrvWindowSource
-import tech.mmarca.openwatch.wear.NightWindowResult
+import tech.mmarca.openwatch.wear.sources.HrvWindowSource
+import tech.mmarca.openwatch.wear.sources.NightWindowResult
 
 /**
  * The beat-to-beat intervals the Samsung Health Platform computes itself,

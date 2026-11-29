@@ -6,7 +6,9 @@ import android.hardware.SensorManager
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
-import tech.mmarca.openwatch.wear.samsung.SamsungHealthPlatform
+import tech.mmarca.openwatch.wear.vendor.samsung.PpgRawLogger
+import tech.mmarca.openwatch.wear.vendor.samsung.SamsungDiagnostics
+import tech.mmarca.openwatch.wear.vendor.samsung.SamsungHealthPlatform
 
 /**
  * What this watch's sensors are, for the debug protocol: a `device` line at

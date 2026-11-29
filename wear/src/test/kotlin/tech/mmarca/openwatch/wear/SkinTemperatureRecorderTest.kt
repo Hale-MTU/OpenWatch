@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.wear
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.openwatch.wear.sources.SkinReading
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 class SkinTemperatureRecorderTest {

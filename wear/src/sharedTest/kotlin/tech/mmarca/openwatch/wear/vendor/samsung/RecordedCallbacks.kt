@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 /**
  * Callbacks of the Samsung platform's trackers, byte for byte as Android's

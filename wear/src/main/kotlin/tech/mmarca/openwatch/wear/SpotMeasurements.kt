@@ -16,6 +16,12 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openwatch.wear.sources.BodyCompositionReading
+import tech.mmarca.openwatch.wear.sources.EcgSample
+import tech.mmarca.openwatch.wear.sources.HrvWindowSource
+import tech.mmarca.openwatch.wear.sources.SourceFailure
+import tech.mmarca.openwatch.wear.sources.Spo2Reading
+import tech.mmarca.openwatch.wear.sources.SpotSource
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 
 /**

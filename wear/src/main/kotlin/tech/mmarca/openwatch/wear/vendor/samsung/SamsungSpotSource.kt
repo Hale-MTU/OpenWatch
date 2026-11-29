@@ -1,8 +1,8 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.os.Handler
-import tech.mmarca.openwatch.wear.SourceFailure
-import tech.mmarca.openwatch.wear.SpotSource
+import tech.mmarca.openwatch.wear.sources.SourceFailure
+import tech.mmarca.openwatch.wear.sources.SpotSource
 
 /**
  * One of the Samsung platform's other trackers ([type]: SpO2, skin

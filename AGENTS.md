@@ -127,6 +127,11 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `wear/` — the watch app, no DI. `wear/recording-core/` — its pure core (`:wear:recording-core`):
   what the recorders decide and compute, with the watch app's packages, pure JVM. `wearlink/` —
   the protocol and a workout's figures (`WorkoutMetrics`, over health-calculations), pure JVM.
+  - `wear/.../wear/sources` — what a recorder reads a measurement from, as contracts
+    (`HeartRateSource`, `HrvWindowSource`, `SpotSource`), whoever serves it.
+  - `wear/.../wear/vendor/<name>` — what only one watch vendor has: `vendor/samsung` (the Samsung
+    Health Platform's client, Samsung's raw PPG sensor), `vendor/google` (the Pixel Watch's skin
+    temperature sensor). Each hands back contracts of `sources`.
 - `build-logic/` — the convention plugins (SDK levels, signing, build types, lint, locking) the
   modules apply by id; an included build.
 
@@ -139,7 +144,7 @@ Do not break these without an explicit decision.
 - **The watch app is offline too.** Its manifest removes the same three network permissions.
   It reads the raw Android sensors; Health Services and the Samsung Health Sensor SDK are not
   dependencies, and the SDK's `.aar` never enters the repository or a build. The one Samsung
-  source is the clean-room Binder client in `wear/.../samsung/`, opt-in and offered only on a
+  source is the clean-room Binder client in `wear/.../vendor/samsung/`, opt-in and offered only on a
   watch that has the Samsung Health Platform. Why, and what
   a Samsung source would have to respect: `docs/engineering/samsung-health-and-privacy.md`.
 - **One foreground service, and only for the scale.** The 45-second `ScaleListeningService`
@@ -193,8 +198,16 @@ Do not break these without an explicit decision.
   `SuspendRunCatchingRatchetTest`, `GattConnectionRatchetTest`, `PackageDirectionTest` (which
   package may import which), `LogCallersRatchetTest` (which files may write to the log) and
   `HealthPermissionsTest`. The file-size, function-length, `runBlocking` and log ratchets cover
-  the watch app and `:wear:recording-core` too, and `WearPackageDirectionTest` holds the watch
-  app's package direction. When one fails, fix the code, not the test.
+  the watch app and `:wear:recording-core` too, `WearPackageDirectionTest` holds the watch
+  app's package direction and `WearVendorNamesRatchetTest` where it may name a watch vendor.
+  When one fails, fix the code, not the test.
+- **A watch vendor is a package, and a sensor's quirk is a fact.** What only one Wear OS vendor
+  has (a private service, a vendor sensor type, a vendor settings key, a vendor permission) is
+  reached from `wear/.../vendor/<name>` and handed back as a contract of `wear/.../sources`; no
+  recorder, screen or pure-core class names a vendor, beyond the stored and sent names that are
+  never renamed (`MeasurementSource`, the link's tokens). How a standard sensor behaves on one
+  watch (no buffer, no waking variant) is decided from the sensor's own facts, never from
+  `Build.MANUFACTURER` or a model name. One APK serves every watch.
 - **A health permission is in the catalog, or it is not declared.**
   `healthconnect/HealthDataCatalog` lists every health permission of both manifests by the
   device its data comes from; the app shows that list, and `HealthPermissionsTest` holds the

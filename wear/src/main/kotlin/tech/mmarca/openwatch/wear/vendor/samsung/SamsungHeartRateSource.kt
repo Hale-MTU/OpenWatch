@@ -1,9 +1,9 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.os.Handler
 import tech.mmarca.healthcalculations.signal.IbiPoint
-import tech.mmarca.openwatch.wear.HeartRateSource
 import tech.mmarca.openwatch.wear.SensorTime
+import tech.mmarca.openwatch.wear.sources.HeartRateSource
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 

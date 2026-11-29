@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.os.Build
 import android.os.Parcel

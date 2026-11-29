@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.content.Context
 import android.os.Handler
@@ -6,7 +6,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import tech.mmarca.healthcalculations.signal.IbiPoint
 import tech.mmarca.openwatch.wear.DebugProtocol
-import tech.mmarca.openwatch.wear.SourceFailure
+import tech.mmarca.openwatch.wear.sources.SourceFailure
 
 /**
  * The one connection this app holds to the Samsung Health Platform, shared

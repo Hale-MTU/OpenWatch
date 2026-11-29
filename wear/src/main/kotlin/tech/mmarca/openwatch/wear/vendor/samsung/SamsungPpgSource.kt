@@ -1,12 +1,12 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.os.Handler
 import android.os.SystemClock
 import tech.mmarca.healthcalculations.signal.NightHrv
 import tech.mmarca.openwatch.wear.DebugProtocol
-import tech.mmarca.openwatch.wear.HrvWindowSource
-import tech.mmarca.openwatch.wear.NightWindowResult
-import tech.mmarca.openwatch.wear.SourceFailure
+import tech.mmarca.openwatch.wear.sources.HrvWindowSource
+import tech.mmarca.openwatch.wear.sources.NightWindowResult
+import tech.mmarca.openwatch.wear.sources.SourceFailure
 
 /**
  * The green PPG of the Samsung Health Platform's continuous tracker for a

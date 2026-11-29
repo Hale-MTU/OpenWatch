@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear
+package tech.mmarca.openwatch.wear.vendor.google
 
 import android.hardware.SensorManager
 import org.junit.Assert.assertEquals

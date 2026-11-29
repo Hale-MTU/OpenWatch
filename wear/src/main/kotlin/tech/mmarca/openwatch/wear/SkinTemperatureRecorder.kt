@@ -4,6 +4,9 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import kotlin.math.roundToInt
+import tech.mmarca.openwatch.wear.sources.SkinReading
+import tech.mmarca.openwatch.wear.sources.SourceFailure
+import tech.mmarca.openwatch.wear.sources.SpotSource
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**

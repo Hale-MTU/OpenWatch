@@ -6,6 +6,8 @@ import android.os.HandlerThread
 import android.os.PowerManager
 import android.util.Log
 import tech.mmarca.healthcalculations.signal.NightHrv
+import tech.mmarca.openwatch.wear.sources.HrvWindowSource
+import tech.mmarca.openwatch.wear.sources.NightWindowResult
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
@@ -17,7 +19,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * from an [HrvWindowSource]: Samsung's raw PPG by default ([PpgWindowSource]),
  * or, where the watch has the Samsung Health Platform and the wearer chose
  * one ([WearSettings.hrvSource]), the platform's own intervals
- * (`samsung/SamsungIbiSource`) or its green PPG (`samsung/SamsungPpgSource`).
+ * (`vendor/samsung/SamsungIbiSource`) or its green PPG (`vendor/samsung/SamsungPpgSource`).
  * This class is the clock, the wake lock and the store around them. A window
  * starts only while the sleep recorder holds the processor awake
  * ([BedtimeHold.HOLDING]: bedtime mode, worn, off the charger) and the last

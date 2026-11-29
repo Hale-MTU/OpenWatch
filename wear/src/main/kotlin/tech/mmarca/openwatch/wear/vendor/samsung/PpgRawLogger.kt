@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -15,6 +15,7 @@ import java.io.FileWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import tech.mmarca.openwatch.wear.SensorTime
 
 /**
  * A research spike, debuggable builds only: dumps the Samsung raw PPG

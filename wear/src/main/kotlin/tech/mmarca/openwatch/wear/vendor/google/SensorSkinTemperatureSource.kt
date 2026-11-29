@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear
+package tech.mmarca.openwatch.wear.vendor.google
 
 import android.content.Context
 import android.hardware.Sensor
@@ -6,6 +6,11 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Handler
+import tech.mmarca.openwatch.wear.DebugProtocol
+import tech.mmarca.openwatch.wear.SensorTime
+import tech.mmarca.openwatch.wear.sources.SkinReading
+import tech.mmarca.openwatch.wear.sources.SourceFailure
+import tech.mmarca.openwatch.wear.sources.SpotSource
 
 /**
  * Skin temperature on the Pixel Watch: the raw vendor sensor

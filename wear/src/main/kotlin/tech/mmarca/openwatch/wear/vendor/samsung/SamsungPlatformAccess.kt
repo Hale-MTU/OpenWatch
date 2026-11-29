@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.content.Context
 import androidx.core.content.edit
@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
-import tech.mmarca.openwatch.wear.SourceFailure
+import tech.mmarca.openwatch.wear.sources.SourceFailure
 
 /**
  * Whether the Samsung Health Platform refused this app the last time it

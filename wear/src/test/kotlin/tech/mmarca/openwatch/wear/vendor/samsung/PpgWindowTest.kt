@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

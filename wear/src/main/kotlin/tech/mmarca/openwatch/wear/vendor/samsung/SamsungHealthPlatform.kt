@@ -1,11 +1,11 @@
-package tech.mmarca.openwatch.wear.samsung
+package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.content.ServiceConnection
 import android.os.Binder
 import android.os.Handler
 import android.os.IBinder
@@ -16,12 +16,12 @@ import android.util.Log
 import java.util.concurrent.Executor
 import tech.mmarca.healthcalculations.signal.IbiPoint
 import tech.mmarca.openwatch.wear.BodyComposition
-import tech.mmarca.openwatch.wear.BodyCompositionReading
 import tech.mmarca.openwatch.wear.BodyCompositionRun
-import tech.mmarca.openwatch.wear.EcgSample
-import tech.mmarca.openwatch.wear.SkinReading
-import tech.mmarca.openwatch.wear.SourceFailure
-import tech.mmarca.openwatch.wear.Spo2Reading
+import tech.mmarca.openwatch.wear.sources.BodyCompositionReading
+import tech.mmarca.openwatch.wear.sources.EcgSample
+import tech.mmarca.openwatch.wear.sources.SkinReading
+import tech.mmarca.openwatch.wear.sources.SourceFailure
+import tech.mmarca.openwatch.wear.sources.Spo2Reading
 
 /** One point as the platform sends it: a time and, per value, its int and its float. */
 internal class RawPoint(val epochMillis: Long, val ints: IntArray, val floats: FloatArray)

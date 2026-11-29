@@ -1,11 +1,11 @@
-package tech.mmarca.openwatch.wear
+package tech.mmarca.openwatch.wear.sources
 
 import android.os.Handler
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
 
 /**
  * Where the heart rate comes from: the Android sensor ([SensorHeartRateSource])
- * or the Samsung Health Platform (`samsung/SamsungHeartRateSource`), chosen in
+ * or the Samsung Health Platform (`vendor/samsung/SamsungHeartRateSource`), chosen in
  * [WearGraph]. [HeartRateRecorder] owns the thread, the store, the choice
  * between the two and the fall-back; a source only measures between [start]
  * and [stop], and calls its [Sink] on the handler it was started with.

@@ -1,6 +1,8 @@
-package tech.mmarca.openwatch.wear
+package tech.mmarca.openwatch.wear.sources
 
 import android.os.Handler
+import tech.mmarca.openwatch.wear.BodyComposition
+import tech.mmarca.openwatch.wear.BodyCompositionRun
 
 /**
  * A measurement the watch takes at night on request, or streams while asked:
@@ -12,7 +14,7 @@ import android.os.Handler
  * Implementations, chosen in [WearGraph]: skin temperature rides the raw
  * `com.google.sensor.skin_temperature` sensor on a Pixel Watch
  * ([SensorSkinTemperatureSource]) and the Samsung Health Platform's tracker
- * (`samsung/SamsungSpotSource`) elsewhere; SpO2, whose red and infrared
+ * (`vendor/samsung/SamsungSpotSource`) elsewhere; SpO2, whose red and infrared
  * channels stay closed to ordinary apps, has only the Samsung tracker.
  */
 internal interface SpotSource<T> {
