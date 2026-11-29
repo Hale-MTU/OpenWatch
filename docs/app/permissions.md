@@ -202,6 +202,10 @@ asked on the wrist:
 - `BLUETOOTH_CONNECT`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`,
   `FOREGROUND_SERVICE_HEALTH`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`,
   `VIBRATE`: the link to the phone and the recording service.
+- `USE_FULL_SCREEN_INTENT`: a call ringing on the phone opens its call screen on the watch.
+  Android refuses a call's notification without a full-screen intent; where the permission is not
+  granted (Android 14 and later), Android shows the call as a notification that stays at the top
+  instead.
 
 The watch app removes the same three network permissions as the phone app.
 
@@ -224,7 +228,11 @@ only with it. For a Garmin watch, declining is supported: the watch is bonded an
 syncs regardless. A Wear OS watch is added only with the association, because Android lets an
 app start a foreground service from the background only for an associated device. OpenWatch
 starts none for a watch today; the association keeps that open for a workout another app starts
-on the watch. A Wear OS watch added before this rule, or whose
+on the watch. The association also lets the phone answer a call from a Wear OS watch when the calling
+app's answer opens its own screen (Signal's does): Android lets an app with a companion device
+association start an activity from the background in answer to what the user does on that
+device, and the phone lends that right to the answer it fires. Without the association the watch
+is not offered such an answer. A Wear OS watch added before this rule, or whose
 association the user removed in Android's settings, shows a "Link watch" button on its device
 screen.
 

@@ -49,6 +49,8 @@
     <string name="phone_notification_reply">Odpowiedz</string>
     <string name="phone_notification_answer">Odbierz</string>
     <string name="phone_notification_decline">Odrzuć</string>
+    <string name="phone_calls_channel_name">Połączenia z telefonu</string>
+    <string name="phone_call_incoming">Połączenie przychodzące</string>
     <string name="status_samsung_diagnostics_off">Diagnostyka Samsung: wyłączona</string>
     <string name="status_samsung_diagnostics_on">Diagnostyka Samsung: włączona · wyłącz w Ustawieniach</string>
     <string name="settings_heart_rate_every_10_seconds">Tętno: co 10 s</string>

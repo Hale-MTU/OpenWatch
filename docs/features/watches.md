@@ -362,7 +362,7 @@ A channel set in Android's notification settings to hide sensitive content on th
 
 ### Calls
 
-A ringing call is the one ongoing notification that is forwarded. It arrives as the dialer's own notification, so no phone permission is needed and nothing reads the call log. A Garmin watch shows it as an incoming call with the caller as the title. Once the call is answered, or when it was placed from the phone, it leaves the wrist; only ringing is shown. A dialer that uses Android's call-style notification hands over its answer and decline buttons, and the watch draws them in its fixed places. An older dialer's buttons arrive as ordinary labelled actions.
+A ringing call is the one ongoing notification that is forwarded. It arrives as the dialer's own notification, so no phone permission is needed and nothing reads the call log. A Garmin watch shows it as an incoming call with the caller as the title. Once the call is answered, or when it was placed from the phone, it leaves the wrist; only ringing is shown. A dialer that uses Android's call-style notification hands over its answer and decline buttons, and the watch draws them in its fixed places. An older dialer's buttons arrive as ordinary labelled actions. A Wear OS watch rings for it as a call; see [A Ringing Call On A Wear OS Watch](#a-ringing-call-on-a-wear-os-watch).
 
 ### Acting From The Wrist
 
@@ -396,11 +396,27 @@ The watch shows them as its own notifications, which the system holds in memory;
 What you do on the wrist reaches the phone, as on a Garmin watch:
 
 - Swiping a notification away, or clearing them all, clears it from the phone too.
-- The posting app's buttons are offered on the watch, with the phone's titles: the first reply action and up to five others, and none that would only open a screen on the phone, for the reason given above.
+- The posting app's buttons are offered on the watch, with the phone's titles: the first reply action and up to five others, and none that would only open a screen on the phone, for the reason given above. A ringing call's answer is the one exception (below).
 - A reply offers the watch's voice input, keyboard and suggested replies. The text you send goes to the posting app as a reply typed on the phone would, at most 500 characters, and shows under the notification on the watch until the app updates it.
-- A ringing call's answer and decline are buttons of their own, in the watch's language.
+- A ringing call's answer and decline are buttons of their own, in the watch's language, each once.
 
 This needs the phone to listen for the watch: while a Wear OS watch has **Show phone notifications** on and Bluetooth is on, the phone keeps a Bluetooth service of its own open, and says so to the watch each time it connects. The watch calls it back with each action, a short connection of its own, with the secret the phone gave it when you allowed the phone on the watch. The phone takes an action only from a paired, added Wear OS watch with its switch on and with that secret, only on a notification it showed on that watch, and only by a button it sent there. An action that cannot reach the phone, out of range or with Bluetooth off, is dropped, never kept for later; a notification the phone no longer has is taken off the watch. A watch whose phone does not listen, an older OpenWatch for one, shows its notifications without buttons, and a swipe clears one on the watch only. The phone runs no foreground service for this: Android keeps OpenWatch running while notification access is granted. Not yet tried on a watch.
+
+#### A Ringing Call On A Wear OS Watch
+
+A call ringing on the phone, from the phone's own dialer or an app such as Signal, rings on the watch as a call, when the phone listens for the watch (above):
+
+- It is a call notification on its own **Phone calls** channel, with the caller's name and the calling app, Android's answer and decline buttons, and a vibration that repeats until the call stops ringing. Where the watch allows it, the call's own screen opens over the watch face, with the caller and the same two buttons.
+- Answer and decline go to the phone as any button does, and the watch stops ringing at once. The phone's dialer, or the calling app, takes the call there.
+- When the call stops ringing on the phone, because it was answered there, declined or missed, the watch's call goes, its screen too. If that never reaches the watch, out of range as the call ended, the watch stops ringing after 90 seconds.
+- Swiping the call screen away silences the call on the watch only; the phone rings on, and answering or declining stays a deliberate tap. A swipe on the wrist comes easily and a declined call cannot be taken back, and the phone cannot clear a ringing call's notification anyway. In the watch's list the call cannot be swiped away while it rings.
+- The call's audio is never the watch's: an answered call is heard on the phone, or on the headset connected to it. OpenWatch carries no audio between the phone and the watch.
+
+The phone sends each of the call's buttons once. A call-style notification carries them twice, among the app's buttons and in fields of its own; the phone keeps the second and leaves out the first, so the watch never shows Decline twice.
+
+An answer that opens the calling app's screen on the phone (Signal's does) is the one button that opens a screen. Android does not let an app in the background open one, except an app with a companion device association, so it can act on what you do on that device. OpenWatch has one for each Wear OS watch it added, so the phone opens the answer with that right; a watch without it (its device screen shows **Link watch**) gets the decline only for such a call. A dialer whose answer needs no screen is answered from any watch.
+
+On Android 14 and later the watch may not be allowed to open full-screen notifications; then the call is a notification that stays at the top of the screen, and a tap opens the call screen. If the watch refuses the call notification Android uses for calls, the call still rings, as an ordinary notification on the same channel with Answer and Decline buttons. A call from a phone that does not listen is an ordinary notification, which buzzes once. Not yet tried on a watch.
 
 ## Staying Connected
 

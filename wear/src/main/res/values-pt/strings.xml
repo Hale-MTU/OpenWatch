@@ -48,6 +48,8 @@
     <string name="phone_notification_reply">Responder</string>
     <string name="phone_notification_answer">Atender</string>
     <string name="phone_notification_decline">Recusar</string>
+    <string name="phone_calls_channel_name">Chamadas do telemóvel</string>
+    <string name="phone_call_incoming">Chamada recebida</string>
     <string name="status_samsung_diagnostics_off">Diagnóstico Samsung: desativado</string>
     <string name="status_samsung_diagnostics_on">Diagnóstico Samsung: ativado · desative nas Definições</string>
     <string name="settings_heart_rate_every_10_seconds">Pulsação: a cada 10 s</string>

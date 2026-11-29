@@ -48,6 +48,9 @@
     <string name="phone_notification_reply">Reply</string>
     <string name="phone_notification_answer">Answer</string>
     <string name="phone_notification_decline">Decline</string>
+    <!-- A ringing call of the phone's on the watch: its notification channel, and the line under the caller on its call screen. -->
+    <string name="phone_calls_channel_name">Phone calls</string>
+    <string name="phone_call_incoming">Incoming call</string>
     <string name="status_samsung_diagnostics_off">Samsung diagnostics: off</string>
     <string name="status_samsung_diagnostics_on">Samsung diagnostics: on · turn off in Settings</string>
     <string name="settings_heart_rate_every_10_seconds">Heart rate: every 10 s</string>

@@ -48,6 +48,8 @@
     <string name="phone_notification_reply">Vasta</string>
     <string name="phone_notification_answer">Võta vastu</string>
     <string name="phone_notification_decline">Keeldu</string>
+    <string name="phone_calls_channel_name">Telefoni kõned</string>
+    <string name="phone_call_incoming">Sissetulev kõne</string>
     <string name="status_samsung_diagnostics_off">Samsungi diagnostika: väljas</string>
     <string name="status_samsung_diagnostics_on">Samsungi diagnostika: sees · lülita Seadetes välja</string>
     <string name="settings_heart_rate_every_10_seconds">Pulss: iga 10 s</string>

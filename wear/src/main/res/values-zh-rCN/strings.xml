@@ -47,6 +47,8 @@
     <string name="phone_notification_reply">回复</string>
     <string name="phone_notification_answer">接听</string>
     <string name="phone_notification_decline">拒接</string>
+    <string name="phone_calls_channel_name">手机来电</string>
+    <string name="phone_call_incoming">来电</string>
     <string name="status_samsung_diagnostics_off">Samsung 诊断：关闭</string>
     <string name="status_samsung_diagnostics_on">Samsung 诊断：开启 · 可在设置中关闭</string>
     <string name="settings_heart_rate_every_10_seconds">心率：每 10 秒</string>

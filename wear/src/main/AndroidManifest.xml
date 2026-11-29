@@ -58,6 +58,10 @@
     <!-- A short buzz when a workout is saved. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- A ringing call of the phone's opens its call screen (PhoneCallActivity). Android refuses a
+         call's CallStyle notification without a full-screen intent; where this is not granted
+         (Android 14 and later), it shows the call as a heads-up instead. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Keeps the processor up in bedtime mode, worn and off the charger, so the
@@ -108,6 +112,19 @@
         <receiver
             android:name=".PhoneNotificationActionReceiver"
             android:exported="false" />
+
+        <!-- A ringing call of the phone's: the caller, answer and decline, from its notification. Its own
+             task, so a second call reaches the one open (onNewIntent), over the watch face when locked,
+             and out of recents: left for another screen, it closes. -->
+        <activity
+            android:name=".PhoneCallActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="${applicationId}.call"
+            android:turnScreenOn="true" />
 
         <!-- Record from the offer of a walk or run the watch saw; see ActivityDetectionMonitor. -->
         <receiver

@@ -24,6 +24,10 @@ import tech.mmarca.openwatch.wearlink.WearLinkWristClient
  * of the notification's text. A delete intent is sent only when the wearer clears the
  * notification: the system's own cancel, as for the phone's `NT_DEL` or the reconcile, sends none
  * (NotificationManagerService passes `sendDelete = false` for an app's cancel).
+ *
+ * A ringing call ([PhoneCalls]) has no delete intent: a swipe, where the system allows one, takes it
+ * off the watch only. Posted with CallStyle, its answer and decline are CallStyle's own buttons,
+ * from [act], and are not added again.
  */
 internal object PhoneNotificationActions {
 
@@ -44,16 +48,31 @@ internal object PhoneNotificationActions {
         builder.setDeleteIntent(pending(context, ACTION_DISMISS, phone, notification.id, index = -1, mutable = false))
     }
 
+    /**
+     * Adds a ringing call's actions to [builder], in the phone's order, without its answer and
+     * decline when [callStyle] has them as its own, and no dismissal.
+     */
+    fun attachToCall(context: Context, builder: Notification.Builder, phone: String, notification: RelayedNotification, callStyle: Boolean) {
+        for (action in notification.actions) {
+            if (callStyle && (action.kind == RelayedAction.Kind.ANSWER || action.kind == RelayedAction.Kind.DECLINE)) continue
+            build(context, phone, notification.id, action)?.let(builder::addAction)
+        }
+    }
+
+    /** The intent that sends action [index] of notification [id] to the phone at [phone]: a button's, CallStyle's and the call screen's. */
+    fun act(context: Context, phone: String, id: Int, index: Int): PendingIntent =
+        pending(context, ACTION_ACT, phone, id, index, mutable = false)
+
     private fun build(context: Context, phone: String, id: Int, action: RelayedAction): Notification.Action? {
         val noIcon: Icon? = null
         return when (action.kind) {
             RelayedAction.Kind.ANSWER, RelayedAction.Kind.DECLINE -> {
                 val label = context.getString(if (action.kind == RelayedAction.Kind.ANSWER) R.string.phone_notification_answer else R.string.phone_notification_decline)
-                Notification.Action.Builder(noIcon, label, pending(context, ACTION_ACT, phone, id, action.index, mutable = false)).build()
+                Notification.Action.Builder(noIcon, label, act(context, phone, id, action.index)).build()
             }
             RelayedAction.Kind.PLAIN -> {
                 val title = action.title ?: return null
-                Notification.Action.Builder(noIcon, title, pending(context, ACTION_ACT, phone, id, action.index, mutable = false)).build()
+                Notification.Action.Builder(noIcon, title, act(context, phone, id, action.index)).build()
             }
             RelayedAction.Kind.REPLY -> {
                 val label = action.title ?: context.getString(R.string.phone_notification_reply)
@@ -125,7 +144,8 @@ class PhoneNotificationActionReceiver : BroadcastReceiver() {
  * Carries one of the wearer's actions to the phone that delivered the notification: the token the
  * watch holds for that phone ([WearTrustStore]), one dial ([PhoneDialer]), and the notification
  * tidied after. A dismissal is taken off the watch's list at once; after a button or a reply the
- * app's update does not buzz ([PhoneNotifications.acted]); a reply's notification is posted again,
+ * app's update does not buzz ([PhoneNotifications.acted]), and a ringing call stops ringing on the
+ * watch before the dial; a reply's notification is posted again,
  * the text sent shown under it, so the system's reply does not wait on it; a notification the
  * phone no longer has is taken down. A failed send is dropped and counted in the debug
  * protocol, never queued. Blocking: the receiver's thread.

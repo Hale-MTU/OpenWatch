@@ -49,6 +49,8 @@
     <string name="phone_notification_reply">Répondre</string>
     <string name="phone_notification_answer">Répondre</string>
     <string name="phone_notification_decline">Refuser</string>
+    <string name="phone_calls_channel_name">Appels du téléphone</string>
+    <string name="phone_call_incoming">Appel entrant</string>
     <string name="status_samsung_diagnostics_off">Diagnostic Samsung : désactivé</string>
     <string name="status_samsung_diagnostics_on">Diagnostic Samsung : activé · désactivez-le dans Paramètres</string>
     <string name="settings_heart_rate_every_10_seconds">Pouls : toutes les 10 s</string>

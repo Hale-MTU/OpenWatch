@@ -48,6 +48,8 @@
     <string name="phone_notification_reply">Vastaa</string>
     <string name="phone_notification_answer">Vastaa</string>
     <string name="phone_notification_decline">Hylkää</string>
+    <string name="phone_calls_channel_name">Puhelimen puhelut</string>
+    <string name="phone_call_incoming">Saapuva puhelu</string>
     <string name="status_samsung_diagnostics_off">Samsung-diagnostiikka: pois</string>
     <string name="status_samsung_diagnostics_on">Samsung-diagnostiikka: päällä · kytke pois Asetuksista</string>
     <string name="settings_heart_rate_every_10_seconds">Syke: 10 s välein</string>

@@ -49,6 +49,8 @@
     <string name="phone_notification_reply">Odpovědět</string>
     <string name="phone_notification_answer">Přijmout</string>
     <string name="phone_notification_decline">Odmítnout</string>
+    <string name="phone_calls_channel_name">Hovory z telefonu</string>
+    <string name="phone_call_incoming">Příchozí hovor</string>
     <string name="status_samsung_diagnostics_off">Diagnostika Samsung: vypnuto</string>
     <string name="status_samsung_diagnostics_on">Diagnostika Samsung: zapnuto · vypněte v Nastavení</string>
     <string name="settings_heart_rate_every_10_seconds">Tep: každých 10 s</string>

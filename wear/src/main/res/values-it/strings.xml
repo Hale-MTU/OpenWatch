@@ -49,6 +49,8 @@
     <string name="phone_notification_reply">Rispondi</string>
     <string name="phone_notification_answer">Rispondi</string>
     <string name="phone_notification_decline">Rifiuta</string>
+    <string name="phone_calls_channel_name">Chiamate del telefono</string>
+    <string name="phone_call_incoming">Chiamata in arrivo</string>
     <string name="status_samsung_diagnostics_off">Diagnostica Samsung: disattivata</string>
     <string name="status_samsung_diagnostics_on">Diagnostica Samsung: attiva · disattivala in Impostazioni</string>
     <string name="settings_heart_rate_every_10_seconds">Battito: ogni 10 s</string>

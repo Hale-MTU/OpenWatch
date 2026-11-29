@@ -57,10 +57,9 @@ class PhoneNotificationActionsTest {
     private val ana = RelayedNotification(
         42, "Signal", "Ana", "On my way", 1L,
         listOf(
-            RelayedAction(3, RelayedAction.Kind.ANSWER),
-            RelayedAction(4, RelayedAction.Kind.DECLINE),
             RelayedAction(0, RelayedAction.Kind.REPLY, "Reply"),
             RelayedAction(1, RelayedAction.Kind.PLAIN, "Mark as read"),
+            RelayedAction(3, RelayedAction.Kind.PLAIN, "Archive"),
         ),
     )
 
@@ -79,18 +78,18 @@ class PhoneNotificationActionsTest {
     }
 
     @Test
-    fun `a phone that listens has its actions, a reply with the system's input and smart replies, and a call's buttons in the watch's words`() {
+    fun `a phone that listens has its actions, and a reply with the system's input and smart replies`() {
         listens()
         send(ana)
 
         val posted = shown(42)!!
-        assertEquals(listOf("Answer", "Decline", "Reply", "Mark as read"), posted.actions.map { it.title.toString() })
-        val reply = posted.actions[2]
+        assertEquals(listOf("Reply", "Mark as read", "Archive"), posted.actions.map { it.title.toString() })
+        val reply = posted.actions[0]
         assertEquals(PhoneNotificationActions.KEY_REPLY, reply.remoteInputs.single().resultKey)
         assertTrue(reply.allowGeneratedReplies)
         assertEquals(Notification.Action.SEMANTIC_ACTION_REPLY, reply.semanticAction)
         assertFalse(reply.actionIntent.isImmutable)
-        assertTrue(posted.actions[3].actionIntent.isImmutable)
+        assertTrue(posted.actions[1].actionIntent.isImmutable)
         assertNotNull(posted.deleteIntent)
         assertEquals(ComponentName(app, PhoneNotificationActionReceiver::class.java), intentOf(posted.deleteIntent).component)
 
@@ -181,9 +180,9 @@ class PhoneNotificationActionsTest {
         send(ana)
         val posted = shown(42)!!
 
-        sender.send(intentOf(posted.actions[3].actionIntent))
-        sender.send(intentOf(posted.actions[0].actionIntent))
-        sender.send(replyIntent(posted.actions[2], "On my way"))
+        sender.send(intentOf(posted.actions[1].actionIntent))
+        sender.send(intentOf(posted.actions[2].actionIntent))
+        sender.send(replyIntent(posted.actions[0], "On my way"))
 
         assertEquals(
             listOf(
@@ -204,7 +203,7 @@ class PhoneNotificationActionsTest {
         send(ana)
         assertEquals(0, shown(42)!!.flags and Notification.FLAG_ONLY_ALERT_ONCE)
 
-        sender.send(intentOf(shown(42)!!.actions[3].actionIntent))
+        sender.send(intentOf(shown(42)!!.actions[1].actionIntent))
         now += 10_000
         send(ana.copy(body = "Read"))
         assertTrue(shown(42)!!.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
@@ -223,15 +222,15 @@ class PhoneNotificationActionsTest {
         send(ana.copy(id = 8), phone = OTHER)
 
         dialer.outcome = WearLinkWristClient.Outcome.GONE
-        sender.send(intentOf(shown(42)!!.actions[3].actionIntent))
+        sender.send(intentOf(shown(42)!!.actions[1].actionIntent))
         assertNull(shown(42))
 
         dialer.outcome = WearLinkWristClient.Outcome.CLOSED
-        sender.send(replyIntent(shown(7)!!.actions[2], "Later"))
+        sender.send(replyIntent(shown(7)!!.actions[0], "Later"))
         // Posted again so the reply does not wait, but without the text: the phone never had it.
         assertNull(shown(7)!!.extras.getCharSequenceArray(Notification.EXTRA_REMOTE_INPUT_HISTORY))
 
-        sender.send(intentOf(shown(8)!!.actions[3].actionIntent))
+        sender.send(intentOf(shown(8)!!.actions[1].actionIntent))
         assertNotNull(shown(8))
 
         assertEquals(2, dialer.sent.size)
