@@ -20,7 +20,6 @@
     <string name="connected_apps_block">Blokeeri</string>
     <string name="connected_apps_forget">Unusta</string>
     <string name="connected_apps_unblock">Tühista blokeering</string>
-    <string name="connected_apps_capability_devices">Näha sinu kelli ja kaalu, nende akut ja viimast sünkroonimist ning käivitada sünkroonimine</string>
     <string name="connected_apps_capability_profile">Jagada sinu kehaprofiili (sünniaasta, sugu, pikkus, kehakaal) OpenWatchiga, mõlemas suunas</string>
     <string name="connected_apps_capability_recording">Hoida kella saatmas, kuni see salvestab tegevust</string>
     <string name="connected_apps_capability_live">Saada salvestamise ajal sinu kella pulssi ja samme</string>

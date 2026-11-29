@@ -53,9 +53,11 @@ interface WearLinkRequestHandler {
     fun nowMillis(): Long = System.currentTimeMillis()
 
     /**
-     * The phone at [peerAddress] said hello with [capabilities] and was answered `OK`: called once
-     * per connection, before its first request, on the link's thread. The watch reads
-     * [WearLinkProtocol.CAP_WRIST_ACTIONS] from it, whether that phone takes the wrist's actions.
+     * The trusted phone at [peerAddress] said hello with [capabilities] and was answered `OK`:
+     * called once per connection, before its first request, on the link's thread. The watch reads
+     * from it what it does from now on: [WearLinkProtocol.CAP_BODY_COMPOSITION], whether that phone
+     * takes a body composition's every value, and [WearLinkProtocol.CAP_WRIST_ACTIONS], whether it
+     * takes the wrist's actions on its notifications.
      */
     fun phoneCapabilities(peerAddress: String, capabilities: Set<String>) = Unit
 

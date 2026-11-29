@@ -158,6 +158,10 @@ class MemoryHandler(
         rows += Row(key, time, line, ++seq)
     }
 
+    /** What the last trusted phone announced in its hello. */
+    @Volatile
+    var phoneAnnounced: Set<String>? = null
+
     override fun localName(): String = name
     override fun capabilities(): Set<String> = announced
     override fun nowMillis(): Long = now
@@ -166,6 +170,7 @@ class MemoryHandler(
     val phoneCapabilities: MutableMap<String, Set<String>> = java.util.concurrent.ConcurrentHashMap()
 
     override fun phoneCapabilities(peerAddress: String, capabilities: Set<String>) {
+        phoneAnnounced = capabilities
         phoneCapabilities[peerAddress] = capabilities
     }
 

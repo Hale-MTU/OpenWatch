@@ -20,7 +20,6 @@
     <string name="connected_apps_block">Blocca</string>
     <string name="connected_apps_forget">Dimentica</string>
     <string name="connected_apps_unblock">Sblocca</string>
-    <string name="connected_apps_capability_devices">Vedere orologi e bilancia, la loro batteria e l\'ultima sincronizzazione, e avviare una sincronizzazione</string>
     <string name="connected_apps_capability_profile">Condividere il profilo corporeo (anno di nascita, sesso, altezza, peso) con OpenWatch, in entrambe le direzioni</string>
     <string name="connected_apps_capability_recording">Mantenere l\'orologio in trasmissione mentre registra un\'attività</string>
     <string name="connected_apps_capability_live">Ricevere frequenza cardiaca e passi dell\'orologio mentre registra</string>
