@@ -367,6 +367,8 @@ A ringing call is the one ongoing notification that is forwarded. It arrives as 
 
 On a Garmin watch, dismissing clears the notification from the phone. Where the posting app publishes them, a reply action and up to five of the app's own buttons are offered. Actions that would merely open a screen on the phone are not offered, because Android does not let a background app launch them; the button would report success and do nothing.
 
+A Wear OS watch acts from the wrist the same way; see [Acting From A Wear OS Watch](#acting-from-a-wear-os-watch).
+
 A watch that does not recognise the posting app asks the phone what it is called, and the phone answers with the app's name. Left unanswered, such a notification never appears.
 
 ### The Link
@@ -384,9 +386,20 @@ A Wear OS watch running the OpenWatch app shows the phone's notifications too, w
 - A burst arrives together: the phone waits for 1.5 seconds without a new one, at most 4 seconds, and sends them over one connection.
 - Out of range, notifications wait on the phone (twenty per watch at most, the oldest dropped), and the phone tries again after 15 seconds, then twice as long each time, up to five minutes. The first connection afterwards also takes down what was cleared on the phone meanwhile.
 - Switching the watch off, or notifications for every watch, takes down what the phone had shown on it. So does switching an app off, for that app's.
-- Not yet: a tap opens nothing, a swipe clears the notification on the watch only, and actions, replies and calls are not offered. Not yet tried on a watch.
+- A tap opens nothing. Not yet tried on a watch.
 
 The watch shows them as its own notifications, which the system holds in memory; the watch app writes none of their text to disk.
+
+#### Acting From A Wear OS Watch
+
+What you do on the wrist reaches the phone, as on a Garmin watch:
+
+- Swiping a notification away, or clearing them all, clears it from the phone too.
+- The posting app's buttons are offered on the watch, with the phone's titles: the first reply action and up to five others, and none that would only open a screen on the phone, for the reason given above.
+- A reply offers the watch's voice input, keyboard and suggested replies. The text you send goes to the posting app as a reply typed on the phone would, at most 500 characters, and shows under the notification on the watch until the app updates it.
+- A ringing call's answer and decline are buttons of their own, in the watch's language.
+
+This needs the phone to listen for the watch: while a Wear OS watch has **Show phone notifications** on and Bluetooth is on, the phone keeps a Bluetooth service of its own open, and says so to the watch each time it connects. The watch calls it back with each action, a short connection of its own, with the secret the phone gave it when you allowed the phone on the watch. The phone takes an action only from a paired, added Wear OS watch with its switch on and with that secret, only on a notification it showed on that watch, and only by a button it sent there. An action that cannot reach the phone, out of range or with Bluetooth off, is dropped, never kept for later; a notification the phone no longer has is taken off the watch. A watch whose phone does not listen, an older OpenWatch for one, shows its notifications without buttons, and a swipe clears one on the watch only. The phone runs no foreground service for this: Android keeps OpenWatch running while notification access is granted. Not yet tried on a watch.
 
 ## Staying Connected
 
@@ -502,7 +515,7 @@ Different devices do not contend with each other, so the scale is unaffected by 
 
 Nothing leaves the phone. The watch is read over Bluetooth, the files are parsed on the device, and the results go to Health Connect or to OpenWatch's own local database. A Samsung source on a Wear OS watch talks to the Samsung Health Platform on the watch, a Samsung service; what that service sends and how to keep it quiet is in [samsung-health-and-privacy.md](../engineering/samsung-health-and-privacy.md). The phone keeps no copy of a Wear OS watch's data: the watch is the store, for a week.
 
-Notification text is read on the device, held in memory only while it is needed, and sent only to your paired watches. It is never written to a file or a database, on the phone or on a Wear OS watch, where the system shows it and the watch app holds it in memory. Turning the feature off, or revoking notification access in Android settings, stops it immediately.
+Notification text is read on the device, held in memory only while it is needed, and sent only to your paired watches. It is never written to a file or a database, on the phone or on a Wear OS watch, where the system shows it and the watch app holds it in memory. What you do on a Wear OS watch (a dismissal, a button, a reply's text) goes back to the phone over Bluetooth and is not stored on either side. Turning the feature off, or revoking notification access in Android settings, stops it immediately.
 
 Calendar events follow the same rule: read only while answering a watch that asked, held in memory only, sent only to the watch, never stored. Weather comes from a weather app on the phone and goes only to the watch; OpenWatch itself never talks to a weather service. What the phone is playing is read only while music controls are on for a paired watch, goes only to that watch, and is never stored.
 
@@ -513,7 +526,7 @@ See [Privacy](../../PRIVACY.md) and [Permissions](../app/permissions.md) for the
 - Verified end to end against one Garmin model. Other recent models are expected to work, but are untested.
 - Older single-link transport watches cannot sync.
 - The Connected and Not connected labels reflect whether the watch is switched on in OpenWatch, not whether a Bluetooth link is open right now.
-- Wear OS watches sync heart rate, steps, floors, an estimated sleep session per night and per nap, the night's resting heart rate, and, from the night measurements, HRV, the breathing rate (on unless switched off), SpO2 and skin temperature, by hand or on the automatic schedule. Workouts recorded on the watch are written as sessions with their route. Find and sending a point are Garmin-only. A Wear OS watch shows the phone's notifications, but nothing done on the wrist reaches the phone yet: no dismissal, action, reply or call; see Notifications On A Wear OS Watch.
+- Wear OS watches sync heart rate, steps, floors, an estimated sleep session per night and per nap, the night's resting heart rate, and, from the night measurements, HRV, the breathing rate (on unless switched off), SpO2 and skin temperature, by hand or on the automatic schedule. Workouts recorded on the watch are written as sessions with their route. Find and sending a point are Garmin-only. A Wear OS watch shows the phone's notifications and acts on them from the wrist (a dismissal, the app's buttons, a reply, a call's answer and decline), untried on a watch so far; see Notifications On A Wear OS Watch.
 - Music controls are confirmed on one Garmin model. A volume change made on the phone reaches the watch only with the next player change.
 - Sending the alarm list has not yet been confirmed on a watch. Whether an empty list clears the watch's alarms is unknown.
 - Sending a point has not yet been confirmed on a watch. Only one point is sent at a time, and points already on the watch cannot be listed, edited, or removed from the phone.

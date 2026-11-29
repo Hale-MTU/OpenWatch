@@ -233,7 +233,9 @@ screen.
 `OpenWatchNotificationListenerService` reads the phone's notifications so they can be shown
 on your paired watches: a Garmin watch, and a Wear OS watch whose own switch is on. The user
 grants it from a system settings screen, after a disclosure in the app. What it reads is held
-in memory and sent to the watches only. The app's `<queries>` names Galaxy Wearable and the
+in memory and sent to the watches only. A Wear OS watch's dismissals, buttons and replies come
+back over a Bluetooth service the phone opens while a watch is switched on for notifications,
+under `BLUETOOTH_CONNECT`, which the phone already holds for the watch link. The app's `<queries>` names Galaxy Wearable and the
 Pixel Watch app (both of its package names), only to warn that a Wear OS watch may show each
 notification twice while one of them relays it too.
 

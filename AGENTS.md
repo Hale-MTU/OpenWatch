@@ -73,9 +73,10 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   own; the app implements them.
 - `devices/wearos` (`:devices:wearos`) — the phone side of the watch app, a device module: the
   RFCOMM link and its session cache, the series sync and its Health Connect mapping, the
-  relay of the phone's notifications to the watches switched on for them, the onboarding, the
-  family, the link states' strings, and `WearOsModule`, which binds its family, sync port, node
-  port and notification sink. The preferences it reads are its own contract
+  relay of the phone's notifications to the watches switched on for them and the phone's own
+  RFCOMM listener for the wrist's actions on them, the onboarding, the family, the link states'
+  strings, and `WearOsModule`, which binds its family, sync port, node port, notification sink
+  and startup actors. The preferences it reads are its own contract
   (`WearOsSyncPreferences`); `OpenWatchPreferences` implements it.
 - `devices/xiaomi` (`:devices:xiaomi`) — the S400 scale's platform half, a device module: the
   scan, the receiver and the listening service (in its manifest), the listener and its worker,
