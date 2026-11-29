@@ -48,6 +48,7 @@
     <string name="status_phone_bond_lost">لم يعد %1$s مقترنًا</string>
     <string name="action_open_bluetooth">إعدادات Bluetooth</string>
     <string name="link_requests_channel_name">طلبات الهاتف</string>
+    <string name="phone_notifications_channel_name">إشعارات الهاتف</string>
     <string name="status_samsung_diagnostics_off">تشخيصات Samsung: متوقفة</string>
     <string name="status_samsung_diagnostics_on">تشخيصات Samsung: مفعّلة · أوقفها من الإعدادات</string>
     <string name="settings_heart_rate_every_10_seconds">معدل نبض القلب: كل 10 ثوانٍ</string>

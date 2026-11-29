@@ -311,6 +311,9 @@ internal class WearGraph(private val app: Application) {
         SyncReminder(app, pulls, firstTrustedMillis = { linkState.state.value.trusted.minOfOrNull { it.trustedAtMillis } })
     }
 
+    /** The phone's notifications, shown on the watch as they come over the link; memory only. */
+    val phoneNotifications: PhoneNotifications by lazy { PhoneNotifications(app) }
+
     val link: WearLinkServerHost by lazy {
         WearLinkServerHost(
             adapter = { app.getSystemService(BluetoothManager::class.java)?.adapter },
@@ -325,6 +328,7 @@ internal class WearGraph(private val app: Application) {
             setPreference = ::applyPhonePreference,
             workouts = ::workoutsPulled,
             putDay = { day -> phoneDays.put(day) },
+            notifications = phoneNotifications,
             localName = ::localName,
             state = linkState,
         )

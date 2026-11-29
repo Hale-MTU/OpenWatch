@@ -43,6 +43,7 @@
     <string name="status_phone_bond_lost">%1$s 已不再配对</string>
     <string name="action_open_bluetooth">蓝牙设置</string>
     <string name="link_requests_channel_name">手机请求</string>
+    <string name="phone_notifications_channel_name">手机通知</string>
     <string name="status_samsung_diagnostics_off">Samsung 诊断：关闭</string>
     <string name="status_samsung_diagnostics_on">Samsung 诊断：开启 · 可在设置中关闭</string>
     <string name="settings_heart_rate_every_10_seconds">心率：每 10 秒</string>

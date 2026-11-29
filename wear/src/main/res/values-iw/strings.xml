@@ -45,6 +45,7 @@
     <string name="status_phone_bond_lost">המכשיר %1$s כבר לא מותאם</string>
     <string name="action_open_bluetooth">הגדרות Bluetooth</string>
     <string name="link_requests_channel_name">בקשות מהטלפון</string>
+    <string name="phone_notifications_channel_name">התראות מהטלפון</string>
     <string name="status_samsung_diagnostics_off">אבחון Samsung: כבוי</string>
     <string name="status_samsung_diagnostics_on">אבחון Samsung: פעיל · אפשר לכבות בהגדרות</string>
     <string name="settings_heart_rate_every_10_seconds">דופק: כל 10 שניות</string>

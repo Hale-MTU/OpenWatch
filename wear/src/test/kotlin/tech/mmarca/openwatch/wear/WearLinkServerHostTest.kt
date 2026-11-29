@@ -57,6 +57,12 @@ class WearLinkServerHostTest {
     }
 
     @Test
+    fun `every watch takes the phone's notifications, whatever its sensors`() {
+        assertTrue(WearLinkProtocol.CAP_NOTIFICATIONS in caps())
+        assertTrue(WearLinkProtocol.CAP_NOTIFICATIONS in caps(live = false, hrv = false, skin = false, spo2 = false))
+    }
+
+    @Test
     fun `a workout's pause and route lines are never capabilities themselves`() {
         val capabilities = caps()
         assertFalse("wp" in capabilities)

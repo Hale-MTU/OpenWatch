@@ -44,6 +44,7 @@
     <string name="status_phone_bond_lost">%1$s já não está emparelhado</string>
     <string name="action_open_bluetooth">Definições de Bluetooth</string>
     <string name="link_requests_channel_name">Pedidos do telemóvel</string>
+    <string name="phone_notifications_channel_name">Notificações do telemóvel</string>
     <string name="status_samsung_diagnostics_off">Diagnóstico Samsung: desativado</string>
     <string name="status_samsung_diagnostics_on">Diagnóstico Samsung: ativado · desative nas Definições</string>
     <string name="settings_heart_rate_every_10_seconds">Pulsação: a cada 10 s</string>

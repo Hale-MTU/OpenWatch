@@ -45,6 +45,7 @@
     <string name="status_phone_bond_lost">%1$s n\'est plus appairé</string>
     <string name="action_open_bluetooth">Paramètres Bluetooth</string>
     <string name="link_requests_channel_name">Demandes du téléphone</string>
+    <string name="phone_notifications_channel_name">Notifications du téléphone</string>
     <string name="status_samsung_diagnostics_off">Diagnostic Samsung : désactivé</string>
     <string name="status_samsung_diagnostics_on">Diagnostic Samsung : activé · désactivez-le dans Paramètres</string>
     <string name="settings_heart_rate_every_10_seconds">Pouls : toutes les 10 s</string>
