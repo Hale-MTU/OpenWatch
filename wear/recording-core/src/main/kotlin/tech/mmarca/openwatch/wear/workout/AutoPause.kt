@@ -5,7 +5,7 @@ import tech.mmarca.openwatch.wearlink.WorkoutSport
 /**
  * Pauses a running workout when the wearer stops, and goes on when they
  * move again, for the sports where a stop at a crossing or a bench is part
- * of the session: running and cycling with GPS. It reads the speed of the
+ * of the session: every sport with a route (walking, running, hiking, cycling). It reads the speed of the
  * GPS fixes, which arrive whether the workout is paused or not, and nothing
  * else.
  *
@@ -27,6 +27,7 @@ class AutoPause(sport: WorkoutSport) {
     private var lastFixAt = Long.MIN_VALUE
     private var lastFix: WorkoutFix? = null
     private var fastFixes = 0
+    private var awaitingMovement = false
 
     /** One GPS fix; its reported speed counts, or the speed from the fix before when it has none. */
     fun onFix(fix: WorkoutFix) {
@@ -36,8 +37,13 @@ class AutoPause(sport: WorkoutSport) {
         lastFix = fix
         val speed = fix.speedMetresPerSecond ?: before?.let { derived(it, fix) } ?: return
         lastFixAt = fix.epochMillis
-        if (speed >= stopSpeed) lastMovingAt = fix.epochMillis else if (lastMovingAt == null) lastMovingAt = fix.epochMillis
         fastFixes = if (speed >= resumeSpeed) fastFixes + 1 else 0
+        if (awaitingMovement) {
+            // Going on by hand waits for the same evidence as going on by itself.
+            if (fastFixes < RESUME_FIXES) return
+            awaitingMovement = false
+        }
+        if (speed >= stopSpeed || lastMovingAt == null) lastMovingAt = fix.epochMillis
     }
 
     /** What to do at [now], given whether this class holds the workout paused ([pausedByThis]); null for nothing. */
@@ -51,9 +57,22 @@ class AutoPause(sport: WorkoutSport) {
     /** When the movement was last seen: where a pause should begin. */
     val pauseAt: Long? get() = lastMovingAt
 
-    /** A new run of movement counts from [now]; called when the workout goes on. */
+    /** A new run of movement counts from [now]; called when the workout goes on by itself, right after [WorkoutTracker.resume]. */
     fun restart(now: Long) {
         lastMovingAt = now
+        awaitingMovement = false
+        fastFixes = 0
+    }
+
+    /**
+     * The workout goes on, by a tap, by itself (undone by [restart] straight after) or at its
+     * end: no pause until [RESUME_FIXES] fixes in a row show the wearer moving. Without it the
+     * stop that paused the workout is still the last movement seen, and the next second pauses
+     * it again.
+     */
+    fun holdUntilMoving() {
+        lastMovingAt = null
+        awaitingMovement = true
         fastFixes = 0
     }
 
@@ -80,7 +99,7 @@ class AutoPause(sport: WorkoutSport) {
 
         private const val MILLIS_PER_SECOND = 1000.0
 
-        /** The sports that pause by themselves; they need the GPS. */
-        fun appliesTo(sport: WorkoutSport): Boolean = sport == WorkoutSport.RUNNING || sport == WorkoutSport.BIKING
+        /** The sports that pause by themselves: those with a route, since the GPS speed is all it reads. */
+        fun appliesTo(sport: WorkoutSport): Boolean = sport.gps
     }
 }

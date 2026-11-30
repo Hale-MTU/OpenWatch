@@ -130,7 +130,8 @@ class WorkoutTracker(
         if (isPaused && !autoPaused) return false
         when (auto.verdict(now, pausedByThis = autoPaused)) {
             AutoPause.Verdict.PAUSE -> {
-                pause(auto.pauseAt ?: now)
+                // The fix's GPS time can lie before the last pause ended; a pause never starts inside it.
+                pause(maxOf(auto.pauseAt ?: now, pauses.lastOrNull()?.endMillis ?: startMillis))
                 autoPaused = true
             }
             AutoPause.Verdict.RESUME -> {
@@ -146,6 +147,7 @@ class WorkoutTracker(
         autoPaused = false
         val since = pausedSince ?: return
         pausedSince = null
+        autoPause?.holdUntilMoving()
         // The first fix after a pause only sets the new starting point.
         anchor = null
         if (now > since && pauses.size < WearLinkWorkoutLines.MAX_PAUSES) pauses += WearLinkWorkout.Pause(since, now)
