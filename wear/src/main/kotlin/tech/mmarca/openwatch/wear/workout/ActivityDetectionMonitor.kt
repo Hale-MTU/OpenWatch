@@ -56,6 +56,8 @@ internal class ActivityDetectionMonitor(
     private val settings: () -> WatchPreferences,
     /** A workout runs, or its recovery: nothing is offered, and its minutes are no walk to offer later. */
     private val workoutRunning: () -> Boolean,
+    /** When the running workout began, null when unknown: a workout begun after an automatic start is the wearer's own. */
+    private val runningStartMillis: () -> Long? = { null },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private var scope: CoroutineScope? = null
@@ -121,6 +123,11 @@ internal class ActivityDetectionMonitor(
         val started = autoStarted ?: return
         val now = clock()
         if (!workoutRunning()) {
+            autoStarted = null
+            return
+        }
+        // A workout the wearer began after the automatic one ended is theirs to end.
+        if (runningStartMillis()?.let { it > started.at } == true) {
             autoStarted = null
             return
         }
