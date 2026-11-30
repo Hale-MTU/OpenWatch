@@ -33,7 +33,10 @@ internal class WearOsWorkoutFigures(
         val day = workout.start.atZone(zone()).toLocalDate()
         val observed = healthConnect.readMaxHeartRate(workout.end.minus(Duration.ofDays(observedMaxHeartRateLookbackDays)), workout.end)?.toInt()
         val basis = HeartRateZoneBasis.of(body, day, observed, healthConnect.latestNightRestingBpm(workout.start))
-        val summary = WorkoutMetrics.summarize(WearOsWorkoutMetrics.linkWorkout(workout), beats, basis, body, day)
+        val summary = WorkoutMetrics.summarize(
+            WearOsWorkoutMetrics.linkWorkout(workout), beats, basis, body, day,
+            steps = healthConnect.watchStepMinutes(workout.start, workout.end, salt),
+        )
         val afterStop = beats.count { it.epochMillis > end }
         if (afterStop < WorkoutMetrics.MIN_RECOVERY_READINGS) return summary
         return summary.copy(recovery = WorkoutMetrics.recovery(beats, end, body, basis?.restingBpm, day))
