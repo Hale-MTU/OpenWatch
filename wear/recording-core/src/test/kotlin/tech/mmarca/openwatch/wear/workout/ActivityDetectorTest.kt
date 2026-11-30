@@ -1,7 +1,9 @@
 package tech.mmarca.openwatch.wear.workout
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WorkoutSport
@@ -126,5 +128,22 @@ class ActivityDetectorTest {
 
         val two = IntArray(12) { 130 }.also { it[5] = 95; it[6] = 95 }
         assertNull(ActivityDetector.detectRide(rows(*IntArray(12) { 0 }), heartRate(*two), nowAfter(12), moderate))
+    }
+
+    @Test fun `a walk ends when five minutes in a row have too few steps, one active minute among them keeps it going`() {
+        val still = rows(*IntArray(10) { 105 }, 0, 0, 0, 0, 0)
+        assertTrue(ActivityDetector.ended(WorkoutSport.WALKING, still, emptyList(), nowAfter(15), null))
+
+        val pausing = rows(*IntArray(10) { 105 }, 0, 0, 80, 0, 0)
+        assertFalse(ActivityDetector.ended(WorkoutSport.WALKING, pausing, emptyList(), nowAfter(15), null))
+    }
+
+    @Test fun `a ride ends when the heart rate stays under the zone for five minutes, and never without zones`() {
+        val resting = heartRate(*IntArray(10) { 130 }, 90, 90, 90, 90, 90)
+        assertTrue(ActivityDetector.ended(WorkoutSport.BIKING, emptyList(), resting, nowAfter(15), moderate))
+        assertFalse(ActivityDetector.ended(WorkoutSport.BIKING, emptyList(), resting, nowAfter(15), null))
+
+        val stopLight = heartRate(*IntArray(10) { 130 }, 90, 90, 125, 90, 90)
+        assertFalse(ActivityDetector.ended(WorkoutSport.BIKING, emptyList(), stopLight, nowAfter(15), moderate))
     }
 }
