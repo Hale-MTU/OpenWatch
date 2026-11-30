@@ -23,6 +23,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import tech.mmarca.healthcalculations.insights.AscentCredit
 import tech.mmarca.healthcalculations.insights.WearSleepEstimator
+import tech.mmarca.healthcalculations.insights.WearNight
 import tech.mmarca.healthcalculations.insights.sleepNightWindow
 import tech.mmarca.healthcalculations.model.WearSleepMinute
 import tech.mmarca.healthcalculations.preferences.BodyProfile
@@ -511,7 +512,8 @@ class WearOsWatchSyncService(
                 continue
             }
             WearOsLog.log("$night: ${estimated.summary()}")
-            val record = WearOsSleepImport.record(estimated, night, offset, version = clock().toEpochMilli(), salt = progress.salt)
+            val quality = WearNight.dataQuality(WearOsSleepImport.minutesOfNight(minutes, night, offset), estimated)
+            val record = WearOsSleepImport.record(estimated, night, offset, version = clock().toEpochMilli(), salt = progress.salt, quality = quality)
             if (record == null) {
                 WearOsLog.log("$night: nothing counted as sleep")
                 continue

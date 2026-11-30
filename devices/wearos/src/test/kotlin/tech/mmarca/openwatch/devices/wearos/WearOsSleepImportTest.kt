@@ -86,6 +86,14 @@ class WearOsSleepImportTest {
     }
 
     @Test
+    fun `a night's notes say what was recorded behind it`() {
+        val record = WearOsSleepImport.record(syntheticNight(), night, zone, version = 7L)!!
+
+        assertTrue(record.notes.orEmpty(), "Recording behind this estimate: " in record.notes.orEmpty())
+        assertTrue(record.notes.orEmpty(), "the night was found from" in record.notes.orEmpty())
+    }
+
+    @Test
     fun `a synthetic night is one session under the night's id`() {
         val record = WearOsSleepImport.record(syntheticNight(), night, zone, version = 7L)
 
