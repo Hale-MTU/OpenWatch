@@ -97,6 +97,9 @@ class LinkRecordedWorkouts internal constructor(
         val lock = Mutex()
         var poll: Job? = null
         var last: RecordedWorkoutPhase? = null
+
+        /** Bumped each time [report] answers an explicit command: how stale a [poll]'s own ask was. */
+        var generation = 0
     }
 
     private val workouts = mutableMapOf<String, Workout>()
@@ -159,6 +162,8 @@ class LinkRecordedWorkouts internal constructor(
 
     /** Tells the owner what the watch said; a workout that is over is let go and synced. */
     private fun report(sessionId: String, workout: Workout, state: RecordedWorkoutState?, asked: RecordedWorkoutCommand?) {
+        // An explicit command's own answer, not a background poll's: the one event a stale WATCH answer must yield to.
+        if (asked != null) workout.generation++
         val deviceId = workout.device.id
         if (state == null) {
             // Out of reach. A start or a stop must be answered; a pause, a resume or a poll waits for the next ask.
@@ -207,15 +212,22 @@ class LinkRecordedWorkouts internal constructor(
      * phase differs from the one last told, or after its few seconds, so a press on the wrist reaches
      * the app as it happens and the link stays up while the workout runs. Not under the lock, so an
      * app's pause or stop is not held behind it; out of reach, it waits [pollMillis] before asking again.
+     *
+     * The ask runs outside the lock, so an app's command can queue behind it on the device's one link
+     * and be answered and reported before this one's answer comes back: that answer is then of a phase
+     * already left behind, and would read as a flap back to it. [Workout.generation] catches that: it
+     * is read before the ask and compared after, and an answer from a generation already past is
+     * dropped, not published or kept as [Workout.last].
      */
     private suspend fun poll(sessionId: String, workout: Workout) {
         while (true) {
             if (synchronized(this) { workouts[sessionId] } !== workout) return
             val askedAt = clock()
+            val askedGeneration = workout.generation
             val state = ask(sessionId, workout, RecordedWorkoutCommand.WATCH, known = workout.last)
             workout.lock.withLock {
                 if (synchronized(this) { workouts[sessionId] } !== workout) return
-                report(sessionId, workout, state, asked = null)
+                if (workout.generation == askedGeneration) report(sessionId, workout, state, asked = null)
             }
             when {
                 state == null -> delay(pollMillis)

@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.link
 
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -41,6 +42,9 @@ class LinkRecordedWorkoutsTest {
         var reachable = true
         var summary: RecordedWorkoutSummary? = null
 
+        /** Set before a `WATCH` call, it gates that call's return at the phase it had when asked, not when answered. */
+        var watchGate: CompletableDeferred<Unit>? = null
+
         override fun device(deviceId: String) = devices.firstOrNull { it.id == deviceId }
 
         override fun canRecord(device: BleSensorDevice) = device.integration == DeviceIntegration.WEAROS
@@ -56,6 +60,11 @@ class LinkRecordedWorkoutsTest {
             if (!reachable) return null
             commands += command
             backgrounds += background
+            if (command == RecordedWorkoutCommand.WATCH) {
+                val decidedAt = RecordedWorkoutState(phase, 0L, reason, summary.takeIf { phase == RecordedWorkoutPhase.STOPPED })
+                watchGate?.await()
+                return decidedAt
+            }
             when (command) {
                 RecordedWorkoutCommand.START -> phase = RecordedWorkoutPhase.RECORDING
                 RecordedWorkoutCommand.PAUSE -> phase = RecordedWorkoutPhase.PAUSED
@@ -237,5 +246,25 @@ class LinkRecordedWorkoutsTest {
         advanceTimeBy(5_001)
 
         assertEquals(publishedSoFar, published.size)
+    }
+
+    @Test
+    fun `a watch answer decided before a pause does not flap the reported phase back`() = runTest {
+        val recorded = recorded()
+        recorded.start(request(), owner)
+        runCurrent()
+        watch.watchGate = CompletableDeferred()
+        // The poll's long-held WATCH is now in flight, holding the phase as it was when asked: RECORDING.
+        runCurrent()
+
+        recorded.pause("ride-1")
+        runCurrent()
+        assertEquals(listOf(OpenLinkRecordingPhase.RECORDING, OpenLinkRecordingPhase.PAUSED), phases.map { it.first })
+
+        // The watch's already-decided RECORDING answer now arrives, after the pause was reported.
+        watch.watchGate!!.complete(Unit)
+        runCurrent()
+
+        assertEquals(listOf(OpenLinkRecordingPhase.RECORDING, OpenLinkRecordingPhase.PAUSED), phases.map { it.first })
     }
 }
