@@ -194,4 +194,41 @@ class LinkRecordedWorkoutsTest {
         assertEquals(24, fuller.summary?.heartRateRecovery1MinBpm)
         assertEquals(owner, published.last().second)
     }
+
+    @Test
+    fun `a stop that answers before the recorder wrote its header still ends up with a summary`() = runTest {
+        val recorded = recorded()
+        // The watch's own STOP answer races the recorder's header write: no summary yet.
+        recorded.start(request(), owner)
+        runCurrent()
+        recorded.stop("ride-1")
+        runCurrent()
+
+        val end = published.last().first
+        assertEquals(OpenLinkRecordingPhase.STOPPED, end.phase)
+        assertEquals(null, end.summary)
+
+        // The header is written a moment later: a STATE poll now finds it.
+        watch.summary = RecordedWorkoutSummary(zoneSeconds = listOf(60, 600, 0, 0, 0), zoneLowerBoundsBpm = listOf(98, 118, 137, 157, 177), trimp = 12.5)
+        advanceTimeBy(5_001)
+
+        val fuller = published.last().first
+        assertEquals(OpenLinkRecordingPhase.STOPPED, fuller.phase)
+        assertEquals(listOf(60, 600, 0, 0, 0), fuller.summary?.zoneSeconds)
+        assertEquals(owner, published.last().second)
+    }
+
+    @Test
+    fun `a stop with no summary at all after the retry publishes nothing more`() = runTest {
+        val recorded = recorded()
+        recorded.start(request(), owner)
+        runCurrent()
+        recorded.stop("ride-1")
+        runCurrent()
+        val publishedSoFar = published.size
+
+        advanceTimeBy(5_001)
+
+        assertEquals(publishedSoFar, published.size)
+    }
 }
