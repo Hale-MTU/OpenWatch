@@ -28,8 +28,11 @@ package tech.mmarca.openwatch.wear
  * [Config.quietMinutesByDay] long, since sitting still to read or watch a film
  * lowers the pulse too; and when the wearer uses the phone ([onPhoneActive],
  * an unlock the phone reports), a hold this class started ends at once and
- * none starts for [Config.phoneCooldownMinutes]. A glance at the watch is not
- * such a signal: its screen-on minute is one waking minute of the five.
+ * none starts for [Config.phoneCooldownMinutes] - just long enough to settle,
+ * since a start still needs its own [Config.quietMinutes] of a falling pulse
+ * after the cooldown, the same evidence a hold without a phone check needs. A
+ * glance at the watch is not such a signal: its screen-on minute is one
+ * waking minute of the five.
  *
  * Costs battery: the processor stays awake for as long as the hold lasts,
  * up to the cap.
@@ -39,7 +42,7 @@ class SleepHold(private val config: Config = Config()) {
     data class Config(
         val quietMinutes: Int = 10,
         val quietMinutesByDay: Int = 20,
-        val phoneCooldownMinutes: Int = 30,
+        val phoneCooldownMinutes: Int = 10,
         val quietMovement: Float = 2f,
         val wakeMovement: Float = 8f,
         val fallBpm: Float = 2f,
