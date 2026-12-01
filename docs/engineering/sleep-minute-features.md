@@ -107,6 +107,10 @@ Only wake-up sensors wake the processor, and on the Galaxy Watch7 that is the ba
 
 On a watch without Samsung's bedtime setting, bedtime mode is read from Do Not Disturb, so a manual one or theater mode counts too, and that counts only from 21:00 to 09:00 local (`BedtimeWindow`): a Do Not Disturb left on by day does not hold the processor or the full heart rate. A nap or a night outside those hours is left to the automatic hold.
 
+### The accelerometer's own rate, idle versus held
+
+`SleepMinuteRecorder` registers the accelerometer at `BatchingProfile.ACCELEROMETER_SAMPLING_MICROS` (five a second) once a hold actually holds, and at the looser `ACCELEROMETER_IDLE_SAMPLING_MICROS` (one a second) the rest of the time - the latency stays the heart rate's 40 seconds either way, only the rate varies, following `applyHold()`'s own `holding` decision. At one a second the 300-reading buffer covers 300 seconds of a gap instead of 48, so more of an idle stretch survives a late wake-up. Whether the hub actually honors a rate this slow, or clamps to the 6.25 Hz floor the line above calls "the slowest it runs", is not yet checked on a real watch; either way nothing downstream assumes a fixed density; a sparser minute is just a `SPARSE` minute, as one already can be today.
+
 The night of 2026-11-02/03 used to check the night estimator (the estimate 01:38-08:02, 6 h 13 sleep, against Samsung Health's 01:25-08:17, 6 h 35) is not a typical night: Sleep as Android ran from 01:18 with its watch companion, which streams the watch's accelerometer and heart rate and very likely kept the processor awake, so its movement is denser than a normal night without bedtime mode. Do not tune thresholds to that density; the automatic hold is what has to make an ordinary night as dense.
 
 ## Naps

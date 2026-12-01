@@ -103,7 +103,7 @@ class BatchedRecordersTest {
     }
 
     @Test
-    fun `the sleep minutes read the accelerometer five times a second at the shared latency, and stop with their registration`() {
+    fun `the sleep minutes read the accelerometer once a second at the shared latency while idle, and stop with their registration`() {
         val port = FakeSensorPort(galaxy)
         val recorder = SleepMinuteRecorder(app, store, WearLinkState(), DebugProtocol.off(), port, BatchingProfile.decide(galaxy), isHeartRateRecording = { true })
 
@@ -111,7 +111,7 @@ class BatchedRecordersTest {
         assertTrue(recorder.start())
         with(port.of("sleepMinutes")) {
             assertEquals("accelerometer", sensor.name)
-            assertEquals(200_000, sampling)
+            assertEquals(1_000_000, sampling)
             assertEquals(40_000_000, latencyMicros)
         }
         assertTrue(recorder.isRunning)

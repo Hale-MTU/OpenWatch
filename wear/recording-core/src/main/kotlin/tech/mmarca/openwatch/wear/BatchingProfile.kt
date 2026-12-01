@@ -4,7 +4,10 @@ package tech.mmarca.openwatch.wear
  * How the batched recorders register on this watch: the one report latency
  * they share, so their batches arrive in one wake-up, and the variant of its
  * sensor each takes. Decided once from the watch's own sensor list
- * ([decide]); the recorders hold no latency and choose no variant themselves.
+ * ([decide]); the recorders hold no latency and choose no variant themselves -
+ * [SleepMinuteRecorder] is the one exception, varying the accelerometer's
+ * *rate* (never the latency) by its own hold state, the way [StepRecorder]
+ * already varies its own registration by its live/heart-rate state.
  *
  * There is one profile so far, [HUB_40S], tuned on the Galaxy Watch7 and
  * Watch8 sensor hub: the heart rate is the sensor that wakes the processor,
@@ -36,6 +39,17 @@ data class BatchingProfile(
 
         /** Five readings a second: enough to count a turn in bed, a fraction of the hub's budget. The sleep minutes' specification rests on it. */
         const val ACCELEROMETER_SAMPLING_MICROS = 200_000
+
+        /**
+         * One reading a second, while [SleepMinuteRecorder] sees no hold: at
+         * this rate the 300-reading buffer covers 300 seconds instead of 48,
+         * so a longer gap between wake-ups survives it. Whether the hub
+         * honors a rate this slow, rather than its own floor of 6.25 Hz (the
+         * speed `sleep-minute-features.md` calls "the slowest it runs"), is
+         * not yet checked on a real watch; either way a sparser minute costs
+         * nothing downstream, which already tolerates one (`FLAG_SPARSE`).
+         */
+        const val ACCELEROMETER_IDLE_SAMPLING_MICROS = 1_000_000
 
         fun decide(hardware: WatchHardware): BatchingProfile = BatchingProfile(
             name = HUB_40S,

@@ -25,10 +25,12 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * broadcasts, and what the other recorders hand over: the heart rate, and
  * whether the watch is worn ([WornMonitor]). Runs inside `WearAppService`, so it outlives the activity.
  *
- * The accelerometer needs no permission. It is registered batched at five
- * readings a second with the same report latency as the heart rate, so the
- * two share their wake-ups. On a watch whose hub lets a still arm sleep for
- * minutes, that is not enough: while bedtime mode is on, or [SleepHold] sees
+ * The accelerometer needs no permission. It is registered batched, at five
+ * readings a second once a hold holds it and at one a second while idle
+ * ([BatchingProfile.ACCELEROMETER_IDLE_SAMPLING_MICROS]), with the same
+ * report latency as the heart rate either way, so the two share their
+ * wake-ups. On a watch whose hub lets a still arm sleep for minutes, five a
+ * second alone is not enough: while bedtime mode is on, or [SleepHold] sees
  * sleep starting (a still wrist and a falling pulse, any time of day), the
  * watch is worn and off the charger, the hold keeps every minute whole
  * ([BedtimeHold]): with the heart rate sensor's wake-ups and a flush of every
@@ -77,6 +79,8 @@ internal class SleepMinuteRecorder(
     private var hold = BedtimeHold.OFF
     private var holdRenewedAt = 0L
     private var autoHold = SleepHold()
+    private var accelerometerSensor: Sensor? = null
+    private var accelTight = false
 
     /** False on a watch without an accelerometer: then nothing will ever start. */
     val hasSensor: Boolean = batching.accelerometer != null
@@ -137,15 +141,9 @@ internal class SleepMinuteRecorder(
         worn = true
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
-        // The heart rate's latency, so both batches arrive in one wake-up.
-        val registered = port.register(
-            "sleepMinutes",
-            this,
-            accelerometer,
-            BatchingProfile.ACCELEROMETER_SAMPLING_MICROS,
-            batching.reportLatencyMicros,
-            workerHandler,
-        )
+        accelerometerSensor = accelerometer
+        accelTight = false
+        val registered = registerAccelerometer(accelerometer, workerHandler, tight = false)
         if (!registered) {
             worker.quitSafely()
             Log.w(TAG, "Accelerometer listener not registered")
@@ -172,10 +170,33 @@ internal class SleepMinuteRecorder(
         return true
     }
 
+    /** The heart rate's latency either way, so both batches arrive in one wake-up. */
+    private fun registerAccelerometer(sensor: Sensor, workerHandler: Handler, tight: Boolean): Boolean = port.register(
+        "sleepMinutes",
+        this,
+        sensor,
+        if (tight) BatchingProfile.ACCELEROMETER_SAMPLING_MICROS else BatchingProfile.ACCELEROMETER_IDLE_SAMPLING_MICROS,
+        batching.reportLatencyMicros,
+        workerHandler,
+    )
+
+    /** Tightens the accelerometer's rate once a hold actually holds, loosens it again once it lets go. A no-op registration failure is logged, not fatal, as [StepRecorder]'s own re-registration is. */
+    private fun setAccelerometerRate(tight: Boolean) {
+        if (tight == accelTight) return
+        val sensor = accelerometerSensor ?: return
+        val workerHandler = handler ?: return
+        port.unregister(this)
+        accelTight = tight
+        if (!registerAccelerometer(sensor, workerHandler, tight)) {
+            Log.w(TAG, "Accelerometer listener not registered again")
+        }
+    }
+
     override fun stop() {
         val worker = thread ?: return
         wakeSync?.leave(this)
         port.unregister(this)
+        accelTight = false
         runCatching { context.unregisterReceiver(receiver) }
         handler?.post {
             bedtime?.stop()
@@ -252,6 +273,7 @@ internal class SleepMinuteRecorder(
     private fun applyHold() {
         val next = BedtimeHold.decide(bedtime?.isBedtime == true, worn, charging)
         val holding = next == BedtimeHold.HOLDING || (autoHold.isHolding && worn && !charging)
+        setAccelerometerRate(tight = holding)
         // A synced hold keeps the minutes whole with the heart rate's wake-ups and no lasting lock.
         val lasting = holding && !syncedHold()
         if (lasting) {
