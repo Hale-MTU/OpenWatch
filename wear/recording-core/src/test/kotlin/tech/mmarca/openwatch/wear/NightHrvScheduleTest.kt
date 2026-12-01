@@ -92,19 +92,28 @@ class NightHrvScheduleTest {
     }
 
     @Test
-    fun `a minute the window covers for seconds is an edge and is not judged`() {
-        // The window starts 7 s before its first minute ends and ends 5 s into its last one.
+    fun `the window's first minute is an edge and is not judged below the overlap`() {
+        // The window starts 7 s before its first minute ends.
         val from = start + 53_000
         val to = start + 5 * 60_000 + 5_000
-        val edges = still(12).toMutableList().also {
-            it[0] = minute(0, movement10 = 42)
-            it[5] = minute(5, movement10 = 42)
-        }
-        assertTrue(NightHrvSchedule.wasStill(edges, from, to))
-        // The minutes between are judged as ever, and a missing edge row does not count against it.
-        val restlessInside = edges.toMutableList().also { it[3] = minute(3, movement10 = 40) }
+        val leadingEdge = still(6).toMutableList().also { it[0] = minute(0, movement10 = 42) }
+        assertTrue(NightHrvSchedule.wasStill(leadingEdge, from, to))
+        // A missing first-minute row does not count against it either.
+        assertTrue(NightHrvSchedule.wasStill(still(6).filterIndexed { i, _ -> i != 0 }, from, to))
+        // The minutes between, and the last one (judged all the same, below), are as ever.
+        val restlessInside = leadingEdge.toMutableList().also { it[3] = minute(3, movement10 = 40) }
         assertFalse(NightHrvSchedule.wasStill(restlessInside, from, to))
-        assertTrue(NightHrvSchedule.wasStill(still(12).filterIndexed { i, _ -> i != 0 && i != 5 }, from, to))
+    }
+
+    @Test
+    fun `the window's last minute is judged however little of it the window reaches`() {
+        // The window ends 5 s into its last minute: movement there happened inside the window.
+        val from = start
+        val to = start + 5 * 60_000 + 5_000
+        val restlessAtEnd = still(6).toMutableList().also { it[5] = minute(5, movement10 = 42) }
+        assertFalse(NightHrvSchedule.wasStill(restlessAtEnd, from, to))
+        // A missing last-minute row is not proof of stillness either.
+        assertFalse(NightHrvSchedule.wasStill(still(6).filterIndexed { i, _ -> i != 5 }, from, to))
     }
 
     @Test

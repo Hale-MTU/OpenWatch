@@ -79,6 +79,9 @@ internal class SamsungHealthPlatform(
 
     @Volatile
     private var bound = false
+
+    /** Set by [stop]; a callback already queued on [handler] when it ran must not bind again. */
+    private var stopped = false
     private val trackers = LinkedHashMap<String, Pair<Tracker, Binder>>()
 
     private val connection = object : ServiceConnection {
@@ -92,11 +95,16 @@ internal class SamsungHealthPlatform(
             onError()
         }
 
-        /** The platform was updated or replaced: this binding stays dead, so it is dropped and made again. */
+        /**
+         * The platform was updated or replaced: this binding stays dead, so it is dropped and made
+         * again. [onError] is skipped where the new bind itself is accepted, so a tracker that falls
+         * back for good on an error ([HeartRateRecorder.onFailed]) is not told of one it can still
+         * recover from: [onServiceConnected] restarts every tracker once the new binding connects. A
+         * bind outright refused is the same failure as any other.
+         */
         override fun onBindingDied(name: ComponentName) {
             service = null
-            rebind()
-            onError()
+            if (!rebind()) onError()
         }
 
         /** The platform answered the bind with nothing to talk to: a failure the recorders answer as any other. */
@@ -106,16 +114,19 @@ internal class SamsungHealthPlatform(
         }
     }
 
-    private fun rebind() {
+    /** Whether the new bind was accepted; never true once [stop] has run. */
+    private fun rebind(): Boolean {
+        if (stopped) return false
         if (bound) {
             runCatching { context.unbindService(connection) }
             bound = false
         }
-        start()
+        return start()
     }
 
     /** Binds. False when the platform is not there or refused the bind. */
     fun start(): Boolean {
+        stopped = false
         if (bound) return true
         bound = try {
             context.bindService(bindIntent(), Context.BIND_AUTO_CREATE, Executor { handler.post(it) }, connection)
@@ -158,6 +169,7 @@ internal class SamsungHealthPlatform(
     }
 
     fun stop() {
+        stopped = true
         for (type in trackers.keys.toList()) untrack(type)
         if (bound) context.unbindService(connection)
         bound = false

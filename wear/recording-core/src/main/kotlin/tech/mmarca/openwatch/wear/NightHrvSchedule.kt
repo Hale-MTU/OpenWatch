@@ -62,20 +62,22 @@ object NightHrvSchedule {
     }
 
     /**
-     * Whether every minute the window [startMillis, endMillis] covers for at
-     * least [MIN_EDGE_OVERLAP_MILLIS] is recorded and (near) still. A minute
-     * missing from [minutes] is not proof of stillness. The first and the last
-     * minute of a window overlap it by seconds, and what moved in them mostly
-     * moved before or after it: a window that began 7 s before a minute ended
-     * was dropped for the 4.2 of that minute's movement, which was the watch
-     * waking up.
+     * Whether every minute the window [startMillis, endMillis] covers, for at least
+     * [MIN_EDGE_OVERLAP_MILLIS] where it is the window's first minute, is recorded and (near)
+     * still. A minute missing from [minutes] is not proof of stillness. Only the window's first
+     * minute overlaps it by mere seconds and is let go below that: what moved in it mostly moved
+     * before the window, the watch waking up (a window that began 7 s before a minute ended was
+     * dropped for the 4.2 of that minute's movement). The last minute is judged all the same,
+     * however little of it the window reaches, since movement there happened inside the window.
      */
     fun wasStill(minutes: List<SleepMinute>, startMillis: Long, endMillis: Long): Boolean {
         val byMinute = minutes.associateBy { it.epochMillis }
-        var minute = startMillis - startMillis % MINUTE_MILLIS
+        val firstMinute = startMillis - startMillis % MINUTE_MILLIS
+        var minute = firstMinute
         while (minute <= endMillis) {
             val overlap = minOf(endMillis, minute + MINUTE_MILLIS) - maxOf(startMillis, minute)
-            if (overlap >= MIN_EDGE_OVERLAP_MILLIS) {
+            val exempt = minute == firstMinute && overlap < MIN_EDGE_OVERLAP_MILLIS
+            if (!exempt && overlap > 0) {
                 val row = byMinute[minute] ?: return false
                 if (!hasNoDisturbance(row) || row.movement10 > MAX_WINDOW_MOVEMENT10) return false
             }
