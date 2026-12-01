@@ -13,7 +13,10 @@ package tech.mmarca.openwatch.wear
  * is the median of the last [Config.levelReadings] readings seen while not
  * holding, so a long quiet sit at a steady pulse never starts a hold. Each
  * half needs a reading, three in all, so a sparse day setting can still
- * start it.
+ * start it. A watch just started (the app's own process, not necessarily
+ * the wearer) has no readings yet to build the level from: [seedLevel]
+ * fills it from the heart rate the watch already kept, so a hold can start
+ * the first night after a restart as readily as a later one.
  *
  * Stop: [Config.wakeMinutesToRelease] waking minutes in a row (screen on,
  * steps, or movement of at least [Config.wakeMovement]), the watch off the
@@ -71,6 +74,17 @@ class SleepHold(private val config: Config = Config()) {
 
     /** True while the hold wants the processor awake. */
     val isHolding: Boolean get() = holding
+
+    /**
+     * Fills the level from heart rate readings the watch already kept, oldest first, so a start
+     * right after a restart need not wait for [Config.minLevelReadings] fresh ones. Does nothing
+     * once a reading has arrived through [onMinute]; a restart mid-hold loses the hold anyway, and
+     * seeding over it would weigh the level by a sleeping pulse.
+     */
+    fun seedLevel(bpm: List<Int>) {
+        if (levelSamples.isNotEmpty()) return
+        for (reading in bpm.takeLast(config.levelReadings)) levelSamples.addLast(reading)
+    }
 
     /** Feeds one closed minute, oldest first. Returns [isHolding] after it. */
     fun onMinute(minute: Minute): Boolean {

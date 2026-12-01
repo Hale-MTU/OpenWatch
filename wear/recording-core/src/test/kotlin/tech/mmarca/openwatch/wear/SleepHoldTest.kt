@@ -173,4 +173,50 @@ class SleepHoldTest {
 
         assertTrue(hold.isHolding)
     }
+
+    @Test
+    fun `a seeded level starts the hold without fresh day readings first`() {
+        val hold = SleepHold()
+        hold.seedLevel(List(60) { 75 })
+
+        hold.falling(10)
+
+        assertTrue(hold.isHolding)
+    }
+
+    @Test
+    fun `fewer seeded readings than the day needs do not start it`() {
+        val hold = SleepHold()
+        hold.seedLevel(emptyList())
+
+        // The ten falling minutes are themselves counted toward the level while not yet holding,
+        // so they alone (ten) still fall short of minLevelReadings (twenty).
+        hold.falling(10)
+
+        assertFalse(hold.isHolding)
+    }
+
+    @Test
+    fun `seeding only takes the newest readings, up to the level's own size`() {
+        val hold = SleepHold()
+        // 200 low readings (an old, already-sleeping level), then 100 at the real waking level: the
+        // median of the kept window (levelReadings, 180) is dominated by the newer, higher ones.
+        hold.seedLevel(List(200) { 50 } + List(100) { 75 })
+
+        hold.falling(10)
+
+        assertTrue(hold.isHolding)
+    }
+
+    @Test
+    fun `a reading already seen through onMinute is never overwritten by seeding`() {
+        val hold = SleepHold()
+        hold.day()
+
+        hold.seedLevel(List(60) { 50 })
+        hold.falling(10)
+
+        // The real day() level (75) decides, not the seed's lower one: still starts as day() alone would.
+        assertTrue(hold.isHolding)
+    }
 }
