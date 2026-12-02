@@ -54,6 +54,7 @@ internal class RecordingSettingsActions(
     val onSpo2AtNight: (Boolean) -> Unit,
     val onAutoPause: (Boolean) -> Unit = {},
     val onAutoDetect: (Boolean) -> Unit = {},
+    val onSweatLoss: (Boolean) -> Unit = {},
 )
 
 /**
@@ -105,6 +106,7 @@ internal fun RecordingSettingsRoute() {
             },
             onAutoPause = viewModel::setAutoPause,
             onAutoDetect = viewModel::setAutoDetect,
+            onSweatLoss = viewModel::setSweatLoss,
         )
     }
     RecordingSettingsScreen(state, actions)
@@ -188,6 +190,12 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
         val spo2 = settings.spo2AtNight
         setting(spec, if (spo2) R.string.settings_spo2_on else R.string.settings_spo2_off, R.string.settings_spo2_explained) {
             actions.onSpo2AtNight(!spo2)
+        }
+    }
+    if (state.sweatLoss) {
+        val sweatLoss = settings.sweatLoss
+        setting(spec, if (sweatLoss) R.string.settings_sweat_loss_on else R.string.settings_sweat_loss_off, R.string.settings_sweat_loss_explained) {
+            actions.onSweatLoss(!sweatLoss)
         }
     }
 }
