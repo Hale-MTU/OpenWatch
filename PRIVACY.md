@@ -220,8 +220,12 @@ works only inside the phone. OpenVitals is the first. Nothing travels over a net
   energy, water), shared both ways and sent to your Wear OS watch for its rings, and the water
   goal to a Garmin watch's hydration widget; your choice of metric or imperial units, which
   OpenWatch's screens then follow; keeping your watch streaming while the app records an activity,
-  or having your Wear OS watch record the workout itself, which OpenWatch then writes to Health
-  Connect; and the watch's heart rate and steps while it does.
+  or having your Wear OS watch record the workout itself, with its route where the watch has GPS
+  and you granted the watch app location, which OpenWatch then writes to Health Connect; the
+  watch's heart rate and steps while it does; and, once a workout the watch recorded for the app
+  ends, its summary: the time in each heart rate zone with the zones' bounds, its training load
+  (TRIMP) and how far your heart rate fell one and two minutes after the stop. The route itself
+  goes to Health Connect only, never to the app.
 - An app allowed to see your devices also hears when OpenWatch wrote new data to Health
   Connect: which kinds of record (for example heart rate or weight) and the time they cover,
   never a value, so it knows when to read Health Connect again. The kinds alone say what your

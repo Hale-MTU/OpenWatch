@@ -54,6 +54,11 @@ internal class RawPoint(val epochMillis: Long, val ints: IntArray, val floats: F
 internal class SamsungHealthPlatform(
     private val context: Context,
     private val handler: Handler,
+    /**
+     * The connection was lost and may come back ([RECONNECT_TIMEOUT_MILLIS]): no failure, but the
+     * trackers deliver nothing until it does, which a reader of a fixed window has to know.
+     */
+    private val onInterrupted: () -> Unit = {},
     /** The binding itself failed: the platform went away. Every tracker is affected. */
     private val onError: () -> Unit,
 ) {
@@ -99,11 +104,12 @@ internal class SamsungHealthPlatform(
          * or reports the binding dead ([onBindingDied]), so this is not yet a failure: telling the
          * trackers now would make the heart rate fall back for good ([HeartRateRecorder.onFailed])
          * before either. Only when nothing has connected after [RECONNECT_TIMEOUT_MILLIS] is it one.
+         * The gap itself is told ([onInterrupted]), for a window that must not be judged across it.
          */
         override fun onServiceDisconnected(name: ComponentName) {
             service = null
-            handler.removeCallbacks(lostForGood)
-            handler.postDelayed(lostForGood, RECONNECT_TIMEOUT_MILLIS)
+            awaitReconnect()
+            onInterrupted()
         }
 
         /**
@@ -116,7 +122,8 @@ internal class SamsungHealthPlatform(
          */
         override fun onBindingDied(name: ComponentName) {
             service = null
-            if (rebind()) return
+            // The wait starts here too: a binding may die with no disconnect before it.
+            if (rebind()) return awaitReconnect()
             handler.removeCallbacks(lostForGood)
             onError()
         }
@@ -127,6 +134,12 @@ internal class SamsungHealthPlatform(
             handler.removeCallbacks(lostForGood)
             onError()
         }
+    }
+
+    /** Gives the platform [RECONNECT_TIMEOUT_MILLIS] from now to connect again before [lostForGood] runs. */
+    private fun awaitReconnect() {
+        handler.removeCallbacks(lostForGood)
+        if (!stopped) handler.postDelayed(lostForGood, RECONNECT_TIMEOUT_MILLIS)
     }
 
     /** Whether the new bind was accepted; never true once [stop] has run. */

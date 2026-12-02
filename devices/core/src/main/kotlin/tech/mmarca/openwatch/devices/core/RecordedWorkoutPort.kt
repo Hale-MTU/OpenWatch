@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.devices.core
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /** What an app connected over OpenLink asks of a workout a device records for it (OpenLink's `RECORD`). */
@@ -48,6 +50,9 @@ interface RecordedWorkoutPort {
 
     /** Whether [device] records a route with a workout: it has a GPS receiver, as far as the phone last heard. */
     fun recordsRoute(device: BleSensorDevice): Boolean
+
+    /** Emits when [recordsRoute] may answer otherwise than before (a device announced what it has), so what is offered is read again. */
+    val routeChanges: Flow<Unit> get() = emptyFlow()
 
     /**
      * Sends [command] for [sessionId] ([exerciseType], Health Connect's, for a start; [known], the

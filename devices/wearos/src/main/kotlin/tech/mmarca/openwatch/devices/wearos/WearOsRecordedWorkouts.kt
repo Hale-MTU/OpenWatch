@@ -3,6 +3,8 @@ package tech.mmarca.openwatch.devices.wearos
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
@@ -34,6 +36,8 @@ class WearOsRecordedWorkouts @Inject constructor(
     override fun recordsRoute(device: BleSensorDevice): Boolean =
         WearLinkWorkoutControl.CAPABILITY_GPS in linkStore.capabilities(device.address).orEmpty()
 
+    override val routeChanges: Flow<Unit> = linkStore.capabilityChanges.map { }
+
     override suspend fun control(
         device: BleSensorDevice,
         command: RecordedWorkoutCommand,
@@ -56,8 +60,12 @@ class WearOsRecordedWorkouts @Inject constructor(
         val summary = state.summary?.let {
             RecordedWorkoutSummary(it.zoneSeconds, it.zoneLowerBoundsBpm, it.trimp, it.recovery1MinBpm, it.recovery2MinBpm)
         }
-        return RecordedWorkoutState(phaseOf(state.phase), state.atMillis, state.reason, summary)
+        return RecordedWorkoutState(phaseOf(state.phase), state.atMillis, reasonOf(state.reason), summary)
     }
+
+    /** The link's reasons are OpenLink's words but one: a start the watch could not carry out is `unsupported` there. */
+    private fun reasonOf(reason: String?): String? =
+        if (reason == WearLinkWorkoutControl.REASON_NOT_STARTED) WearLinkWorkoutControl.REASON_UNSUPPORTED else reason
 
     private fun commandOf(command: RecordedWorkoutCommand): Command = when (command) {
         RecordedWorkoutCommand.START -> Command.START

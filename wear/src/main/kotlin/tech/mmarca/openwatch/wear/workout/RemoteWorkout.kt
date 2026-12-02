@@ -108,21 +108,31 @@ internal class RemoteWorkout(
     private fun observe(seen: Held): Held {
         val now = workout.value
         // The workout's start, once it runs: what its summary is read by after the stop.
-        val held = if (seen.workoutStartMillis == null && !seen.phase.isOver && now.running && now.startMillis != null) {
-            keep(seen.copy(workoutStartMillis = now.startMillis))
+        // It also says the workout ran at all, so one that shows no start is marked by when it was asked for.
+        val held = if (seen.workoutStartMillis == null && !seen.phase.isOver && now.running) {
+            keep(seen.copy(workoutStartMillis = now.startMillis ?: seen.sinceMillis))
         } else {
             seen
         }
         // The service takes a command a moment after it was handed over: until then the workout shows the phase before.
         if (held.phase.isOver || clock() - held.sinceMillis < SETTLE_MILLIS) return held
+        // A workout that began and ended between two looks left its start behind in the workout's state.
+        val ranSince = now.startMillis?.takeIf { !now.running && it >= held.sinceMillis - SETTLE_MILLIS }
         val phase = when {
+            // Never seen running since the start was handed over: the service could not start it
+            // (a grant is missing, the recorder refused), which is no workout stopped on the wrist.
+            !now.running && held.workoutStartMillis == null && ranSince == null -> Phase.FAILED
             !now.running -> Phase.STOPPED
             now.snapshot?.paused == true -> Phase.PAUSED
             else -> Phase.RECORDING
         }
         if (phase == held.phase) return held
-        val reason = if (phase == Phase.STOPPED) WearLinkWorkoutControl.REASON_STOPPED_ON_DEVICE else null
-        return keep(held.copy(phase = phase, sinceMillis = clock(), reason = reason))
+        val reason = when (phase) {
+            Phase.STOPPED -> WearLinkWorkoutControl.REASON_STOPPED_ON_DEVICE
+            Phase.FAILED -> WearLinkWorkoutControl.REASON_NOT_STARTED
+            else -> null
+        }
+        return keep(held.copy(phase = phase, sinceMillis = clock(), reason = reason, workoutStartMillis = held.workoutStartMillis ?: ranSince))
     }
 
     private fun keep(held: Held): Held = held.also(session::write)

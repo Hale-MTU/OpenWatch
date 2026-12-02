@@ -51,4 +51,13 @@ class WearOsRecordedWorkoutsTest {
         coEvery { manager.controlWorkout(any(), any(), any(), any()) } throws WearOsLinkFailure.NoAnswer()
         assertNull(port.control(watch, RecordedWorkoutCommand.STATE, "s", background = true))
     }
+
+    @Test
+    fun `a start the watch could not carry out is unsupported in OpenLink's words`() = runTest {
+        coEvery { manager.controlWorkout(any(), any(), any(), any()) } returns
+            WearLinkWorkoutControl.State("s", WearLinkWorkoutControl.Phase.FAILED, 5L, WearLinkWorkoutControl.REASON_NOT_STARTED)
+        val state = port.control(watch, RecordedWorkoutCommand.STATE, "s")!!
+        assertEquals(RecordedWorkoutPhase.FAILED, state.phase)
+        assertEquals(WearLinkWorkoutControl.REASON_UNSUPPORTED, state.reason)
+    }
 }

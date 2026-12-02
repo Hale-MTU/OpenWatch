@@ -43,6 +43,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkServer
 import tech.mmarca.openwatch.wearlink.WearLinkSince
 import tech.mmarca.openwatch.wearlink.WearLinkTrustStore
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
+import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 
 /**
  * The port over a watch in the same JVM: the real `:wearlink` server on piped streams in place
@@ -299,6 +300,26 @@ class BluetoothWearOsNodePortTest {
         assertEquals(1, watch.connects.get())
         assertEquals(listOf("PREF", "LIVE", "LIVE", "SET"), watch.data.asked)
         assertEquals(listOf(5, 5), watch.data.liveSeconds)
+    }
+
+    @Test
+    fun `a watch of a recorded workout is held on the watch, but asked as a plain state while live heart rate streams`() = runTest {
+        val watched = WearLinkWorkoutControl.Control(WearLinkWorkoutControl.Command.WATCH, "ride-1", known = WearLinkWorkoutControl.Phase.RECORDING)
+        assertEquals(WearLinkWorkoutControl.Phase.RECORDING, port.controlWorkout(REGISTERED, NAME, watched, background = true)?.phase)
+        assertEquals("WO_WATCH", watch.data.asked.last())
+
+        watch.data.liveStreaming = true
+        val live = streamLive()
+        awaitTrue { watch.data.liveWindows.get() > 0 }
+        // The watch reads no heart rate for the phone while it holds a watch: between two windows it is asked the state.
+        assertEquals(WearLinkWorkoutControl.Phase.RECORDING, withContext(Dispatchers.IO) { port.controlWorkout(REGISTERED, NAME, watched, background = true) }?.phase)
+        assertEquals(1, watch.data.asked.count { it == "WO_WATCH" })
+        assertEquals(1, watch.data.asked.count { it == "WO_STATE" })
+        live.cancelAndJoin()
+
+        // The stream over, the watch is held again.
+        port.controlWorkout(REGISTERED, NAME, watched, background = true)
+        assertEquals(2, watch.data.asked.count { it == "WO_WATCH" })
     }
 
     @Test
@@ -579,6 +600,11 @@ class BluetoothWearOsNodePortTest {
             notificationLines += WearLinkNotifications.format(line)
         }
 
+        override fun workoutControl(control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.State {
+            asked += "WO_" + control.command.word.uppercase()
+            return WearLinkWorkoutControl.State(control.sessionId, WearLinkWorkoutControl.Phase.RECORDING, T0)
+        }
+
         /** While set, each live window sends a reading and lasts [LIVE_WINDOW_MILLIS]; otherwise the watch is off the wrist. */
         @Volatile
         var liveStreaming = false
@@ -617,6 +643,7 @@ class BluetoothWearOsNodePortTest {
             WearLinkProtocol.CAP_ASCENT, WearLinkProtocol.CAP_HRV, WearLinkProtocol.CAP_RESPIRATORY_RATE,
             WearLinkProtocol.CAP_SPO2, WearLinkProtocol.CAP_SKIN_TEMPERATURE, WearLinkProtocol.CAP_WORKOUTS,
             WearLinkProtocol.CAP_PREFERENCES, WearLinkProtocol.CAP_LIVE_HEART_RATE, WearLinkProtocol.CAP_PHONE_ACTIVE,
+            WearLinkWorkoutControl.CAPABILITY,
         )
     }
 }

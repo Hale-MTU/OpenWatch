@@ -37,6 +37,9 @@ internal class SamsungIbiSource(
     private var startedAt = 0L
     private val points = ArrayList<IbiPoint>()
     private var failed = false
+
+    /** The platform's connection was lost inside this window: its points have a hole, so it gives no result. */
+    private var interrupted = false
     private var waiting: (() -> Unit)? = null
     private var waitingFor = 0L
     private var subscribed = false
@@ -53,6 +56,7 @@ internal class SamsungIbiSource(
         this.handler = handler
         startedAt = startMillis
         failed = false
+        interrupted = false
         subscribed = feed.subscribe(this, handler)
         return subscribed
     }
@@ -67,6 +71,10 @@ internal class SamsungIbiSource(
         failed = true
     }
 
+    override fun onInterrupted() {
+        interrupted = true
+    }
+
     override fun finish(endMillis: Long, onResult: (NightWindowResult) -> Unit) {
         val workerHandler = handler
         if (!subscribed || workerHandler == null) return onResult(NightWindowResult(null))
@@ -79,9 +87,11 @@ internal class SamsungIbiSource(
             val intervals = SamsungIbiWindow.intervals(points, startedAt, endMillis)
             val hadError = failed
             lastWindowFailed = hadError || points.isEmpty()
-            val result = if (hadError) null else HrvRmssd.ofIntervals(intervals, minCleanBeats)
+            // A hole is no failure of the platform ([lastWindowFailed] stays as it is), but the window is not judged across it.
+            val broken = hadError || interrupted
+            val result = if (broken) null else HrvRmssd.ofIntervals(intervals, minCleanBeats)
             val (times, values) = SamsungIbiWindow.timedIntervals(points, startedAt, endMillis)
-            val breathing = if (hadError) null else RespiratoryRate.fromIntervalSeries(times, values)
+            val breathing = if (broken) null else RespiratoryRate.fromIntervalSeries(times, values)
             debug.event(
                 "NightHrv", windowEvent,
                 "startedAt" to startedAt,
@@ -90,6 +100,7 @@ internal class SamsungIbiSource(
                 "intervals" to intervals.size,
                 "flagged" to intervals.count { it.isNaN() },
                 "error" to hadError,
+                "interrupted" to interrupted,
                 "rmssd" to result?.rmssdMillis,
                 "beats" to result?.beatCount,
                 "rr" to breathing?.breathsPerMinute,

@@ -34,6 +34,9 @@ internal class SamsungPpgSource(
     private var startedAt = 0L
     private var window = PpgWindow(0L)
     private var failed = false
+
+    /** The platform's connection was lost inside this window: its points have a hole, so it gives no result. */
+    private var interrupted = false
     private var waiting: (() -> Unit)? = null
     private var waitingFor = 0L
     private var subscribed = false
@@ -51,6 +54,7 @@ internal class SamsungPpgSource(
         startedAt = startMillis
         window = PpgWindow(startMillis)
         failed = false
+        interrupted = false
         subscribed = feed.subscribeRaw(
             SamsungHealthPlatform.TRACKER_PPG, this, handler,
             ppgColours = listOf(SamsungHealthPlatform.PPG_GREEN),
@@ -70,6 +74,10 @@ internal class SamsungPpgSource(
         failed = true
     }
 
+    override fun onInterrupted() {
+        interrupted = true
+    }
+
     override fun finish(endMillis: Long, onResult: (NightWindowResult) -> Unit) {
         val workerHandler = handler
         if (!subscribed || workerHandler == null) return onResult(NightWindowResult(null))
@@ -84,9 +92,11 @@ internal class SamsungPpgSource(
             val began = startedAt
             val hadError = failed
             lastWindowFailed = hadError || t.isEmpty()
+            // A hole is no failure of the platform ([lastWindowFailed] stays as it is), but the window is not judged across it.
+            val broken = hadError || interrupted
             cancel()
-            val result = if (hadError) null else NightHrv.analyze(t, v)
-            val breathing = if (hadError) null else NightHrv.respiration(t, v)
+            val result = if (broken) null else NightHrv.analyze(t, v)
+            val breathing = if (broken) null else NightHrv.respiration(t, v)
             debug.event(
                 "NightHrv", "samsung_ppg_window",
                 "startedAt" to began,
@@ -94,6 +104,7 @@ internal class SamsungPpgSource(
                 "samples" to t.size,
                 "invalid" to invalid,
                 "error" to hadError,
+                "interrupted" to interrupted,
                 "rmssd" to result?.rmssdMillis,
                 "beats" to result?.beatCount,
                 "rr" to breathing?.value,

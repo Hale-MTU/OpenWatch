@@ -63,6 +63,8 @@ class RemoteWorkoutTest {
         // The service has not started it yet: still recording, not stopped.
         assertEquals(Phase.RECORDING, send(Command.STATE).phase)
         running()
+        // Seen running, as the phone's watch of the state sees it within a second.
+        assertEquals(Phase.RECORDING, send(Command.STATE).phase)
         now += 60_000
         workout.value = WorkoutUiState()
 
@@ -127,5 +129,34 @@ class RemoteWorkoutTest {
         assertEquals("nothing changed: the current state after five seconds", Phase.PAUSED, quiet.phase)
         assertEquals(8 + 20, looks)
         assertEquals(Phase.NONE, remote.control(Control(Command.WATCH, "other", known = Phase.RECORDING)).phase)
+    }
+
+    @Test
+    fun `a start the service never took is a failure, not a stop on the wrist`() {
+        assertEquals(Phase.RECORDING, send(Command.START).phase)
+        // Within the moment the service may take: still recording.
+        now += 2_000
+        assertEquals(Phase.RECORDING, send(Command.STATE).phase)
+        now += 4_000
+
+        val seen = send(Command.STATE)
+
+        assertEquals(Phase.FAILED, seen.phase)
+        assertEquals(WearLinkWorkoutControl.REASON_NOT_STARTED, seen.reason)
+        // The session id is free again for another try.
+        assertEquals(Phase.RECORDING, send(Command.START).phase)
+    }
+
+    @Test
+    fun `a workout that began and ended between two looks is a stop`() {
+        send(Command.START)
+        now += 60_000
+        // Never seen running: the workout's state shows the one that finished, begun after the start was asked.
+        workout.value = WorkoutUiState(sport = WorkoutSport.BIKING, running = false, finished = true, startMillis = now - 59_000)
+
+        val seen = send(Command.STATE)
+
+        assertEquals(Phase.STOPPED, seen.phase)
+        assertEquals(WearLinkWorkoutControl.REASON_STOPPED_ON_DEVICE, seen.reason)
     }
 }

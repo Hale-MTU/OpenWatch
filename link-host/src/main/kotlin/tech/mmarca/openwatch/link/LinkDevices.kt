@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import tech.mmarca.openlink.OpenLinkConnection
 import tech.mmarca.openlink.OpenLinkDevice
@@ -48,7 +50,9 @@ class LinkDevices @Inject constructor(
         deviceRepository.devicesFlow,
         syncController.state,
         families.connections,
-    ) { registered, sync, connections ->
+        // What a device announced last (its GPS receiver) is read inside; it is read again when that changes.
+        recordedWorkouts.map { it.routeChanges }.merge().onStart { emit(Unit) },
+    ) { registered, sync, connections, _ ->
         linkDevices(
             registered, sync.syncingDeviceIds, families, connections, sync.attempts,
             recordedExerciseTypes = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.exerciseTypes.orEmpty() },

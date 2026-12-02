@@ -146,6 +146,17 @@ sync of the watch writes it to Health Connect. Where it differs from below:
 - `recordingFeatures` names heart rate, pause and auto-pause, and GPS where the watch's last hello
   announced a GPS receiver (capability `gp`), which the phone keeps per watch.
 - A Garmin cannot be told to record one: `FAILED`, `unsupported`.
+- OpenWatch keeps each recorded session (owner, device, sport) as the library keeps its own, so
+  after a restart of its process the workout is watched again and the app's stop still reaches
+  the watch. A start or a stop the watch could not be reached for ends the session for the app
+  (`FAILED`, `not_connected`), and the stop is sent after it every minute for half an hour, so
+  no workout records on with nobody to stop it.
+- A start the watch took but could not carry out (a grant is missing, the recorder refused) is
+  `FAILED`, `unsupported`, not a workout stopped on the device.
+- While the watch's live heart rate is streamed, the phone asks the plain `state` between two
+  live windows instead of the held `watch`: both take turns on the one link, and a held `watch`
+  would cost the stream its readings for up to five seconds a round. A press on the wrist then
+  reaches the app within one live window (five seconds).
 
 ### 3.1 What changes
 

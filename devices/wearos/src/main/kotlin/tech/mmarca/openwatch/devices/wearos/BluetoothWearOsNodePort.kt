@@ -140,17 +140,35 @@ class BluetoothWearOsNodePort internal constructor(
         background: Boolean,
     ): WearLinkWorkoutControl.State? = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
+        val sent = whileLive(match.address, control)
         // A watch is held by the watch for up to its few seconds; the answer comes after them.
-        val timeout = if (control.command == WearLinkWorkoutControl.Command.WATCH) {
+        val timeout = if (sent.command == WearLinkWorkoutControl.Command.WATCH) {
             PING_TIMEOUT_MS + WearLinkWorkoutControl.MAX_WATCH_SECONDS * 1000L
         } else {
             PING_TIMEOUT_MS
         }
         val outcome = exchange(owner, match, targetAddress, timeout, WearLinkWorkoutControl.CAPABILITY, background) {
-            it.workoutControl(control)
+            it.workoutControl(sent)
         } ?: return@onIo WearLinkWorkoutControl.State(control.sessionId, WearLinkWorkoutControl.Phase.FAILED, 0L, WearLinkWorkoutControl.REASON_UNSUPPORTED)
         unwrap(outcome)
     }
+
+    /**
+     * [control] as it goes out while the watch's live heart rate is streamed: a `watch` becomes a
+     * `state`. Both are background requests and take turns on the one link, and the watch reads no
+     * heart rate for the phone while it holds a `watch`, so a held one would cost the stream up to
+     * [WearLinkWorkoutControl.MAX_WATCH_SECONDS] in every round. A `state` is answered at once,
+     * between two live windows: a press on the wrist then reaches the phone within one window.
+     */
+    private fun whileLive(bondAddress: String, control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.Control =
+        if (control.command == WearLinkWorkoutControl.Command.WATCH && (liveStreams[bondAddress]?.get() ?: 0) > 0) {
+            control.copy(command = WearLinkWorkoutControl.Command.STATE, known = null)
+        } else {
+            control
+        }
+
+    /** How many live heart rate streams run on each watch, by its bond's address. */
+    private val liveStreams = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
 
     override suspend fun notifyPhoneActive(targetAddress: String?, targetName: String?, at: Instant): Boolean = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
@@ -192,16 +210,22 @@ class BluetoothWearOsNodePort internal constructor(
     ): Boolean = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
         var quiet = 0
-        // One short window after another, each a request in the link's turns: whatever else waits goes between two.
-        while (quiet < LIVE_QUIET_WINDOWS) {
-            val outcome = exchange(owner, match, targetAddress, LIVE_TIMEOUT_MS, WearLinkProtocol.CAP_LIVE_HEART_RATE, background = true) {
-                it.liveHeartRate(LIVE_WINDOW_SECONDS) { sample ->
-                    onSample(WearOsHeartRateSample(Instant.ofEpochMilli(sample.epochMillis), sample.bpm))
-                }
-            } ?: return@onIo false
-            quiet = if (unwrap(outcome) == 0) quiet + 1 else 0
+        val streams = liveStreams.getOrPut(match.address) { java.util.concurrent.atomic.AtomicInteger() }
+        streams.incrementAndGet()
+        try {
+            // One short window after another, each a request in the link's turns: whatever else waits goes between two.
+            while (quiet < LIVE_QUIET_WINDOWS) {
+                val outcome = exchange(owner, match, targetAddress, LIVE_TIMEOUT_MS, WearLinkProtocol.CAP_LIVE_HEART_RATE, background = true) {
+                    it.liveHeartRate(LIVE_WINDOW_SECONDS) { sample ->
+                        onSample(WearOsHeartRateSample(Instant.ofEpochMilli(sample.epochMillis), sample.bpm))
+                    }
+                } ?: return@onIo false
+                quiet = if (unwrap(outcome) == 0) quiet + 1 else 0
+            }
+            true
+        } finally {
+            streams.decrementAndGet()
         }
-        true
     }
 
     /** The name the watch gave in its last `OK`, for the status card. */

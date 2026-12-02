@@ -80,8 +80,8 @@ class LinkRecordedWorkoutsTest {
     private val synced = mutableListOf<String>()
     private val watch = FakeWatch(listOf(device("pixel", DeviceIntegration.WEAROS), device("venu", DeviceIntegration.GARMIN)))
 
-    private fun TestScope.recorded() =
-        LinkRecordedWorkouts(watch, { state, owner -> published += state to owner }, { synced += it }, backgroundScope, clock = { currentTime }, pollMillis = 20_000L)
+    private fun TestScope.recorded(kept: LinkRecordedWorkouts.Kept = LinkRecordedWorkouts.Kept.InMemory()) =
+        LinkRecordedWorkouts(watch, { state, owner -> published += state to owner }, { synced += it }, backgroundScope, clock = { currentTime }, pollMillis = 20_000L, kept = kept)
 
     private fun request(deviceId: String = "pixel") =
         OpenLinkRecordingRequest(sessionId = "ride-1", exerciseType = 8, startedAtMillis = 0L, deviceId = deviceId, mode = OpenLinkRecordingMode.RECORD)
@@ -266,5 +266,67 @@ class LinkRecordedWorkoutsTest {
         runCurrent()
 
         assertEquals(listOf(OpenLinkRecordingPhase.RECORDING, OpenLinkRecordingPhase.PAUSED), phases.map { it.first })
+    }
+
+    @Test
+    fun `a workout running when the process restarted is taken up again, told to its owner and can be stopped`() = runTest {
+        val kept = LinkRecordedWorkouts.Kept.InMemory()
+        recorded(kept).start(request(), owner)
+        runCurrent()
+        published.clear()
+        watch.commands.clear()
+
+        // The process restarted: a new instance over what was kept, the watch still recording.
+        val restarted = recorded(kept)
+        runCurrent()
+
+        assertTrue(restarted.holds("ride-1"))
+        assertEquals(listOf(OpenLinkRecordingPhase.RECORDING to null), phases)
+        assertEquals(owner, published.last().second)
+
+        restarted.stop("ride-1")
+        runCurrent()
+
+        assertTrue(RecordedWorkoutCommand.STOP in watch.commands)
+        assertEquals(OpenLinkRecordingPhase.STOPPED to OpenLinkRecordingState.REASON_STOPPED_BY_CLIENT, phases.last())
+        assertTrue(kept.all().isEmpty())
+    }
+
+    @Test
+    fun `a kept workout whose watch is gone is forgotten`() = runTest {
+        val kept = LinkRecordedWorkouts.Kept.InMemory()
+        kept.put("ride-9", LinkRecordedWorkouts.Session(owner, "gone", 8))
+
+        val recorded = recorded(kept)
+        runCurrent()
+
+        assertTrue(!recorded.holds("ride-9"))
+        assertTrue(kept.all().isEmpty())
+        assertTrue(published.isEmpty())
+    }
+
+    @Test
+    fun `a stop the watch could not be reached for is sent once it is back, and the workout synced`() = runTest {
+        val recorded = recorded()
+        recorded.start(request(), owner)
+        runCurrent()
+        watch.reachable = false
+        recorded.stop("ride-1")
+        runCurrent()
+        assertEquals(OpenLinkRecordingPhase.FAILED to OpenLinkRecordingState.REASON_NOT_CONNECTED, phases.last())
+        assertTrue(!recorded.holds("ride-1"))
+        val told = published.size
+
+        // Still out of reach at the first try, back at the second.
+        advanceTimeBy(20_001)
+        watch.reachable = true
+        advanceTimeBy(20_001)
+        advanceTimeBy(5_001)
+
+        assertEquals(RecordedWorkoutCommand.STOP, watch.commands.last())
+        assertEquals(RecordedWorkoutPhase.STOPPED, watch.phase)
+        assertEquals(listOf("pixel"), synced)
+        // The session ended for the app when the stop failed: it is not told again.
+        assertEquals(told, published.size)
     }
 }
