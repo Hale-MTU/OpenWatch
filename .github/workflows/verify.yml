@@ -107,7 +107,7 @@ jobs:
 
   # verifyCiUnitTest (:wearlink:test, each library module's tests, :app:testCiUnitTest)
   # and verifyCiPreflight (verifyTranslations, :app:checkCiDuplicateClasses,
-  # :app:compileCiAndroidTestKotlin). No lint here, so every core gets a test
+  # :app:compileCiAndroidTestKotlin, :app:resolveInstrumentedTestDependencies). No lint here, so every core gets a test
   # fork (app/build.gradle.kts reads openwatch.testForks).
   app-test:
     needs: context
@@ -140,7 +140,8 @@ jobs:
 
   # verifyWearCi (:wearlink:test, :wear:recording-core:test, :wear:recording-core:lint,
   # :wear:testCiUnitTest, :wear:lintCi, :wear:assembleDebug,
-  # :wear:compileDebugAndroidTestKotlin, :app:architectureTest). One invocation:
+  # :wear:compileDebugAndroidTestKotlin, :wear:resolveInstrumentedTestDependencies,
+  # :app:architectureTest). One invocation:
   # the watch module is small enough that splitting it would cost more in setup
   # than it saves.
   wear-test:

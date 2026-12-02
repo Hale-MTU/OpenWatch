@@ -6,6 +6,7 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.tasks.Sync
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.testing.Test
@@ -100,6 +101,36 @@ internal fun Project.configureRobolectricRuntime() {
 }
 
 /**
+ * `resolveInstrumentedTestDependencies`: downloads what a connected test task needs beyond what
+ * the gate's compile already fetched, and builds nothing. That is the instrumented tests'
+ * runtime classpath and the test platform AGP runs them with
+ * (`unified-test-platform-gradle-work-action`), which nothing but a connected task resolves.
+ *
+ * For CI's cache: the emulator jobs restore the Gradle home a verify job saved and save none
+ * (.github/workflows/android-test.yml). Without this they downloaded those files on every run,
+ * and a refusal from the repository (a 429 on 2026-12-02) failed a push to main before any
+ * test ran. Only what a repository serves is asked for; a module of this build is left alone,
+ * so the task waits on no compile.
+ */
+internal fun Project.configureInstrumentedTestDependencies() {
+    val wanted = configurations.matching {
+        it.isCanBeResolved && (it.name == "unified-test-platform-gradle-work-action" || it.name.endsWith("AndroidTestRuntimeClasspath"))
+    }
+    val files = provider {
+        wanted.map { configuration ->
+            configuration.incoming.artifactView { componentFilter { it is ModuleComponentIdentifier } }.files
+        }
+    }
+    tasks.register("resolveInstrumentedTestDependencies") {
+        group = "verification"
+        description = "Downloads the dependencies the instrumented tests run with, so CI's cache holds them."
+        inputs.files(files).withPropertyName("instrumentedTestDependencies").withPathSensitivity(PathSensitivity.NONE)
+        val resolved = files.map { all -> all.sumOf { it.files.size } }
+        doLast { logger.lifecycle("Resolved ${resolved.get()} files") }
+    }
+}
+
+/**
  * The phone and the watch app: one applicationId, one key. Signing comes from the
  * environment the release pipeline sets; without it the release builds are unsigned.
  * Debug, release (R8 with resource shrinking) and nightly (a release with its own suffix).
@@ -111,6 +142,7 @@ class OpenWatchAndroidApplicationPlugin : Plugin<Project> {
         pluginManager.apply("com.android.application")
         configureBasics()
         configureRobolectricRuntime()
+        configureInstrumentedTestDependencies()
         extensions.configure<ApplicationExtension> {
             configureAndroid(this)
             val signing = ReleaseSigning.fromEnvironment()

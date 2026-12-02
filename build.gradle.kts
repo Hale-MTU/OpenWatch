@@ -94,6 +94,8 @@ tasks.register("verifyCiPreflight") {
         // The release pipeline builds and packages the real one after this gate.
         ":app:checkCiDuplicateClasses",
         ":app:compileCiAndroidTestKotlin",
+        // What the emulator job downloads otherwise: it restores this job's Gradle home.
+        ":app:resolveInstrumentedTestDependencies",
     )
 }
 
@@ -160,6 +162,8 @@ tasks.register("verifyWearCi") {
         ":wear:lintCi",
         ":wear:assembleDebug",
         ":wear:compileDebugAndroidTestKotlin",
+        // What the emulator job downloads otherwise: it restores this job's Gradle home.
+        ":wear:resolveInstrumentedTestDependencies",
         // The ratchets over the watch's sources live in :app.
         ":app:architectureTest",
     )

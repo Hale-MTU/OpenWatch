@@ -17,7 +17,8 @@
 # runner skips it on an emulator (docs/engineering/development.md lists them).
 #
 # Each job restores a Gradle home the verify jobs saved and writes none of its own: the cache
-# space goes to the jobs every pull request waits on. Actions are pinned as in the other
+# space goes to the jobs every pull request waits on. Those jobs download what only a connected
+# task resolves (resolveInstrumentedTestDependencies), so a run here need not reach a repository. Actions are pinned as in the other
 # workflows, by commit with the version beside it, and the runner is ubuntu-26.04 as
 # everywhere (verify.yml says why).
 name: android-test
