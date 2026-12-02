@@ -37,7 +37,7 @@ Bedtime mode is the reliable way. The automatic start needs to see you fall asle
 How the watch stays awake while it records your sleep.
 
 - *Wake lock:* keeps the watch awake all night. The most reliable choice; a night costs about 4% battery an hour, roughly 30% to 36% for eight hours.
-- *Synced wake-ups:* lets the watch nap between heart rate readings and catch up on everything else at each one. Meant to use less battery; how much less is not yet measured. It works only with the heart rate from the watch's sensor, so with the Samsung platform's heart rate choose the wake lock.
+- *Synced wake-ups:* lets the watch nap between heart rate readings and catch up on everything else at each one. Meant to use less battery; how much less is not yet measured. It works only with the heart rate from the watch's sensor, so with the Samsung platform's heart rate choose the wake lock. On a watch whose heart rate sensor cannot wake it, the watch uses the wake lock whichever you choose.
 
 The default depends on the watch: synced wake-ups where the heart rate sensor can wake the watch, the wake lock where it cannot.
 

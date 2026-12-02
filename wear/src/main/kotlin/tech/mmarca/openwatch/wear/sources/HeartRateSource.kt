@@ -25,6 +25,12 @@ internal interface HeartRateSource {
     /** Stops measuring; safe to call when not started. */
     fun stop()
 
+    /**
+     * Asks for the readings the source still holds back, now. Only a source that batches acts on
+     * it: a held batch is handed over as readings, the same way a due one is. Any thread.
+     */
+    fun flush() = Unit
+
     /** The power-save alarm fired. Only a source that schedules its own windows acts on it. Any thread. */
     fun onAlarm() = Unit
 

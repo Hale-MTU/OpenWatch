@@ -186,7 +186,9 @@ internal class WearGraph(private val app: Application) {
             // The heart rate runs at full rate while sleep is held; the plan reads it.
             onSleepHoldChange = { tellHost { replan() } },
             wakeSync = wakeSync,
-            syncedHold = { heartRate.isDense && WearSettings.syncedSleepHold(app) },
+            // A synced hold rests on the heart rate's batches waking the watch: only a waking sensor's do.
+            syncedHold = { heartRate.isDense && batching.heartRate?.wakeUp == true && WearSettings.syncedSleepHold(app) },
+            flushHeartRate = { heartRate.flushSensor() },
             // A long difference of the step counter waits for these minutes' movement.
             onMinutesStored = { steps.noteMovementStored(it) },
             bedtimeSignal = bedtimeSignal,

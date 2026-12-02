@@ -129,6 +129,15 @@ internal class SensorHeartRateSource(
         workerHandler.post(openWindowTask)
     }
 
+    /**
+     * The sensor's buffer, now: a hub is not bound to hand a batch over at its latency, and one
+     * whose heart rate sensor cannot wake the watch may keep it until the buffer is full, hours
+     * later. The readings arrive as any batch does. Nothing happens while no sensor is registered.
+     */
+    override fun flush() {
+        port.flush(this)
+    }
+
     /** Registration for the continuous interval: one reading a second, batched; unbatched when live. */
     private fun registerContinuous(found: SensorFacts, workerHandler: Handler): Boolean =
         try {

@@ -33,7 +33,9 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * watch is worn and off the charger, the hold keeps every minute whole
  * ([BedtimeHold]): with the heart rate sensor's wake-ups and a flush of every
  * sensor at each ([syncedHold], the default where that sensor is a wake-up
- * one), or with a lasting wake lock. [holdBudget] counts the minutes held per
+ * one), or with a lasting wake lock. Under the lock a timer asks every sensor
+ * for its buffer ([holdTick]): the lock keeps the processor awake, it does not
+ * make a hub hand a batch over. [holdBudget] counts the minutes held per
  * day for the debug protocol. Everything runs on one handler thread; the
  * heart rate recorder posts to it.
  */
@@ -57,6 +59,8 @@ internal class SleepMinuteRecorder(
     private val syncedHold: () -> Boolean = { false },
     /** Called on the handler thread with the newest minute's start once minutes are stored; the steps wait for them. */
     private val onMinutesStored: (lastMinuteStartMillis: Long) -> Unit = {},
+    /** Asks the heart rate sensor for its buffer, at each [holdTick]; the other sensors are [wakeSync]'s. Handler thread. */
+    private val flushHeartRate: () -> Unit = {},
     /** The vendor's own bedtime switch, which [BedtimeMonitor] asks before Do Not Disturb; null on a watch without one. */
     private val bedtimeSignal: BedtimeSignal? = null,
 ) : Recorder, SensorEventListener2 {
@@ -77,6 +81,32 @@ internal class SleepMinuteRecorder(
     private var hold = BedtimeHold.OFF
     private var holdRenewedAt = 0L
     private var autoHold = SleepHold()
+
+    /** Whether [holdTick] is posted: one timer, however often [applyHold] runs. */
+    private var ticking = false
+
+    /**
+     * While the lasting lock is held, every [HOLD_FLUSH_EVERY_MILLIS]: every sensor's buffer is
+     * asked for, and the minutes old enough are closed.
+     *
+     * The lock keeps the processor awake; it does not make the hub deliver. A hub may hold a
+     * sensor that cannot wake the watch past its report latency, until its buffer is full: for a
+     * heart rate sensor with a buffer of hours that is the whole night, for an accelerometer
+     * with one of a minute it is readings lost while the arm is still. Reported on a watch whose
+     * heart rate sensor has no waking variant: four of seven minutes stored during a hold. So
+     * the hold does not wait for a batch. The timer is a `Handler` delay, which counts only
+     * while the processor is awake: under the lock that is all the time. It also closes the
+     * minutes and renews the lock when no reading arrives to do either.
+     */
+    private val holdTick = Runnable {
+        ticking = false
+        // Renews the lock, or takes it again after a stall outlasted it, and posts the next tick.
+        applyHold()
+        if (wakeLock.isHeld) {
+            flushHeld()
+            closeMinutes(System.currentTimeMillis())
+        }
+    }
 
     /** False on a watch without an accelerometer: then nothing will ever start. */
     val hasSensor: Boolean = batching.accelerometer != null
@@ -135,6 +165,7 @@ internal class SleepMinuteRecorder(
         aggregator = newAggregator()
         autoHold = SleepHold()
         worn = true
+        ticking = false
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
         // The heart rate's latency, so both batches arrive in one wake-up.
@@ -180,6 +211,7 @@ internal class SleepMinuteRecorder(
         handler?.post {
             bedtime?.stop()
             bedtime = null
+            setTicking(false)
             if (wakeLock.isHeld) wakeLock.release()
             hold = BedtimeHold.OFF
             autoHold.onNotWorn()
@@ -263,6 +295,7 @@ internal class SleepMinuteRecorder(
         } else if (wakeLock.isHeld) {
             wakeLock.release()
         }
+        setTicking(lasting)
         if (next != hold) {
             hold = next
             Log.i(TAG, "Bedtime hold: $next")
@@ -275,6 +308,20 @@ internal class SleepMinuteRecorder(
             else -> SleepHoldBudget.Mode.SYNCED
         }
         countHold(System.currentTimeMillis(), mode)
+    }
+
+    /** Starts or stops [holdTick] with the lasting lock. Handler thread. */
+    private fun setTicking(on: Boolean) {
+        if (on == ticking) return
+        ticking = on
+        if (on) handler?.postDelayed(holdTick, HOLD_FLUSH_EVERY_MILLIS) else handler?.removeCallbacks(holdTick)
+    }
+
+    /** Every sensor's buffer, now: the heart rate's, and through [wakeSync] every batched recorder's, this one's too. */
+    private fun flushHeld() {
+        debug.count("hold.flushes")
+        flushHeartRate()
+        if (wakeSync != null) wakeSync.onWake() else port.flush(this)
     }
 
     /** The minutes held per day, for the debug protocol: a line per finished day, one when today's lock passes the budget. */
@@ -365,5 +412,12 @@ internal class SleepMinuteRecorder(
 
         /** Readings arrive several times a second; the lock is renewed once a minute. */
         const val HOLD_RENEW_EVERY_MILLIS = 60L * 1000
+
+        /**
+         * How often a lasting hold asks the sensors for their buffers. Under the shortest
+         * accelerometer buffer seen (48 seconds on a Galaxy Watch, 76 on a OnePlus Watch 2R) and
+         * under the shared report latency, so a hub that keeps to neither loses nothing.
+         */
+        const val HOLD_FLUSH_EVERY_MILLIS = 30L * 1000
     }
 }

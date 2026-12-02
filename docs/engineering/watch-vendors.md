@@ -64,9 +64,11 @@ The sensor reports only a change, in steps of 0.2 °C, and can stay silent for 5
 
 ## OnePlus (Watch 2R)
 
-No package: nothing of the vendor's is reachable. Its own tracker (`com.heytap.wearable.mculinkservice`) is behind a `signature|privileged` permission, and Health Services, whose implementation there is OnePlus's own, is not a dependency. Reported by a wearer (issue #104); not on the test rig.
+No package: nothing of the vendor's is reachable. Its own tracker (`com.heytap.wearable.mculinkservice`) is behind a `signature|privileged` permission, and Health Services, whose implementation there is OnePlus's own, is not a dependency. Reported by a wearer (issues #104 and #115); not on the test rig.
 
-Standard sensors, as reported: the step counter and the step detector have no buffer and no waking variant, so a reading arrives only when the processor wakes for something else, minutes to hours apart; the accelerometer and the heart rate sensor buffer 40960 events. A step difference over more than two minutes is placed on the minutes that moved (`StepMinuteCounter`).
+Standard sensors, as reported: the step counter and the step detector have no buffer and no waking variant, so a reading arrives only when the processor wakes for something else, minutes to hours apart. The heart rate sensor has no waking variant either and buffers 40960 events; the accelerometer buffers 950, 76 seconds at the 12.5 Hz that is its slowest rate. So nothing the app registers wakes this watch: by day a sleep minute gets a row only when the processor woke for something else (about one minute in six, as reported), and the automatic sleep hold, which needs ten whole minutes in a row, does not start there. A step difference over more than two minutes is placed on the minutes that moved (`StepMinuteCounter`).
+
+A sleep hold there is always the lasting wake lock: a synced hold rests on the heart rate's batches waking the watch, so `WearGraph` allows one only where that sensor is a waking one, whatever is chosen. Under the lock the report was four of seven minutes stored, which the phone reads as no night at all (a missing minute is a minute not worn, and breaks every block of sleep). The lock keeps the processor awake but does not make a hub hand a batch over, so under it `SleepMinuteRecorder` now asks every sensor for its buffer each 30 seconds and closes the minutes itself (`holdTick`). Not yet confirmed on the watch: if minutes are still missing there with that, the processor is being suspended in spite of the lock, and `dumpsys power` during a hold says so (`OpenWatch:bedtime` absent or disabled).
 
 ## Other watches
 
@@ -86,4 +88,4 @@ The sensors in those tests are the facts written on this page, not a watch's who
 
 - Sensor lists of any watch but the Watch7 and Watch8: buffer sizes and waking variants on a Pixel Watch, on a Galaxy Watch 5 or 6.
 - Whether the 40-second latency suits a watch without the Samsung hub (`refactor-backlog.md`, 4.11).
-- Whether a watch exists whose heart rate sensor has only a non-waking variant; there "dense" heart rate would not wake the processor, which the step counter's variant and the sleep hold rely on.
+- Whether the hold's 30-second flush gives whole minutes on a watch whose heart rate sensor has only a non-waking variant (the OnePlus Watch 2R, above), and what would give its days whole minutes: nothing registered wakes it, and its accelerometer's buffer is 76 seconds. Its `linear_acceleration` and `gravity` sensors buffer 40960 events and run at 5 Hz, which together are the accelerometer's reading; not tried.
