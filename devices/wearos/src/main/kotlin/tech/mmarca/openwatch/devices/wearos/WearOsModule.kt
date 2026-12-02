@@ -11,6 +11,7 @@ import dagger.multibindings.StringKey
 import javax.inject.Singleton
 import tech.mmarca.openwatch.StartupActor
 import tech.mmarca.openwatch.devices.core.DeviceFamily
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
 import tech.mmarca.openwatch.devices.notifications.NotificationSink
 
@@ -51,6 +52,10 @@ abstract class WearOsModule {
     // What the relay sent each watch, which the wrist's requests are checked against.
     @Binds
     abstract fun bindWearOsRelayedNotifications(impl: WearOsNotificationRelay): WearOsRelayedNotifications
+    // The watch app records a workout for an app on the phone; the link host asks each port bound here.
+    @Binds
+    @IntoSet
+    abstract fun bindWearOsRecordedWorkouts(impl: WearOsRecordedWorkouts): RecordedWorkoutPort
 
     companion object {
         @Provides
