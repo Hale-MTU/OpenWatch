@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.link
 
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -41,6 +42,9 @@ class LinkRecordedWorkoutsTest {
         var reachable = true
         var summary: RecordedWorkoutSummary? = null
 
+        /** Set before a `WATCH` call, it gates that call's return at the phase it had when asked, not when answered. */
+        var watchGate: CompletableDeferred<Unit>? = null
+
         override fun device(deviceId: String) = devices.firstOrNull { it.id == deviceId }
 
         override fun canRecord(device: BleSensorDevice) = device.integration == DeviceIntegration.WEAROS
@@ -51,16 +55,22 @@ class LinkRecordedWorkoutsTest {
             sessionId: String,
             exerciseType: Int,
             background: Boolean,
+            known: RecordedWorkoutPhase?,
         ): RecordedWorkoutState? {
             if (!reachable) return null
             commands += command
             backgrounds += background
+            if (command == RecordedWorkoutCommand.WATCH) {
+                val decidedAt = RecordedWorkoutState(phase, 0L, reason, summary.takeIf { phase == RecordedWorkoutPhase.STOPPED })
+                watchGate?.await()
+                return decidedAt
+            }
             when (command) {
                 RecordedWorkoutCommand.START -> phase = RecordedWorkoutPhase.RECORDING
                 RecordedWorkoutCommand.PAUSE -> phase = RecordedWorkoutPhase.PAUSED
                 RecordedWorkoutCommand.RESUME -> phase = RecordedWorkoutPhase.RECORDING
                 RecordedWorkoutCommand.STOP -> { phase = RecordedWorkoutPhase.STOPPED; reason = OpenLinkRecordingState.REASON_STOPPED_BY_CLIENT }
-                RecordedWorkoutCommand.STATE -> Unit
+                RecordedWorkoutCommand.STATE, RecordedWorkoutCommand.WATCH -> Unit
             }
             return RecordedWorkoutState(phase, 0L, reason, summary.takeIf { phase == RecordedWorkoutPhase.STOPPED })
         }
@@ -149,14 +159,20 @@ class LinkRecordedWorkoutsTest {
     }
 
     @Test
-    fun `the poll of the state lets a sync go first, a command does not`() = runTest {
+    fun `the state is watched on the link as a background ask, and a press on the wrist reaches the owner at once`() = runTest {
         val recorded = recorded()
         recorded.start(request(), owner)
         runCurrent()
-        advanceTimeBy(20_001)
 
-        assertEquals(listOf(RecordedWorkoutCommand.START, RecordedWorkoutCommand.STATE), watch.commands)
-        assertEquals(listOf(false, true), watch.backgrounds)
+        assertEquals(RecordedWorkoutCommand.START, watch.commands.first())
+        assertEquals(false, watch.backgrounds.first())
+        assertTrue("watched after the start", RecordedWorkoutCommand.WATCH in watch.commands)
+        assertTrue(watch.commands.indices.filter { watch.commands[it] == RecordedWorkoutCommand.WATCH }.all { watch.backgrounds[it] })
+
+        // The wearer pauses on the watch: the next answer has it, within the second between two asks.
+        watch.phase = RecordedWorkoutPhase.PAUSED
+        advanceTimeBy(1_001)
+        assertEquals(OpenLinkRecordingPhase.PAUSED, published.last().first.phase)
     }
 
     @Test
@@ -169,7 +185,7 @@ class LinkRecordedWorkoutsTest {
 
         assertEquals(OpenLinkRecordingPhase.FAILED to OpenLinkRecordingState.REASON_BUSY, phases.last())
         assertEquals("com.example.other", published.last().second)
-        assertEquals(listOf(RecordedWorkoutCommand.START), watch.commands)
+        assertEquals("one start only", 1, watch.commands.count { it == RecordedWorkoutCommand.START })
     }
 
     @Test
@@ -230,5 +246,25 @@ class LinkRecordedWorkoutsTest {
         advanceTimeBy(5_001)
 
         assertEquals(publishedSoFar, published.size)
+    }
+
+    @Test
+    fun `a watch answer decided before a pause does not flap the reported phase back`() = runTest {
+        val recorded = recorded()
+        recorded.start(request(), owner)
+        runCurrent()
+        watch.watchGate = CompletableDeferred()
+        // The poll's long-held WATCH is now in flight, holding the phase as it was when asked: RECORDING.
+        runCurrent()
+
+        recorded.pause("ride-1")
+        runCurrent()
+        assertEquals(listOf(OpenLinkRecordingPhase.RECORDING, OpenLinkRecordingPhase.PAUSED), phases.map { it.first })
+
+        // The watch's already-decided RECORDING answer now arrives, after the pause was reported.
+        watch.watchGate!!.complete(Unit)
+        runCurrent()
+
+        assertEquals(listOf(OpenLinkRecordingPhase.RECORDING, OpenLinkRecordingPhase.PAUSED), phases.map { it.first })
     }
 }
