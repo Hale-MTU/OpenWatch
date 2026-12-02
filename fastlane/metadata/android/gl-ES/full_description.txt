@@ -5,7 +5,7 @@ Os teus datos quedan no teléfono. Non hai conta, nin sincronización na nube, n
 Que fai
 
 * Reloxos Garmin, co protocolo Bluetooth propio de Garmin: actividades coa súa ruta, pasos, distancia, andares, calorías, pulso, VFC, osíxeno en sangue, frecuencia respiratoria, VO2 máx e sono, escritos en Health Connect. Reenvía notificacións, envía alarmas e os axustes do reloxo, atopa o teu reloxo, controla a música, mira o calendario e o tempo no pulso e segue a navegación de CoMaps alí. As medidas que Health Connect non pode gardar, como o estrés, Body Battery e a puntuación de sono, quedan na pantalla Datos do reloxo da aplicación.
-* Reloxos Wear OS, coa aplicación de reloxo OpenWatch: pulso, pasos e andares rexistrados no reloxo, sincronizados con Health Connect cun toque ou segundo un horario, máis unha sesión de sono estimada e o pulso en repouso da noite. A aplicación do reloxo ofrece mosaicos de pulso, pasos e andares.
+* Reloxos Wear OS, coa aplicación de reloxo OpenWatch: pulso, pasos e andares rexistrados no reloxo, sincronizados con Health Connect cun toque ou segundo un horario, máis unha sesión de sono estimada e o pulso en repouso da noite. A aplicación do reloxo ofrece mosaicos de pulso, pasos e andares. Tamén ofrece complicacións para a esfera do reloxo co pulso, os pasos e os andares.
 * Báscula Xiaomi Body Composition Scale S400 e S400 Pro: cada pesada gárdase en Health Connect no momento, coa aplicación aberta ou pechada, descodificada da emisión da propia báscula coa chave da túa conta Xiaomi. Peso e pulso tal como se miden; graxa corporal, masa magra e auga corporal estimadas no teléfono.
 
 Por que OpenWatch

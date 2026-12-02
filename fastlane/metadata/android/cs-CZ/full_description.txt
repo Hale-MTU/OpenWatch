@@ -5,7 +5,7 @@ Vaše data zůstávají v telefonu. Žádný účet, žádná synchronizace do c
 Co umí
 
 * Hodinky Garmin, přes vlastní Bluetooth protokol Garminu: aktivity s trasou, kroky, vzdálenost, patra, kalorie, tep, HRV, okysličení krve, dechová frekvence, VO2 max a spánek, zapsané do Health Connect. Přeposílání oznámení, odesílání budíků a nastavení hodinek, hledání hodinek, ovládání hudby, kalendář a počasí na zápěstí a navigace CoMaps na hodinkách. Měření, která Health Connect neumí uložit, jako stres, Body Battery a skóre spánku, zůstávají na obrazovce Data hodinek v aplikaci.
-* Hodinky Wear OS s aplikací OpenWatch pro hodinky: tep, kroky a patra zaznamenané na hodinkách, synchronizované do Health Connect klepnutím nebo podle plánu, plus odhadovaný spánek a noční klidový tep. Aplikace pro hodinky nabízí dlaždice pro tep, kroky a patra.
+* Hodinky Wear OS s aplikací OpenWatch pro hodinky: tep, kroky a patra zaznamenané na hodinkách, synchronizované do Health Connect klepnutím nebo podle plánu, plus odhadovaný spánek a noční klidový tep. Aplikace pro hodinky nabízí dlaždice pro tep, kroky a patra. Nabízí také komplikace ciferníku pro tep, kroky a patra.
 * Váha Xiaomi Body Composition Scale S400 a S400 Pro: každé vážení uložené do Health Connect hned, s otevřenou i zavřenou aplikací, dekódované z vlastního vysílání váhy klíčem z vašeho účtu Xiaomi. Hmotnost a tep jak byly změřeny; tělesný tuk, svalová hmota a voda odhadnuté v telefonu.
 
 Proč OpenWatch

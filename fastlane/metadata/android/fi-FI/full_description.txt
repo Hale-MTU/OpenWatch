@@ -5,7 +5,7 @@ Tietosi pysyvät puhelimessa. Ei tiliä, ei pilvisynkronointia, ei mainoksia eik
 Mitä se tekee
 
 * Garmin-kellot Garminin omalla Bluetooth-protokollalla: suoritukset reitteineen, askeleet, matka, kerrokset, kalorit, syke, HRV, veren happi, hengitystiheys, VO2 max ja uni, kirjoitettuna Health Connectiin. Ilmoitusten välitys, herätysten ja kellon asetusten lähetys, kellon etsintä, musiikin ohjaus, kalenteri ja sää ranteessa sekä CoMaps-navigointi kellossa. Mittaukset, joita Health Connect ei voi tallentaa, kuten stressi, Body Battery ja unipisteet, pysyvät sovelluksen Kellon tiedot -näkymässä.
-* Wear OS -kellot OpenWatch-kellosovelluksella: kellossa tallennetut syke, askeleet ja kerrokset synkronoituna Health Connectiin napautuksella tai aikataulun mukaan, lisäksi arvioitu unijakso ja yön leposyke. Kellosovellus tarjoaa ruudut sykkeelle, askelille ja kerroksille.
+* Wear OS -kellot OpenWatch-kellosovelluksella: kellossa tallennetut syke, askeleet ja kerrokset synkronoituna Health Connectiin napautuksella tai aikataulun mukaan, lisäksi arvioitu unijakso ja yön leposyke. Kellosovellus tarjoaa ruudut sykkeelle, askelille ja kerroksille. Se tarjoaa myös kellotaulun komplikaatiot sykkeelle, askelille ja kerroksille.
 * Xiaomi Body Composition Scale S400 ja S400 Pro: jokainen punnitus tallentuu Health Connectiin heti, sovellus auki tai ei, purettuna vaa'an omasta lähetyksestä Xiaomi-tilisi avaimella. Paino ja syke mitattuina; rasvaprosentti, rasvaton massa ja kehon vesi arvioidaan puhelimessa.
 
 Miksi OpenWatch

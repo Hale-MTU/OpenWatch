@@ -5,7 +5,7 @@ Deine Daten bleiben auf dem Telefon. Kein Konto, keine Cloud-Synchronisierung, k
 Was die App kann
 
 * Garmin-Uhren, über Garmins eigenes Bluetooth-Protokoll: Aktivitäten mit Strecke, Schritte, Distanz, Stockwerke, Kalorien, Herzfrequenz, HRV, Sauerstoffsättigung, Atemfrequenz, VO2max und Schlaf, geschrieben in Health Connect. Benachrichtigungen weiterleiten, Wecker und die Uhreneinstellungen senden, die Uhr finden, Musik steuern, Kalender und Wetter am Handgelenk sehen und der CoMaps-Navigation dort folgen. Werte, die Health Connect nicht speichern kann, etwa Stress, Body Battery und den Schlafwert, bleiben im Bildschirm Uhrendaten der App.
-* Wear-OS-Uhren mit der OpenWatch-Uhren-App: Herzfrequenz, Schritte und Stockwerke, auf der Uhr aufgezeichnet und per Tipp oder nach Zeitplan in Health Connect synchronisiert, dazu eine geschätzte Schlafsitzung und der Ruhepuls der Nacht. Die Uhren-App bietet Kacheln für Herzfrequenz, Schritte und Stockwerke.
+* Wear-OS-Uhren mit der OpenWatch-Uhren-App: Herzfrequenz, Schritte und Stockwerke, auf der Uhr aufgezeichnet und per Tipp oder nach Zeitplan in Health Connect synchronisiert, dazu eine geschätzte Schlafsitzung und der Ruhepuls der Nacht. Die Uhren-App bietet Kacheln für Herzfrequenz, Schritte und Stockwerke. Dazu kommen Zifferblatt-Komplikationen für Herzfrequenz, Schritte und Stockwerke.
 * Xiaomi Body Composition Scale S400 und S400 Pro: jedes Wiegen landet sofort in Health Connect, ob die App offen ist oder nicht, entschlüsselt aus dem Funksignal der Waage mit dem Schlüssel aus deinem Xiaomi-Konto. Gewicht und Puls wie gemessen; Körperfett, Magermasse und Körperwasser auf dem Telefon geschätzt.
 
 Warum OpenWatch

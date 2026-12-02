@@ -5,7 +5,7 @@ Su andmed jäävad telefoni. Pole kontot, pilvesünkroonimist, reklaame ega anal
 Mida see teeb
 
 * Garmini kellad, Garmini enda Bluetoothi-protokolli kaudu: tegevused koos marsruudiga, sammud, vahemaa, korrused, kalorid, pulss, HRV, vere hapnikusisaldus, hingamissagedus, VO2 max ja uni, kirjutatud Health Connecti. Teavituste edastamine, äratuste ja kella seadete saatmine, kella otsimine, muusika juhtimine, kalender ja ilm randmel ning CoMapsi navigeerimine kellal. Mõõtmised, mida Health Connect hoida ei saa, nagu stress, Body Battery ja uneskoor, jäävad rakenduse kuvale Kella andmed.
-* Wear OS-i kellad OpenWatchi kellarakendusega: kellal salvestatud pulss, sammud ja korrused, sünkroonitud Health Connecti puudutuse või ajakava järgi, lisaks hinnanguline uneseanss ja öö puhkepulss. Kellarakendus pakub paane pulsi, sammude ja korruste jaoks.
+* Wear OS-i kellad OpenWatchi kellarakendusega: kellal salvestatud pulss, sammud ja korrused, sünkroonitud Health Connecti puudutuse või ajakava järgi, lisaks hinnanguline uneseanss ja öö puhkepulss. Kellarakendus pakub paane pulsi, sammude ja korruste jaoks. Samuti pakub see kellakuva komplikatsioone pulsi, sammude ja korruste jaoks.
 * Xiaomi Body Composition Scale S400 ja S400 Pro: iga kaalumine salvestatakse kohe Health Connecti, rakendus avatud või mitte, dekodeeritud kaalu enda saatest sinu Xiaomi konto võtmega. Kaal ja pulss nagu mõõdetud; keharasv, rasvavaba mass ja kehavesi hinnatakse telefonis.
 
 Miks OpenWatch
