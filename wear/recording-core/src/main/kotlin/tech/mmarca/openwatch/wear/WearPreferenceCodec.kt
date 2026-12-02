@@ -41,6 +41,8 @@ data class WatchPreferences(
     val autoStartWorkout: Boolean = false,
     /** Whether a workout also keeps its raw accelerometer and gyroscope readings in a file (for study; off). */
     val recordMotion: Boolean = false,
+    /** Whether a run works out its dynamics (cadence, contact, impact, arm swing) from the motion sensors once it ends. */
+    val runningDynamics: Boolean = true,
     /**
      * A run or a walk asks the watch's service for its sweat loss, kept with the workout (`WorkoutSweatLoss`),
      * where the watch lists the estimate. On the watch only, not a link token; off until the wearer switches it on.
