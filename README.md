@@ -14,7 +14,7 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   wellness files, written to Health Connect where it has a record type; notification
   forwarding, the watch's settings tree and alarms, find my watch, music controls, calendar
   and weather on the watch, CoMaps guidance on the wrist, a GPS ephemeris upload, saved
-  locations. The watch-only measurements Health Connect cannot hold (stress, Body Battery,
+  locations, and the drinks logged on the watch's hydration widget. The watch-only measurements Health Connect cannot hold (stress, Body Battery,
   sleep score and the like) stay in OpenWatch's own database and its Watch Data screen.
   Notifications go to the watch from every app or only the ones you choose, and what Android
   hides on the lock screen stays hidden.
@@ -22,15 +22,18 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an
   estimated sleep session per night, naps as their own sessions and the night's resting heart
   rate. At night the watch also measures heart rate variability and, when you switch it on,
-  the breathing rate; on a Samsung watch, SpO2 and skin temperature too. Workouts recorded on
+  the breathing rate; on a Samsung watch, SpO2 and skin temperature too, and skin temperature
+  on a Pixel Watch. Workouts recorded on
   the watch, with GPS, heart rate, distance and climb, reach Health Connect with their route
   and an estimate of their active calories. The watch app opens on today's dashboard, where
   each figure opens its own day, week and last night; a quick log for water, weight, blood
   pressure and other values entered on the wrist; spot measurements of heart rate, HRV, air
-  pressure and, on a Samsung watch, blood oxygen; and workouts with heart rate zones,
+  pressure and, on a Samsung watch, blood oxygen, an ECG and a body composition; and workouts with heart rate zones,
   auto-pause, a recovery measurement and a summary that matches what the phone writes. It
   offers five tiles and three watch face complications, shows the sleep, energy and distance
-  the phone knows, and its settings can be changed from the phone.
+  the phone knows, and its settings and daily goals can be changed from the phone. With a
+  watch's switch on, it shows the phone's notifications, and a dismissal, a button, a reply or
+  a call's answer on the wrist reaches the phone.
 - **Xiaomi Body Composition Scale S400 and S400 Pro**: every weigh-in saved to Health Connect
   as it happens, with the app open or closed, decoded from the scale's own broadcast with the
   key from your Xiaomi account. Weight and heart rate as measured; body fat, lean mass and
@@ -42,7 +45,8 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   [OpenLink](https://github.com/Hale-MTU/OpenLink): the body profile kept the same in both
   apps, the paired watches and the scale with battery and last sync, when and which kinds of data
   OpenWatch wrote to Health Connect (never a value), a sync on request, and a
-  watch's live heart rate while the other app records an activity. OpenVitals connects
+  watch's live heart rate while the other app records an activity, or a workout the watch
+  records for it. OpenVitals connects
   without a prompt; any other app waits for your answer on the Connected apps screen, where
   each thing an app may do has its own switch.
 

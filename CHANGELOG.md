@@ -1,5 +1,97 @@
 # Changelog
 
+## 0.6.0 - 2026-12-02
+
+### English
+
+- **Phone notifications on a Wear OS watch:** a switch per watch sends it the notifications of the apps you chose; dismiss, press a button or reply from the wrist. A ringing call rings as a call, with answer and decline.
+- **Round screens:** every list on the watch leaves room at its top and bottom, so no button rests cut off at the edge, and a measurement's start, result and refusal scroll.
+- **ECG and body composition on a Samsung watch,** as spot measurements where the watch offers them. New and not yet tried on many watches; not medical.
+- **Skin temperature at night on a Pixel Watch,** and a night's skin temperature now counts only the time asleep.
+- **Workouts from another app:** OpenVitals can start, pause and stop a workout on the watch and gets its summary.
+- **Daily goals** for steps, active energy and water, set on the watch's card on the phone.
+- **Units in Settings:** system, metric or imperial; OpenVitals' choice decides while it is connected.
+- **Garmin's hydration widget:** each drink goes to Health Connect.
+- **Watch settings in plain words,** grouped, with a guide in the documentation. The new lines are in English and German for now.
+- **A watch's hardware report,** on the watch and on the phone, to share with an issue.
+- **Auto-pause** for every sport with a route, and a ride is offered when the watch notices one.
+- **Fixes:** a value logged on the watch no longer stops the syncs after it; late step readings (OnePlus Watch 2R) are no longer lost; a OnePlus Watch is offered for pairing; the Samsung sources recover after the platform restarts; a tapped Resume no longer pauses again at once; Cyrillic calendar titles reach a Garmin watch.
+
+### Espanol
+
+- **Notificaciones del telefono en un reloj Wear OS:** un interruptor por reloj le envia las notificaciones de las apps que elijas; descartalas, pulsa un boton o responde desde la muneca. Una llamada suena como llamada, con responder y rechazar.
+- **Pantallas redondas:** cada lista del reloj deja espacio arriba y abajo, asi ningun boton queda cortado en el borde, y el inicio, el resultado y el rechazo de una medicion se desplazan.
+- **ECG y composicion corporal en un reloj Samsung,** como mediciones puntuales donde el reloj las ofrece. Es nuevo y aun poco probado; no es una medicion medica.
+- **Temperatura de la piel por la noche en un Pixel Watch,** y la de una noche cuenta ahora solo el tiempo dormido.
+- **Entrenamientos desde otra app:** OpenVitals puede iniciar, pausar y detener un entrenamiento en el reloj y recibe su resumen.
+- **Objetivos diarios** de pasos, energia activa y agua, fijados en la tarjeta del reloj en el telefono.
+- **Unidades en Ajustes:** sistema, metrico o imperial; decide OpenVitals mientras esta conectado.
+- **Widget de hidratacion de Garmin:** cada bebida va a Health Connect.
+- **Ajustes del reloj en palabras llanas,** agrupados, con una guia en la documentacion. Las lineas nuevas estan por ahora en ingles y aleman.
+- **Informe de hardware del reloj,** en el reloj y en el telefono, para compartirlo con una incidencia.
+- **Pausa automatica** en todos los deportes con ruta, y el reloj propone registrar un paseo en bici cuando lo detecta.
+- **Correcciones:** un valor registrado en el reloj ya no detiene las sincronizaciones siguientes; ya no se pierden los pasos que llegan tarde (OnePlus Watch 2R); un OnePlus Watch aparece para emparejar; las fuentes de Samsung se recuperan cuando la plataforma se reinicia; pulsar Reanudar ya no vuelve a pausar al instante; los titulos de calendario en cirilico llegan a un reloj Garmin.
+
+### Deutsch
+
+- **Benachrichtigungen des Telefons auf einer Wear-OS-Uhr:** ein Schalter pro Uhr schickt ihr die Benachrichtigungen der gewaehlten Apps; am Handgelenk verwerfen, eine Schaltflaeche druecken oder antworten. Ein Anruf klingelt als Anruf, mit Annehmen und Ablehnen.
+- **Runde Displays:** jede Liste auf der Uhr laesst oben und unten Platz, sodass keine Schaltflaeche am Rand abgeschnitten stehen bleibt; Start, Ergebnis und Ablehnung einer Messung lassen sich scrollen.
+- **EKG und Koerperzusammensetzung auf einer Samsung-Uhr,** als Einzelmessungen, wo die Uhr sie anbietet. Neu und noch wenig erprobt; keine medizinische Messung.
+- **Hauttemperatur in der Nacht auf einer Pixel Watch,** und die Hauttemperatur einer Nacht zaehlt nur noch die Schlafzeit.
+- **Trainings aus einer anderen App:** OpenVitals kann ein Training auf der Uhr starten, pausieren und beenden und erhaelt die Zusammenfassung.
+- **Tagesziele** fuer Schritte, aktive Energie und Wasser, auf der Karte der Uhr im Telefon gesetzt.
+- **Einheiten in den Einstellungen:** System, metrisch oder imperial; solange OpenVitals verbunden ist, entscheidet dessen Wahl.
+- **Garmins Trink-Widget:** jedes Getraenk geht an Health Connect.
+- **Uhreneinstellungen in klaren Worten,** gruppiert, mit einer Anleitung in der Dokumentation. Die neuen Zeilen gibt es vorerst auf Englisch und Deutsch.
+- **Hardwarebericht der Uhr,** auf der Uhr und im Telefon, zum Teilen mit einer Fehlermeldung.
+- **Auto-Pause** fuer jede Sportart mit Route, und eine Radfahrt wird angeboten, wenn die Uhr eine bemerkt.
+- **Korrekturen:** ein auf der Uhr erfasster Wert haelt die folgenden Synchronisierungen nicht mehr an; spaet gemeldete Schritte (OnePlus Watch 2R) gehen nicht mehr verloren; eine OnePlus Watch wird zum Koppeln angeboten; die Samsung-Quellen erholen sich nach einem Neustart der Plattform; ein getipptes Fortsetzen pausiert nicht sofort wieder; kyrillische Kalendertitel erreichen eine Garmin-Uhr.
+
+### Italiano
+
+- **Notifiche del telefono su un orologio Wear OS:** un interruttore per orologio gli invia le notifiche delle app scelte; dal polso puoi ignorarle, premere un pulsante o rispondere. Una chiamata squilla come chiamata, con rispondi e rifiuta.
+- **Schermi rotondi:** ogni elenco dell'orologio lascia spazio in alto e in basso, cosi nessun pulsante resta tagliato dal bordo; l'avvio, il risultato e il rifiuto di una misurazione scorrono.
+- **ECG e composizione corporea su un orologio Samsung,** come misurazioni singole dove l'orologio le offre. Nuove e ancora poco provate; non sono misurazioni mediche.
+- **Temperatura cutanea notturna su un Pixel Watch,** e quella di una notte conta ora solo il tempo di sonno.
+- **Allenamenti da un'altra app:** OpenVitals puo avviare, mettere in pausa e fermare un allenamento sull'orologio e ne riceve il riepilogo.
+- **Obiettivi giornalieri** di passi, energia attiva e acqua, impostati sulla scheda dell'orologio nel telefono.
+- **Unita nelle Impostazioni:** sistema, metrico o imperiale; decide OpenVitals finche e connesso.
+- **Widget idratazione di Garmin:** ogni bevanda va in Health Connect.
+- **Impostazioni dell'orologio in parole semplici,** raggruppate, con una guida nella documentazione. Le nuove righe sono per ora in inglese e tedesco.
+- **Rapporto hardware dell'orologio,** sull'orologio e sul telefono, da condividere con una segnalazione.
+- **Pausa automatica** per ogni sport con percorso, e l'orologio propone un giro in bici quando ne nota uno.
+- **Correzioni:** un valore registrato sull'orologio non blocca piu le sincronizzazioni successive; i passi segnalati in ritardo (OnePlus Watch 2R) non vanno piu persi; un OnePlus Watch viene proposto per l'abbinamento; le sorgenti Samsung si riprendono dopo un riavvio della piattaforma; un tocco su Riprendi non rimette subito in pausa; i titoli di calendario in cirillico arrivano a un orologio Garmin.
+
+### Eesti
+
+- **Telefoni teavitused Wear OS-i kellal:** iga kella luliti saadab sellele valitud rakenduste teavitused; randmelt saab neid sulgeda, nuppu vajutada voi vastata. Helisev kone heliseb konena, vastamise ja keeldumisega.
+- **Umarad ekraanid:** kella iga loend jatab ules ja alla ruumi, nii et ukski nupp ei jaa serva taha loigatuna; mootmise algus, tulemus ja keeldumine on keritavad.
+- **EKG ja kehakoostis Samsungi kellal,** uksikmootmistena seal, kus kell neid pakub. Uus ja veel vahe proovitud; ei ole meditsiiniline mootmine.
+- **Nahatemperatuur oosel Pixel Watchil,** ja oo nahatemperatuur arvestab nuud ainult uneaega.
+- **Treeningud teisest rakendusest:** OpenVitals saab kellal treeningu alustada, peatada ja lopetada ning saab selle kokkuvotte.
+- **Paevaeesmargid** sammudele, aktiivsele energiale ja veele, seatud kella kaardil telefonis.
+- **Uhikud seadetes:** susteem, meetriline voi imperiaalne; kuni OpenVitals on uhendatud, otsustab selle valik.
+- **Garmini joomisvidin:** iga jook laheb Health Connecti.
+- **Kella seaded lihtsate sonadega,** ruhmitatult, juhendiga dokumentatsioonis. Uued read on esialgu inglise ja saksa keeles.
+- **Kella riistvararaport,** kellal ja telefonis, veateatega jagamiseks.
+- **Automaatne paus** igal marsruudiga spordialal, ja kell pakub rattasoitu, kui seda margkab.
+- **Parandused:** kellal logitud vaartus ei peata enam jargmisi sunkroonimisi; hilja teatatud sammud (OnePlus Watch 2R) ei lahe enam kaduma; OnePlus Watchi pakutakse sidumiseks; Samsungi allikad taastuvad parast platvormi taaskaivitust; Jatka puudutamine ei peata kohe uuesti; kirillitsas kalendripealkirjad jouavad Garmini kellale.
+
+### Portugues
+
+- **Notificacoes do telemovel num relogio Wear OS:** um interruptor por relogio envia-lhe as notificacoes das apps escolhidas; no pulso pode ignorar, premir um botao ou responder. Uma chamada toca como chamada, com atender e recusar.
+- **Ecras redondos:** cada lista do relogio deixa espaco em cima e em baixo, para que nenhum botao fique cortado na margem; o inicio, o resultado e a recusa de uma medicao deslocam-se.
+- **ECG e composicao corporal num relogio Samsung,** como medicoes pontuais onde o relogio as oferece. Novo e ainda pouco testado; nao e uma medicao medica.
+- **Temperatura da pele a noite num Pixel Watch,** e a de uma noite conta agora apenas o tempo a dormir.
+- **Treinos a partir de outra app:** o OpenVitals pode iniciar, pausar e parar um treino no relogio e recebe o resumo.
+- **Objetivos diarios** de passos, energia ativa e agua, definidos no cartao do relogio no telemovel.
+- **Unidades nas Definicoes:** sistema, metrico ou imperial; decide o OpenVitals enquanto estiver ligado.
+- **Widget de hidratacao da Garmin:** cada bebida vai para o Health Connect.
+- **Definicoes do relogio em palavras simples,** agrupadas, com um guia na documentacao. As novas linhas estao por agora em ingles e alemao.
+- **Relatorio de hardware do relogio,** no relogio e no telemovel, para partilhar com um problema.
+- **Pausa automatica** em todos os desportos com percurso, e o relogio propoe um passeio de bicicleta quando deteta um.
+- **Correcoes:** um valor registado no relogio ja nao para as sincronizacoes seguintes; os passos comunicados tarde (OnePlus Watch 2R) ja nao se perdem; um OnePlus Watch e proposto para emparelhar; as fontes da Samsung recuperam depois de a plataforma reiniciar; tocar em Retomar ja nao volta a pausar de imediato; os titulos de calendario em cirilico chegam a um relogio Garmin.
+
 ## 0.5.0 - 2026-11-24
 
 ### English
