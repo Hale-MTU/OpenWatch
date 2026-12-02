@@ -92,9 +92,12 @@ class SleepHoldFlushTest {
         val recorder = recorder()
         val handler = started(recorder)
 
-        recorder.noteHeartRate(System.currentTimeMillis(), 52)
-        port.settle(handler, after = Duration.ofMinutes(4))
+        // The wall clock is not the test's to move: a reading of three minutes ago is a minute old enough to close.
+        recorder.noteHeartRate(System.currentTimeMillis() - 3 * 60_000L, 52)
+        port.settle(handler)
+        assertEquals("no accelerometer reading arrives to close it", 0L, store.count(WearMetrics.SLEEP_MINUTES))
 
+        port.settle(handler, after = Duration.ofSeconds(31))
         assertEquals(1L, store.count(WearMetrics.SLEEP_MINUTES))
     }
 
