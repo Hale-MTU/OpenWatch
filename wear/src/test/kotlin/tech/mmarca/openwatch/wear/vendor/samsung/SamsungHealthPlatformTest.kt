@@ -1,17 +1,66 @@
 package tech.mmarca.openwatch.wear.vendor.samsung
 
+import android.app.Application
+import android.content.ComponentName
+import android.content.Intent
+import android.content.ServiceConnection
 import android.content.pm.ApplicationInfo
+import android.os.Binder
+import android.os.Handler
+import android.os.Looper
 import android.os.Parcel
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import tech.mmarca.openwatch.wear.sources.SourceFailure
 
 @RunWith(AndroidJUnit4::class)
 class SamsungHealthPlatformTest {
+
+    private val app = ApplicationProvider.getApplicationContext<Application>()
+    private val component = ComponentName("com.samsung.android.service.health", "Tracking")
+    private var errors = 0
+
+    /** A started platform client and the connection the system holds for it, connected to a plain binder. */
+    private fun connected(): ServiceConnection {
+        shadowOf(app).setComponentNameAndServiceForBindServiceForIntent(
+            Intent("com.samsung.android.service.health.wear.sts.ACTION_SERVICE").setPackage(component.packageName),
+            component,
+            Binder(),
+        )
+        assertTrue(SamsungHealthPlatform(app, Handler(Looper.getMainLooper())) { errors++ }.start())
+        shadowOf(Looper.getMainLooper()).idle()
+        return shadowOf(app).boundServiceConnections.single()
+    }
+
+    @Test
+    fun `a lost connection is no failure while the platform can still come back`() {
+        val connection = connected()
+
+        connection.onServiceDisconnected(component)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SamsungHealthPlatform.RECONNECT_TIMEOUT_MILLIS - 1))
+        connection.onServiceConnected(component, Binder())
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(5))
+
+        assertEquals(0, errors)
+    }
+
+    @Test
+    fun `a lost connection that never comes back fails every tracker once`() {
+        val connection = connected()
+
+        connection.onServiceDisconnected(component)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SamsungHealthPlatform.RECONNECT_TIMEOUT_MILLIS))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(5))
+
+        assertEquals(1, errors)
+    }
 
     @Test
     fun `only a service the system image ships is bound`() {

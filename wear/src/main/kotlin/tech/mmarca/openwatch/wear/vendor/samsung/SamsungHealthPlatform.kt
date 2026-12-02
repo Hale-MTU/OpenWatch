@@ -84,32 +84,47 @@ internal class SamsungHealthPlatform(
     private var stopped = false
     private val trackers = LinkedHashMap<String, Pair<Tracker, Binder>>()
 
+    /** A lost connection that neither came back nor was reported dead in time: every tracker has failed. */
+    private val lostForGood = Runnable { if (!stopped && service == null) onError() }
+
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
+            handler.removeCallbacks(lostForGood)
             service = binder
             for ((type, entry) in trackers) startTracker(type, entry.second)
         }
 
+        /**
+         * The platform's process went away. The system brings it back on its own and connects again,
+         * or reports the binding dead ([onBindingDied]), so this is not yet a failure: telling the
+         * trackers now would make the heart rate fall back for good ([HeartRateRecorder.onFailed])
+         * before either. Only when nothing has connected after [RECONNECT_TIMEOUT_MILLIS] is it one.
+         */
         override fun onServiceDisconnected(name: ComponentName) {
             service = null
-            onError()
+            handler.removeCallbacks(lostForGood)
+            handler.postDelayed(lostForGood, RECONNECT_TIMEOUT_MILLIS)
         }
 
         /**
          * The platform was updated or replaced: this binding stays dead, so it is dropped and made
          * again. [onError] is skipped where the new bind itself is accepted, so a tracker that falls
          * back for good on an error ([HeartRateRecorder.onFailed]) is not told of one it can still
-         * recover from: [onServiceConnected] restarts every tracker once the new binding connects. A
-         * bind outright refused is the same failure as any other.
+         * recover from: [onServiceConnected] restarts every tracker once the new binding connects, and
+         * the wait [onServiceDisconnected] set still stands for one that never does. A bind outright
+         * refused is the same failure as any other.
          */
         override fun onBindingDied(name: ComponentName) {
             service = null
-            if (!rebind()) onError()
+            if (rebind()) return
+            handler.removeCallbacks(lostForGood)
+            onError()
         }
 
         /** The platform answered the bind with nothing to talk to: a failure the recorders answer as any other. */
         override fun onNullBinding(name: ComponentName) {
             service = null
+            handler.removeCallbacks(lostForGood)
             onError()
         }
     }
@@ -170,6 +185,7 @@ internal class SamsungHealthPlatform(
 
     fun stop() {
         stopped = true
+        handler.removeCallbacks(lostForGood)
         for (type in trackers.keys.toList()) untrack(type)
         if (bound) context.unbindService(connection)
         bound = false
@@ -276,6 +292,9 @@ internal class SamsungHealthPlatform(
         private const val TX_FLUSH = 4
         private const val TX_SUPPORTED_TYPES = 5
         private const val SUPPORTED_TYPES_TIMEOUT_MILLIS = 10_000L
+
+        /** How long a lost connection may take to come back before every tracker is told it failed. */
+        internal const val RECONNECT_TIMEOUT_MILLIS = 60_000L
         private const val TX_SET_PPG_TYPE = 8
         private const val GENDER_FEMALE = 0
         private const val GENDER_MALE = 1
