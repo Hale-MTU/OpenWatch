@@ -240,8 +240,10 @@ private fun MeasurementBody(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                // A result with its rows and notes is taller than a round screen: it scrolls.
-                .then(if (state is MeasureUiState.Done) Modifier.verticalScroll(rememberScrollState()).padding(top = 28.dp) else Modifier)
+                // A result with its rows and notes is taller than a round screen, and so is a refusal with its
+                // reason and its button, or a long instruction in another language: all of them scroll, clear
+                // of the time above. A running measurement is short and stays centred inside its ring.
+                .then(if (state !is MeasureUiState.Running) Modifier.verticalScroll(rememberScrollState()).padding(top = 28.dp) else Modifier)
                 .padding(horizontal = 24.dp)
                 .padding(bottom = if (state is MeasureUiState.Running) 0.dp else 36.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
