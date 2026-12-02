@@ -394,7 +394,8 @@ internal class WearGraph(private val app: Application) {
         RemoteWorkout(
             RemoteWorkout.Stored(store),
             object : RemoteWorkout.Controls {
-                override fun start(sport: WorkoutSport) = WearAppService.startWorkout(app, sport, gps = sport.gps)
+                // A route only where the watch has a receiver, as a start on the wrist decides it.
+                override fun start(sport: WorkoutSport) = WearAppService.startWorkout(app, sport, gps = sport.gps && sensors.gps)
                 override fun pause() = WearAppService.pauseWorkout(app)
                 override fun resume() = WearAppService.resumeWorkout(app)
                 override fun stop() = WearAppService.stopWorkout(app, RecoveryAtStop.NONE)

@@ -1,6 +1,10 @@
 package tech.mmarca.openwatch.link
 
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
 import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +44,11 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
  * Every report names its owner, as the OpenLink host library asks; the library holds the rules
  * that need no device (owner, repeats, order), so every command is handed on here once. A start
  * for a session another app holds here is refused as `busy`.
+ *
+ * The sessions are kept ([Kept]), as the library keeps its own: after a restart of this process
+ * each is taken up again and watched, so the app's stop still reaches the watch. A start or a stop
+ * the watch could not be reached for ends the session for the app, and the stop is sent after it
+ * ([stopLater]) until the watch answers, so no workout records on with nobody to stop it.
  */
 @Singleton
 class LinkRecordedWorkouts internal constructor(
@@ -49,9 +58,11 @@ class LinkRecordedWorkouts internal constructor(
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val pollMillis: Long = POLL_MILLIS,
+    private val kept: Kept = Kept.InMemory(),
 ) {
     @Inject
     constructor(
+        @ApplicationContext context: Context,
         deviceRepository: BleDeviceRepository,
         ports: Set<@JvmSuppressWildcards RecordedWorkoutPort>,
         syncController: DeviceSyncController,
@@ -74,7 +85,56 @@ class LinkRecordedWorkouts internal constructor(
         publish = { state, owner -> runCatching { host.get().publishRecordingState(state, owner) } },
         syncAfter = { deviceId -> syncController.syncDevice(deviceId) },
         scope = appScope,
+        kept = Kept.InPreferences(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)),
     )
+
+    /** A recorded workout as it is kept over a restart: whose it is, on which device, of which sport. */
+    internal data class Session(val owner: String, val deviceId: String, val exerciseType: Int)
+
+    /** The recorded workouts held now, by session id, where a restart of the process finds them. */
+    internal interface Kept {
+        fun all(): Map<String, Session>
+
+        fun put(sessionId: String, session: Session)
+
+        fun remove(sessionId: String)
+
+        class InMemory : Kept {
+            private val sessions = mutableMapOf<String, Session>()
+
+            @Synchronized
+            override fun all(): Map<String, Session> = sessions.toMap()
+
+            @Synchronized
+            override fun put(sessionId: String, session: Session) {
+                sessions[sessionId] = session
+            }
+
+            @Synchronized
+            override fun remove(sessionId: String) {
+                sessions.remove(sessionId)
+            }
+        }
+
+        /** One entry a session: `<exerciseType>` `<owner>` `<deviceId>`, a line each; a package name holds no line break. */
+        class InPreferences(private val prefs: SharedPreferences) : Kept {
+            override fun all(): Map<String, Session> = prefs.all.mapNotNull { (key, value) ->
+                val fields = (value as? String)?.split('\n', limit = FIELDS) ?: return@mapNotNull null
+                val type = fields.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+                if (fields.size != FIELDS) return@mapNotNull null
+                key to Session(owner = fields[1], deviceId = fields[2], exerciseType = type)
+            }.toMap()
+
+            override fun put(sessionId: String, session: Session) =
+                prefs.edit { putString(sessionId, "${session.exerciseType}\n${session.owner}\n${session.deviceId}") }
+
+            override fun remove(sessionId: String) = prefs.edit { remove(sessionId) }
+
+            private companion object {
+                const val FIELDS = 3
+            }
+        }
+    }
 
     /** The devices, for the tests. */
     internal interface Watch {
@@ -109,9 +169,38 @@ class LinkRecordedWorkouts internal constructor(
     /** Each recorded workout's watch, by session id, for the notification. */
     val activity: StateFlow<Map<String, LinkSessionActivity>> = _activity.asStateFlow()
 
-    /** Whether [sessionId] is a workout recorded here. */
+    init {
+        // What a restart of the process left running on a watch is watched again; off the caller's thread, since the registry may still be loading.
+        scope.launch { kept.all().keys.forEach { held(it) } }
+    }
+
+    /** Whether [sessionId] is a workout recorded here, one kept from before a restart included. */
+    fun holds(sessionId: String): Boolean = held(sessionId) != null
+
+    /**
+     * The workout of [sessionId]: the one held, or the one kept from before a restart, which is
+     * taken up again here and watched ([poll] tells its owner where it stands). One whose device is
+     * gone is forgotten.
+     */
     @Synchronized
-    fun holds(sessionId: String): Boolean = sessionId in workouts
+    private fun held(sessionId: String): Workout? {
+        workouts[sessionId]?.let { return it }
+        val session = kept.all()[sessionId] ?: return null
+        val device = watch.device(session.deviceId)?.takeIf(watch::canRecord)
+        if (device == null) {
+            kept.remove(sessionId)
+            return null
+        }
+        val workout = Workout(session.owner, device, session.exerciseType)
+        workouts[sessionId] = workout
+        showActive(sessionId, device)
+        workout.poll = scope.launch { poll(sessionId, workout) }
+        return workout
+    }
+
+    private fun showActive(sessionId: String, device: BleSensorDevice) = _activity.update {
+        it + (sessionId to LinkSessionActivity(sessionId, listOf(LinkSessionDevice(device.id, device.displayName, streaming = true)), recorded = true))
+    }
 
     @Synchronized
     fun start(request: OpenLinkRecordingRequest, owner: String) {
@@ -120,11 +209,14 @@ class LinkRecordedWorkouts internal constructor(
         val device = watch.device(deviceId)
         if (device == null) return publish(failed(sessionId, deviceId, OpenLinkRecordingState.REASON_NO_DEVICE), owner)
         if (!watch.canRecord(device)) return publish(failed(sessionId, deviceId, OpenLinkRecordingState.REASON_UNSUPPORTED), owner)
-        val held = workouts[sessionId]
+        val held = held(sessionId)
         // Another app's session is not taken over; the same app starting again is a repeat.
         if (held != null && held.owner != owner) return publish(failed(sessionId, deviceId, OpenLinkRecordingState.REASON_BUSY), owner)
-        val workout = held ?: Workout(owner, device, request.exerciseType).also { workouts[sessionId] = it }
-        _activity.update { it + (sessionId to LinkSessionActivity(sessionId, listOf(LinkSessionDevice(device.id, device.displayName, streaming = true)), recorded = true)) }
+        val workout = held ?: Workout(owner, device, request.exerciseType).also {
+            workouts[sessionId] = it
+            kept.put(sessionId, Session(owner, device.id, request.exerciseType))
+        }
+        showActive(sessionId, workout.device)
         command(sessionId, workout, RecordedWorkoutCommand.START)
     }
 
@@ -135,7 +227,7 @@ class LinkRecordedWorkouts internal constructor(
     fun stop(sessionId: String) = handOn(sessionId, RecordedWorkoutCommand.STOP)
 
     private fun handOn(sessionId: String, command: RecordedWorkoutCommand) {
-        val workout = synchronized(this) { workouts[sessionId] } ?: return
+        val workout = held(sessionId) ?: return
         command(sessionId, workout, command)
     }
 
@@ -168,7 +260,11 @@ class LinkRecordedWorkouts internal constructor(
         if (state == null) {
             // Out of reach. A start or a stop must be answered; a pause, a resume or a poll waits for the next ask.
             when (asked) {
-                RecordedWorkoutCommand.START, RecordedWorkoutCommand.STOP -> end(sessionId, workout, failed(sessionId, deviceId, OpenLinkRecordingState.REASON_NOT_CONNECTED))
+                RecordedWorkoutCommand.START, RecordedWorkoutCommand.STOP -> {
+                    end(sessionId, workout, failed(sessionId, deviceId, OpenLinkRecordingState.REASON_NOT_CONNECTED))
+                    // The watch may record all the same: a start whose answer was lost, a workout it could not be told to stop.
+                    stopLater(sessionId, workout)
+                }
                 else -> if (asked != null && workout.last != null) {
                     publish(OpenLinkRecordingState(sessionId, deviceId, phaseOf(workout.last!!), null, clock()), workout.owner)
                 }
@@ -259,9 +355,32 @@ class LinkRecordedWorkouts internal constructor(
         }
     }
 
+    /**
+     * Sends the stop after a session that ended for its app with the watch out of reach, every
+     * [pollMillis] until the watch answers or [STOP_TRIES] are spent: the app is not told again, the
+     * workout it leaves is synced. A new session under the same id ends the tries.
+     */
+    private fun stopLater(sessionId: String, workout: Workout) {
+        scope.launch {
+            repeat(STOP_TRIES) {
+                delay(pollMillis)
+                if (synchronized(this@LinkRecordedWorkouts) { workouts[sessionId] } != null) return@launch
+                val state = ask(sessionId, workout, RecordedWorkoutCommand.STOP) ?: return@repeat
+                if (state.phase == RecordedWorkoutPhase.STOPPED) {
+                    delay(SYNC_DELAY_MILLIS)
+                    syncAfter(workout.device.id)
+                }
+                return@launch
+            }
+        }
+    }
+
     private fun end(sessionId: String, workout: Workout, state: OpenLinkRecordingState) {
         synchronized(this) {
-            if (workouts[sessionId] === workout) workouts.remove(sessionId)
+            if (workouts[sessionId] === workout) {
+                workouts.remove(sessionId)
+                kept.remove(sessionId)
+            }
         }
         _activity.update { it - sessionId }
         // From inside the poll too: it ends at its next wait.
@@ -292,6 +411,11 @@ class LinkRecordedWorkouts internal constructor(
         const val MIN_WATCH_MILLIS = 1_000L
 
         const val SYNC_DELAY_MILLIS = 5_000L
+
+        /** How often a stop the watch could not be reached for is tried again, one each [POLL_MILLIS]: half an hour. */
+        const val STOP_TRIES = 30
+
+        const val PREFS = "openwatch_link_recorded_workouts"
 
         /** The recovery's two minutes after the stop, and a margin for working its falls out. */
         const val RECOVERY_WAIT_MILLIS = 150_000L

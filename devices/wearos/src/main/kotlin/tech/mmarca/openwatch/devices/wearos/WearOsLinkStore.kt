@@ -9,6 +9,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import tech.mmarca.openwatch.wearlink.SecretSeal
 import tech.mmarca.openwatch.wearlink.WearLinkToken
@@ -98,10 +99,17 @@ class WearOsLinkStore(private val prefs: SharedPreferences, private val seal: Se
     fun capabilities(registeredAddress: String?): Set<String>? =
         registeredAddress?.let { prefs.getStringSet(capabilitiesKey(it), null) }
 
+    /** Written only when the hello announced something else than the last one, which [capabilityChanges] then tells. */
     fun setCapabilities(registeredAddress: String?, capabilities: Set<String>) {
-        if (registeredAddress.isNullOrBlank()) return
+        if (registeredAddress.isNullOrBlank() || capabilities(registeredAddress) == capabilities) return
         prefs.edit { putStringSet(capabilitiesKey(registeredAddress), capabilities) }
+        capabilityChangesFlow.update { it + 1 }
     }
+
+    private val capabilityChangesFlow = MutableStateFlow(0)
+
+    /** Moves on each time a watch announced other capabilities than before, for what is offered from [capabilities]. */
+    val capabilityChanges: StateFlow<Int> = capabilityChangesFlow.asStateFlow()
 
     fun record(deviceId: String, snapshot: WearOsLinkSnapshot) {
         snapshotsFlow.update { it + (deviceId to snapshot) }

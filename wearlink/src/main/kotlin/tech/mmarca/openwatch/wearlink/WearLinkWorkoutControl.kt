@@ -39,6 +39,9 @@ object WearLinkWorkoutControl {
 
     const val REASON_BUSY: String = "busy"
     const val REASON_UNSUPPORTED: String = "unsupported"
+
+    /** The watch took the start and no workout began: a grant is missing, or the recorder refused it. */
+    const val REASON_NOT_STARTED: String = "not_started"
     const val REASON_STOPPED_ON_DEVICE: String = "stopped_on_device"
     const val REASON_STOPPED_BY_CLIENT: String = "stopped_by_client"
 
