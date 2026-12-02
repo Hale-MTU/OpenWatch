@@ -38,6 +38,9 @@ internal class SamsungHeartRateFeed(
 
         /** The platform refused, failed or went away; the subscription stays and may recover. */
         fun onError() = Unit
+
+        /** The platform's connection was lost and may come back: nothing is delivered until it does. */
+        fun onInterrupted() = Unit
     }
 
     /** A reader of one other tracker type (skin temperature, SpO2): the raw points, decoded by the reader. */
@@ -49,6 +52,9 @@ internal class SamsungHeartRateFeed(
 
         /** The tracker failed, and why: the platform refused this app, or anything else. */
         fun onError(failure: SourceFailure) = Unit
+
+        /** The platform's connection was lost and may come back: nothing is delivered until it does. */
+        fun onInterrupted() = Unit
     }
 
     private val lock = Any()
@@ -128,7 +134,7 @@ internal class SamsungHeartRateFeed(
         if (platform != null) return true
         val worker = HandlerThread("SamsungHeartRateFeed").apply { start() }
         val workerHandler = Handler(worker.looper)
-        val client = SamsungHealthPlatform(context, workerHandler) { failed(null, SourceFailure.OTHER) }
+        val client = SamsungHealthPlatform(context, workerHandler, onError = { failed(null, SourceFailure.OTHER) }, onInterrupted = ::interrupted)
         if (!client.start()) {
             worker.quitSafely()
             debug.event("SamsungFeed", "bind_refused")
@@ -241,6 +247,14 @@ internal class SamsungHeartRateFeed(
             }
             for ((subscriber, target) in readers) target.post { subscriber.onError(failure) }
         }
+    }
+
+    /** The binding was lost and may come back: every reader is told of the gap, none of a failure. */
+    private fun interrupted() {
+        debug.event("SamsungFeed", "interrupted")
+        forEach { it.onInterrupted() }
+        val readers = synchronized(lock) { rawSubscribers.values.flatMap { it.toList() } }
+        for ((subscriber, target) in readers) target.post { subscriber.onInterrupted() }
     }
 
     private fun forEach(action: (Subscriber) -> Unit) {
