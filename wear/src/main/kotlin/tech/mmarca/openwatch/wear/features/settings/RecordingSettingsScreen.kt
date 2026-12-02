@@ -168,8 +168,10 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
     setting(spec, if (autoDetect) R.string.settings_auto_detect_on else R.string.settings_auto_detect_off, R.string.settings_auto_detect_explained) {
         actions.onAutoDetect(!autoDetect)
     }
-    if (state.heartRateChoices.isNotEmpty() || state.hrvChoices.isNotEmpty()) {
-        section(spec, R.string.settings_section_sources)
+    val choices = state.heartRateChoices.isNotEmpty() || state.hrvChoices.isNotEmpty()
+    // Skin temperature and SpO2 stand under it too, also on a watch with no choice of source (a Pixel Watch's skin sensor).
+    if (choices || state.skin || state.spo2) section(spec, R.string.settings_section_sources)
+    if (choices) {
         state.sourcesNote?.let { note -> item { Line(stringResource(note)) } }
         sourceSetting(spec, state.heartRateChoices, settings.heartRateSource, R.string.settings_heart_rate_source_explained, actions.onHeartRateSource)
         sourceSetting(spec, state.hrvChoices, settings.hrvSource, R.string.settings_hrv_source_explained, actions.onHrvSource)

@@ -49,9 +49,9 @@ These two are on the watch only.
 
 **Detect workouts** (on by default): after 10 minutes of brisk walking or running, or of a raised heart rate with few steps (a ride, once your phone has sent your maximum), the watch offers to record it as a workout, from where it began. Nothing is recorded unless you tap Record. It costs no extra battery. A sauna, a hot bath, rowing or a fever can look like a ride too, and every ride is offered as outdoor cycling without GPS.
 
-## Samsung sources
+## Sources
 
-On a Samsung watch only. The watch can take some readings from the Samsung Health Platform that is built into the watch. These need the platform's Developer Mode on the watch; without it, the platform checks this app with Samsung. If a Samsung source fails, the watch falls back to its own sensor.
+Shown only where the watch has something to offer here. On a Samsung watch that is all of the below: the watch can take some readings from the Samsung Health Platform that is built into it. These need the platform's Developer Mode on the watch; without it, the platform checks this app with Samsung. If a Samsung source fails, the watch falls back to its own sensor. A Pixel Watch with a skin temperature sensor shows skin temperature alone, read from that sensor.
 
 **Heart rate: sensor** or **Samsung platform**
 
@@ -60,7 +60,7 @@ On a Samsung watch only. The watch can take some readings from the Samsung Healt
 
 Workouts always use the sensor, whatever is chosen here.
 
-**HRV: sensor** or **Samsung platform**
+**HRV: sensor**, **Samsung platform** or **Samsung PPG**
 
 Heart rate variability, measured at night while you lie still.
 
