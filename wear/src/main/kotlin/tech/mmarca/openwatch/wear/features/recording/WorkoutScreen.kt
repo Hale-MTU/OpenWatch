@@ -31,6 +31,7 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
+import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
 import tech.mmarca.openwatch.wear.workout.WorkoutViewModel
 import tech.mmarca.openwatch.wear.workout.sportName
@@ -116,7 +117,7 @@ private fun SportPicker(onPick: (WorkoutSport) -> Unit, onBack: () -> Unit) {
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
     ScreenScaffold(scrollState = listState) { contentPadding ->
-        TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+        TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
                 ListHeader(modifier = Modifier.fillMaxWidth().transformedHeight(this, spec), transformation = SurfaceTransformation(spec)) {
                     Text(stringResource(R.string.workout_pick))

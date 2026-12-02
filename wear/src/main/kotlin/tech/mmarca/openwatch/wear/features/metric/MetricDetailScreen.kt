@@ -52,6 +52,7 @@ import tech.mmarca.openwatch.wear.ui.components.Sparkline
 import tech.mmarca.openwatch.wear.ui.components.StackedBar
 import tech.mmarca.openwatch.wear.ui.components.formatHoursMinutes
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
+import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.components.metricUnitLabel
 import tech.mmarca.openwatch.wear.ui.preview.SampleData
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
@@ -90,7 +91,7 @@ fun MetricDetailScreen(
     val zoneShares = remember(state.zoneTime) { HeartZoneDisplay.timeShares(state.zoneTime) }
 
     ScreenScaffold(scrollState = listState) { contentPadding ->
-        TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+        TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
                 MetricHero(metric = metric, state = state, unit = unit, unitSystem = unitSystem)
             }

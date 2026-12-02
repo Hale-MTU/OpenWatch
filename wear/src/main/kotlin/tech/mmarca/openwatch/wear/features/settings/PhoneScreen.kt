@@ -24,6 +24,7 @@ import tech.mmarca.openwatch.wear.TrustedPhone
 import tech.mmarca.openwatch.wear.WearLinkUiState
 import tech.mmarca.openwatch.wear.features.status.linkLine
 import tech.mmarca.openwatch.wear.features.status.phoneItems
+import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
 
@@ -45,7 +46,7 @@ internal fun PhoneScreen(
     val link = state.link
 
     ScreenScaffold(scrollState = listState) { contentPadding ->
-        TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+        TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
                 ListHeader(
                     modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),

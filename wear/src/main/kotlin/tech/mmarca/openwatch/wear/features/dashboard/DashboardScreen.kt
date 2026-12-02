@@ -34,6 +34,7 @@ import tech.mmarca.openwatch.wear.ui.components.ActivityRing
 import tech.mmarca.openwatch.wear.ui.components.ActivityRings
 import tech.mmarca.openwatch.wear.ui.components.MetricTile
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
+import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.components.metricUnitLabel
 import tech.mmarca.openwatch.wear.ui.preview.SampleData
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
@@ -73,7 +74,7 @@ fun DashboardScreen(
             }
         },
     ) { contentPadding ->
-        TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+        TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
                 ListHeader(
                     modifier = Modifier

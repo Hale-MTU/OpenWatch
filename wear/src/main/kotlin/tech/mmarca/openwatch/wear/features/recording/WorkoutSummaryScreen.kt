@@ -29,6 +29,7 @@ import tech.mmarca.openwatch.wear.features.metric.HeartZoneDisplay
 import tech.mmarca.openwatch.wear.ui.components.MetricValueRow
 import tech.mmarca.openwatch.wear.ui.components.formatCount
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
+import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.components.metricUnitLabel
 import tech.mmarca.openwatch.wear.ui.preview.SampleData
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
@@ -59,7 +60,7 @@ fun WorkoutSummaryScreen(
         scrollState = listState,
         edgeButton = { EdgeButton(onClick = onDone) { Text(stringResource(R.string.workout_done)) } },
     ) { contentPadding ->
-        TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+        TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
                 ListHeader {
                     Row(verticalAlignment = Alignment.CenterVertically) {

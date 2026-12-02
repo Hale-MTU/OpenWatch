@@ -41,6 +41,7 @@ import tech.mmarca.openwatch.wear.PendingPhone
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.SyncRetention
 import tech.mmarca.openwatch.wear.WearLinkUiState
+import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
 
@@ -90,7 +91,7 @@ internal fun StatusContent(state: StatusUiState, actions: StatusActions) {
     val spec = rememberTransformationSpec()
     val readings = state.readings
     ScreenScaffold(scrollState = listState) { contentPadding ->
-        TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+        TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item { Header(ppgLogAvailable = readings?.ppgLogAvailable == true, onTogglePpgLog = actions.onTogglePpgLog) }
             if (readings != null) recordingItems(readings, state.link)
             item { StatusLine(stringResource(linkLine(readings?.bluetoothGranted, state.link))) }

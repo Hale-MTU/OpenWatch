@@ -79,7 +79,7 @@ fun <T : Any> ChoiceEditor(
     val spec = rememberTransformationSpec()
 
     ScreenScaffold(scrollState = listState) { contentPadding ->
-        TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+        TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item(key = "title") {
                 ListHeader(
                     modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
