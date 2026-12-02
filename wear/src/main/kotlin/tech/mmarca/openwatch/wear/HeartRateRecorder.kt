@@ -169,6 +169,15 @@ internal class HeartRateRecorder(
         sensor.onAlarm()
     }
 
+    /**
+     * Asks the sensor for the batch it holds, now: the sleep hold's timer, while the processor is
+     * kept awake ([SleepMinuteRecorder]). Nothing while another source is in use. Any thread.
+     */
+    fun flushSensor() {
+        if (thread == null || source != MeasurementSource.RAW_SENSOR) return
+        sensor.flush()
+    }
+
     override fun onReading(epochMillis: Long, bpm: Int) = keep(epochMillis, bpm)
 
     override fun onNoContact(epochMillis: Long) = onContact(epochMillis, false)
