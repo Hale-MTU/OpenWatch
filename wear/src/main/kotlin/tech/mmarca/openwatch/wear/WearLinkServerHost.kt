@@ -50,6 +50,8 @@ class WearLinkServerHost(
     notifications: PhoneNotifications,
     /** A workout recorded for an app on the phone ([WearLinkWorkoutControl]). Called on the link's thread. */
     workoutControl: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.State,
+    /** The watch has a GPS receiver, for a recorded workout's route. */
+    hasGps: () -> Boolean = { false },
     private val localName: () -> String,
     private val state: WearLinkState,
     /** What the watch is built of (`GET_HW`), for a report of a watch the app does not know. Called on the link's thread. */
@@ -57,7 +59,7 @@ class WearLinkServerHost(
 ) {
     private val server = WearLinkServer(
         trust,
-        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, workoutControl, localName, hardwareReport),
+        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, workoutControl, hasGps, localName, hardwareReport),
     )
 
     @Volatile
@@ -150,6 +152,7 @@ class WearLinkServerHost(
         private val putDay: (DaySummary) -> Boolean,
         private val notifications: PhoneNotifications,
         private val workoutControl: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.State,
+        private val hasGps: () -> Boolean,
         private val localName: () -> String,
         private val hardwareReport: () -> WearLinkHardware.Report?,
     ) : WearLinkRequestHandler {
@@ -169,6 +172,7 @@ class WearLinkServerHost(
             hrvAvailable = hrvAvailable(),
             skinAvailable = skinAvailable(),
             spo2Available = spo2Available(),
+            hasGps = hasGps(),
         )
 
         /** A series the watch announces, answered by its store's sequence numbers. */
@@ -218,7 +222,13 @@ class WearLinkServerHost(
          * — Pixel's raw skin sensor announces `sk` without `o2`. Pure, the
          * seam the unit tests hold; the sensors themselves need a watch.
          */
-        internal fun capabilitiesFor(liveHeartRate: Boolean, hrvAvailable: Boolean, skinAvailable: Boolean, spo2Available: Boolean): Set<String> =
+        internal fun capabilitiesFor(
+            liveHeartRate: Boolean,
+            hrvAvailable: Boolean,
+            skinAvailable: Boolean,
+            spo2Available: Boolean,
+            hasGps: Boolean = false,
+        ): Set<String> =
             WearMetrics.ALL.mapTo(LinkedHashSet()) { it.key }.apply {
                 if (liveHeartRate) add(WearLinkProtocol.CAP_LIVE_HEART_RATE)
                 if (!hrvAvailable) {
@@ -234,6 +244,7 @@ class WearLinkServerHost(
                 add(WearLinkProtocol.CAP_NOTIFICATIONS)
                 add(WearLinkProtocol.CAP_HARDWARE)
                 add(WearLinkWorkoutControl.CAPABILITY)
+                if (hasGps) add(WearLinkWorkoutControl.CAPABILITY_GPS)
                 // The metric list holds the workouts' pauses and route too; only the header key is a capability.
                 remove("wp")
                 remove("wr")

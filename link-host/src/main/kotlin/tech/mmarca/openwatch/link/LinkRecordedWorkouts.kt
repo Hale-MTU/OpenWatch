@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
+import tech.mmarca.openlink.OpenLinkWorkoutSummary
 import tech.mmarca.openlink.host.OpenLinkHost
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.data.repository.BleDeviceRepository
@@ -23,6 +24,7 @@ import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutState
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutSummary
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncController
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
@@ -169,7 +171,15 @@ class LinkRecordedWorkouts internal constructor(
             }
             RecordedWorkoutPhase.STOPPED -> {
                 val reason = state.reason ?: OpenLinkRecordingState.REASON_STOPPED_ON_DEVICE
-                end(sessionId, workout, OpenLinkRecordingState(sessionId, deviceId, OpenLinkRecordingPhase.STOPPED, reason, clock()))
+                val summary = state.summary?.let(::linkSummary)
+                end(sessionId, workout, OpenLinkRecordingState(sessionId, deviceId, OpenLinkRecordingPhase.STOPPED, reason, clock(), summary))
+                when {
+                    // The watch's own answer to STOP races the recorder's header write (WorkoutRecorder.finish
+                    // runs on its own thread, after this answer): asking again shortly after usually finds it.
+                    summary == null -> retryForFullerSummary(SUMMARY_WAIT_MILLIS, sessionId, workout, reason, deviceId, summary)
+                    // A recovery is worked out two minutes after the stop: once it may be there, the end goes again, fuller.
+                    summary.heartRateRecovery1MinBpm == null -> retryForFullerSummary(RECOVERY_WAIT_MILLIS, sessionId, workout, reason, deviceId, summary)
+                }
                 // The watch keeps the workout a moment after the stop; the sync writes it to Health Connect.
                 scope.launch {
                     delay(SYNC_DELAY_MILLIS)
@@ -192,6 +202,28 @@ class LinkRecordedWorkouts internal constructor(
         }
     }
 
+    /**
+     * Asks the watch again after [waitMillis], for a summary [previous] missed (null, right after the stop, or
+     * without the recovery yet): the workout is already ended by the time this runs, but [ask] talks to the
+     * watch directly and needs no entry in [workouts]. Publishes only a fuller answer, and only if one comes.
+     */
+    private fun retryForFullerSummary(
+        waitMillis: Long,
+        sessionId: String,
+        workout: Workout,
+        reason: String,
+        deviceId: String,
+        previous: OpenLinkWorkoutSummary?,
+    ) {
+        scope.launch {
+            delay(waitMillis)
+            val fuller = ask(sessionId, workout, RecordedWorkoutCommand.STATE)?.summary?.let(::linkSummary)
+            if (fuller != null && fuller != previous) {
+                publish(OpenLinkRecordingState(sessionId, deviceId, OpenLinkRecordingPhase.STOPPED, reason, clock(), fuller), workout.owner)
+            }
+        }
+    }
+
     private fun end(sessionId: String, workout: Workout, state: OpenLinkRecordingState) {
         synchronized(this) {
             if (workouts[sessionId] === workout) workouts.remove(sessionId)
@@ -202,6 +234,14 @@ class LinkRecordedWorkouts internal constructor(
         workout.poll = null
         publish(state, workout.owner)
     }
+
+    private fun linkSummary(summary: RecordedWorkoutSummary) = OpenLinkWorkoutSummary(
+        zoneSeconds = summary.zoneSeconds,
+        zoneLowerBoundsBpm = summary.zoneLowerBoundsBpm,
+        trimp = summary.trimp,
+        heartRateRecovery1MinBpm = summary.recovery1MinBpm,
+        heartRateRecovery2MinBpm = summary.recovery2MinBpm,
+    )
 
     private fun failed(sessionId: String, deviceId: String, reason: String) =
         OpenLinkRecordingState(sessionId, deviceId, OpenLinkRecordingPhase.FAILED, reason, clock())
@@ -217,5 +257,11 @@ class LinkRecordedWorkouts internal constructor(
         const val POLL_MILLIS = 60_000L
 
         const val SYNC_DELAY_MILLIS = 5_000L
+
+        /** The recovery's two minutes after the stop, and a margin for working its falls out. */
+        const val RECOVERY_WAIT_MILLIS = 150_000L
+
+        /** A margin over how long the recorder's own thread takes to write the workout's header after a stop. */
+        const val SUMMARY_WAIT_MILLIS = 5_000L
     }
 }
