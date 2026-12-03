@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.os.Handler
+import android.os.Looper
 import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.SensorTime
 import tech.mmarca.openwatch.wear.sources.MotionSource
@@ -15,14 +16,19 @@ import tech.mmarca.openwatch.wear.sources.SourceFailure
  *
  * Every [DECIMATION] readings are averaged into one, at the Android accelerometer's 6.25 Hz: the
  * minute's movement count and the features are tuned at that rate, and the hold's thresholds
- * read them.
+ * read them. A group never spans a gap: readings further apart than [GROUP_GAP_MILLIS] start a new one.
  */
 internal class SamsungMotionSource(
     private val feed: SamsungHeartRateFeed,
     private val debug: DebugProtocol,
 ) : MotionSource, SamsungHeartRateFeed.RawSubscriber {
 
+    /** The run's thread; a delivery posted to an earlier run's thread is dropped. Volatile: [stop] may run elsewhere. */
+    @Volatile
+    private var looper: Looper? = null
+
     // On the handler's thread, which is where the feed delivers.
+    @Volatile
     private var sink: MotionSource.Sink? = null
     private var count = 0
     private var sumX = 0L
@@ -32,44 +38,57 @@ internal class SamsungMotionSource(
 
     override fun start(handler: Handler, sink: MotionSource.Sink): Boolean {
         this.sink = sink
-        count = 0
+        looper = handler.looper
+        dropGroup()
         if (feed.subscribeRaw(SamsungHealthPlatform.TRACKER_ACCELEROMETER, this, handler)) return true
-        this.sink = null
+        stop()
         return false
     }
 
     override fun stop() {
         sink = null
+        looper = null
         feed.unsubscribeRaw(SamsungHealthPlatform.TRACKER_ACCELEROMETER, this)
     }
 
     override fun onRawPoints(points: List<RawPoint>) {
         val target = sink ?: return
+        if (Looper.myLooper() != looper) return
         debug.count("motion.batches")
         for (point in points) {
             if (point.ints.size < 3 || SensorTime.isStale(point.epochMillis)) continue
-            debug.arrival("accel")
+            if (count > 0 && point.epochMillis - lastAt > GROUP_GAP_MILLIS) dropGroup()
             sumX += point.ints[0]
             sumY += point.ints[1]
             sumZ += point.ints[2]
             lastAt = point.epochMillis
             if (++count < DECIMATION) continue
             val scale = count * COUNTS_PER_G
+            debug.arrival("accel")
             target.onAcceleration(lastAt, sumX / scale, sumY / scale, sumZ / scale)
-            count = 0
-            sumX = 0
-            sumY = 0
-            sumZ = 0
+            dropGroup()
         }
         target.onBatch()
+    }
+
+    private fun dropGroup() {
+        count = 0
+        sumX = 0
+        sumY = 0
+        sumZ = 0
     }
 
     override fun onError(failure: SourceFailure) {
         sink?.onFailed(failure.name.lowercase())
     }
 
+    /**
+     * The platform's process went away and may come back: a gap, not a failure. The client starts the
+     * tracker again once it reconnects, and reports an error if it never does ([onError]); the group
+     * the gap cut is dropped.
+     */
     override fun onInterrupted() {
-        sink?.onFailed("interrupted")
+        dropGroup()
     }
 
     private companion object {
@@ -78,5 +97,8 @@ internal class SamsungMotionSource(
 
         /** The platform's raw scale: ±8 g in 16 bits. */
         const val COUNTS_PER_G = 4096.0
+
+        /** Five readings' worth at 25 Hz: readings further apart lost some between them. */
+        const val GROUP_GAP_MILLIS = 200L
     }
 }

@@ -7,6 +7,7 @@ import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Duration
+import java.time.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -194,7 +195,8 @@ class SleepHoldFlushTest {
         recorder.apply(plan(platformMotion = true))
         port.settle(handler)
 
-        motion.sink!!.onFailed("other")
+        // The sink is called on the handler's thread, as the source delivers.
+        handler.post { motion.sink!!.onFailed("other") }
         port.settle(handler)
         assertFalse(recorder.motionFromPlatform)
         assertTrue(port.held.any { it.tag == "sleepMinutes" })
@@ -221,6 +223,37 @@ class SleepHoldFlushTest {
         assertFalse(recorder.motionFromPlatform)
         assertTrue(port.held.any { it.tag == "sleepMinutes" })
         assertTrue(recorder.holdsLastingLock)
+    }
+
+    @Test
+    fun `a stop and a start at once take the vendor's movement up again`() {
+        val recorder = recorder()
+        started(recorder)
+        recorder.apply(plan(platformMotion = true))
+        port.settle(port.of("sleepMinutes").handler)
+        assertTrue(recorder.motionFromPlatform)
+
+        recorder.stop()
+        recorder.apply(plan(platformMotion = true))
+        port.settle(port.of("sleepMinutes").handler)
+        assertEquals(2, motion.starts)
+        assertTrue(recorder.motionFromPlatform)
+        assertTrue("the new run's collector delivers", motion.sink != null)
+    }
+
+    @Test
+    fun `the minutes an earlier run held today are carried on, not counted from zero`() {
+        app.getSharedPreferences("sleep_hold_budget", 0).edit()
+            .putString("date", LocalDate.now().toString())
+            .putLong("lock_min", 300)
+            .putLong("synced_min", 0)
+            .commit()
+
+        val recorder = recorder()
+        started(recorder)
+
+        assertEquals(300L, recorder.holdBudget.today(System.currentTimeMillis()).lockMinutes)
+        assertEquals(300L, app.getSharedPreferences("sleep_hold_budget", 0).getLong("lock_min", -1))
     }
 
     /** The same watch with the pair its fusion sensors offer: 40960-reading buffers where the accelerometer holds 950. */
