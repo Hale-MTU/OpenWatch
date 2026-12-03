@@ -178,11 +178,13 @@ internal class SleepMinuteRecorder(
             Log.w(TAG, "No accelerometer")
             return false
         }
-        // As a fresh recorder would: the last run's open minute and evidence are not this run's.
+        // As a fresh recorder would: the last run's open minute, evidence and pair state are not this run's.
         aggregator = newAggregator()
         autoHold = SleepHold()
         worn = true
         ticking = false
+        gravityPending.clear()
+        lastGravity = null
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
         // The heart rate's latency, so both batches arrive in one wake-up.
