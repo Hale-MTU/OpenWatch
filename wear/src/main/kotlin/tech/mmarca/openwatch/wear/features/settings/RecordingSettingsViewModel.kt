@@ -117,6 +117,10 @@ internal class RecordingSettingsViewModel(
     /** Whether the watch offers to record a walk or a run it sees in the step minutes. */
     fun setAutoDetect(on: Boolean) = change { it.copy(autoDetect = on) }
 
+    fun setNightHrv(on: Boolean) = change { it.copy(nightHrv = on) }
+
+    fun setAutoStartWorkout(on: Boolean) = change { it.copy(autoStartWorkout = on) }
+
     private fun change(edit: (WatchPreferences) -> WatchPreferences) {
         viewModelScope.launch(io) { port.change(edit) }
     }

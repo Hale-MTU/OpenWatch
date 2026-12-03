@@ -67,6 +67,37 @@ object ActivityDetector {
         return Detection(if (cadence >= RUN_CADENCE) WorkoutSport.RUNNING else WorkoutSport.WALKING, first, minutes, steps)
     }
 
+    /** Minutes at the end of an activity with no sign of it, after which a workout the watch started by itself ends. */
+    const val END_MINUTES = 5
+
+    /**
+     * Whether the wearer has stopped the [sport] the watch started by itself: for [END_MINUTES] whole minutes up to [nowMillis]
+     * no step minute reaches [DIP_FLOOR] steps (a walk or a run), or no minute's median heart rate reaches [moderateBpm]
+     * (a ride, which has no steps; without a [moderateBpm] it never ends by itself). A minute without a row is no sign of it. Pure.
+     */
+    fun ended(
+        sport: WorkoutSport,
+        steps: List<WearLinkProtocol.StepMinute>,
+        heartRate: List<WearLinkProtocol.HeartRateSample>,
+        nowMillis: Long,
+        moderateBpm: Int?,
+    ): Boolean {
+        val newest = nowMillis - Math.floorMod(nowMillis, MINUTE_MILLIS) - MINUTE_MILLIS
+        val minutes = (0 until END_MINUTES).map { newest - it * MINUTE_MILLIS }
+        if (sport == WorkoutSport.BIKING) {
+            val threshold = moderateBpm ?: return false
+            val bpmBy = medianPerMinute(heartRate, newest)
+            return minutes.none { (bpmBy[it] ?: 0) >= threshold }
+        }
+        val stepsBy = steps.associate { it.epochMillis to it.steps }
+        return minutes.none { (stepsBy[it] ?: 0) >= DIP_FLOOR }
+    }
+
+    private fun medianPerMinute(heartRate: List<WearLinkProtocol.HeartRateSample>, newest: Long): Map<Long, Int> = heartRate
+        .groupBy { it.epochMillis - Math.floorMod(it.epochMillis, MINUTE_MILLIS) }
+        .filterKeys { it <= newest }
+        .mapValues { (_, samples) -> samples.map { it.bpm }.sorted()[samples.size / 2] }
+
     /**
      * A ride, as the proposal has it: the heart rate up while the steps stay low. A minute of a ride has fewer
      * than [DIP_FLOOR] steps and a median heart rate of at least [moderateBpm], the lower bound of zone 3 (the
@@ -83,10 +114,7 @@ object ActivityDetector {
     ): Detection? {
         val newest = nowMillis - Math.floorMod(nowMillis, MINUTE_MILLIS) - MINUTE_MILLIS
         val stepsBy = steps.filter { it.epochMillis <= newest }.associate { it.epochMillis to it.steps }
-        val bpmBy = heartRate
-            .groupBy { it.epochMillis - Math.floorMod(it.epochMillis, MINUTE_MILLIS) }
-            .filterKeys { it <= newest }
-            .mapValues { (_, samples) -> samples.map { it.bpm }.sorted()[samples.size / 2] }
+        val bpmBy = medianPerMinute(heartRate, newest)
         fun standing(minute: Long) = (stepsBy[minute] ?: 0) < DIP_FLOOR
         fun riding(minute: Long) = (bpmBy[minute] ?: 0) >= moderateBpm && standing(minute)
 
