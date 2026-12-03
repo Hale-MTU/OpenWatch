@@ -91,6 +91,7 @@ class WorkoutRecorder internal constructor(
     private var wakeLockRenewedAt = 0L
     private var ascent: AscentMinuteCounter? = null
     private var lastCheckpointAt = 0L
+    private var motionLog: MotionLog? = null
 
     @Volatile
     var isActive: Boolean = false
@@ -229,6 +230,10 @@ class WorkoutRecorder internal constructor(
                 debug.registered("workoutAccel", it, ACCELEROMETER_PERIOD_MICROS, 0)
             }
         }
+        val prefs = settings()
+        if (prefs.recordMotion || (prefs.runningDynamics && sport in RunDynamicsJob.SPORTS)) {
+            motionLog = MotionLog(context, debug).also { if (!it.start(h, tracker?.startMillis ?: now)) motionLog = null }
+        }
         if (sport.elevation) {
             sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
                 if (sensors.registerListener(this, it, 1_000_000, 0, h)) debug.registered("workoutBarometer", it, 1_000_000, 0)
@@ -338,7 +343,17 @@ class WorkoutRecorder internal constructor(
             else -> null
         }
         if (recovery?.measuring == true) beginRecovery()
+        val motion = motionLog?.also { it.stop() }?.file
+        motionLog = null
         teardown(keepState = false)
+        if (motion != null) {
+            val prefs = settings()
+            if (kept && prefs.runningDynamics && t.sport in RunDynamicsJob.SPORTS) {
+                RunDynamicsJob(metricStore, debug).start(motion, workout, keepFile = prefs.recordMotion)
+            } else if (!prefs.recordMotion) {
+                motion.delete()
+            }
+        }
         state.update {
             WorkoutUiState(sport = t.sport, running = false, snapshot = last, finished = kept, gps = gps, startMillis = t.startMillis, recovery = recovery)
         }
@@ -423,6 +438,12 @@ class WorkoutRecorder internal constructor(
         // After a kept workout's finish the estimate is no longer the recorder's: it waits for its result alone.
         sweatLoss.cancel()
         sensors.unregisterListener(this)
+        // A workout ended without its finish (dropped, or the service going away): its motion file goes too, unless kept.
+        motionLog?.let { log ->
+            log.stop()
+            if (!settings().recordMotion) log.file?.delete()
+        }
+        motionLog = null
         runCatching { locations.removeUpdates(this) }
         handler?.removeCallbacksAndMessages(null)
         tracker = null
