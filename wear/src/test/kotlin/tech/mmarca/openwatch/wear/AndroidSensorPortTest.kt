@@ -45,7 +45,7 @@ class AndroidSensorPortTest {
         // What the batched recorders register by.
         val profile = BatchingProfile.decide(hardware)
         assertEquals(WatchHardware.HEART_RATE, profile.heartRate?.type)
-        assertEquals(WatchHardware.ACCELEROMETER, profile.accelerometer?.type)
+        assertEquals(WatchHardware.ACCELEROMETER, profile.motion.single().type)
     }
 
     @Test

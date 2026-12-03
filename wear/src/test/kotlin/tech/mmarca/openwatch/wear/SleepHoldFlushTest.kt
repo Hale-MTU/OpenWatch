@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.wear
 
 import android.app.Application
+import android.hardware.Sensor
 import android.os.Handler
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -12,9 +13,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import tech.mmarca.openwatch.wearlink.HeartRateInterval
 import tech.mmarca.openwatch.wear.sources.BedtimeSignal
 import tech.mmarca.openwatch.wear.sources.MotionSource
+import tech.mmarca.openwatch.wearlink.HeartRateInterval
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
  * A sleep hold on a watch whose hub hands nothing over by itself: the heart
@@ -250,5 +252,72 @@ class SleepHoldFlushTest {
 
         assertEquals(300L, recorder.holdBudget.today(System.currentTimeMillis()).lockMinutes)
         assertEquals(300L, app.getSharedPreferences("sleep_hold_budget", 0).getLong("lock_min", -1))
+    }
+
+    /** The same watch with the pair its fusion sensors offer: 40960-reading buffers where the accelerometer holds 950. */
+    private val silentHubWithPair = WatchHardware(
+        silentHub.sensors +
+            listOf(
+                SensorFacts(2, WatchHardware.LINEAR_ACCELERATION, wakeUp = false, fifoMax = 40_960, name = "linear acceleration"),
+                SensorFacts(3, WatchHardware.GRAVITY, wakeUp = false, fifoMax = 40_960, name = "gravity"),
+            ),
+    )
+
+    @Test
+    fun `where nothing wakes the watch, the pair serves the movement minute and its readings sum to the plain signal`() {
+        val plainHub = BatchingProfile.decide(silentHub).motion.single()
+        assertEquals("accelerometer", plainHub.name)
+        val paired = BatchingProfile.decide(silentHubWithPair).motion.map { it.name }
+        assertEquals(listOf("linear acceleration", "gravity"), paired)
+
+        val plain = recordedMinute(FakeSensorPort(silentHub), withPair = false)
+        val pair = recordedMinute(FakeSensorPort(silentHubWithPair), withPair = true)
+        assertEquals(plain, pair)
+        assertTrue("a turn a reading is movement", plain.movement > 0f)
+        assertTrue(plain.sampleCount > 0)
+    }
+
+    /**
+     * Records one minute of a turn a reading — the plain accelerometer's
+     * signal, or the pair's two streams whose sum is that signal — and hands
+     * the stored row back. The minute closes on a reading 95 seconds later on
+     * the recorder's own clock, past the aggregator's close lag; its own
+     * bucket stays open and unstored.
+     */
+    private fun recordedMinute(port: FakeSensorPort, withPair: Boolean): WearLinkProtocol.SleepMinute {
+        val store = MetricStore(app, name = null)
+        var clock = System.currentTimeMillis()
+        val recorder = SleepMinuteRecorder(
+            app, store, WearLinkState(), DebugProtocol.off(), port,
+            BatchingProfile.decide(if (withPair) silentHubWithPair else silentHub),
+            isHeartRateRecording = { true },
+            now = { clock },
+            eventTime = { clock },
+        )
+        threads += recorder
+        assertTrue(recorder.start())
+        // The same movement signal on both paths: on the pair's, the turn rides the linear acceleration and the orientation the gravity.
+        val movement = 4f
+        for (i in 0 until 12) {
+            if (withPair) {
+                port.deliver("sleepMinutesGravity", Sensor.TYPE_GRAVITY, 0f, 0f, 9.80665f)
+                port.deliver("sleepMinutesLinear", Sensor.TYPE_LINEAR_ACCELERATION, if (i % 2 == 0) movement else 0f, 0f, 0f)
+            } else {
+                port.deliver("sleepMinutes", Sensor.TYPE_ACCELEROMETER, if (i % 2 == 0) movement else 0f, 0f, 9.80665f)
+            }
+        }
+        val handler = port.of(if (withPair) "sleepMinutesLinear" else "sleepMinutes").handler
+        clock += 95_000
+        if (withPair) {
+            port.deliver("sleepMinutesGravity", Sensor.TYPE_GRAVITY, 0f, 0f, 9.80665f)
+            port.deliver("sleepMinutesLinear", Sensor.TYPE_LINEAR_ACCELERATION, 0f, 0f, 0f)
+        } else {
+            port.deliver("sleepMinutes", Sensor.TYPE_ACCELEROMETER, 0f, 0f, 9.80665f)
+        }
+        port.settle(handler)
+        recorder.stop()
+        val minute = store.since(WearMetrics.SLEEP_MINUTES, 0, 10).single()
+        store.close()
+        return minute
     }
 }
