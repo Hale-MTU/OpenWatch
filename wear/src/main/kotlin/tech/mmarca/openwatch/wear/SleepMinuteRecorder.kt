@@ -270,7 +270,7 @@ internal class SleepMinuteRecorder(
             Log.w(TAG, "No accelerometer")
             return false
         }
-        // As a fresh recorder would: the last run's open minute and evidence are not this run's.
+        // As a fresh recorder would: the last run's open minute, evidence and pair state are not this run's.
         aggregator = newAggregator()
         autoHold = SleepHold()
         // The level [SleepHold] needs is of readings seen while awake, so a restart right before the
@@ -283,6 +283,8 @@ internal class SleepMinuteRecorder(
         )
         worn = true
         ticking = false
+        gravityPending.clear()
+        lastGravity = null
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
         if (!registerAccelerometer(workerHandler)) {
