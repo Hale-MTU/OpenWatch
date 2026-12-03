@@ -55,6 +55,7 @@ internal class RecordingSettingsActions(
     val onSpo2AtNight: (Boolean) -> Unit,
     val onAutoPause: (Boolean) -> Unit = {},
     val onAutoDetect: (Boolean) -> Unit = {},
+    val onPlatformMotion: (Boolean) -> Unit = {},
 )
 
 /**
@@ -106,6 +107,7 @@ internal fun RecordingSettingsRoute() {
             },
             onAutoPause = viewModel::setAutoPause,
             onAutoDetect = viewModel::setAutoDetect,
+            onPlatformMotion = viewModel::setPlatformMotion,
         )
     }
     RecordingSettingsScreen(state, actions)
@@ -176,6 +178,12 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
         state.sourcesNote?.let { note -> item { Line(stringResource(note)) } }
         sourceSetting(spec, state.heartRateChoices, settings.heartRateSource, R.string.settings_heart_rate_source_explained, actions.onHeartRateSource)
         sourceSetting(spec, state.hrvChoices, settings.hrvSource, R.string.settings_hrv_source_explained, actions.onHrvSource)
+    }
+    if (state.motion) {
+        val motion = settings.platformMotion
+        setting(spec, if (motion) R.string.settings_platform_motion_on else R.string.settings_platform_motion_off, R.string.settings_platform_motion_explained) {
+            actions.onPlatformMotion(!motion)
+        }
     }
     // Above the two the refusal stops: what happened, and the way out on this watch.
     state.refusedNote?.let { note -> item { Line(stringResource(note), MaterialTheme.colorScheme.error) } }
