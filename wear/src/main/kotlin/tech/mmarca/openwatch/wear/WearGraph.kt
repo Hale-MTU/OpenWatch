@@ -25,6 +25,7 @@ import tech.mmarca.openwatch.wear.vendor.Vendors
 import tech.mmarca.openwatch.wear.workout.ActivityDetectionMonitor
 import tech.mmarca.openwatch.wear.workout.MetricStoreWorkoutRows
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
+import tech.mmarca.openwatch.wear.workout.RecoveryPlan
 import tech.mmarca.openwatch.wear.workout.RemoteWorkout
 import tech.mmarca.openwatch.wear.workout.WorkoutFigures
 import tech.mmarca.openwatch.wear.workout.WorkoutRecorder
@@ -402,7 +403,14 @@ internal class WearGraph(private val app: Application) {
                 override fun start(sport: WorkoutSport) = WearAppService.startWorkout(app, sport, gps = sport.gps && sensors.gps)
                 override fun pause() = WearAppService.pauseWorkout(app)
                 override fun resume() = WearAppService.resumeWorkout(app)
-                override fun stop() = WearAppService.stopWorkout(app, RecoveryAtStop.NONE)
+                // The recovery as the workout screen chooses it; a live one is measured without asking, as no one
+                // may be at the watch to answer, and reaches the app with the summary's second ask.
+                override fun stop() = WearAppService.stopWorkout(
+                    app,
+                    workoutState.state.value.snapshot
+                        ?.let { RecoveryPlan.atStop(it.rest, it.heartRateBpm, settings.value.zoneBasis()) }
+                        ?: RecoveryAtStop.NONE,
+                )
             },
             workoutState.state,
             summaryOf = ::remoteWorkoutSummary,
