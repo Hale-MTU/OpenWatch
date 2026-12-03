@@ -49,6 +49,8 @@ data class WatchHardware(val sensors: List<SensorFacts>, val gps: Boolean = fals
     val accelerometer: SensorVariants get() = of(ACCELEROMETER)
     val barometer: SensorVariants get() = of(PRESSURE)
     val offBody: SensorVariants get() = of(OFF_BODY)
+    val linearAcceleration: SensorVariants get() = of(LINEAR_ACCELERATION)
+    val gravity: SensorVariants get() = of(GRAVITY)
 
     companion object {
         /** The platform's string types of the sensors the recorders read. */
@@ -58,6 +60,8 @@ data class WatchHardware(val sensors: List<SensorFacts>, val gps: Boolean = fals
         const val ACCELEROMETER = "android.sensor.accelerometer"
         const val PRESSURE = "android.sensor.pressure"
         const val OFF_BODY = "android.sensor.low_latency_offbody_detect"
+        const val LINEAR_ACCELERATION = "android.sensor.linear_acceleration"
+        const val GRAVITY = "android.sensor.gravity"
 
         val NONE = WatchHardware(emptyList())
     }
