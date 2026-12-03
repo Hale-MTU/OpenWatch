@@ -11,6 +11,7 @@ import android.hardware.SensorEventListener2
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
@@ -131,9 +132,11 @@ internal class SleepMinuteRecorder(
     var motionFromPlatform: Boolean = false
         private set
 
-    /** The collector failed this run: the accelerometer stands in until the plan stops asking for it. Handler thread. */
+    /** The collector failed this run: the accelerometer stands in until the plan stops asking for it. Handler thread; reset by [stop]. */
+    @Volatile
     private var motionFailed = false
-    /** When a batch last asked for the heart rate's, on the elapsed clock; the first batch always asks. Handler thread. */
+    /** When a batch last asked for the heart rate's, on the elapsed clock; the first batch always asks. Handler thread; reset by [stop]. */
+    @Volatile
     private var heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
 
     private val motionSink = object : MotionSource.Sink {
@@ -169,7 +172,8 @@ internal class SleepMinuteRecorder(
         if (!wanted) motionFailed = false
         val source = motion?.takeIf { wanted && !motionFailed }
         if ((source != null) == motionFromPlatform) return
-        val workerHandler = handler ?: return
+        // Posted before a stop, run after it: that run is over, and the next one asks for itself.
+        val workerHandler = handler?.takeIf { it.looper == Looper.myLooper() } ?: return
         if (source != null) {
             wakeSync?.leave(this)
             port.unregister(this)
@@ -266,6 +270,8 @@ internal class SleepMinuteRecorder(
         // The sticky battery broadcast seeds the charging state; the two power actions follow it.
         val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val plugged = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        // Restored before anything is counted: the first count would start today at zero and save that.
+        workerHandler.post { restoreHold(System.currentTimeMillis()) }
         workerHandler.post { setCharging(System.currentTimeMillis(), plugged != 0) }
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
@@ -277,7 +283,6 @@ internal class SleepMinuteRecorder(
         handler = workerHandler
         wakeSync?.join(this)
         workerHandler.post {
-            restoreHold(System.currentTimeMillis())
             bedtime = BedtimeMonitor(context, workerHandler, bedtimeSignal) { applyHold() }.also { it.start() }
             applyHold()
         }
@@ -290,11 +295,13 @@ internal class SleepMinuteRecorder(
         wakeSync?.leave(this)
         port.unregister(this)
         runCatching { context.unregisterReceiver(receiver) }
+        // Here, not on the old thread: a start right after this one subscribes again, and must find the motion stopped
+        // and these as a fresh run has them.
+        if (motionFromPlatform) motion?.stop()
+        motionFromPlatform = false
+        motionFailed = false
+        heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
         handler?.post {
-            if (motionFromPlatform) motion?.stop()
-            motionFromPlatform = false
-            motionFailed = false
-            heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
             bedtime?.stop()
             bedtime = null
             setTicking(false)
