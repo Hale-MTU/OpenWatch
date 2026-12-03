@@ -15,13 +15,16 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import java.util.TimeZone
+import kotlin.math.abs
 import tech.mmarca.openwatch.wear.sources.BedtimeSignal
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
  * Records the sleep pipeline's input, one row per clock minute, into the
  * [MetricStore]. The math is [MinuteAggregator]'s; this class is the
- * Android around it: the batched accelerometer, the charger and screen
+ * Android around it: the batched movement sensor — the plain accelerometer,
+ * or the linear-acceleration and gravity pair it sums back to that signal
+ * where [BatchingProfile] chose the pair — the charger and screen
  * broadcasts, and what the other recorders hand over: the heart rate, and
  * whether the watch is worn ([WornMonitor]). Runs inside `WearAppService`, so it outlives the activity.
  *
@@ -63,6 +66,9 @@ internal class SleepMinuteRecorder(
     private val flushHeartRate: () -> Unit = {},
     /** The vendor's own bedtime switch, which [BedtimeMonitor] asks before Do Not Disturb; null on a watch without one. */
     private val bedtimeSignal: BedtimeSignal? = null,
+    /** The wall clock, and the time on it of a sensor event stamped in elapsed-realtime nanoseconds; their own but in a test. */
+    private val now: () -> Long = System::currentTimeMillis,
+    private val eventTime: (elapsedRealtimeNanos: Long) -> Long = SensorTime::epochMillisOf,
 ) : Recorder, SensorEventListener2 {
 
     /** New at each [start]: a run of the recorder begins with no open minute and no evidence of sleep. */
@@ -85,6 +91,11 @@ internal class SleepMinuteRecorder(
     /** Whether [holdTick] is posted: one timer, however often [applyHold] runs. */
     private var ticking = false
 
+    // The linear-acceleration and gravity pair's pairing, handler thread only:
+    // the gravity readings not yet paired, oldest first, and the newest one seen.
+    private val gravityPending = ArrayDeque<GravityReading>()
+    private var lastGravity: GravityReading? = null
+
     /**
      * While the lasting lock is held, every [HOLD_FLUSH_EVERY_MILLIS]: every sensor's buffer is
      * asked for, and the minutes old enough are closed.
@@ -104,15 +115,22 @@ internal class SleepMinuteRecorder(
         applyHold()
         if (wakeLock.isHeld) {
             flushHeld()
-            closeMinutes(System.currentTimeMillis())
+            closeMinutes(now())
         }
     }
 
-    /** False on a watch without an accelerometer: then nothing will ever start. */
-    val hasSensor: Boolean = batching.accelerometer != null
+    /** False on a watch with no movement sensor: then nothing will ever start. */
+    val hasSensor: Boolean = batching.motion.isNotEmpty()
 
     override fun apply(plan: RecorderPlan.Plan) {
         if (plan.sleepMinutes) start() else stop()
+    }
+
+    /** A movement sensor's name in the debug protocol: the pair's two apart, so the report shows both. */
+    private fun tagOf(sensor: SensorFacts) = when (sensor.type) {
+        WatchHardware.LINEAR_ACCELERATION -> "sleepMinutesLinear"
+        WatchHardware.GRAVITY -> "sleepMinutesGravity"
+        else -> "sleepMinutes"
     }
 
     private fun newAggregator() = MinuteAggregator(
@@ -153,11 +171,10 @@ internal class SleepMinuteRecorder(
     override val isRunning: Boolean
         get() = thread != null
 
-    /** Starts recording. False when the watch has no accelerometer or the registration failed. */
+    /** Starts recording. False when the watch has no movement sensor or a registration failed. */
     fun start(): Boolean {
         if (thread != null) return true
-        val accelerometer = batching.accelerometer
-        if (accelerometer == null) {
+        if (batching.motion.isEmpty()) {
             Log.w(TAG, "No accelerometer")
             return false
         }
@@ -169,15 +186,11 @@ internal class SleepMinuteRecorder(
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
         // The heart rate's latency, so both batches arrive in one wake-up.
-        val registered = port.register(
-            "sleepMinutes",
-            this,
-            accelerometer,
-            BatchingProfile.ACCELEROMETER_SAMPLING_MICROS,
-            batching.reportLatencyMicros,
-            workerHandler,
-        )
-        if (!registered) {
+        val registered = batching.motion.map { sensor ->
+            port.register(tagOf(sensor), this, sensor, BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, batching.reportLatencyMicros, workerHandler)
+        }
+        if (registered.any { !it }) {
+            port.unregister(this)
             worker.quitSafely()
             Log.w(TAG, "Accelerometer listener not registered")
             return false
@@ -199,7 +212,7 @@ internal class SleepMinuteRecorder(
             bedtime = BedtimeMonitor(context, workerHandler, bedtimeSignal) { applyHold() }.also { it.start() }
             applyHold()
         }
-        debug.log(TAG) { "Recording sleep minutes from ${accelerometer.name}" }
+        debug.log(TAG) { "Recording sleep minutes from ${batching.motion.joinToString { it.name }}" }
         return true
     }
 
@@ -238,7 +251,7 @@ internal class SleepMinuteRecorder(
             if (!worn) autoHold.onNotWorn()
             aggregator.onWorn(epochMillis, worn)
             applyHold()
-            closeMinutes(System.currentTimeMillis())
+            closeMinutes(now())
         }
     }
 
@@ -248,17 +261,67 @@ internal class SleepMinuteRecorder(
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        val at = SensorTime.epochMillisOf(event.timestamp)
-        if (SensorTime.isStale(at)) return
-        if (event.sensor.type != Sensor.TYPE_ACCELEROMETER || event.values.size < 3) return
-        debug.arrival("accel")
-        aggregator.onAcceleration(
+        val at = eventTime(event.timestamp)
+        if (SensorTime.isStale(at, now())) return
+        if (event.values.size < 3) return
+        when (event.sensor.type) {
+            Sensor.TYPE_ACCELEROMETER -> onAcceleration(
+                at,
+                event.values[0] / GRAVITY,
+                event.values[1] / GRAVITY,
+                event.values[2] / GRAVITY,
+            )
+            Sensor.TYPE_LINEAR_ACCELERATION -> onLinearAcceleration(at, event.values)
+            Sensor.TYPE_GRAVITY -> onGravity(at, event.values)
+        }
+    }
+
+    /**
+     * A linear acceleration waits for the gravity reading nearest in time:
+     * the two sum to the plain accelerometer's signal, whose features the
+     * minutes read. Without one within a sampling period the last gravity
+     * stands in — it moves with the wrist's turns, not between them — and
+     * before the first one arrives the reading is dropped, at most one
+     * batch's worth at the run's start.
+     */
+    private fun onLinearAcceleration(at: Long, values: FloatArray) {
+        val gravity = takeGravity(at) ?: return
+        onAcceleration(
             at,
-            event.values[0] / GRAVITY,
-            event.values[1] / GRAVITY,
-            event.values[2] / GRAVITY,
+            values[0] / GRAVITY + gravity.xG,
+            values[1] / GRAVITY + gravity.yG,
+            values[2] / GRAVITY + gravity.zG,
         )
-        closeMinutes(System.currentTimeMillis())
+    }
+
+    /** The gravity reading nearest [at] among the unpaired ones, taken; the last one seen otherwise. */
+    private fun takeGravity(at: Long): GravityReading? {
+        var bestIndex = -1
+        var bestDistance = Long.MAX_VALUE
+        for ((index, reading) in gravityPending.withIndex()) {
+            val distance = abs(reading.at - at)
+            if (distance <= PAIR_TOLERANCE_MILLIS && distance < bestDistance) {
+                bestIndex = index
+                bestDistance = distance
+            }
+        }
+        val paired = if (bestIndex >= 0) gravityPending.removeAt(bestIndex) else null
+        // One older than the tolerance will never pair: it goes.
+        gravityPending.removeAll { it.at < at - PAIR_TOLERANCE_MILLIS }
+        return paired ?: lastGravity
+    }
+
+    private fun onGravity(at: Long, values: FloatArray) {
+        val reading = GravityReading(at, values[0] / GRAVITY, values[1] / GRAVITY, values[2] / GRAVITY)
+        lastGravity = reading
+        gravityPending.addLast(reading)
+        while (gravityPending.size > PENDING_GRAVITY_LIMIT) gravityPending.removeFirst()
+    }
+
+    private fun onAcceleration(at: Long, xG: Double, yG: Double, zG: Double) {
+        debug.arrival("accel")
+        aggregator.onAcceleration(at, xG, yG, zG)
+        closeMinutes(now())
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -419,5 +482,14 @@ internal class SleepMinuteRecorder(
          * under the shared report latency, so a hub that keeps to neither loses nothing.
          */
         const val HOLD_FLUSH_EVERY_MILLIS = 30L * 1000
+
+        /** How far a gravity reading may sit from the linear acceleration it pairs with: a sampling period, for readings of the same instant on streams that deliver at slightly different rates. */
+        const val PAIR_TOLERANCE_MILLIS = 200L
+
+        /** Unpaired gravity readings kept at most: several batches' worth at five a second, so a queue cannot grow unbounded. */
+        const val PENDING_GRAVITY_LIMIT = 512
     }
 }
+
+/** One gravity reading, in g, awaiting the linear acceleration it pairs with. */
+private data class GravityReading(val at: Long, val xG: Double, val yG: Double, val zG: Double)
