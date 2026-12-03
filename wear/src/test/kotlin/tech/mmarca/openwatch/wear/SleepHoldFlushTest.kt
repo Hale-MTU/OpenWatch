@@ -15,6 +15,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import tech.mmarca.openwatch.wear.sources.BedtimeSignal
+import tech.mmarca.openwatch.wear.sources.MotionSource
+import tech.mmarca.openwatch.wearlink.HeartRateInterval
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
@@ -52,12 +54,44 @@ class SleepHoldFlushTest {
     private val bedtime = Bedtime(on = true)
     private var heartRateFlushes = 0
 
+    /** A vendor's collector: accepts or refuses the start, and hands over what a test gives it. */
+    private class FakeMotion(var accepts: Boolean = true) : MotionSource {
+        var sink: MotionSource.Sink? = null
+        var starts = 0
+
+        override fun start(handler: Handler, sink: MotionSource.Sink): Boolean {
+            starts++
+            if (accepts) this.sink = sink
+            return accepts
+        }
+
+        override fun stop() {
+            sink = null
+        }
+    }
+
+    private val motion = FakeMotion()
+
+    private fun plan(platformMotion: Boolean) = RecorderPlan.Plan(
+        heartRate = HeartRateInterval.EVERY_10_SECONDS,
+        heartRateSource = MeasurementSource.SAMSUNG_PLATFORM,
+        heartRateLive = false,
+        steps = true,
+        sleepMinutes = true,
+        platformMotion = platformMotion,
+        ascent = true,
+        nightHrv = true,
+        skinTemperature = false,
+        spo2 = false,
+    )
+
     private fun recorder(synced: Boolean = false) = SleepMinuteRecorder(
         app, store, WearLinkState(), DebugProtocol.off(), port, BatchingProfile.decide(silentHub),
         isHeartRateRecording = { true },
         syncedHold = { synced },
         flushHeartRate = { heartRateFlushes++ },
         bedtimeSignal = bedtime,
+        motion = motion,
     )
 
     private val threads = ArrayList<SleepMinuteRecorder>()
@@ -121,6 +155,72 @@ class SleepHoldFlushTest {
         port.settle(syncedHandler, after = Duration.ofMinutes(2))
         assertEquals(0, port.flushed.size)
         assertEquals(0, heartRateFlushes)
+    }
+
+    @Test
+    fun `on the vendor's movement a hold takes no lock, reads its batches, and the accelerometer rests`() {
+        val recorder = recorder()
+        val handler = started(recorder)
+        assertTrue(recorder.holdsLastingLock)
+
+        recorder.apply(plan(platformMotion = true))
+        port.settle(handler)
+        assertTrue(recorder.motionFromPlatform)
+        assertFalse("the accelerometer is not read beside it", port.held.any { it.tag == "sleepMinutes" })
+        assertFalse("no lasting lock", recorder.holdsLastingLock)
+
+        val minuteAgo = System.currentTimeMillis() - 3 * 60_000L
+        recorder.noteHeartRate(minuteAgo, 52)
+        // The collector delivers on the recorder's thread, after the pulse the minute already holds.
+        handler.post {
+            motion.sink!!.onAcceleration(minuteAgo, 0.0, 0.0, 1.0)
+            motion.sink!!.onBatch()
+        }
+        port.settle(handler)
+        assertEquals("the batch closes the minute", 1L, store.count(WearMetrics.SLEEP_MINUTES))
+        assertEquals("and asks for the heart rate's batch", 1, heartRateFlushes)
+
+        recorder.apply(plan(platformMotion = false))
+        port.settle(handler)
+        assertFalse(recorder.motionFromPlatform)
+        assertTrue(port.held.any { it.tag == "sleepMinutes" })
+        assertTrue(recorder.holdsLastingLock)
+    }
+
+    @Test
+    fun `a collector that fails hands back to the accelerometer until the plan asks again`() {
+        val recorder = recorder()
+        val handler = started(recorder)
+        recorder.apply(plan(platformMotion = true))
+        port.settle(handler)
+
+        motion.sink!!.onFailed("other")
+        port.settle(handler)
+        assertFalse(recorder.motionFromPlatform)
+        assertTrue(port.held.any { it.tag == "sleepMinutes" })
+
+        recorder.apply(plan(platformMotion = true))
+        port.settle(handler)
+        assertEquals("not asked again while it failed", 1, motion.starts)
+
+        recorder.apply(plan(platformMotion = false))
+        recorder.apply(plan(platformMotion = true))
+        port.settle(handler)
+        assertEquals(2, motion.starts)
+        assertTrue(recorder.motionFromPlatform)
+    }
+
+    @Test
+    fun `a collector that refuses at once leaves the accelerometer in place`() {
+        motion.accepts = false
+        val recorder = recorder()
+        val handler = started(recorder)
+        recorder.apply(plan(platformMotion = true))
+        port.settle(handler)
+
+        assertFalse(recorder.motionFromPlatform)
+        assertTrue(port.held.any { it.tag == "sleepMinutes" })
+        assertTrue(recorder.holdsLastingLock)
     }
 
     /** The same watch with the pair its fusion sensors offer: 40960-reading buffers where the accelerometer holds 950. */
