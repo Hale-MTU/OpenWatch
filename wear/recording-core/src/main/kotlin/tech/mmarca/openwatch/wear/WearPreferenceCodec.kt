@@ -40,6 +40,11 @@ data class WatchPreferences(
      */
     val autoStartWorkout: Boolean = false,
     /**
+     * A run or a walk asks the watch's service for its sweat loss, kept with the workout (`WorkoutSweatLoss`),
+     * where the watch lists the estimate. On the watch only, not a link token; off until the wearer switches it on.
+     */
+    val sweatLoss: Boolean = false,
+    /**
      * The daily goals the rings, the steps complication and the quick log tile are drawn against,
      * set on the phone; health-calculations' defaults until it does. Null for no step or energy goal.
      */
