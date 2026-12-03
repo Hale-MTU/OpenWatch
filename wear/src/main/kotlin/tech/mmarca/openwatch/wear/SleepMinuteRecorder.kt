@@ -164,6 +164,14 @@ internal class SleepMinuteRecorder(
         // As a fresh recorder would: the last run's open minute and evidence are not this run's.
         aggregator = newAggregator()
         autoHold = SleepHold()
+        // The level [SleepHold] needs is of readings seen while awake, so a restart right before the
+        // quiet of the night does not wait for fresh ones: the heart rate the watch already kept serves
+        // as a start. A night's own sleeping pulse would pull the level down, but that reach, a few
+        // hours, holds mostly the evening the wearer was awake; worse at most, the hold starts a little
+        // later on a run right into sleep, never wrongly on a day's own quiet sit, whose level is its own.
+        autoHold.seedLevel(
+            store.since(WearMetrics.HEART_RATE, System.currentTimeMillis() - SEED_LOOKBACK_MILLIS, SEED_LEVEL_LIMIT).map { it.bpm },
+        )
         worn = true
         ticking = false
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
@@ -422,5 +430,11 @@ internal class SleepMinuteRecorder(
          * under the shared report latency, so a hub that keeps to neither loses nothing.
          */
         const val HOLD_FLUSH_EVERY_MILLIS = 30L * 1000
+
+        /** How far back [SleepHold.seedLevel] reads: a day covers the evening even in power save (a reading every ten minutes). */
+        const val SEED_LOOKBACK_MILLIS = 24L * 60 * 60 * 1000
+
+        /** Comfortably more than [SleepHold.Config.levelReadings] even at the full ten-second rate. */
+        const val SEED_LEVEL_LIMIT = 1000
     }
 }

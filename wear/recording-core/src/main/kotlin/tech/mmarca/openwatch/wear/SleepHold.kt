@@ -16,6 +16,10 @@ package tech.mmarca.openwatch.wear
  * in ten minutes (2026-11-27: 67 bpm at 23:30, 59 at 03:00, 54 at 05:00),
  * so a fall asked of the run itself is never seen. The later half needs a
  * reading, the run three, so a sparse day setting can still start it.
+ * A watch just started (the app's own process, not necessarily the wearer)
+ * has no readings yet to build the level from: [seedLevel] fills it from the
+ * heart rate the watch already kept, so a hold can start the first night
+ * after a restart as readily as a later one.
  *
  * Stop: [Config.wakeMinutesToRelease] waking minutes in a row (screen on,
  * steps, or movement of at least [Config.wakeMovement]), the watch off the
@@ -34,8 +38,11 @@ package tech.mmarca.openwatch.wear
  * [Config.quietMinutesByDay] long, since sitting still to read or watch a film
  * lowers the pulse too; and when the wearer uses the phone ([onPhoneActive],
  * an unlock the phone reports), a hold this class started ends at once and
- * none starts for [Config.phoneCooldownMinutes]. A glance at the watch is not
- * such a signal: its screen-on minute is one waking minute of the five.
+ * none starts for [Config.phoneCooldownMinutes] - just long enough to settle,
+ * since a start still needs its own [Config.quietMinutes] of a falling pulse
+ * after the cooldown, the same evidence a hold without a phone check needs. A
+ * glance at the watch is not such a signal: its screen-on minute is one
+ * waking minute of the five.
  *
  * Costs battery: the processor stays awake for as long as the hold lasts,
  * up to the cap.
@@ -45,7 +52,7 @@ class SleepHold(private val config: Config = Config()) {
     data class Config(
         val quietMinutes: Int = 10,
         val quietMinutesByDay: Int = 20,
-        val phoneCooldownMinutes: Int = 30,
+        val phoneCooldownMinutes: Int = 10,
         val quietMovement: Float = 2f,
         val wakeMovement: Float = 8f,
         val belowLevelBpm: Float = 4f,
@@ -82,6 +89,19 @@ class SleepHold(private val config: Config = Config()) {
 
     /** True while the hold wants the processor awake. */
     val isHolding: Boolean get() = holding
+
+    /**
+     * Fills the level from heart rate readings the watch already kept, oldest first, so a start
+     * right after a restart need not wait for [Config.minLevelReadings] fresh ones. Does nothing
+     * once a reading has arrived through [onMinute]; a restart mid-hold loses the hold anyway, and
+     * seeding over it would weigh the level by a sleeping pulse.
+     */
+    fun seedLevel(bpm: List<Int>) {
+        if (levelSamples.isNotEmpty()) return
+        // The kept readings come without their minutes; keys below any real minute keep them
+        // oldest first and the first to go once fresh ones arrive.
+        bpm.takeLast(config.levelReadings).forEachIndexed { i, reading -> levelSamples[Long.MIN_VALUE + i] = reading }
+    }
 
     /**
      * Feeds one minute: a newly closed one, oldest first, or one again with
