@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -155,6 +156,13 @@ fun SettingsScreen(
             checked = state.writeSleepBesideOthers,
             onCheckedChange = onWriteSleepBesideOthersChange,
             modifier = Modifier.fillMaxWidth(),
+        )
+        SettingsRow(
+            title = stringResource(R.string.settings_elevation_title),
+            // How many tiles are held is what holds now, so it stays in the list; nothing opens.
+            body = elevationTilesText(state.elevationTiles, state.elevationTilesFrom),
+            info = stringResource(R.string.settings_elevation_info),
+            onClick = null,
         )
         SettingsRow(
             title = stringResource(UiR.string.health_data_title),
@@ -290,15 +298,26 @@ private fun unitLabel(preference: UnitSystemPreference): Int = when (preference)
     UnitSystemPreference.IMPERIAL -> R.string.settings_unit_imperial
 }
 
-/** A row that opens a screen: its [title], what holds now ([body]) and what it is behind an [InfoButton] ([info]). */
+/** What the elevation row says: the tiles a connected app handed over, or that there are none. */
 @Composable
-private fun SettingsRow(title: String, onClick: () -> Unit, body: String? = null, info: String? = null) {
+private fun elevationTilesText(count: Int, fromApp: String?): String = when {
+    count == 0 -> stringResource(R.string.settings_elevation_none)
+    fromApp != null -> pluralStringResource(R.plurals.settings_elevation_tiles_from, count, count, fromApp)
+    else -> pluralStringResource(R.plurals.settings_elevation_tiles, count, count)
+}
+
+/**
+ * A row that opens a screen: its [title], what holds now ([body]) and what it is behind an
+ * [InfoButton] ([info]). Without [onClick] it only says what holds.
+ */
+@Composable
+private fun SettingsRow(title: String, onClick: (() -> Unit)?, body: String? = null, info: String? = null) {
     OpenWatchCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                 .padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm)
                 .heightIn(min = 48.dp),
         ) {

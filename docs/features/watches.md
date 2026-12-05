@@ -231,7 +231,9 @@ If "Stay connected" is also on, the held link is given up for the duration of th
 
 ### Recorded Activities
 
-Activity files are parsed on the phone and imported in batches, so a single bad file does not stop the rest. The route keeps the altitudes the watch recorded: OpenWatch ships no elevation tiles. (OpenVitals can replace a route's altitudes with offline elevation data on its side.)
+Activity files are parsed on the phone and imported in batches, so a single bad file does not stop the rest.
+
+A watch's barometer drifts with the weather, and that inflates the ascent. If you imported elevation tiles into OpenVitals and left its "Correct altitude from tiles" switch on, OpenVitals hands those tiles to OpenWatch, and an activity whose whole route they cover takes its altitudes from the tiles, with the ascent worked out again from them. One point outside the tiles, or on a gap in one, leaves the altitudes and the ascent the watch recorded. OpenWatch imports no tiles and has no switch of its own: Settings shows how many tiles it holds and from which app. The tiles arrive when OpenVitals is next opened; OpenWatch keeps a copy, so a sync with OpenVitals closed is corrected too, and deletes the copy once OpenVitals no longer may share them (Connected apps) or is removed. Only activities imported after the tiles arrived are corrected; nothing already in Health Connect is rewritten. Where to get tiles: [Add elevation tiles](https://hale.ngo/docs/openvitals/how-to/elevation-tiles/) in OpenVitals' documentation.
 
 Activities are written to Health Connect as exercise sessions with their routes and series, and appear in OpenVitals and other Health Connect apps alongside data from any other source. A file is skipped when the Health Connect write permission it needs is missing.
 

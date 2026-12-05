@@ -12,7 +12,8 @@ import tech.mmarca.openwatch.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openwatch.healthconnect.HealthConnectWrites
 
 /**
- * Sends the device list, local profile changes, the shared settings (the daily goals) and what
+ * Sends the device list, local profile changes, the shared settings (the daily goals), the
+ * elevation tiles held and what
  * OpenWatch wrote to Health Connect (types and times, `onDataWritten`) to the bound OpenLink clients, and keeps
  * the streaming notification up while a client holds a session.
  */
@@ -25,6 +26,7 @@ class OpenWatchLinkPublisher @Inject constructor(
     private val streamingNotifier: LinkStreamingNotifier,
     private val settings: LinkSettingsStore,
     private val writes: HealthConnectWrites,
+    private val elevation: LinkElevationTiles,
     @ApplicationScope appScope: CoroutineScope,
 ) {
     private val scope = appScope
@@ -45,6 +47,8 @@ class OpenWatchLinkPublisher @Inject constructor(
         scope.launch { streamingNotifier.run() }
         // Every change, from a connected app or from a watch's card, goes to every client that may see it.
         scope.launch { settings.changes.collect { host.publishSettings(it) } }
+        // The tiles held after each hand-over: the answer that tells the app which files to send next.
+        scope.launch { elevation.changes.collect { host.publishElevationTiles(it) } }
         // Record types and the time they cover, never a value; one per burst of a sync's pages.
         scope.launch { writes.written.asDataWritten().collect { host.publishDataWritten(it) } }
     }

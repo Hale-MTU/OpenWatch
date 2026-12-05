@@ -8,6 +8,7 @@ import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openwatch.activityimport.DefaultActivityEntryTypes
 import tech.mmarca.openwatch.activityimport.ImportedActivityRequest
 import tech.mmarca.openwatch.activityimport.RouteElevationCorrector
+import tech.mmarca.openwatch.activityimport.RouteElevationOutcome
 import tech.mmarca.openwatch.activityimport.RouteFileParser
 import tech.mmarca.openwatch.activityimport.toImportWriteRequest
 import tech.mmarca.openwatch.data.repository.contract.BodyProfileRepository
@@ -70,9 +71,10 @@ class GarminActivityImporter @Inject constructor(
         val missingWritePermissions = mutableSetOf<String>()
         val failedWrites = mutableListOf<GarminDownloadedFile>()
         var withoutCalories = 0
+        val elevation = mutableMapOf<RouteElevationOutcome, Int>()
         for (file in activityFiles) {
             val imported = try {
-                buildRequest(file, profile)
+                buildRequest(file, profile) { outcome -> elevation.merge(outcome, 1, Int::plus) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -104,6 +106,7 @@ class GarminActivityImporter @Inject constructor(
             if (imported.energyEstimate is WorkoutEnergyResult.MissingInputs) withoutCalories += 1
         }
 
+        logElevation(elevation)
         var written = 0
         if (pending.isNotEmpty()) {
             try {
@@ -155,13 +158,34 @@ class GarminActivityImporter @Inject constructor(
         null
     }
 
-    private suspend fun buildRequest(file: GarminDownloadedFile, profile: BodyProfile?): ImportedActivityRequest? {
+    /**
+     * How many routes took the tiles' altitudes and how many kept the watch's, when tiles are
+     * held: a route that was not corrected is the first thing asked about. Counts only.
+     */
+    private fun logElevation(outcomes: Map<RouteElevationOutcome, Int>) {
+        val tried = outcomes - RouteElevationOutcome.NOT_TRIED
+        if (tried.isEmpty()) return
+        GarminLog.log(
+            "[GARMIN-IMPORT] altitudes from elevation tiles: " +
+                "${tried[RouteElevationOutcome.CORRECTED] ?: 0} routes corrected, " +
+                "${tried[RouteElevationOutcome.NOT_COVERED] ?: 0} not fully covered, " +
+                "${tried[RouteElevationOutcome.TILE_UNREADABLE] ?: 0} with an unreadable tile",
+        )
+    }
+
+    private suspend fun buildRequest(
+        file: GarminDownloadedFile,
+        profile: BodyProfile?,
+        onElevation: (RouteElevationOutcome) -> Unit,
+    ): ImportedActivityRequest? {
         // Indexed, not numbered: several files share the 65535 "unset" number.
+        // The altitudes are the tiles' where OpenVitals shared tiles that cover the whole route.
         val routeImport = elevationCorrector.correct(
             RouteFileParser.parseFile(
                 file.bytes,
                 fileName = "${file.entry.type.label}_${file.entry.fileIndex}.fit",
             ),
+            onElevation,
         )
         // Straight from the file, not through the entry form: exact times, a client id
         // that is a function of the file, and a record that says a watch made it.

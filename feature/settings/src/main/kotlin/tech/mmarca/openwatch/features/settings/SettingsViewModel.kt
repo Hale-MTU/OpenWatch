@@ -12,6 +12,7 @@ import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.domain.preferences.UnitSystem
 import tech.mmarca.openwatch.domain.preferences.UnitSystemPreference
 import tech.mmarca.openwatch.features.watches.WatchNotificationsGateway
+import tech.mmarca.openwatch.link.LinkElevationTiles
 
 data class SettingsUiState(
     val syncEnabled: Boolean = true,
@@ -25,6 +26,10 @@ data class SettingsUiState(
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     /** The connected app that decides the units (OpenVitals), or null while OpenWatch's own choice holds. */
     val unitsDecidedBy: String? = null,
+    /** How many elevation tiles a connected app (OpenVitals) handed over; a Garmin activity's altitudes come from them. */
+    val elevationTiles: Int = 0,
+    /** The app that handed them over, or null with no tiles. */
+    val elevationTilesFrom: String? = null,
     val versionName: String = "",
 )
 
@@ -32,6 +37,7 @@ data class SettingsUiState(
 class SettingsViewModel @Inject constructor(
     private val preferences: OpenWatchPreferences,
     private val notifications: WatchNotificationsGateway,
+    private val elevation: LinkElevationTiles,
     @AppVersionName versionName: String,
 ) : ViewModel() {
 
@@ -41,7 +47,7 @@ class SettingsViewModel @Inject constructor(
             writeRespiratoryRate = preferences.writeRespiratoryRate,
             writeSleepBesideOthers = preferences.writeSleepBesideOthers,
             versionName = versionName,
-        ).withUnits(),
+        ).withUnits().withElevation(),
     )
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
@@ -52,7 +58,7 @@ class SettingsViewModel @Inject constructor(
                 writeRespiratoryRate = preferences.writeRespiratoryRate,
                 writeSleepBesideOthers = preferences.writeSleepBesideOthers,
                 notificationAccessGranted = notifications.isNotificationAccessGranted(),
-            ).withUnits()
+            ).withUnits().withElevation()
         }
     }
 
@@ -70,6 +76,12 @@ class SettingsViewModel @Inject constructor(
             unitSystem = preferences.unitSystem,
             unitsDecidedBy = decided?.appLabel,
         )
+    }
+
+    /** The tiles as held now: they arrive while OpenVitals is open, so a return to this screen reads them again. */
+    private fun SettingsUiState.withElevation(): SettingsUiState {
+        val status = elevation.status.value
+        return copy(elevationTiles = status.tileCount, elevationTilesFrom = status.fromApp)
     }
 
     fun setSyncEnabled(enabled: Boolean) {

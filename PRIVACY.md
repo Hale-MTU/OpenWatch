@@ -226,6 +226,12 @@ works only inside the phone. OpenVitals is the first. Nothing travels over a net
   ends, its summary: the time in each heart rate zone with the zones' bounds, its training load
   (TRIMP) and how far your heart rate fell one and two minutes after the stop. The route itself
   goes to Health Connect only, never to the app.
+- A connected app can also be allowed to hand OpenWatch its elevation tiles: public terrain
+  data, heights on a grid, which OpenVitals holds if you imported some there. OpenWatch keeps a
+  copy in its own storage and replaces the altitudes a Garmin watch recorded with the tiles'
+  where they cover the whole route. The tiles say which regions you have tiles for, nothing
+  else. They go one way, to OpenWatch, and the copy is deleted when the app stops sharing them,
+  is removed, or you switch this off for it.
 - An app allowed to see your devices also hears when OpenWatch wrote new data to Health
   Connect: which kinds of record (for example heart rate or weight) and the time they cover,
   never a value, so it knows when to read Health Connect again. The kinds alone say what your

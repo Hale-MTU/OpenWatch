@@ -37,7 +37,8 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `feature/scales-xiaomi` (`:feature:scales-xiaomi`) — the S400 scale's screens: Home's scale section with its add flow, and the scale's own destination, bound under the family's name (`XiaomiScaleFeatureModule`). It depends on `:devices:xiaomi` and `:feature:device`.
 - `feature/watches-garmin` (`:feature:watches-garmin`) — the Garmin watches' screens: their panel in the device screen and their pairing in the add-a-watch flow, bound under the family's name (`GarminFeatureModule`), and the screens the panel opens (the data, the alarms, the settings tree, the point), whose routes it declares; the notifications' apps are `:feature:device`'s. It depends on `:devices:garmin` and `:feature:device`.
 - `core/model` (`:core:model`) and `core/fit` (`:core:fit`) — pure Kotlin on the JDK, with
-  the app's package names: `domain/model`, `domain/preferences` and `core/geo` in the first, the
+  the app's package names: `domain/model`, `domain/preferences` and `core/geo` (coordinate
+  parsing, and the SRTM elevation tiles as OpenVitals reads them) in the first, the
   FIT codec `core/fit` in the second. The unit-system provider that reads the platform's locale
   data is the app's (`core/presentation/LocaleUnitSystemProvider`). `:core:model` also holds the
   plain values the device protocols read from the platform sources (`WeatherSnapshot`,
@@ -115,8 +116,9 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   Its bytes are `:devices:ble-standard:protocol`, pure Kotlin: the measurement characteristics
   as the specifications lay them out, and the payloads it keeps a measurement in.
 - `link-host` (`:link-host`, package `link`) — the OpenLink host: the exported
-  `OpenWatchLinkService` (in its manifest), the capabilities, the first-party list and the
-  streaming notification. The app's `di/LinkModule` builds the trust store and the binder.
+  `OpenWatchLinkService` (in its manifest), the capabilities, the first-party list, the
+  streaming notification and the elevation tiles OpenVitals hands over (`LinkElevationTiles`,
+  which the Garmin activity import corrects altitudes with). The app's `di/LinkModule` builds the trust store and the binder.
 - `health-calculations/` — a git submodule and composite build, like `openlink/`: the health
   calculations OpenWatch and OpenVitals share (the Wear OS night and resting heart rate, body
   composition, workout and walking energy, the watch's HRV and respiratory rate from the raw

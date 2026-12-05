@@ -21,6 +21,7 @@ import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openwatch.activityimport.FitTestFiles
 import tech.mmarca.openwatch.activityimport.FitTestPoint
 import tech.mmarca.openwatch.activityimport.RouteElevationCorrector
+import tech.mmarca.openwatch.core.geo.SharedElevationTiles
 import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openwatch.data.repository.contract.BodyProfileRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminActivityPreferences
@@ -92,6 +93,39 @@ class GarminActivityImporterTest {
         val request = written.captured.single()
         assertEquals(listOf(10.0, 22.0), request.routePoints.map { it.altitudeMeters!! })
         assertEquals(999.0, request.elevationGainedMeters!!, 0.01)
+    }
+
+    @Test
+    fun `tiles OpenVitals shared replace the watch's altitudes and ascent when they cover the route`() = runTest {
+        val written = slot<List<ActivityWriteRequest>>()
+        coEvery { activityRepository.writeActivityEntries(capture(written)) } returns emptyList()
+        // A slope rising 50 m per thousandth of a degree north: the ride climbs 50 m on it.
+        val slope = object : SharedElevationTiles {
+            override val hasTiles = true
+            override fun elevationAt(latitude: Double, longitude: Double): Double? = 100.0 + (latitude - 59.5) * 50_000
+        }
+
+        importer(tiles = slope).import(listOf(file(GarminFileType.ACTIVITY, rideWithAscent(totalAscentMeters = 999))))
+
+        val request = written.captured.single()
+        assertEquals(listOf(100.0, 150.0), request.routePoints.map { it.altitudeMeters!! }.map { Math.round(it).toDouble() })
+        assertEquals(50.0, request.elevationGainedMeters!!, 0.5)
+    }
+
+    @Test
+    fun `tiles that miss a point of the route leave the watch's altitudes and ascent`() = runTest {
+        val written = slot<List<ActivityWriteRequest>>()
+        coEvery { activityRepository.writeActivityEntries(capture(written)) } returns emptyList()
+        val half = object : SharedElevationTiles {
+            override val hasTiles = true
+            override fun elevationAt(latitude: Double, longitude: Double): Double? = 100.0.takeIf { latitude < 59.5005 }
+        }
+
+        importer(tiles = half).import(listOf(file(GarminFileType.ACTIVITY, rideWithAscent(totalAscentMeters = 999))))
+
+        val request = written.captured.single()
+        assertEquals(listOf(10.0, 22.0), request.routePoints.map { it.altitudeMeters })
+        assertEquals(999.0, request.elevationGainedMeters!!, 0.0)
     }
 
     @Test
@@ -193,7 +227,16 @@ class GarminActivityImporterTest {
         assertEquals(null, written.captured.single().activeCaloriesKcal)
     }
 
-        private fun importer(profile: BodyProfile = BodyProfile(weightKg = 70.0)): GarminActivityImporter {
+    /** No tiles, as before OpenVitals shares any. */
+    private object NoTiles : SharedElevationTiles {
+        override val hasTiles = false
+        override fun elevationAt(latitude: Double, longitude: Double): Double? = null
+    }
+
+    private fun importer(
+        profile: BodyProfile = BodyProfile(weightKg = 70.0),
+        tiles: SharedElevationTiles = NoTiles,
+    ): GarminActivityImporter {
         every { preferencesRepository.favoriteActivityExerciseType } returns null
         every { preferencesRepository.lastActivityExerciseType } returns null
         every { activityRepository.activityWritePermissions(any<ActivityWriteRequest>()) } returns emptySet()
@@ -203,7 +246,7 @@ class GarminActivityImporterTest {
         return GarminActivityImporter(
             activityRepository,
             preferencesRepository,
-            RouteElevationCorrector(),
+            RouteElevationCorrector(tiles),
             bodyProfileProvider,
         )
     }

@@ -17,6 +17,7 @@ import tech.mmarca.openlink.host.OpenLinkTrustStore
 import tech.mmarca.openlink.host.SharedPreferencesTrustStorage
 import tech.mmarca.openwatch.MainActivity
 import tech.mmarca.openwatch.StartupActor
+import tech.mmarca.openwatch.core.geo.SharedElevationTiles
 import tech.mmarca.openwatch.devices.core.SharedDrinkSizes
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.domain.preferences.SharedUnits
@@ -24,6 +25,7 @@ import tech.mmarca.openwatch.link.AppLabelResolver
 import tech.mmarca.openwatch.link.ConnectedAppsIntent
 import tech.mmarca.openwatch.link.FirstPartyApps
 import tech.mmarca.openwatch.link.InstalledApps
+import tech.mmarca.openwatch.link.LinkElevationTiles
 import tech.mmarca.openwatch.link.LinkSettingsStore
 import tech.mmarca.openwatch.link.LinkSharedUnits
 import tech.mmarca.openwatch.link.SystemInstalledApps
@@ -48,6 +50,10 @@ object LinkModule {
     /** The quick drink sizes a connected app (OpenVitals) shares, which a Garmin watch's hydration widget lists. */
     @Provides
     fun provideSharedDrinkSizes(store: LinkSettingsStore): SharedDrinkSizes = store
+
+    /** The elevation tiles a connected app (OpenVitals) hands over, which the activity import corrects altitudes with. */
+    @Provides
+    fun provideSharedElevationTiles(tiles: LinkElevationTiles): SharedElevationTiles = tiles
 
     /** The units a connected app (OpenVitals) decides, which OpenWatch's own give way to. */
     @Provides

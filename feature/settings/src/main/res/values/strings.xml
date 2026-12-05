@@ -42,4 +42,15 @@
     <string name="settings_unit_imperial">Imperial</string>
     <string name="settings_unit_follow_system_body">Currently %1$s, from your device\'s measurement system setting.</string>
     <string name="settings_units_decided_by">Set in %1$s, which OpenWatch follows while it shares its settings.</string>
+    <string name="settings_elevation_title">Altitude from elevation tiles</string>
+    <string name="settings_elevation_info">A watch\'s barometer drifts with the weather. Where elevation tiles cover a whole route, an activity from a Garmin watch takes its altitudes from them and its ascent is worked out again. OpenWatch imports no tiles: OpenVitals shares the ones imported there while its altitude correction is on (Settings, Activities, Elevation correction), and OpenWatch keeps a copy for as long as OpenVitals may share them (Connected apps).</string>
+    <string name="settings_elevation_none">No tiles. Import them in OpenVitals and leave its altitude correction on.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d tile from %2$s</item>
+        <item quantity="other">%1$d tiles from %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d tile</item>
+        <item quantity="other">%1$d tiles</item>
+    </plurals>
 </resources>

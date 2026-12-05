@@ -117,8 +117,9 @@ to know:
   store from the next syncs.
 
 OpenVitals and OpenWatch talk over [OpenLink](https://github.com/Hale-MTU/OpenLink) on the
-phone: the body profile, the paired watches for OpenVitals' dashboard tile, and a watch's live
-heart rate while OpenVitals records an activity. OpenWatch asks before it answers an app it
+phone: the body profile, the paired watches for OpenVitals' dashboard tile, a watch's live
+heart rate while OpenVitals records an activity, and the elevation tiles imported into
+OpenVitals, which OpenWatch corrects a Garmin activity's altitudes with. OpenWatch asks before it answers an app it
 does not know, on its Connected apps screen.
 
 ## Privacy

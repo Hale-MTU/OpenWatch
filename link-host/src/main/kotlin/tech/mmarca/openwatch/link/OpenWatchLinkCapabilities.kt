@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.link
 import javax.inject.Inject
 import javax.inject.Singleton
 import tech.mmarca.openlink.OpenLinkDevice
+import tech.mmarca.openlink.OpenLinkElevationTiles
 import tech.mmarca.openlink.OpenLinkLiveSubscription
 import tech.mmarca.openlink.OpenLinkProfile
 import tech.mmarca.openlink.OpenLinkRecordingMode
@@ -22,6 +23,7 @@ class OpenWatchLinkCapabilities @Inject constructor(
     private val settings: LinkSettingsStore,
     private val units: LinkSharedUnits,
     private val recorded: LinkRecordedWorkouts,
+    private val elevation: LinkElevationTiles,
 ) : OpenLinkHostCapabilities {
 
     override fun profile(): OpenLinkProfile = profileSync.current()
@@ -40,6 +42,12 @@ class OpenWatchLinkCapabilities @Inject constructor(
         this.settings.accept(settings)
         units.onSettingsFrom(caller.packageName, settings)
     }
+
+    override fun elevationTiles(): OpenLinkElevationTiles = elevation.linkTiles()
+
+    /** The tiles are copied off this thread; the publish of what is then held is the answer. */
+    override fun setElevationTiles(caller: OpenLinkCaller, tiles: OpenLinkElevationTiles) =
+        elevation.accept(caller.packageName, tiles)
 
     override fun devices(): List<OpenLinkDevice> = devices.devices.value
 
