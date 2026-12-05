@@ -38,6 +38,8 @@ internal class HeartRateRecorder(
     private val onSample: (epochMillis: Long, bpm: Int) -> Unit = { _, _ -> },
     /** False when the sensor reported no contact, an unreliable reading or 0 bpm. */
     private val onContact: (epochMillis: Long, contact: Boolean) -> Unit = { _, _ -> },
+    /** A batch of the source in use arrived and woke the processor ([HeartRateSource.Sink.onBatch]). */
+    private val onWake: () -> Unit = {},
 ) : Recorder, HeartRateSource.Sink {
 
     private var thread: HandlerThread? = null
@@ -181,6 +183,8 @@ internal class HeartRateRecorder(
     override fun onReading(epochMillis: Long, bpm: Int) = keep(epochMillis, bpm)
 
     override fun onNoContact(epochMillis: Long) = onContact(epochMillis, false)
+
+    override fun onBatch() = onWake()
 
     /** The alternative in use failed or stayed silent: the sensor takes over at the same interval. Recorder thread. */
     override fun onFailed(why: String) {
