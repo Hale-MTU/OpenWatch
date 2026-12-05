@@ -30,7 +30,8 @@ internal class MotionLog(private val context: Context, private val debug: DebugP
         val dir = File(context.filesDir, DIR).apply { mkdirs() }
         prune(dir)
         val stream = try {
-            GZIPOutputStream(File(dir, "motion-$startMillis.csv.gz").outputStream().buffered())
+            // Sync-flushed now and then: a process killed mid-workout leaves a file readable up to the last flush.
+            GZIPOutputStream(File(dir, "motion-$startMillis.csv.gz").outputStream().buffered(), true)
         } catch (e: IOException) {
             debug.event("Motion", "openFailed", "error" to e.javaClass.simpleName)
             return false
@@ -69,6 +70,7 @@ internal class MotionLog(private val context: Context, private val debug: DebugP
         try {
             stream.write("$at,$tag,${event.values[0]},${event.values[1]},${event.values[2]}\n".toByteArray())
             rows++
+            if (rows % FLUSH_ROWS == 0L) stream.flush()
         } catch (e: IOException) {
             debug.event("Motion", "writeFailed", "error" to e.javaClass.simpleName)
             stop()
@@ -86,5 +88,8 @@ internal class MotionLog(private val context: Context, private val debug: DebugP
         const val AXES = 3
         const val PERIOD_MICROS = 20_000
         const val KEEP = 10
+
+        /** About ten seconds of both sensors at 50 Hz. */
+        const val FLUSH_ROWS = 1_000L
     }
 }

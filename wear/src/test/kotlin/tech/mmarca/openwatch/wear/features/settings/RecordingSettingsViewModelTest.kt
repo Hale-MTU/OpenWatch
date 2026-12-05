@@ -83,6 +83,12 @@ class RecordingSettingsViewModelTest {
     }
 
     @Test
+    fun `the motion recording is offered only where the port says its files can be read`() {
+        assertFalse(viewModel(FakePort(choices, rawMotion = false)).state.value.rawMotion)
+        assertTrue(viewModel(FakePort(choices, rawMotion = true)).state.value.rawMotion)
+    }
+
+    @Test
     fun `a source's setting steps through its choices and round again`() {
         assertEquals(MeasurementSource.SAMSUNG_PLATFORM, nextChoice(choices.hrv, MeasurementSource.RAW_SENSOR)?.id)
         assertEquals(MeasurementSource.SAMSUNG_PPG, nextChoice(choices.hrv, MeasurementSource.SAMSUNG_PLATFORM)?.id)
@@ -139,6 +145,7 @@ class RecordingSettingsViewModelTest {
         private val choices: SourceChoices?,
         private val skin: Boolean = true,
         private val spo2: Boolean = true,
+        private val rawMotion: Boolean = false,
     ) : RecordingSettingsPort {
         var stored = SETTINGS
 
@@ -147,6 +154,8 @@ class RecordingSettingsViewModelTest {
         override fun skin(): Boolean = skin
 
         override fun spo2(): Boolean = spo2
+
+        override fun rawMotion(): Boolean = rawMotion
 
         override fun change(change: (WatchPreferences) -> WatchPreferences) {
             stored = change(stored)
