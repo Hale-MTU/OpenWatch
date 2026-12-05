@@ -256,6 +256,7 @@ internal fun capabilityLabel(capability: String): Int = when (capability) {
     OpenLink.CAPABILITY_RECORDING -> R.string.connected_apps_capability_recording
     OpenLink.CAPABILITY_SETTINGS -> R.string.connected_apps_capability_settings
     OpenLink.CAPABILITY_ELEVATION -> R.string.connected_apps_capability_elevation
+    OpenLink.CAPABILITY_DYNAMICS -> R.string.connected_apps_capability_dynamics
     else -> R.string.connected_apps_capability_live
 }
 
