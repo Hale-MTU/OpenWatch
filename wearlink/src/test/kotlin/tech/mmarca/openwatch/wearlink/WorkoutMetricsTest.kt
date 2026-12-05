@@ -128,6 +128,20 @@ class WorkoutMetricsTest {
     }
 
     @Test
+    fun `a walk has its analysis without the runner's power`() {
+        val step = (200.0 / 111_195.0 * 1e7).toInt()
+        val route = List(11) { WearLinkWorkout.RoutePoint(start + minutes(it), it * step, 0, null, null) }
+        val beats = steady(150, 601)
+
+        val run = WorkoutMetrics.summarize(workout(10, route, exerciseType = WorkoutSport.RUNNING.exerciseType), beats, basis, man, day)
+        val walk = WorkoutMetrics.summarize(workout(10, route, exerciseType = WorkoutSport.WALKING.exerciseType), beats, basis, man, day)
+
+        assertNotNull("the runner has a weight, so a power", run.run?.averagePowerWatts)
+        assertNotNull(walk.run)
+        assertNull(walk.run?.averagePowerWatts)
+    }
+
+    @Test
     fun `vo2max from a steady run, and none from a sport its equations do not hold for`() {
         // 200 m a minute for ten minutes at 150 bpm, resting 50 and maximum 190: a reserve of 0.714,
         // so 0.2 x 200 / 0.714 + 3.5 = 59.5 ml/kg/min.
