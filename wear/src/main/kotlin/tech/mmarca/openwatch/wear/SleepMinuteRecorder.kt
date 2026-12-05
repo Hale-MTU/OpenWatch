@@ -372,7 +372,7 @@ internal class SleepMinuteRecorder(
         }
     }
 
-    /** The wearer used the phone: an automatic hold ends at once. Any thread. */
+    /** The wearer used the phone: one waking minute for the automatic hold, nothing more. Any thread. */
     fun notePhoneActive(epochMillis: Long) {
         handler?.post {
             val wasHolding = autoHold.isHolding

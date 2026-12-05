@@ -26,13 +26,10 @@ package tech.mmarca.openwatch.wear
  *
  * Against false starts: by day ([Minute.daytime]) the quiet run must be
  * [Config.quietMinutesByDay] long, since sitting still to read or watch a film
- * lowers the pulse too; and when the wearer uses the phone ([onPhoneActive],
- * an unlock the phone reports), a hold this class started ends at once and
- * none starts for [Config.phoneCooldownMinutes] - just long enough to settle,
- * since a start still needs its own [Config.quietMinutes] of a falling pulse
- * after the cooldown, the same evidence a hold without a phone check needs. A
- * glance at the watch is not such a signal: its screen-on minute is one
- * waking minute of the five.
+ * lowers the pulse too. Using the phone ([onPhoneActive], an unlock the
+ * phone reports) is a waking minute, as a glance at the watch is: it proves
+ * the wearer awake for that moment only, so it neither ends a hold (one
+ * waking minute of the five) nor keeps one from starting after it.
  *
  * Costs battery: the processor stays awake for as long as the hold lasts,
  * up to the cap.
@@ -42,7 +39,6 @@ class SleepHold(private val config: Config = Config()) {
     data class Config(
         val quietMinutes: Int = 10,
         val quietMinutesByDay: Int = 20,
-        val phoneCooldownMinutes: Int = 10,
         val quietMovement: Float = 2f,
         val wakeMovement: Float = 8f,
         val fallBpm: Float = 2f,
@@ -64,8 +60,10 @@ class SleepHold(private val config: Config = Config()) {
         val worn: Boolean,
         /** Between 06:00 and 22:00 local, when a longer quiet run is needed. */
         val daytime: Boolean = false,
+        /** The wearer used the phone in this minute ([onPhoneActive]). */
+        val phoneUsed: Boolean = false,
     ) {
-        val waking: Boolean get() = screenOn || steps > 0
+        val waking: Boolean get() = screenOn || steps > 0 || phoneUsed
     }
 
     private val recent = ArrayDeque<Minute>()
@@ -74,6 +72,7 @@ class SleepHold(private val config: Config = Config()) {
     private var heldMinutes = 0
     private var wakeStreak = 0
     private var coolUntil = Long.MIN_VALUE
+    private var phoneUsedAt: Long? = null
 
     /** True while the hold wants the processor awake. */
     val isHolding: Boolean get() = holding
@@ -90,7 +89,9 @@ class SleepHold(private val config: Config = Config()) {
     }
 
     /** Feeds one closed minute, oldest first. Returns [isHolding] after it. */
-    fun onMinute(minute: Minute): Boolean {
+    fun onMinute(closed: Minute): Boolean {
+        val minute = phoneUsedAt?.takeIf { closed.epochMillis + MINUTE_MILLIS > it }
+            ?.let { phoneUsedAt = null; closed.copy(phoneUsed = true) } ?: closed
         if (!minute.worn) {
             reset()
             return holding
@@ -112,12 +113,11 @@ class SleepHold(private val config: Config = Config()) {
     }
 
     /**
-     * The wearer used the phone at [epochMillis]: they are awake. A hold
-     * ends, and none starts for [Config.phoneCooldownMinutes].
+     * The wearer used the phone at [epochMillis]: they were awake for that
+     * moment. The minute it falls in is a waking minute, nothing more.
      */
     fun onPhoneActive(epochMillis: Long) {
-        reset()
-        coolUntil = maxOf(coolUntil, epochMillis + config.phoneCooldownMinutes * MINUTE_MILLIS)
+        phoneUsedAt = maxOf(phoneUsedAt ?: epochMillis, epochMillis)
     }
 
     /** The watch went on the charger or lost its wrist: nothing is held, and the evidence starts again. */

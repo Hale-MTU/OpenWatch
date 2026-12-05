@@ -148,18 +148,42 @@ class SleepHoldTest {
     }
 
     @Test
-    fun `using the phone ends the hold and keeps it off only for the cooldown, no longer`() {
+    fun `using the phone is one waking minute, not the end of the hold`() {
         val hold = SleepHold()
         hold.day()
         hold.falling(12)
         assertTrue(hold.isHolding)
 
+        hold.onPhoneActive(start + 60_000L * next + 30_000L)
+        hold.onMinute(minute(bpm = 58))
+        hold.onMinute(minute(screen = true, bpm = 58))
+        hold.onMinute(minute(bpm = 58))
+
+        assertTrue(hold.isHolding)
+    }
+
+    @Test
+    fun `phone use counts toward the waking minutes that release the hold`() {
+        val hold = SleepHold()
+        hold.day()
+        hold.falling(12)
+
         hold.onPhoneActive(start + 60_000L * next)
+        hold.onMinute(minute(bpm = 58))
+        repeat(4) { hold.onMinute(minute(screen = true, bpm = 58)) }
+
         assertFalse(hold.isHolding)
-        // A glance at the phone is evidence for that minute, not a long lockout: falling right
-        // back asleep needs no more than the ten quiet minutes a hold without a phone check does.
-        repeat(9) { hold.onMinute(minute(bpm = 75)) }
+    }
+
+    @Test
+    fun `using the phone keeps no hold from starting once the wearer is quiet again`() {
+        val hold = SleepHold()
+        hold.day()
+        hold.falling(5)
+        hold.onPhoneActive(start + 60_000L * next)
+        hold.onMinute(minute(bpm = 66))
         assertFalse(hold.isHolding)
+
         hold.falling(10)
         assertTrue(hold.isHolding)
     }
