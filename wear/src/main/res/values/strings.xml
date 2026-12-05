@@ -420,4 +420,7 @@
     <string name="phone_settings_area_display">Display</string>
     <string name="phone_settings_auto_pause">Auto-pause</string>
     <string name="phone_settings_auto_detect">Detect workouts</string>
+    <string name="settings_record_motion_on">Motion data: record</string>
+    <string name="settings_record_motion_off">Motion data: off</string>
+    <string name="settings_record_motion_explained">For development. On: a workout also keeps its raw accelerometer and gyroscope readings, 50 times a second, in a file on the watch (the last ten workouts), and uses more power. Nothing leaves the watch by itself.</string>
 </resources>
