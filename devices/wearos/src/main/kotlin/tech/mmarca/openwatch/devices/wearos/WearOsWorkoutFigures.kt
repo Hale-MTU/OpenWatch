@@ -5,6 +5,7 @@ import java.time.ZoneId
 import tech.mmarca.healthcalculations.insights.HeartRateZoneBasis
 import tech.mmarca.healthcalculations.insights.observedMaxHeartRateLookbackDays
 import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.wearlink.WorkoutMetrics
 
@@ -33,10 +34,10 @@ internal class WearOsWorkoutFigures(
         val day = workout.start.atZone(zone()).toLocalDate()
         val observed = healthConnect.readMaxHeartRate(workout.end.minus(Duration.ofDays(observedMaxHeartRateLookbackDays)), workout.end)?.toInt()
         val basis = HeartRateZoneBasis.of(body, day, observed, healthConnect.latestNightRestingBpm(workout.start))
-        val summary = WorkoutMetrics.summarize(
-            WearOsWorkoutMetrics.linkWorkout(workout), beats, basis, body, day,
-            steps = healthConnect.watchStepMinutes(workout.start, workout.end, salt),
-        )
+        // The steps serve only a run's cadence and stride: a refused or failed read costs those, not the
+        // laps, zones and the rest the workout had without them.
+        val steps = runSuspendCatching { healthConnect.watchStepMinutes(workout.start, workout.end, salt) }.getOrDefault(emptyList())
+        val summary = WorkoutMetrics.summarize(WearOsWorkoutMetrics.linkWorkout(workout), beats, basis, body, day, steps = steps)
         val afterStop = beats.count { it.epochMillis > end }
         if (afterStop < WorkoutMetrics.MIN_RECOVERY_READINGS) return summary
         return summary.copy(recovery = WorkoutMetrics.recovery(beats, end, body, basis?.restingBpm, day))

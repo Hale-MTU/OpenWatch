@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.devices.wearos
 
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
@@ -131,6 +132,24 @@ class WearOsWorkoutMetricsTest {
 
         assertEquals("neither the readings before the session nor another source's count", 140, summary.maxBpm)
         assertTrue("the zones rest on the age's maximum", summary.zoneSeconds.sum() > 0)
+    }
+
+    @Test
+    fun `a failed steps read costs the run's cadence, not the figures`() = runTest {
+        val reads = mockk<HealthConnectReads> {
+            coEvery { readMaxHeartRate(any(), any()) } returns null
+            coEvery { forEachSyncRecordPage(HeartRateRecord::class, any(), any(), any()) } coAnswers {
+                arg<suspend (List<Record>) -> Unit>(3).invoke(listOf(heartRate(start, "wearos_hr_1", 300, bpm = 140)))
+            }
+            coEvery { forEachSyncRecordPage(neq(HeartRateRecord::class), any(), any(), any()) } returns Unit
+            // After the catch-all: MockK takes the last matching answer.
+            coEvery { forEachSyncRecordPage(StepsRecord::class, any(), any(), any()) } throws SecurityException("no grant")
+        }
+        val figures = WearOsWorkoutFigures(reads, profile = { BodyProfile(birthYear = 1990) }, zone = { ZoneOffset.UTC })
+
+        val summary = figures.summarize(workout.copy(end = start.plusSeconds(300)), salt = "")
+
+        assertEquals(140, summary?.maxBpm)
     }
 
     @Test
