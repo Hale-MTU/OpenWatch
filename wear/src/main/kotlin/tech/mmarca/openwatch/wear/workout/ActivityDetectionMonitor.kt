@@ -36,8 +36,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * recorded by itself, and nothing runs for it but a read of the last three
  * hours of step minutes (and, for a ride, of the heart rate since the last
  * offer or workout), on the IO dispatcher, each time the step recorder writes
- * some or, once the phone has sent a maximum heart rate, the heart rate does
- * ([MetricStore.updates]) and at most once a minute: it runs no timer and
+ * some or, once the phone has sent a maximum heart rate or while a workout it started runs, the heart
+ * rate does ([MetricStore.updates]) and at most once a minute: it runs no timer and
  * wakes nothing. A ride writes no steps, so it is the heart rate that wakes it. Off with the
  * `auto_detect` setting.
  *
@@ -82,7 +82,7 @@ internal class ActivityDetectionMonitor(
         // the heart rate also wakes the look, but only with zones to measure a ride by.
         val writes = merge(
             store.updates(WearMetrics.STEPS).drop(1),
-            store.updates(WearMetrics.HEART_RATE).drop(1).filter { settings().autoDetect && settings().zoneBasis() != null },
+            store.updates(WearMetrics.HEART_RATE).drop(1).filter { heartRateWakes() },
         )
         looking.launch {
             writes.conflate().collect {
@@ -97,8 +97,17 @@ internal class ActivityDetectionMonitor(
         scope = null
     }
 
+    /**
+     * Whether a heart rate write wakes [check]: with zones to measure a ride by, and while a workout
+     * this monitor started runs. A wearer who stops writes no step minute, so without the second an
+     * automatic workout would wait for the next walk to be ended; the workout keeps the heart rate
+     * live, a reading a second, so the look comes once a minute ([CHECK_MILLIS]).
+     */
+    internal fun heartRateWakes(): Boolean =
+        autoStarted != null || (settings().autoDetect && settings().zoneBasis() != null)
+
     /** One look at the step minutes; offers what it finds. Reads the store. */
-    private fun check() {
+    internal fun check() {
         val notifications = context.getSystemService(NotificationManager::class.java)
         if (workoutRunning()) notifications?.cancel(NOTIFICATION_ID)
         endAutoStarted()
