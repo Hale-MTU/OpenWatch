@@ -401,6 +401,7 @@ internal class WearGraph(private val app: Application) {
                     spo2Available = vendor.spotSpo2?.isAvailable == true,
                     sweatLossListed = vendor.sweatLoss?.isListed == true,
                     platformMotionAvailable = vendor.motion != null,
+                    rawMotionAvailable = debug.isEnabled,
                 )
             },
         )

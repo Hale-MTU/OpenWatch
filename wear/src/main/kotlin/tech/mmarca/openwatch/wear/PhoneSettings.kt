@@ -26,6 +26,7 @@ internal object PhoneSettings {
         spo2Available: Boolean,
         sweatLossListed: Boolean,
         platformMotionAvailable: Boolean,
+        rawMotionAvailable: Boolean,
     ): List<Setting> {
         val held = WearPreferenceCodec.encode(preferences, abilities)
         fun text(id: Int) = context.getString(id)
@@ -104,7 +105,10 @@ internal object PhoneSettings {
             if (sweatLossListed) {
                 add(setting(workouts, Preferences.SWEAT_LOSS, R.string.phone_settings_sweat_loss, onOff, info = text(R.string.settings_sweat_loss_explained)))
             }
-            add(setting(workouts, Preferences.RECORD_MOTION, R.string.phone_settings_record_motion, onOff, info = text(R.string.settings_record_motion_explained)))
+            // As on the watch: only a debuggable build keeps the file, the only one adb reads.
+            if (rawMotionAvailable) {
+                add(setting(workouts, Preferences.RECORD_MOTION, R.string.phone_settings_record_motion, onOff, info = text(R.string.settings_record_motion_explained)))
+            }
             val goalsInfo = text(R.string.phone_settings_goals_explained)
             val noGoal = Option(Preferences.OFF, text(R.string.phone_settings_goal_none))
             fun goal(key: String, title: Int, range: IntRange, clearable: Boolean) =
