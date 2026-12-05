@@ -87,6 +87,7 @@ class WorkoutRecorder(
     private var wakeLockRenewedAt = 0L
     private var ascent: AscentMinuteCounter? = null
     private var lastCheckpointAt = 0L
+    private var motionLog: MotionLog? = null
 
     @Volatile
     var isActive: Boolean = false
@@ -221,6 +222,11 @@ class WorkoutRecorder(
                 debug.registered("workoutAccel", it, ACCELEROMETER_PERIOD_MICROS, 0)
             }
         }
+        val prefs = settings()
+        // The raw file is kept only where it can be read (a debuggable build); the dynamics read it in any build.
+        if (keepsMotion(prefs) || (prefs.runningDynamics && sport in RunDynamicsJob.SPORTS)) {
+            motionLog = MotionLog(context, debug).also { if (!it.start(h, tracker?.startMillis ?: now)) motionLog = null }
+        }
         if (sport.elevation) {
             sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
                 if (sensors.registerListener(this, it, 1_000_000, 0, h)) debug.registered("workoutBarometer", it, 1_000_000, 0)
@@ -326,7 +332,17 @@ class WorkoutRecorder(
             else -> null
         }
         if (recovery?.measuring == true) beginRecovery()
+        val motion = motionLog?.also { it.stop() }?.file
+        motionLog = null
         teardown(keepState = false)
+        if (motion != null) {
+            val prefs = settings()
+            if (kept && prefs.runningDynamics && t.sport in RunDynamicsJob.SPORTS) {
+                RunDynamicsJob(metricStore, debug).start(motion, workout, keepFile = keepsMotion(prefs))
+            } else if (!keepsMotion(prefs)) {
+                motion.delete()
+            }
+        }
         state.update {
             WorkoutUiState(sport = t.sport, running = false, snapshot = last, finished = kept, gps = gps, startMillis = t.startMillis, recovery = recovery)
         }
@@ -407,8 +423,17 @@ class WorkoutRecorder(
         onActiveChange()
     }
 
+    /** Whether the raw motion file stays: the development setting, in a build whose files adb reads. */
+    private fun keepsMotion(prefs: WatchPreferences): Boolean = prefs.recordMotion && debug.isEnabled
+
     private fun teardown(keepState: Boolean) {
         sensors.unregisterListener(this)
+        // A workout ended without its finish (dropped, or the service going away): its motion file goes too, unless kept.
+        motionLog?.let { log ->
+            log.stop()
+            if (!settings().recordMotion) log.file?.delete()
+        }
+        motionLog = null
         runCatching { locations.removeUpdates(this) }
         handler?.removeCallbacksAndMessages(null)
         tracker = null

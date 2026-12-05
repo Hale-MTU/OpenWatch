@@ -32,6 +32,17 @@ data class WatchPreferences(
      * (only with a maximum from the phone, for the zones), `ActivityDetector`. On the watch only.
      */
     val autoDetect: Boolean = true,
+    /** The night's HRV windows (the raw PPG for five minutes, a few times a night). Off saves their power. On the watch only. */
+    val nightHrv: Boolean = true,
+    /**
+     * A walk, a run or a ride the watch sees ([autoDetect]) starts recording by itself, from where it began, and
+     * ends by itself when the wearer has stopped. Off: the watch offers it in a notification. On the watch only.
+     */
+    val autoStartWorkout: Boolean = false,
+    /** Whether a workout also keeps its raw accelerometer and gyroscope readings in a file (for study; off). */
+    val recordMotion: Boolean = false,
+    /** Whether a run works out its dynamics (cadence, contact, impact, arm swing) from the motion sensors once it ends. */
+    val runningDynamics: Boolean = true,
     /**
      * The daily goals the rings, the steps complication and the quick log tile are drawn against,
      * set on the phone; health-calculations' defaults until it does. Null for no step or energy goal.

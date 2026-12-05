@@ -36,8 +36,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * recorded by itself, and nothing runs for it but a read of the last three
  * hours of step minutes (and, for a ride, of the heart rate since the last
  * offer or workout), on the IO dispatcher, each time the step recorder writes
- * some or, once the phone has sent a maximum heart rate, the heart rate does
- * ([MetricStore.updates]) and at most once a minute: it runs no timer and
+ * some or, once the phone has sent a maximum heart rate or while a workout it started runs, the heart
+ * rate does ([MetricStore.updates]) and at most once a minute: it runs no timer and
  * wakes nothing. A ride writes no steps, so it is the heart rate that wakes it. Off with the
  * `auto_detect` setting.
  *
@@ -45,7 +45,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * offered, and past every minute during which a workout or its recovery
  * ran, so a walk after a workout, or one the wearer left unanswered, does not
  * come back until a pause in it breaks it. A workout that starts takes the
- * offer away. Notification id 5, channel `detected_activity`. One per
+ * offer away. With `auto_start_workout` on, the workout starts at once instead of the offer, and ends by itself when
+ * the wearer has stopped ([ActivityDetector.ended]). Notification id 5, channel `detected_activity`. One per
  * process, held by `WearGraph`; the service starts and stops it.
  */
 internal class ActivityDetectionMonitor(
@@ -55,6 +56,8 @@ internal class ActivityDetectionMonitor(
     private val settings: () -> WatchPreferences,
     /** A workout runs, or its recovery: nothing is offered, and its minutes are no walk to offer later. */
     private val workoutRunning: () -> Boolean,
+    /** When the running workout began, null when unknown: a workout begun after an automatic start is the wearer's own. */
+    private val runningStartMillis: () -> Long? = { null },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private var scope: CoroutineScope? = null
@@ -62,6 +65,12 @@ internal class ActivityDetectionMonitor(
     /** An activity that began at or before this has been offered, or was a workout. IO dispatcher. */
     @Volatile
     private var ignoreBefore = 0L
+
+    /** The workout this monitor started by itself, until it ends or is found stopped. IO dispatcher. */
+    @Volatile
+    private var autoStarted: Started? = null
+
+    private data class Started(val sport: WorkoutSport, val at: Long)
 
     /** Looks from now on, at each write of steps. Main thread. */
     fun start() {
@@ -73,7 +82,7 @@ internal class ActivityDetectionMonitor(
         // the heart rate also wakes the look, but only with zones to measure a ride by.
         val writes = merge(
             store.updates(WearMetrics.STEPS).drop(1),
-            store.updates(WearMetrics.HEART_RATE).drop(1).filter { settings().autoDetect && settings().zoneBasis() != null },
+            store.updates(WearMetrics.HEART_RATE).drop(1).filter { heartRateWakes() },
         )
         looking.launch {
             writes.conflate().collect {
@@ -88,18 +97,61 @@ internal class ActivityDetectionMonitor(
         scope = null
     }
 
+    /**
+     * Whether a heart rate write wakes [check]: with zones to measure a ride by, and while a workout
+     * this monitor started runs. A wearer who stops writes no step minute, so without the second an
+     * automatic workout would wait for the next walk to be ended; the workout keeps the heart rate
+     * live, a reading a second, so the look comes once a minute ([CHECK_MILLIS]).
+     */
+    internal fun heartRateWakes(): Boolean =
+        autoStarted != null || (settings().autoDetect && settings().zoneBasis() != null)
+
     /** One look at the step minutes; offers what it finds. Reads the store. */
-    private fun check() {
+    internal fun check() {
         val notifications = context.getSystemService(NotificationManager::class.java)
         if (workoutRunning()) notifications?.cancel(NOTIFICATION_ID)
+        endAutoStarted()
         val found = look() ?: return
         debug.event("Workout", "detected", "sport" to found.sport.id, "minutes" to found.minutes)
+        if (settings().autoStartWorkout) {
+            autoStarted = Started(found.sport, clock())
+            debug.event("Workout", "autoStart", "sport" to found.sport.id)
+            WearAppService.startWorkout(context, found.sport, gps = false, startMillis = found.startMillis)
+            return
+        }
         // Without the notification grant nothing can be offered; the activity counts as offered all the same.
         if (notifications == null || !notifications.areNotificationsEnabled()) return
         notifications.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, context.getString(R.string.detected_channel_name), NotificationManager.IMPORTANCE_DEFAULT),
         )
         notifications.notify(NOTIFICATION_ID, offer(found))
+    }
+
+    /** Ends the workout this monitor started once the wearer has stopped ([ActivityDetector.ended]); forgets it once it is over. */
+    private fun endAutoStarted() {
+        val started = autoStarted ?: return
+        val now = clock()
+        if (!workoutRunning()) {
+            autoStarted = null
+            return
+        }
+        // A workout the wearer began after the automatic one ended is theirs to end.
+        if (runningStartMillis()?.let { it > started.at } == true) {
+            autoStarted = null
+            return
+        }
+        if (now - started.at < ActivityDetector.END_MINUTES * 60_000L) return
+        val steps = store.since(WearMetrics.STEPS, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
+        val riding = settings().zoneBasis()?.boundsBpm?.getOrNull(LIGHT_ZONE)
+        val heartRate = if (started.sport == WorkoutSport.BIKING) {
+            store.since(WearMetrics.HEART_RATE, now - ActivityDetector.END_MINUTES * 2 * 60_000L, RIDE_END_ROWS)
+        } else {
+            emptyList()
+        }
+        if (!ActivityDetector.ended(started.sport, steps, heartRate, now, riding)) return
+        debug.event("Workout", "autoStop", "sport" to started.sport.id)
+        autoStarted = null
+        WearAppService.stopWorkout(context)
     }
 
     /**
@@ -122,12 +174,12 @@ internal class ActivityDetectionMonitor(
 
     /** A ride, only with a maximum heart rate from the phone: without it there are no zones to measure the effort by. */
     private fun detectRide(steps: List<WearLinkProtocol.StepMinute>, now: Long): ActivityDetector.Detection? {
-        val moderate = settings().zoneBasis()?.boundsBpm?.getOrNull(MODERATE_ZONE) ?: return null
+        val riding = settings().zoneBasis()?.boundsBpm?.getOrNull(LIGHT_ZONE) ?: return null
         // From the last offer or workout on (a ride that began before it is refused anyway, with two minutes' slack
         // for a detection's own minute), at most as far back as a workout may begin.
         val from = maxOf(ignoreBefore - 2 * 60_000L, now - LOOKBACK_MILLIS)
         val heartRate = store.since(WearMetrics.HEART_RATE, from, RIDE_LOOKBACK_ROWS)
-        return ActivityDetector.detectRide(steps, heartRate, now, moderate)
+        return ActivityDetector.detectRide(steps, heartRate, now, riding)
     }
 
     private fun offer(found: ActivityDetector.Detection): Notification {
@@ -196,8 +248,11 @@ internal class ActivityDetectionMonitor(
          */
         private const val RIDE_LOOKBACK_ROWS = 4_000
 
-        /** Zone 3, from index 0: its lower bound is the ACSM's moderate intensity. */
-        private const val MODERATE_ZONE = 2
+        /** The heart rate rows of the last ten minutes: a workout stores one a second. */
+        private const val RIDE_END_ROWS = 700
+
+        /** Zone 2, from index 0: its lower bound is the ACSM's light intensity, an easy ride's. */
+        private const val LIGHT_ZONE = 1
     }
 }
 

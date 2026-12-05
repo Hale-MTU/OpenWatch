@@ -5,7 +5,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import tech.mmarca.openwatch.wear.DebugProtocol
@@ -126,6 +128,23 @@ class ActivityDetectionMonitorTest {
         ride(t0 + 60_000L, 150)
 
         assertEquals(150, monitor.look()?.minutes)
+    }
+
+    @Test
+    fun `the heart rate wakes the look while a workout it started runs, even with no zones`() {
+        settings = SETTINGS.copy(autoStartWorkout = true)
+        assertFalse("no zones, nothing started: the steps alone wake it", monitor.heartRateWakes())
+        walk(t0 + 60_000L, 15)
+
+        monitor.check()
+        running = true
+
+        // A wearer who sits down writes no step minute; the workout's heart rate must ask whether it ended.
+        assertTrue(monitor.heartRateWakes())
+        running = false
+        now += 60_000L
+        monitor.check()
+        assertFalse("the workout is over and forgotten", monitor.heartRateWakes())
     }
 
     private companion object {
