@@ -101,7 +101,7 @@ object RecorderPlan {
             sleepMinutes = inputs.hasAccelerometer,
             ascent = inputs.hasBarometer,
             // The raw PPG sits under the heart rate grant.
-            nightHrv = granted,
+            nightHrv = granted && settings.nightHrv,
             skinTemperature = night && settings.skinTemperature && inputs.skinTemperatureGranted,
             spo2 = granted && settings.spo2AtNight && inputs.oxygenSaturationGranted,
         )

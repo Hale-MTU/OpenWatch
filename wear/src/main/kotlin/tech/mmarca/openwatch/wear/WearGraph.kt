@@ -242,7 +242,7 @@ internal class WearGraph(private val app: Application) {
 
     /** The offer of a walk or a run seen in the step minutes, while no workout or recovery runs. The service starts it. */
     val detection: ActivityDetectionMonitor by lazy {
-        ActivityDetectionMonitor(app, store, debug, settings = { settings.value }, workoutRunning = { workout.isActive || workout.isRecovering })
+        ActivityDetectionMonitor(app, store, debug, settings = { settings.value }, workoutRunning = { workout.isActive || workout.isRecovering }, runningStartMillis = { workoutState.state.value.startMillis })
     }
 
     /** A vendor's research capture of a raw signal, for debuggable builds; null on a watch without one. */
