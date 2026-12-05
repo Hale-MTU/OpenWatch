@@ -174,7 +174,7 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | --- | --- |
 | `READ_HEART_RATE` | The watch's heart rate sensor: heart rate, the night's heart rate variability and the sleep estimate. |
 | `READ_HEALTH_DATA_IN_BACKGROUND` | To keep recording with the watch's screen off. |
-| `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night. |
+| `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature: at night, or on a Pixel Watch all day while you wear it. |
 | `READ_OXYGEN_SATURATION` | Only on a Samsung watch: when you switch on SpO2 at night, and when you measure your blood oxygen on the watch. |
 
 ## The Watch App's Permissions
@@ -190,7 +190,9 @@ asked on the wrist:
   when the user switches on "Skin temperature at night" or "SpO2 hourly at night" on a watch that has the
   Samsung Health Platform, which checks them per tracker, and `READ_OXYGEN_SATURATION` when the
   user starts a blood oxygen spot measurement there. On a Pixel Watch, `READ_SKIN_TEMPERATURE` alone,
-  for its own skin temperature sensor, when the user switches on "Skin temperature at night".
+  for its own skin temperature sensor, when the user switches on "Skin temperature"; that sensor
+  then reads all day while the watch is worn, and its daytime minutes stay on the watch: only
+  the nights reach the phone and Health Connect.
 - `com.samsung.android.hardware.sensormanager.permission.READ_ADDITIONAL_HEALTH_DATA` (Samsung's own): asked
   only when the user chooses the Samsung PPG as the night's heart rate variability source on a watch that
   has the Samsung Health Platform, which checks it for that tracker.

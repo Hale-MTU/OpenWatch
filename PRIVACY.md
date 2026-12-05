@@ -156,7 +156,7 @@ The complete list, by Health Connect permission. The app shows the same list und
 | --- | --- |
 | `READ_HEART_RATE` | The watch's heart rate sensor: heart rate, the night's heart rate variability and the sleep estimate. |
 | `READ_HEALTH_DATA_IN_BACKGROUND` | To keep recording with the watch's screen off. |
-| `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night. |
+| `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature: at night, or on a Pixel Watch all day while you wear it. |
 | `READ_OXYGEN_SATURATION` | Only on a Samsung watch: when you switch on SpO2 at night, and when you measure your blood oxygen on the watch. |
 
 ## Watch Features On The Phone
@@ -178,7 +178,7 @@ The watch app records with the watch's own sensors and keeps what it records on 
 - Physical activity, for steps.
 - Location, only while you record a workout with GPS on the watch, for its route.
 - On a Samsung watch, and only if you switch the option on: skin temperature and blood oxygen at night; and blood oxygen when you measure it on the spot. For these, and optionally for heart rate, the watch app asks the health service Samsung ships on the watch for the reading. OpenWatch sends nothing to Samsung.
-- On a Pixel Watch, and only if you switch the option on: skin temperature at night, read from the watch's own skin temperature sensor. OpenWatch sends nothing to Google.
+- On a Pixel Watch, and only if you switch the option on: skin temperature, read from the watch's own skin temperature sensor all day while you wear the watch. The daytime readings stay on the watch for its own screens; only the nights go to the phone. OpenWatch sends nothing to Google.
 - On a Samsung watch, Samsung's access to additional health data (`READ_ADDITIONAL_HEALTH_DATA`, Samsung's own permission, not Android's), only when you choose one of these: the Samsung PPG as the source of the night's heart rate variability; an ECG, which is shown with its heart rate and a description of its rhythm and not stored; a body composition, for which the watch hands your body profile to Samsung's health service on the watch for that measurement only, and keeps the body fat, lean body mass and body water (the last two only for a phone that knows them) until the phone writes them to Health Connect. All three run on the watch; nothing goes to Samsung's servers.
 - Bluetooth, to answer the phone you allowed and to send it what you do on its notifications, and notifications, for its own status and to show your phone's notifications when you switch that on for the watch, with full-screen notifications for a call ringing on your phone, whose screen shows the caller.
 

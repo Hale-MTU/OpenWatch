@@ -262,6 +262,7 @@
     <string name="summary_duration">Duration</string>
     <string name="summary_average_heart_rate">Avg heart rate</string>
     <string name="metric_skin_temperature">Skin temperature</string>
+    <string name="metric_skin_temperature_now">Skin temp now</string>
     <string name="metric_respiratory_rate">Breathing rate</string>
     <string name="unit_celsius">°C</string>
     <string name="unit_fahrenheit">°F</string>
@@ -366,6 +367,7 @@
     <string name="settings_sleep_hold_explained">While you sleep, the watch records every minute. Wake lock: keeps the watch awake all night, the most reliable, about 4 percent of the battery an hour. Synced wake-ups: lets it nap between heart rate readings, meant to use less; needs heart rate from the sensor.</string>
     <string name="settings_heart_rate_source_explained">Sensor: the watch\'s own heart rate, read right away. Samsung: the heart rate Samsung\'s platform measures, which arrives up to 10 minutes late while the screen is off. Workouts always use the sensor.</string>
     <string name="settings_hrv_source_explained">Heart rate variability at night. Sensor: worked out from the raw pulse signal. Samsung: from the platform\'s beat-to-beat data, which currently loses many beats, so fewer nights get a value. Samsung PPG: the platform\'s green light signal, read like the raw one; it needs access to additional health data.</string>
+    <string name="settings_skin_explained_all_day">Measures the skin temperature at your wrist all day while you wear the watch, once a minute. Only the nights go to Health Connect. Uses little battery. The phone shows the change once three nights are recorded.</string>
     <string name="settings_skin_explained">Measures the skin temperature at your wrist while you sleep, once a minute. Uses little battery. The phone shows the change once three nights are recorded.</string>
     <string name="settings_spo2_explained">Measures blood oxygen every five minutes while you sleep and your arm is still, about 10 seconds of red light each, never during an HRV reading. Uses some battery.</string>
     <string name="settings_samsung_not_permitted">The Health Platform refused OpenWatch, so SpO2 and skin temperature record nothing. Turn on its Developer Mode: Settings, Apps, Health Platform, tap its title 10 times.</string>
@@ -405,8 +407,10 @@
     <string name="phone_settings_hr_source">Heart rate source</string>
     <string name="phone_settings_hrv_source">HRV source at night</string>
     <string name="phone_settings_skin">Skin temperature at night</string>
+    <string name="phone_settings_skin_all_day">Skin temperature</string>
     <string name="phone_settings_spo2">SpO2 every 5 minutes at night</string>
     <string name="phone_settings_allow_on_watch">Allow it on the watch: open OpenWatch there and switch it on once.</string>
+    <string name="phone_settings_skin_all_day_explained">Measures the skin temperature at your wrist all day while you wear the watch, once a minute. Only the nights go to Health Connect. Uses little battery. The phone shows the change once three nights are recorded.</string>
     <string name="phone_settings_skin_explained">Measures the skin temperature at your wrist while you sleep, once a minute. Uses little battery. The phone shows the change once three nights are recorded.</string>
     <string name="phone_settings_spo2_explained">Measures blood oxygen every five minutes while you sleep and your arm is still, about 10 seconds of red light each, never during an HRV reading. Uses some battery.</string>
     <string name="phone_settings_goals_explained">Daily goals the watch draws its rings against. Apps connected to OpenWatch with the settings capability share them, both ways; a goal left empty shows no ring.</string>

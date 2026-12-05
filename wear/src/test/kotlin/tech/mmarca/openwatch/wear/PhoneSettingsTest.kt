@@ -47,10 +47,10 @@ class PhoneSettingsTest {
         refusedNote = R.string.settings_units,
     )
 
-    private fun described(skin: Boolean = true, spo2: Boolean = true, sources: SourceChoices? = choices, vendorExtras: Boolean = true, rawMotion: Boolean = true) =
+    private fun described(skin: Boolean = true, spo2: Boolean = true, sources: SourceChoices? = choices, vendorExtras: Boolean = true, rawMotion: Boolean = true, skinAllDay: Boolean = false) =
         PhoneSettings.describe(
             context, preferences, abilities, sources, skinAvailable = skin, spo2Available = spo2,
-            sweatLossListed = vendorExtras, platformMotionAvailable = vendorExtras, rawMotionAvailable = rawMotion,
+            sweatLossListed = vendorExtras, platformMotionAvailable = vendorExtras, rawMotionAvailable = rawMotion, skinAllDay = skinAllDay,
         )
 
     private fun valuesOf(control: Control): List<String> = when (control) {
@@ -100,5 +100,14 @@ class PhoneSettingsTest {
         assertFalse("raw motion only in a debuggable build", Preferences.RECORD_MOTION in keys)
         assertTrue(Preferences.HEART_RATE_DAY in keys)
         assertTrue(Preferences.NIGHT_HRV in keys)
+    }
+
+    @Test
+    fun `an all-day skin source says so on the phone, another says at night`() {
+        val allDay = described(skinAllDay = true).single { it.key == Preferences.SKIN_TEMPERATURE }
+        assertEquals(context.getString(R.string.phone_settings_skin_all_day), allDay.title)
+        assertEquals(context.getString(R.string.phone_settings_skin_all_day_explained), allDay.info)
+        val night = described().single { it.key == Preferences.SKIN_TEMPERATURE }
+        assertEquals(context.getString(R.string.phone_settings_skin), night.title)
     }
 }

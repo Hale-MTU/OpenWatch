@@ -242,7 +242,7 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
             RecordingPage.SLEEP -> {
                 add(Toggle(R.string.settings_toggle_synced_wake, R.string.settings_sleep_hold_explained, settings.syncedSleepHold, Icons.Outlined.Bedtime, actions.onSyncedSleepHold))
                 add(Toggle(R.string.settings_toggle_night_hrv, R.string.settings_night_hrv_explained, settings.nightHrv, Icons.Outlined.MonitorHeart, actions.onNightHrv))
-                if (state.skin) add(Toggle(R.string.settings_toggle_skin, R.string.settings_skin_explained, settings.skinTemperature, Icons.Outlined.Thermostat, actions.onSkinTemperature))
+                if (state.skin) add(Toggle(R.string.settings_toggle_skin, skinExplanation(state.skinAllDay), settings.skinTemperature, Icons.Outlined.Thermostat, actions.onSkinTemperature))
                 if (state.spo2) add(Toggle(R.string.settings_toggle_spo2, R.string.settings_spo2_explained, settings.spo2AtNight, Icons.Outlined.Bloodtype, actions.onSpo2AtNight))
             }
             RecordingPage.WORKOUTS -> {
@@ -316,6 +316,11 @@ private fun TransformingLazyColumnScope.pageItems(
     toggles(page, settings, state, actions).forEach { toggle(spec, it, showInfo) }
     if (page == RecordingPage.WORKOUTS) poolLength(spec, settings.poolLengthMetres, showInfo, actions.onPoolLength)
 }
+
+/** An all-day skin source records whenever the watch is worn; another only while you sleep. */
+@StringRes
+internal fun skinExplanation(allDay: Boolean): Int =
+    if (allDay) R.string.settings_skin_explained_all_day else R.string.settings_skin_explained
 
 /** The pool a swim is in: a tap steps to the next length, a long press opens what it does. */
 private fun TransformingLazyColumnScope.poolLength(spec: TransformationSpec, metres: Int, showInfo: (Int, Int) -> Unit, onChoose: (Int) -> Unit) {

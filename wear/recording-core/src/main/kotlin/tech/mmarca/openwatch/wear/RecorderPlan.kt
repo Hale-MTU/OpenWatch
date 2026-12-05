@@ -40,6 +40,8 @@ object RecorderPlan {
          * step counter hands its steps over at once, so the screens follow them as they come.
          */
         val interactive: Boolean = false,
+        /** The skin source runs all day on the wrist, not only in a sleep hold (`SkinSource.allDay`). */
+        val skinAllDay: Boolean = false,
     )
 
     data class Plan(
@@ -94,7 +96,7 @@ object RecorderPlan {
         } else {
             HeartRateInterval.OFF
         }
-        // Skin temperature is a night's measurement: only while sleep is held on the wrist.
+        // Skin temperature while sleep is held on the wrist; an all-day source whenever it is worn.
         val night = granted && inputs.worn && inputs.sleepHolding
         val live = heartRate != HeartRateInterval.OFF && active
         val steps = inputs.stepsGranted && inputs.hasStepCounter
@@ -112,7 +114,7 @@ object RecorderPlan {
             ascent = inputs.hasBarometer,
             // The raw PPG sits under the heart rate grant.
             nightHrv = granted && settings.nightHrv,
-            skinTemperature = night && settings.skinTemperature && inputs.skinTemperatureGranted,
+            skinTemperature = (night || (inputs.skinAllDay && inputs.worn)) && settings.skinTemperature && inputs.skinTemperatureGranted,
             spo2 = granted && settings.spo2AtNight && inputs.oxygenSaturationGranted,
         )
     }
