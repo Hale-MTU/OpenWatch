@@ -133,13 +133,13 @@ internal class ActivityDetectionMonitor(
         }
         if (now - started.at < ActivityDetector.END_MINUTES * 60_000L) return
         val steps = store.since(WearMetrics.STEPS, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
-        val moderate = settings().zoneBasis()?.boundsBpm?.getOrNull(MODERATE_ZONE)
+        val riding = settings().zoneBasis()?.boundsBpm?.getOrNull(LIGHT_ZONE)
         val heartRate = if (started.sport == WorkoutSport.BIKING) {
             store.since(WearMetrics.HEART_RATE, now - ActivityDetector.END_MINUTES * 2 * 60_000L, RIDE_END_ROWS)
         } else {
             emptyList()
         }
-        if (!ActivityDetector.ended(started.sport, steps, heartRate, now, moderate)) return
+        if (!ActivityDetector.ended(started.sport, steps, heartRate, now, riding)) return
         debug.event("Workout", "autoStop", "sport" to started.sport.id)
         autoStarted = null
         WearAppService.stopWorkout(context)
@@ -165,12 +165,12 @@ internal class ActivityDetectionMonitor(
 
     /** A ride, only with a maximum heart rate from the phone: without it there are no zones to measure the effort by. */
     private fun detectRide(steps: List<WearLinkProtocol.StepMinute>, now: Long): ActivityDetector.Detection? {
-        val moderate = settings().zoneBasis()?.boundsBpm?.getOrNull(MODERATE_ZONE) ?: return null
+        val riding = settings().zoneBasis()?.boundsBpm?.getOrNull(LIGHT_ZONE) ?: return null
         // From the last offer or workout on (a ride that began before it is refused anyway, with two minutes' slack
         // for a detection's own minute), at most as far back as a workout may begin.
         val from = maxOf(ignoreBefore - 2 * 60_000L, now - LOOKBACK_MILLIS)
         val heartRate = store.since(WearMetrics.HEART_RATE, from, RIDE_LOOKBACK_ROWS)
-        return ActivityDetector.detectRide(steps, heartRate, now, moderate)
+        return ActivityDetector.detectRide(steps, heartRate, now, riding)
     }
 
     private fun offer(found: ActivityDetector.Detection): Notification {
@@ -242,8 +242,8 @@ internal class ActivityDetectionMonitor(
         /** The heart rate rows of the last ten minutes: a workout stores one a second. */
         private const val RIDE_END_ROWS = 700
 
-        /** Zone 3, from index 0: its lower bound is the ACSM's moderate intensity. */
-        private const val MODERATE_ZONE = 2
+        /** Zone 2, from index 0: its lower bound is the ACSM's light intensity, an easy ride's. */
+        private const val LIGHT_ZONE = 1
     }
 }
 
