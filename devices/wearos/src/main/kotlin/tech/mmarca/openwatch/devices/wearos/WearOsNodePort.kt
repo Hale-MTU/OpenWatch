@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.wearos
 
 import java.time.Instant
+import tech.mmarca.openwatch.wearlink.WearLinkSettings
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.RelayedNotification
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
@@ -86,7 +87,8 @@ data class WearOsWorkoutPoint(
 
 /**
  * One finished workout the watch recorded. [exerciseType] is the Health Connect type; the totals are
- * null where the watch measured none.
+ * null where the watch measured none. [sweatLossMl] is the estimate the watch's service gave a run or
+ * a walk, null without one.
  */
 data class WearOsWorkout(
     val start: Instant,
@@ -97,6 +99,7 @@ data class WearOsWorkout(
     val ascentMetres: Double?,
     val pauses: List<ClosedRange<Instant>>,
     val route: List<WearOsWorkoutPoint>,
+    val sweatLossMl: Int? = null,
 )
 
 /** One page of a workout pull. [hasMore] means the watch cut the reply at its limit. */
@@ -189,6 +192,13 @@ interface WearOsNodePort {
      * other failure throws [WearOsLinkFailure].
      */
     suspend fun pullWatchSettings(targetAddress: String?, targetName: String?): Map<String, String>?
+
+    /**
+     * The settings the watch has the phone show, as the watch describes them (`GET_SETS`): their
+     * areas, words and controls. Null when no bonded watch matches or the watch app is too old to
+     * describe them. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pullDescribedSettings(targetAddress: String?, targetName: String?): List<WearLinkSettings.Setting>? = null
 
     /** Changes one setting on the watch. False when no bonded watch matches or the watch refused it. */
     suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean

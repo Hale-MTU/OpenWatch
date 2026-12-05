@@ -54,6 +54,38 @@ object WearLinkPreferences {
     val ACTIVE_KCAL_GOAL_RANGE: IntRange = 10..5_000
     val WATER_GOAL_RANGE: IntRange = 100..10_000
 
+    /** A run or a ride with a route pauses by itself when the wearer stops. [OFF] / [ON]. */
+    const val AUTO_PAUSE: String = "auto_pause"
+
+    /** The watch offers to record a walk, a run or a ride it sees on its own. [OFF] / [ON]. */
+    const val AUTO_DETECT: String = "auto_detect"
+
+    /** The night's HRV windows. [OFF] / [ON]. */
+    const val NIGHT_HRV: String = "night_hrv"
+
+    /** A workout the watch detects starts and ends by itself. [OFF] / [ON]. */
+    const val AUTO_START: String = "auto_start"
+
+    /** A run works out its dynamics from the motion sensors once it ends. [OFF] / [ON]. */
+    const val RUNNING_DYNAMICS: String = "run_dynamics"
+
+    /** A workout keeps its raw motion readings in a file, for study. [OFF] / [ON]. */
+    const val RECORD_MOTION: String = "record_motion"
+
+    /** A run or a walk asks the watch's service for its sweat loss. [OFF] / [ON]. */
+    const val SWEAT_LOSS: String = "sweat_loss"
+
+    /** The sleep minutes read the wrist's movement from the vendor's own collector. [OFF] / [ON]. */
+    const val PLATFORM_MOTION: String = "platform_motion"
+
+    /**
+     * How the watch's screens and tiles show a reading. [METRIC] / [IMPERIAL]. An older watch
+     * sends none of these three tokens; the phone then shows none of them.
+     */
+    const val UNIT_SYSTEM: String = "units"
+    const val METRIC: String = "metric"
+    const val IMPERIAL: String = "imperial"
+
     /** Read only: whether the watch has the Samsung Health Platform. [OFF] / [ON]. */
     const val SAMSUNG_AVAILABLE: String = "samsung"
 

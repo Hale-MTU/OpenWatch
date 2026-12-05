@@ -18,20 +18,42 @@ data class WatchPreferences(
     /** The zones' maximum and resting heart rate from the phone; null for none. */
     val maxHeartRate: Int? = null,
     val restingHeartRate: Int? = null,
-    /** How the screens and tiles show a reading, chosen on the watch. Not a link token: the phone neither reads nor sets it. */
+    /** How the screens and tiles show a reading, chosen on the watch or the phone. */
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     /** The body profile a workout's figures need, from the phone: the weight in 100 g, the height in cm, the birth year; null for none. */
     val weightHectograms: Int? = null,
     val heightCm: Int? = null,
     val birthYear: Int? = null,
     val sex: BiologicalSex? = null,
-    /** A run or a ride with a route pauses by itself when the wearer stops (`AutoPause`). On the watch only, not a link token. */
+    /** A run or a ride with a route pauses by itself when the wearer stops (`AutoPause`). */
     val autoPause: Boolean = true,
     /**
      * The watch offers to record a walk or a run it sees in the step minutes, or a ride it sees in the heart rate
-     * (only with a maximum from the phone, for the zones), `ActivityDetector`. On the watch only.
+     * (only with a maximum from the phone, for the zones), `ActivityDetector`.
      */
     val autoDetect: Boolean = true,
+    /** The night's HRV windows (the raw PPG for five minutes, a few times a night). Off saves their power. */
+    val nightHrv: Boolean = true,
+    /**
+     * A walk, a run or a ride the watch sees ([autoDetect]) starts recording by itself, from where it began, and
+     * ends by itself when the wearer has stopped. Off: the watch offers it in a notification.
+     */
+    val autoStartWorkout: Boolean = false,
+    /** Whether a workout also keeps its raw accelerometer and gyroscope readings in a file (for study; off). */
+    val recordMotion: Boolean = false,
+    /** Whether a run works out its dynamics (cadence, contact, impact, arm swing) from the motion sensors once it ends. */
+    val runningDynamics: Boolean = true,
+    /**
+     * A run or a walk asks the watch's service for its sweat loss, kept with the workout (`WorkoutSweatLoss`),
+     * where the watch lists the estimate. Off until the wearer switches it on.
+     */
+    val sweatLoss: Boolean = false,
+    /**
+     * The sleep minutes read the wrist's movement from the vendor's own collector where the watch has one
+     * and the wearer chose that vendor's platform for the heart rate or the HRV (`RecorderPlan`): no reading
+     * is lost while the processor sleeps, and a sleep hold needs no lasting wake lock.
+     */
+    val platformMotion: Boolean = true,
     /**
      * The daily goals the rings, the steps complication and the quick log tile are drawn against,
      * set on the phone; health-calculations' defaults until it does. Null for no step or energy goal.
@@ -112,6 +134,15 @@ object WearPreferenceCodec {
         Preferences.GOAL_STEPS to (preferences.stepGoal ?: 0).toString(),
         Preferences.GOAL_ACTIVE_KCAL to (preferences.activeKcalGoal ?: 0).toString(),
         Preferences.GOAL_WATER_ML to preferences.waterGoalMl.toString(),
+        Preferences.AUTO_PAUSE to flag(preferences.autoPause),
+        Preferences.AUTO_DETECT to flag(preferences.autoDetect),
+        Preferences.NIGHT_HRV to flag(preferences.nightHrv),
+        Preferences.AUTO_START to flag(preferences.autoStartWorkout),
+        Preferences.RUNNING_DYNAMICS to flag(preferences.runningDynamics),
+        Preferences.RECORD_MOTION to flag(preferences.recordMotion),
+        Preferences.SWEAT_LOSS to flag(preferences.sweatLoss),
+        Preferences.PLATFORM_MOTION to flag(preferences.platformMotion),
+        Preferences.UNIT_SYSTEM to if (preferences.unitSystem == UnitSystem.IMPERIAL) Preferences.IMPERIAL else Preferences.METRIC,
         Preferences.SAMSUNG_AVAILABLE to flag(MeasurementSource.SAMSUNG_PLATFORM in abilities.offered),
         Preferences.SKIN_SENSOR to flag(abilities.skinSensor),
         Preferences.SKIN_GRANTED to flag(abilities.skinGranted),
@@ -145,6 +176,19 @@ object WearPreferenceCodec {
         Preferences.GOAL_STEPS -> whole(value, Preferences.STEP_GOAL_RANGE)?.let { preferences.copy(stepGoal = it.takeIf { goal -> goal > 0 }) }
         Preferences.GOAL_ACTIVE_KCAL -> whole(value, Preferences.ACTIVE_KCAL_GOAL_RANGE)?.let { preferences.copy(activeKcalGoal = it.takeIf { goal -> goal > 0 }) }
         Preferences.GOAL_WATER_ML -> value.toIntOrNull()?.takeIf { it in Preferences.WATER_GOAL_RANGE }?.let { preferences.copy(waterGoalMl = it) }
+        Preferences.AUTO_PAUSE -> flag(value)?.let { preferences.copy(autoPause = it) }
+        Preferences.AUTO_DETECT -> flag(value)?.let { preferences.copy(autoDetect = it) }
+        Preferences.NIGHT_HRV -> flag(value)?.let { preferences.copy(nightHrv = it) }
+        Preferences.AUTO_START -> flag(value)?.let { preferences.copy(autoStartWorkout = it) }
+        Preferences.RUNNING_DYNAMICS -> flag(value)?.let { preferences.copy(runningDynamics = it) }
+        Preferences.RECORD_MOTION -> flag(value)?.let { preferences.copy(recordMotion = it) }
+        Preferences.SWEAT_LOSS -> flag(value)?.let { preferences.copy(sweatLoss = it) }
+        Preferences.PLATFORM_MOTION -> flag(value)?.let { preferences.copy(platformMotion = it) }
+        Preferences.UNIT_SYSTEM -> when (value) {
+            Preferences.METRIC -> preferences.copy(unitSystem = UnitSystem.METRIC)
+            Preferences.IMPERIAL -> preferences.copy(unitSystem = UnitSystem.IMPERIAL)
+            else -> null
+        }
         Preferences.SEX -> when (value) {
             Preferences.FEMALE -> preferences.copy(sex = BiologicalSex.FEMALE)
             Preferences.MALE -> preferences.copy(sex = BiologicalSex.MALE)
@@ -174,7 +218,8 @@ object WearPreferenceCodec {
         null -> Preferences.OFF
     }
 
-    private fun source(source: MeasurementSource): String = when (source) {
+    /** [source] as its `hr_source` and `hrv_source` token. */
+    fun source(source: MeasurementSource): String = when (source) {
         MeasurementSource.RAW_SENSOR -> Preferences.SENSOR
         MeasurementSource.SAMSUNG_PLATFORM -> Preferences.SAMSUNG
         MeasurementSource.SAMSUNG_PPG -> Preferences.SAMSUNG_PPG

@@ -147,7 +147,7 @@ internal class WearGraph(private val app: Application) {
      */
     val vendor: VendorSources by lazy { Vendors.sources(app, debug) }
 
-    private val sensorHeartRate: HeartRateSource by lazy { SensorHeartRateSource(app, debug, sensorPort, batching, wakeSync) }
+    private val sensorHeartRate: HeartRateSource by lazy { SensorHeartRateSource(app, debug, sensorPort, batching) }
 
     /** The night's HRV windows and a spot HRV take turns with the sensor: one window at a time. */
     private val hrvClaim = SensorClaim()
@@ -170,6 +170,8 @@ internal class WearGraph(private val app: Application) {
                 if (workout.isActive || workout.isRecovering) workout.noteHeartRate(at, bpm)
             },
             onContact = { at, contact -> sleepMinutes.noteHeartRateContact(at, contact) },
+            // Whichever source delivers, its batch is the wake-up every other sensor's buffer is emptied in.
+            onWake = { wakeSync.onWake() },
         )
     }
 
@@ -192,6 +194,7 @@ internal class WearGraph(private val app: Application) {
             // A long difference of the step counter waits for these minutes' movement.
             onMinutesStored = { steps.noteMovementStored(it) },
             bedtimeSignal = bedtimeSignal,
+            motion = vendor.motion,
         )
     }
 
@@ -237,12 +240,14 @@ internal class WearGraph(private val app: Application) {
 
     /** Its callback already runs on the main thread. */
     val workout: WorkoutRecorder by lazy {
-        WorkoutRecorder(app, store, workoutState, debug, settings = { settings.value }) { host?.onWorkoutChanged() }
+        WorkoutRecorder(app, store, workoutState, debug, settings = { settings.value }, sweatLossSource = vendor.sweatLoss) {
+            host?.onWorkoutChanged()
+        }
     }
 
     /** The offer of a walk or a run seen in the step minutes, while no workout or recovery runs. The service starts it. */
     val detection: ActivityDetectionMonitor by lazy {
-        ActivityDetectionMonitor(app, store, debug, settings = { settings.value }, workoutRunning = { workout.isActive || workout.isRecovering })
+        ActivityDetectionMonitor(app, store, debug, settings = { settings.value }, workoutRunning = { workout.isActive || workout.isRecovering }, runningStartMillis = { workoutState.state.value.startMillis })
     }
 
     /** A vendor's research capture of a raw signal, for debuggable builds; null on a watch without one. */
@@ -385,6 +390,18 @@ internal class WearGraph(private val app: Application) {
             localName = ::localName,
             state = linkState,
             hardwareReport = ::hardwareReport,
+            describedSettings = {
+                PhoneSettings.describe(
+                    app,
+                    WearSettings.read(app),
+                    abilities(),
+                    vendor.choices,
+                    skinAvailable = vendor.skin?.source?.isAvailable == true,
+                    spo2Available = vendor.spotSpo2?.isAvailable == true,
+                    sweatLossListed = vendor.sweatLoss?.isListed == true,
+                    platformMotionAvailable = vendor.motion != null,
+                )
+            },
         )
     }
 
@@ -430,10 +447,10 @@ internal class WearGraph(private val app: Application) {
     /**
      * The workouts a phone pulls (`WO_SINCE`), the last series of its sync:
      * the pull is recorded here, for the status screen and the reminder to
-     * sync. Link thread.
+     * sync. A workout whose sweat loss is still awaited waits for it. Link thread.
      */
     private fun workoutsPulled(sinceEpochMillis: Long, limit: Int): Page<WearLinkWorkout> =
-        workoutStore.workoutsSince(sinceEpochMillis, limit).also { syncReminder.onPulled(System.currentTimeMillis()) }
+        workoutStore.workoutsSince(sinceEpochMillis, limit, workout.syncHeldFrom(System.currentTimeMillis())).also { syncReminder.onPulled(System.currentTimeMillis()) }
 
     /** What the watch can offer the phone's settings screen, which the phone cannot change. */
     fun abilities() = WatchAbilities(

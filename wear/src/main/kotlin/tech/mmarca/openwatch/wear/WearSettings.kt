@@ -24,11 +24,13 @@ import tech.mmarca.openwatch.wearlink.HeartRateInterval
  *   platform asks Samsung about this app before it answers, and the app
  *   cannot tell which mode is on.
  * - [unitSystem]: how the screens and tiles show a reading, chosen in the
- *   watch's settings; metric until the wearer chooses.
+ *   watch's settings or on the phone; metric until the wearer chooses.
  * - `auto_pause` and `auto_detect` ([WatchPreferences.autoPause],
  *   [WatchPreferences.autoDetect]): a workout's pause by itself and the
  *   offer of a walk or run seen in the step minutes, or of a ride seen in the
  *   heart rate (with the phone's maximum), both on by default.
+ * - `sweat_loss` ([WatchPreferences.sweatLoss]): a run's or a walk's sweat
+ *   loss estimate, where the watch lists one; off by default.
  */
 internal object WearSettings {
 
@@ -64,7 +66,13 @@ internal object WearSettings {
 
     /** Whether a workout pauses by itself, and whether a walk, run or ride is offered as one; both on until the wearer switches them off. */
     private const val KEY_AUTO_PAUSE = "auto_pause"
+    private const val KEY_PLATFORM_MOTION = "platform_motion"
     private const val KEY_AUTO_DETECT = "auto_detect"
+    private const val KEY_NIGHT_HRV = "night_hrv"
+    private const val KEY_RECORD_MOTION = "record_motion"
+    private const val KEY_RUNNING_DYNAMICS = "running_dynamics"
+    private const val KEY_AUTO_START = "auto_start_workout"
+    private const val KEY_SWEAT_LOSS = "sweat_loss"
     private const val KEY_GOAL_STEPS = "goal_steps"
     private const val KEY_GOAL_KCAL = "goal_kcal"
     private const val KEY_GOAL_WATER = "goal_water"
@@ -182,6 +190,12 @@ internal object WearSettings {
         },
         autoPause = prefs(context).getBoolean(KEY_AUTO_PAUSE, true),
         autoDetect = prefs(context).getBoolean(KEY_AUTO_DETECT, true),
+        nightHrv = prefs(context).getBoolean(KEY_NIGHT_HRV, true),
+        recordMotion = prefs(context).getBoolean(KEY_RECORD_MOTION, false),
+        runningDynamics = prefs(context).getBoolean(KEY_RUNNING_DYNAMICS, true),
+        autoStartWorkout = prefs(context).getBoolean(KEY_AUTO_START, false),
+        sweatLoss = prefs(context).getBoolean(KEY_SWEAT_LOSS, false),
+        platformMotion = prefs(context).getBoolean(KEY_PLATFORM_MOTION, true),
         stepGoal = goal(context, KEY_GOAL_STEPS, WatchPreferences.DEFAULT_STEP_GOAL),
         activeKcalGoal = goal(context, KEY_GOAL_KCAL, WatchPreferences.DEFAULT_ACTIVE_KCAL_GOAL),
         waterGoalMl = goal(context, KEY_GOAL_WATER, WatchPreferences.DEFAULT_WATER_GOAL_ML) ?: WatchPreferences.DEFAULT_WATER_GOAL_ML,
@@ -207,6 +221,12 @@ internal object WearSettings {
             .putInt(KEY_BIRTH_YEAR, preferences.birthYear ?: 0)
             .putBoolean(KEY_AUTO_PAUSE, preferences.autoPause)
             .putBoolean(KEY_AUTO_DETECT, preferences.autoDetect)
+            .putBoolean(KEY_NIGHT_HRV, preferences.nightHrv)
+            .putBoolean(KEY_RECORD_MOTION, preferences.recordMotion)
+            .putBoolean(KEY_RUNNING_DYNAMICS, preferences.runningDynamics)
+            .putBoolean(KEY_AUTO_START, preferences.autoStartWorkout)
+            .putBoolean(KEY_SWEAT_LOSS, preferences.sweatLoss)
+            .putBoolean(KEY_PLATFORM_MOTION, preferences.platformMotion)
             .putInt(KEY_GOAL_STEPS, preferences.stepGoal ?: 0)
             .putInt(KEY_GOAL_KCAL, preferences.activeKcalGoal ?: 0)
             .putInt(KEY_GOAL_WATER, preferences.waterGoalMl)

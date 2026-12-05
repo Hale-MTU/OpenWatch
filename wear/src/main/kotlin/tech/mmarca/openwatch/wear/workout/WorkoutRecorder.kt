@@ -23,6 +23,7 @@ import tech.mmarca.openwatch.wear.MetricStore
 import tech.mmarca.openwatch.wear.SensorTime
 import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.WearMetrics
+import tech.mmarca.openwatch.wear.sources.SweatLossSource
 import tech.mmarca.openwatch.wear.haptics.HapticCue
 import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wear.haptics.hapticCueForWorkoutEnd
@@ -64,18 +65,21 @@ import tech.mmarca.openwatch.wearlink.WorkoutMetrics
  * watch saw ([ActivityDetectionMonitor]), is credited with the steps and the
  * heart rate the store kept since its start ([WorkoutTracker.credit]).
  */
-class WorkoutRecorder(
+class WorkoutRecorder internal constructor(
     private val context: Context,
     private val metricStore: MetricStore,
     private val state: WorkoutState,
     private val debug: DebugProtocol,
     /** The settings: the body profile and the resting heart rate the recovery is judged with. Off the main thread. */
     private val settings: () -> WatchPreferences,
+    /** A run's or a walk's sweat loss estimate, where the watch has one ([WorkoutSweatLoss]). */
+    sweatLossSource: SweatLossSource? = null,
     /** Called on the main thread when a workout starts or ends, so the service can adjust itself. */
     private val onActiveChange: () -> Unit,
 ) : SensorEventListener, LocationListener {
 
     private val store = WorkoutStore(MetricStoreWorkoutRows(metricStore))
+    private val sweatLoss = WorkoutSweatLoss(sweatLossSource, store, debug)
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val locations = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val mainHandler = Handler(context.mainLooper)
@@ -87,6 +91,7 @@ class WorkoutRecorder(
     private var wakeLockRenewedAt = 0L
     private var ascent: AscentMinuteCounter? = null
     private var lastCheckpointAt = 0L
+    private var motionLog: MotionLog? = null
 
     @Volatile
     var isActive: Boolean = false
@@ -133,6 +138,7 @@ class WorkoutRecorder(
         wakeLockRenewedAt = now
         debug.event("Workout", "start", "sport" to sport.id, "gps" to usesGps, "backMs" to now - begin)
         h.post { registerSensors(sport, now) }
+        h.post { sweatLoss.start(sport, settings()) }
         // After the registration, which may replace the tracker, and before its first reading: the counter's steps go on top.
         if (begin < now - CREDIT_AFTER_MILLIS) h.post { tracker?.let { creditEarlier(it, now) } }
         h.post(tick)
@@ -160,6 +166,9 @@ class WorkoutRecorder(
         }
         post { it.onHeartRate(epochMillis, bpm) }
     }
+
+    /** The start of a kept workout whose header is still to be completed, which the phone is not handed yet. Any thread. */
+    fun syncHeldFrom(nowMillis: Long): Long? = sweatLoss.awaitedStart(nowMillis)
 
     /**
      * Ends the workout and saves it; a slip shorter than half a minute is dropped. With
@@ -221,6 +230,11 @@ class WorkoutRecorder(
                 debug.registered("workoutAccel", it, ACCELEROMETER_PERIOD_MICROS, 0)
             }
         }
+        val prefs = settings()
+        // The raw file is kept only where it can be read (a debuggable build); the dynamics read it in any build.
+        if (keepsMotion(prefs) || (prefs.runningDynamics && sport in RunDynamicsJob.SPORTS)) {
+            motionLog = MotionLog(context, debug).also { if (!it.start(h, tracker?.startMillis ?: now)) motionLog = null }
+        }
         if (sport.elevation) {
             sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
                 if (sensors.registerListener(this, it, 1_000_000, 0, h)) debug.registered("workoutBarometer", it, 1_000_000, 0)
@@ -255,7 +269,8 @@ class WorkoutRecorder(
                 debug.event("Workout", if (paused) "auto_pause" else "auto_resume")
                 Haptics.play(context, if (paused) HapticCue.PULSE else HapticCue.DOUBLE_PULSE)
             }
-            publish(t, now)
+            val snapshot = publish(t, now)
+            sweatLoss.onTick(now, snapshot.steps, snapshot.paused)
             if (now - wakeLockRenewedAt >= WAKE_LOCK_RENEW_MILLIS) {
                 wakeLockRenewedAt = now
                 wakeLock?.acquire(WAKE_LOCK_MILLIS)
@@ -268,9 +283,10 @@ class WorkoutRecorder(
         }
     }
 
-    private fun publish(t: WorkoutTracker, now: Long = System.currentTimeMillis()) {
+    private fun publish(t: WorkoutTracker, now: Long = System.currentTimeMillis()): WorkoutSnapshot {
         val snapshot = t.snapshot(now)
         state.update { it.copy(snapshot = snapshot, gps = usesGps) }
+        return snapshot
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -312,7 +328,9 @@ class WorkoutRecorder(
         // As of the stop: the screen chose it from a snapshot of a second ago.
         val rest = t.restRecovery(end).takeIf { atStop == RecoveryAtStop.FROM_REST }
         val workout = t.finish(end)
+        sweatLoss.expect(workout.startMillis)
         val kept = store.finish(workout, end)
+        if (kept) sweatLoss.finish(workout.startMillis) else sweatLoss.cancel()
         val last = t.snapshot(end)
         debug.event(
             "Workout", "stop",
@@ -326,7 +344,17 @@ class WorkoutRecorder(
             else -> null
         }
         if (recovery?.measuring == true) beginRecovery()
+        val motion = motionLog?.also { it.stop() }?.file
+        motionLog = null
         teardown(keepState = false)
+        if (motion != null) {
+            val prefs = settings()
+            if (kept && prefs.runningDynamics && t.sport in RunDynamicsJob.SPORTS) {
+                RunDynamicsJob(metricStore, debug).start(motion, workout, keepFile = keepsMotion(prefs))
+            } else if (!keepsMotion(prefs)) {
+                motion.delete()
+            }
+        }
         state.update {
             WorkoutUiState(sport = t.sport, running = false, snapshot = last, finished = kept, gps = gps, startMillis = t.startMillis, recovery = recovery)
         }
@@ -407,8 +435,19 @@ class WorkoutRecorder(
         onActiveChange()
     }
 
+    /** Whether the raw motion file stays: the development setting, in a build whose files adb reads. */
+    private fun keepsMotion(prefs: WatchPreferences): Boolean = prefs.recordMotion && debug.isEnabled
+
     private fun teardown(keepState: Boolean) {
+        // After a kept workout's finish the estimate is no longer the recorder's: it waits for its result alone.
+        sweatLoss.cancel()
         sensors.unregisterListener(this)
+        // A workout ended without its finish (dropped, or the service going away): its motion file goes too, unless kept.
+        motionLog?.let { log ->
+            log.stop()
+            if (!settings().recordMotion) log.file?.delete()
+        }
+        motionLog = null
         runCatching { locations.removeUpdates(this) }
         handler?.removeCallbacksAndMessages(null)
         tracker = null

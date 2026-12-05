@@ -48,6 +48,8 @@ import java.util.UUID
  * - `GET_HW` → what the watch is built of and how the app listens to it, one
  *   `HW` line per item, then `END <count> <more>` ([WearLinkHardware]). Only a
  *   watch announcing `hw` serves it.
+ * - `GET_SETS` → the settings the phone shows, as the watch describes them, then
+ *   `END <count> <more>` ([WearLinkSettings]). Only a watch announcing `ds` serves it.
  * - `WO_SINCE <epochMillis> <limit>` → up to `limit` workouts, oldest first, each
  *   started after `epochMillis` (exclusive): its `WO` header, then its `WP`
  *   pauses and `WR` route points (see [WearLinkWorkout]), then one `END
@@ -93,6 +95,9 @@ import java.util.UUID
  *   on the watch, logged by hand (`h`) or spot-measured (`m`), its values in
  *   thousandths of its type's unit ([WearLinkEntries]). Added without a
  *   version bump: a phone that does not know `lg` never asks for it.
+ * - `RD <minuteMillis> <workoutStartMillis> <steps> <cadence10> ...` — one minute of a
+ *   run's dynamics from the watch's motion sensors ([WearLinkDynamics]). Added without a
+ *   version bump: a phone that does not know `rd` never asks for it.
  * - `SM <epochMillis> <kind> <offsetSeconds> <flags> <n> <mv10> <bpm|-> <hsd10|->
  *   <hn> <mx> <my> <mz> <sx> <sy> <sz> <zmin|-> <zmax|-> <zd10|->` — one sleep
  *   minute, the sleep pipeline's input on the phone, every field an integer
@@ -211,6 +216,9 @@ object WearLinkProtocol {
     /** The watch keeps the entries made on it, logged by hand or spot-measured: `SINCE lg` ([WearLinkEntries]). */
     const val CAP_ENTRIES: String = "lg"
 
+    /** The watch keeps each run's dynamics from its motion sensors, a line a minute: `SINCE rd` ([WearLinkDynamics]). */
+    const val CAP_RUN_DYNAMICS: String = "rd"
+
     /** The watch takes `PUT_DAY`: it shows the phone's figures for a day ([WearLinkDaily]). */
     const val CAP_DAY_SUMMARY: String = "dy"
 
@@ -275,6 +283,7 @@ object WearLinkProtocol {
         data class SetPreference(val key: String, val value: String) : Request()
         data object GetPreferences : Request()
         data object GetHardware : Request()
+        data object GetSettings : Request()
         data class LiveHeartRate(val seconds: Int) : Request()
         data class SeriesSince(val key: String, val cursor: String, val limit: Int) : Request()
         data class PutDay(val day: DaySummary) : Request()
@@ -349,6 +358,7 @@ object WearLinkProtocol {
         is Request.SetPreference -> "$SET_PREFERENCE ${request.key} ${request.value}"
         Request.GetPreferences -> GET_PREFERENCES
         Request.GetHardware -> WearLinkHardware.GET
+        Request.GetSettings -> WearLinkSettings.GET
         is Request.LiveHeartRate -> "$HEART_RATE_LIVE ${request.seconds.coerceIn(1, MAX_LIVE_SECONDS)}"
         is Request.SeriesSince -> WearLinkSince.formatRequest(request)
         is Request.PutDay -> WearLinkDaily.format(request.day)
@@ -366,6 +376,7 @@ object WearLinkProtocol {
         parseSinceRequest(line, WORKOUTS_SINCE, MAX_WORKOUTS_PER_REQUEST)?.let { (since, limit) -> return Request.WorkoutsSince(since, limit) }
         if (fields(line) == listOf(GET_PREFERENCES)) return Request.GetPreferences
         if (fields(line) == listOf(WearLinkHardware.GET)) return Request.GetHardware
+        if (fields(line) == listOf(WearLinkSettings.GET)) return Request.GetSettings
         parsePreferenceRequest(line)?.let { return it }
         parseLiveRequest(line)?.let { return Request.LiveHeartRate(it) }
         WearLinkDaily.parse(line)?.let { return Request.PutDay(it) }
