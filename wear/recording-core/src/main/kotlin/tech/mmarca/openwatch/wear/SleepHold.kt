@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+
 /**
  * Whether the watch should hold the processor awake because the wearer
  * seems to be falling asleep, with no help from bedtime mode. Pure and
@@ -15,7 +17,11 @@ package tech.mmarca.openwatch.wear
  * the pulse of someone falling asleep sinks a few beats an hour, half a beat
  * in ten minutes (2026-11-27: 67 bpm at 23:30, 59 at 03:00, 54 at 05:00),
  * so a fall asked of the run itself is never seen. The later half needs a
- * reading, the run three, so a sparse day setting can still start it.
+ * reading, the run three, so a sparse day setting can still start it. A
+ * watch just started (the app's own process, not necessarily the wearer)
+ * has no readings yet to build the level from: [seedLevel] fills it from
+ * the heart rate the watch already kept, so a hold can start the first
+ * night after a restart as readily as a later one.
  *
  * Stop: [Config.wakeMinutesToRelease] waking minutes in a row (screen on,
  * steps, or movement of at least [Config.wakeMovement]), the watch off the
@@ -32,10 +38,10 @@ package tech.mmarca.openwatch.wear
  *
  * Against false starts: by day ([Minute.daytime]) the quiet run must be
  * [Config.quietMinutesByDay] long, since sitting still to read or watch a film
- * lowers the pulse too; and when the wearer uses the phone ([onPhoneActive],
- * an unlock the phone reports), a hold this class started ends at once and
- * none starts for [Config.phoneCooldownMinutes]. A glance at the watch is not
- * such a signal: its screen-on minute is one waking minute of the five.
+ * lowers the pulse too. Using the phone ([onPhoneActive], an unlock the
+ * phone reports) is a waking minute, as a glance at the watch is: it proves
+ * the wearer awake for that moment only, so it neither ends a hold (one
+ * waking minute of the five) nor keeps one from starting after it.
  *
  * Costs battery: the processor stays awake for as long as the hold lasts,
  * up to the cap.
@@ -45,7 +51,6 @@ class SleepHold(private val config: Config = Config()) {
     data class Config(
         val quietMinutes: Int = 10,
         val quietMinutesByDay: Int = 20,
-        val phoneCooldownMinutes: Int = 30,
         val quietMovement: Float = 2f,
         val wakeMovement: Float = 8f,
         val belowLevelBpm: Float = 4f,
@@ -66,8 +71,10 @@ class SleepHold(private val config: Config = Config()) {
         val worn: Boolean,
         /** Between 06:00 and 22:00 local, when a longer quiet run is needed. */
         val daytime: Boolean = false,
+        /** The wearer used the phone in this minute ([onPhoneActive]). */
+        val phoneUsed: Boolean = false,
     ) {
-        val waking: Boolean get() = screenOn || steps > 0
+        val waking: Boolean get() = screenOn || steps > 0 || phoneUsed
     }
 
     /** The latest minutes by start, the newest [newest]; a late one fills its place. */
@@ -79,16 +86,37 @@ class SleepHold(private val config: Config = Config()) {
     private var heldMinutes = 0
     private var wakeStreak = 0
     private var coolUntil = Long.MIN_VALUE
+    private var phoneUsedAt: Long? = null
 
     /** True while the hold wants the processor awake. */
     val isHolding: Boolean get() = holding
 
     /**
+     * Fills the level from heart rate readings the watch already kept, so a start right after a
+     * restart need not wait for [Config.minLevelReadings] fresh ones. The readings become one
+     * value per minute, their mean, as [onMinute] feeds the level, so the seed covers as many
+     * minutes as the level holds and a short dip weighs no more than in a level built live.
+     * Does nothing once a reading has arrived through [onMinute]; a restart mid-hold loses the hold
+     * anyway, and seeding over it would weigh the level by a sleeping pulse.
+     */
+    fun seedLevel(readings: List<WearLinkProtocol.HeartRateSample>) {
+        if (levelSamples.isNotEmpty()) return
+        val perMinute = readings.groupBy { Math.floorDiv(it.epochMillis, MINUTE_MILLIS) * MINUTE_MILLIS }
+            .toSortedMap()
+            .mapValues { (_, minute) -> Math.round(minute.map { it.bpm }.average()).toInt() }
+        for ((start, bpm) in perMinute.entries.toList().takeLast(config.levelReadings)) levelSamples[start] = bpm
+    }
+
+    /**
      * Feeds one minute: a newly closed one, oldest first, or one again with
      * the heart rate that reached it late. Returns [isHolding] after it.
      */
-    fun onMinute(minute: Minute): Boolean {
-        val isNew = minute.epochMillis > newest
+    fun onMinute(closed: Minute): Boolean {
+        val isNew = closed.epochMillis > newest
+        // The phone's use marks the minute it fell in, or the first to close after it. A minute that
+        // comes again takes no mark: it would not count toward a running hold, and the mark would be spent.
+        val minute = phoneUsedAt?.takeIf { isNew && closed.epochMillis + MINUTE_MILLIS > it }
+            ?.let { phoneUsedAt = null; closed.copy(phoneUsed = true) } ?: closed
         if (!minute.worn) {
             if (isNew) {
                 newest = minute.epochMillis
@@ -118,12 +146,11 @@ class SleepHold(private val config: Config = Config()) {
     }
 
     /**
-     * The wearer used the phone at [epochMillis]: they are awake. A hold
-     * ends, and none starts for [Config.phoneCooldownMinutes].
+     * The wearer used the phone at [epochMillis]: they were awake for that
+     * moment. The minute it falls in is a waking minute, nothing more.
      */
     fun onPhoneActive(epochMillis: Long) {
-        reset()
-        coolUntil = maxOf(coolUntil, epochMillis + config.phoneCooldownMinutes * MINUTE_MILLIS)
+        phoneUsedAt = maxOf(phoneUsedAt ?: epochMillis, epochMillis)
     }
 
     /** The watch went on the charger or lost its wrist: nothing is held, and the evidence starts again. */

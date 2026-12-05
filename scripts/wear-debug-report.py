@@ -207,7 +207,11 @@ def holds(snaps, events):
     print("events:", dict(collections.Counter(e["ev"] for e in hold)) or "none")
     phone = [e for e in hold if e["ev"] == "phone_active"]
     if phone:
-        print(f"phone unlocks seen {len(phone)}, of which ended a hold {sum(1 for e in phone if e.get('endedHold'))}")
+        # An earlier build ended the hold on an unlock and wrote "endedHold"; now an unlock is one waking minute.
+        print(
+            f"phone unlocks seen {len(phone)}, of which during a hold {sum(1 for e in phone if e.get('duringHold'))}, "
+            f"ended a hold {sum(1 for e in phone if e.get('endedHold'))}"
+        )
     c = collections.Counter()
     for s in snaps:
         c.update({k: v for k, v in s.get("c", {}).items() if k.startswith("wake.")})
