@@ -14,7 +14,8 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectReads
  * Hands the watch the phone's figures for the last [DAYS] days after each
  * sync (`PUT_DAY`, [WearOsDaySummaries]): the night, the resting heart rate,
  * the active energy and the distance, which the watch shows on its own
- * tiles. From any app in Health Connect, so the figures are the day's, not
+ * tiles, and the morning's skin temperature variation from the phone's own
+ * night medians. From any app in Health Connect, so the figures are the day's, not
  * only OpenWatch's own: a sync in the background without the right to read
  * other apps' data ([HealthConnectReads.readsOtherAppsDataNow]) sends none,
  * rather than figures that leave out every other app. A figure whose read
@@ -26,6 +27,8 @@ internal class WearOsDaySync(
     private val nodePort: WearOsNodePort,
     private val clock: () -> Instant,
     private val zone: () -> ZoneId,
+    /** The night medians the phone's skin import keeps for a watch, which the morning's skin variation is taken from. */
+    private val skinNights: (deviceId: String) -> List<WearOsSkinTemperatureImport.NightMedian> = { emptyList() },
 ) {
 
     suspend fun sync(device: BleSensorDevice, retry: WearOsLinkRetry) {
@@ -42,7 +45,7 @@ internal class WearOsDaySync(
             val granted = healthConnect.grantedPermissions()
             val sleep = if (SLEEP_READ in granted) read<SleepSessionRecord>(from, to) else emptyList()
             val resting = if (RESTING_READ in granted) read<RestingHeartRateRecord>(from, to) else emptyList()
-            WearOsDaySummaries.summaries(days, zone, sleep, resting, healthConnect.readDayTotals(days.first(), days.last()))
+            WearOsDaySummaries.summaries(days, zone, sleep, resting, healthConnect.readDayTotals(days.first(), days.last()), skinNights(device.id))
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

@@ -533,6 +533,20 @@ class WearOsWatchSyncServiceTest {
     }
 
     @Test
+    fun `the watch gets this morning's skin variation as the phone keeps its nights`() = runTest {
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        val nights = listOf("2026-10-02" to 33.0, "2026-10-03" to 33.5, "2026-10-04" to 34.0, "2026-10-06" to 33.2).map { (date, celsius) ->
+            WearOsSkinTemperatureImport.NightMedian(LocalDate.parse(date), celsius, minutes = 300)
+        }
+        cursors.setSkinNightMedians(WATCH.id, nights)
+
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        // t0's morning, the 7th, ends the night of the 6th: 33.2 against the other nights' 33.5.
+        assertEquals(-30, pushedDays.last().skinDelta100)
+    }
+
+    @Test
     fun `the watch gets the week's days after the workouts, and none from a background sync blind to other apps`() = runTest {
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         coEvery { healthConnect.readDayTotals(any(), any()) } returns mapOf(LocalDate.of(2026, 10, 7) to DayTotals(activeKcal = 312.4))

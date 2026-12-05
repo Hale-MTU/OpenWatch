@@ -180,7 +180,7 @@ class WearOsWatchSyncService(
 
     private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone)
 
-    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone)
+    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone) { cursors.skinNightMedians(it) }
 
     private val linkRetry = object : WearOsLinkRetry {
         override suspend fun <T> run(pull: suspend () -> T): T = retryOnce(pull)
