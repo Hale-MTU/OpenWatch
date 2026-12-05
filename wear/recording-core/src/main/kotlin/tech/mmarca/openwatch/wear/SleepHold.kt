@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+
 /**
  * Whether the watch should hold the processor awake because the wearer
  * seems to be falling asleep, with no help from bedtime mode. Pure and
@@ -79,13 +81,19 @@ class SleepHold(private val config: Config = Config()) {
 
     /**
      * Fills the level from heart rate readings the watch already kept, oldest first, so a start
-     * right after a restart need not wait for [Config.minLevelReadings] fresh ones. Does nothing
-     * once a reading has arrived through [onMinute]; a restart mid-hold loses the hold anyway, and
-     * seeding over it would weigh the level by a sleeping pulse.
+     * right after a restart need not wait for [Config.minLevelReadings] fresh ones. The readings
+     * become one value per minute, their mean, as [onMinute] feeds the level, so the seed covers as
+     * many minutes as the level holds and a short dip weighs no more than in a level built live.
+     * Does nothing once a reading has arrived through [onMinute]; a restart mid-hold loses the hold
+     * anyway, and seeding over it would weigh the level by a sleeping pulse.
      */
-    fun seedLevel(bpm: List<Int>) {
+    fun seedLevel(readings: List<WearLinkProtocol.HeartRateSample>) {
         if (levelSamples.isNotEmpty()) return
-        for (reading in bpm.takeLast(config.levelReadings)) levelSamples.addLast(reading)
+        val perMinute = readings.groupBy { Math.floorDiv(it.epochMillis, MINUTE_MILLIS) }
+            .toSortedMap()
+            .values
+            .map { minute -> Math.round(minute.map { it.bpm }.average()).toInt() }
+        for (bpm in perMinute.takeLast(config.levelReadings)) levelSamples.addLast(bpm)
     }
 
     /** Feeds one closed minute, oldest first. Returns [isHolding] after it. */
