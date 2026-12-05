@@ -158,7 +158,7 @@ class WearAppService : Service(), WearGraph.Host {
             ACTION_WORKOUT_RESUME -> { graph.workout.resume(); return START_STICKY }
             ACTION_WORKOUT_STOP -> {
                 val recovery = RecoveryAtStop.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_RECOVERY) } ?: RecoveryAtStop.NONE
-                graph.workout.stop(recovery)
+                graph.workout.stop(recovery, endMillis = intent.getLongExtra(EXTRA_END, 0L).takeIf { it > 0L })
                 return START_STICKY
             }
             ACTION_SETTINGS_CHANGED -> onSettingsChanged()
@@ -440,6 +440,7 @@ class WearAppService : Service(), WearGraph.Host {
         private const val EXTRA_GPS = "gps"
         private const val EXTRA_START = "start"
         private const val EXTRA_RECOVERY = "recovery"
+        private const val EXTRA_END = "end"
 
         /**
          * Starts a workout; [gps] only takes effect with the location grant. Called from the
@@ -461,10 +462,14 @@ class WearAppService : Service(), WearGraph.Host {
         /**
          * Ends the workout. [recovery] says what becomes of the heart rate recovery: nothing, the
          * falls read from a rest before the stop, or the heart rate kept live for two minutes.
+         * With [endMillis], in the past, the workout ends there and not now: the watch ended it by
+         * itself, minutes after the wearer stopped.
          */
-        fun stopWorkout(context: Context, recovery: RecoveryAtStop = RecoveryAtStop.NONE) = sendWorkout(
+        fun stopWorkout(context: Context, recovery: RecoveryAtStop = RecoveryAtStop.NONE, endMillis: Long? = null) = sendWorkout(
             context,
-            Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_STOP).putExtra(EXTRA_RECOVERY, recovery.name),
+            Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_STOP)
+                .putExtra(EXTRA_RECOVERY, recovery.name)
+                .apply { endMillis?.let { putExtra(EXTRA_END, it) } },
         )
 
         private fun sendWorkout(context: Context, intent: Intent) {

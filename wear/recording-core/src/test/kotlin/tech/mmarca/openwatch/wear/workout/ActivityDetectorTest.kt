@@ -1,7 +1,9 @@
 package tech.mmarca.openwatch.wear.workout
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WorkoutSport
@@ -33,8 +35,13 @@ class ActivityDetectorTest {
         assertEquals(WorkoutSport.RUNNING, found.sport)
     }
 
-    @Test fun `nine minutes are too short`() {
+    @Test fun `nine minutes are too short for a walk`() {
         assertNull(ActivityDetector.detect(rows(*IntArray(9) { 110 }), nowAfter(9)))
+    }
+
+    @Test fun `a run is offered after eight minutes, not seven`() {
+        assertEquals(WorkoutSport.RUNNING, ActivityDetector.detect(rows(*IntArray(8) { 165 }), nowAfter(8))!!.sport)
+        assertNull(ActivityDetector.detect(rows(*IntArray(7) { 165 }), nowAfter(7)))
     }
 
     @Test fun `a strolling pace is no workout`() {
@@ -73,11 +80,11 @@ class ActivityDetectorTest {
         (0 until 6).map { WearLinkProtocol.HeartRateSample(t0 + i * 60_000L + it * 10_000L, bpm) }
     }
 
-    /** Zone 3's lower bound for a maximum of 190 and a resting rate of 60: 60 + 0.4 x 130. */
-    private val moderate = 112
+    /** Zone 2's lower bound for a maximum of 190 and a resting rate of 60: 60 + 0.3 x 130. */
+    private val light = 99
 
     @Test fun `twelve minutes of a raised heart rate with few steps are a ride`() {
-        val found = ActivityDetector.detectRide(rows(*IntArray(12) { 4 }), heartRate(*IntArray(12) { 130 }), nowAfter(12), moderate)!!
+        val found = ActivityDetector.detectRide(rows(*IntArray(12) { 4 }), heartRate(*IntArray(12) { 130 }), nowAfter(12), light)!!
 
         assertEquals(WorkoutSport.BIKING, found.sport)
         assertEquals(t0, found.startMillis)
@@ -87,17 +94,24 @@ class ActivityDetectorTest {
 
     @Test fun `a stop at a light does not break a ride, a sitting heart rate is no ride`() {
         val bpm = IntArray(12) { 130 }.also { it[5] = 95 }
-        assertEquals(12, ActivityDetector.detectRide(rows(*IntArray(12) { 0 }), heartRate(*bpm), nowAfter(12), moderate)!!.minutes)
+        assertEquals(12, ActivityDetector.detectRide(rows(*IntArray(12) { 0 }), heartRate(*bpm), nowAfter(12), light)!!.minutes)
 
-        assertNull(ActivityDetector.detectRide(rows(*IntArray(15) { 0 }), heartRate(*IntArray(15) { 85 }), nowAfter(15), moderate))
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(15) { 0 }), heartRate(*IntArray(15) { 85 }), nowAfter(15), light))
+    }
+
+    @Test fun `an easy ride in the light zone is a ride`() {
+        val found = ActivityDetector.detectRide(rows(*IntArray(12) { 2 }), heartRate(*IntArray(12) { 104 }), nowAfter(12), light)!!
+
+        assertEquals(WorkoutSport.BIKING, found.sport)
+        assertEquals(104, found.heartRateBpm)
     }
 
     @Test fun `a walk is no ride, and minutes without a heart rate are none either`() {
-        assertNull(ActivityDetector.detectRide(rows(*IntArray(12) { 110 }), heartRate(*IntArray(12) { 130 }), nowAfter(12), moderate))
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(12) { 110 }), heartRate(*IntArray(12) { 130 }), nowAfter(12), light))
 
         // Power save: one sample every ten minutes.
         val sparse = heartRate(*IntArray(20) { 130 }).filter { (it.epochMillis - t0) % 600_000L == 0L }
-        assertNull(ActivityDetector.detectRide(rows(*IntArray(20) { 0 }), sparse, nowAfter(20), moderate))
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(20) { 0 }), sparse, nowAfter(20), light))
     }
 
     /** A row for every minute with steps; a minute of no steps has no row, as a real one has none. */
@@ -106,14 +120,14 @@ class ActivityDetectorTest {
     }
 
     @Test fun `a ride's boundaries, exactly the zone's bound and 29 steps and ten minutes count, one below does not`() {
-        assertEquals(10, ActivityDetector.detectRide(rows(*IntArray(10) { 29 }), heartRate(*IntArray(10) { moderate }), nowAfter(10), moderate)!!.minutes)
-        assertNull(ActivityDetector.detectRide(rows(*IntArray(10) { 4 }), heartRate(*IntArray(10) { moderate - 1 }), nowAfter(10), moderate))
-        assertNull(ActivityDetector.detectRide(rows(*IntArray(10) { 30 }), heartRate(*IntArray(10) { 130 }), nowAfter(10), moderate))
-        assertNull(ActivityDetector.detectRide(rows(*IntArray(9) { 4 }), heartRate(*IntArray(9) { 130 }), nowAfter(9), moderate))
+        assertEquals(10, ActivityDetector.detectRide(rows(*IntArray(10) { 29 }), heartRate(*IntArray(10) { light }), nowAfter(10), light)!!.minutes)
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(10) { 4 }), heartRate(*IntArray(10) { light - 1 }), nowAfter(10), light))
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(10) { 30 }), heartRate(*IntArray(10) { 130 }), nowAfter(10), light))
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(9) { 4 }), heartRate(*IntArray(9) { 130 }), nowAfter(9), light))
     }
 
     @Test fun `a ride is told by minutes without a step row too`() {
-        val found = ActivityDetector.detectRide(sparseRows(*IntArray(12) { 0 }), heartRate(*IntArray(12) { 130 }), nowAfter(12), moderate)!!
+        val found = ActivityDetector.detectRide(sparseRows(*IntArray(12) { 0 }), heartRate(*IntArray(12) { 130 }), nowAfter(12), light)!!
 
         assertEquals(12, found.minutes)
     }
@@ -122,9 +136,31 @@ class ActivityDetectorTest {
         val steps = IntArray(12) { 4 }.also { it[5] = 90 }
         val bpm = IntArray(12) { 130 }.also { it[5] = 95 }
         // The minute with many steps breaks it: the six minutes after it are too few.
-        assertNull(ActivityDetector.detectRide(rows(*steps), heartRate(*bpm), nowAfter(12), moderate))
+        assertNull(ActivityDetector.detectRide(rows(*steps), heartRate(*bpm), nowAfter(12), light))
 
         val two = IntArray(12) { 130 }.also { it[5] = 95; it[6] = 95 }
-        assertNull(ActivityDetector.detectRide(rows(*IntArray(12) { 0 }), heartRate(*two), nowAfter(12), moderate))
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(12) { 0 }), heartRate(*two), nowAfter(12), light))
+    }
+
+    @Test fun `a walk ends when five minutes in a row have too few steps, one active minute among them keeps it going`() {
+        val still = rows(*IntArray(10) { 105 }, 0, 0, 0, 0, 0)
+        assertTrue(ActivityDetector.ended(WorkoutSport.WALKING, still, emptyList(), nowAfter(15), null))
+
+        val pausing = rows(*IntArray(10) { 105 }, 0, 0, 80, 0, 0)
+        assertFalse(ActivityDetector.ended(WorkoutSport.WALKING, pausing, emptyList(), nowAfter(15), null))
+    }
+
+    @Test fun `an ended workout is cut at the start of its five idle minutes`() {
+        // Ten minutes of walking from t0, then five idle ones: the look half a minute into the sixteenth.
+        assertEquals(t0 + 10 * 60_000L, ActivityDetector.stoppedAt(nowAfter(15)))
+    }
+
+    @Test fun `a ride ends when the heart rate stays under the zone for five minutes, and never without zones`() {
+        val resting = heartRate(*IntArray(10) { 130 }, 90, 90, 90, 90, 90)
+        assertTrue(ActivityDetector.ended(WorkoutSport.BIKING, emptyList(), resting, nowAfter(15), light))
+        assertFalse(ActivityDetector.ended(WorkoutSport.BIKING, emptyList(), resting, nowAfter(15), null))
+
+        val stopLight = heartRate(*IntArray(10) { 130 }, 90, 90, 125, 90, 90)
+        assertFalse(ActivityDetector.ended(WorkoutSport.BIKING, emptyList(), stopLight, nowAfter(15), light))
     }
 }

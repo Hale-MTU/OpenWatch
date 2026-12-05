@@ -164,11 +164,12 @@ class WorkoutRecorder(
     /**
      * Ends the workout and saves it; a slip shorter than half a minute is dropped. With
      * [RecoveryAtStop.LIVE] a kept workout's heart rate recovery follows ([RECOVERY_MILLIS]);
-     * with [RecoveryAtStop.FROM_REST] it is read from the rest before the stop.
+     * with [RecoveryAtStop.FROM_REST] it is read from the rest before the stop. With [endMillis]
+     * the workout ends there, between its start and now, and not at the stop itself.
      */
-    fun stop(recovery: RecoveryAtStop = RecoveryAtStop.NONE) {
+    fun stop(recovery: RecoveryAtStop = RecoveryAtStop.NONE, endMillis: Long? = null) {
         val h = handler ?: return
-        h.post { finish(recovery) }
+        h.post { finish(recovery, endMillis) }
     }
 
     /** Saves a workout a killed app left behind. Call once, off the main thread, when no workout runs. */
@@ -306,13 +307,14 @@ class WorkoutRecorder(
         t.onFix(fix)?.let(store::savePoint)
     }
 
-    private fun finish(atStop: RecoveryAtStop = RecoveryAtStop.NONE) {
+    private fun finish(atStop: RecoveryAtStop = RecoveryAtStop.NONE, endMillis: Long? = null) {
         val t = tracker ?: return
-        val end = System.currentTimeMillis()
+        val now = System.currentTimeMillis()
+        val end = endMillis?.coerceIn(t.startMillis, now) ?: now
         // As of the stop: the screen chose it from a snapshot of a second ago.
         val rest = t.restRecovery(end).takeIf { atStop == RecoveryAtStop.FROM_REST }
         val workout = t.finish(end)
-        val kept = store.finish(workout, end)
+        val kept = store.finish(workout, now)
         val last = t.snapshot(end)
         debug.event(
             "Workout", "stop",
