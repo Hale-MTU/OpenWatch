@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.devices.wearos
 
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
@@ -15,6 +16,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import tech.mmarca.healthcalculations.insights.RunAnalysis
+import tech.mmarca.healthcalculations.insights.RunSplitAnalysis
 import org.junit.Test
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryQuality
 import tech.mmarca.healthcalculations.preferences.BodyProfile
@@ -37,6 +40,27 @@ class WearOsWorkoutMetricsTest {
         pauses = emptyList(),
         route = emptyList(),
     )
+
+    @Test
+    fun `a run's notes carry cadence, stride, power, the best kilometre and the halves`() {
+        val run = RunAnalysis(
+            splits = listOf(
+                RunSplitAnalysis(1, 312.0, 150.0, 168.0, 1.1, 0.0, 312.0, 200.0),
+                RunSplitAnalysis(2, 298.0, 152.0, 170.0, 1.12, 0.0, 298.0, 210.0),
+            ),
+            bestSplitIndex = 2,
+            secondHalfPaceDeltaSecondsPerKilometer = -14.0,
+            paceVariationPercent = 3.0,
+            aerobicDecouplingPercent = 2.46,
+            averageCadenceStepsPerMinute = 169.0,
+            averageStrideLengthMeters = 1.11,
+            averagePowerWatts = 205.0,
+        )
+
+        val notes = WearOsWorkoutMetrics.notes(summary().copy(run = run))!!
+
+        assertTrue(notes, "Cadence 169 spm. Stride 1.11 m. Power 205 W (estimated from pace, grade and weight). Best km 2 at 4:58/km. Second half faster by 14 s/km. Decoupling 2.5%" in notes)
+    }
 
     private fun summary(vo2: Double? = null, splits: List<WorkoutMetrics.Split> = emptyList()) = WorkoutMetrics.Summary(
         averageBpm = 120, maxBpm = 160, zoneSeconds = listOf(600L, 1200L, 1800L, 0L, 0L), trimp = 85.4,
@@ -108,6 +132,24 @@ class WearOsWorkoutMetricsTest {
 
         assertEquals("neither the readings before the session nor another source's count", 140, summary.maxBpm)
         assertTrue("the zones rest on the age's maximum", summary.zoneSeconds.sum() > 0)
+    }
+
+    @Test
+    fun `a failed steps read costs the run's cadence, not the figures`() = runTest {
+        val reads = mockk<HealthConnectReads> {
+            coEvery { readMaxHeartRate(any(), any()) } returns null
+            coEvery { forEachSyncRecordPage(HeartRateRecord::class, any(), any(), any()) } coAnswers {
+                arg<suspend (List<Record>) -> Unit>(3).invoke(listOf(heartRate(start, "wearos_hr_1", 300, bpm = 140)))
+            }
+            coEvery { forEachSyncRecordPage(neq(HeartRateRecord::class), any(), any(), any()) } returns Unit
+            // After the catch-all: MockK takes the last matching answer.
+            coEvery { forEachSyncRecordPage(StepsRecord::class, any(), any(), any()) } throws SecurityException("no grant")
+        }
+        val figures = WearOsWorkoutFigures(reads, profile = { BodyProfile(birthYear = 1990) }, zone = { ZoneOffset.UTC })
+
+        val summary = figures.summarize(workout.copy(end = start.plusSeconds(300)), salt = "")
+
+        assertEquals(140, summary?.maxBpm)
     }
 
     @Test
