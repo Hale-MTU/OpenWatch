@@ -45,7 +45,7 @@ class AndroidSensorPortTest {
         // What the batched recorders register by.
         val profile = BatchingProfile.decide(hardware)
         assertEquals(WatchHardware.HEART_RATE, profile.heartRate?.type)
-        assertEquals(WatchHardware.ACCELEROMETER, profile.accelerometer?.type)
+        assertEquals(WatchHardware.ACCELEROMETER, profile.motion.single().type)
     }
 
     @Test
@@ -61,6 +61,29 @@ class AndroidSensorPortTest {
         port.unregister(listener)
         assertFalse(sensors.hasListener(listener))
         assertFalse(port.register("test", listener, accelerometer.copy(index = 7), 200_000, 0, handler))
+    }
+
+    @Test
+    fun `a listener may hold two sensors, and the report shows both registrations`() {
+        sensors.addSensor(ShadowSensor.newInstance(Sensor.TYPE_ACCELEROMETER))
+        sensors.addSensor(ShadowSensor.newInstance(Sensor.TYPE_LINEAR_ACCELERATION))
+        sensors.addSensor(ShadowSensor.newInstance(Sensor.TYPE_GRAVITY))
+        val port = AndroidSensorPort(app, DebugProtocol.off())
+        val handler = Handler(Looper.getMainLooper())
+
+        val linear = port.hardware.linearAcceleration.nonWakeUp!!
+        val gravity = port.hardware.gravity.nonWakeUp!!
+        assertTrue(port.register("sleepMinutesLinear", listener, linear, 200_000, 40_000_000, handler))
+        assertTrue(port.register("sleepMinutesGravity", listener, gravity, 200_000, 40_000_000, handler))
+        assertEquals(listOf("sleepMinutesLinear", "sleepMinutesGravity"), port.registrations.map { it.tag })
+
+        // A tag re-registered replaces itself, not its listener's other registrations.
+        assertTrue(port.register("sleepMinutesLinear", listener, linear, 200_000, 0, handler))
+        assertEquals(listOf("sleepMinutesLinear", "sleepMinutesGravity"), port.registrations.map { it.tag })
+        assertEquals(0, port.registrations.first { it.tag == "sleepMinutesLinear" }.latencyMicros)
+
+        port.unregister(listener)
+        assertEquals(emptyList<SensorPort.Registration>(), port.registrations)
     }
 
     @Test

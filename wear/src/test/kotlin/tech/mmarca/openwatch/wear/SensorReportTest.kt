@@ -55,7 +55,7 @@ class SensorReportTest {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
         val batching = BatchingProfile.decide(port.hardware)
-        port.register("sleepMinutes", listener, batching.accelerometer!!, BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, batching.reportLatencyMicros, android.os.Handler(android.os.Looper.getMainLooper()))
+        port.register("sleepMinutes", listener, batching.motion.single(), BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, batching.reportLatencyMicros, android.os.Handler(android.os.Looper.getMainLooper()))
 
         val report = SensorReport.report(app, port.hardware, batching, port.registrations, listOf("platform" to false, "version" to null))
 

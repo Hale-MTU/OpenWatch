@@ -11,7 +11,9 @@ package tech.mmarca.openwatch.wear
  * and its 40 seconds must fit inside the accelerometer's buffer, which
  * cannot wake the watch and holds 300 readings, 48 seconds at the 6.25 Hz
  * that hub delivers; at a minute the first night kept 30 readings a minute.
- * A second profile needs a watch to tune it on.
+ * A second profile needs a watch to tune it on. Where the heart rate cannot
+ * wake the watch, [motion] takes the sensors whose buffers outlast the
+ * silence between flushes instead (issue #115's watch).
  */
 data class BatchingProfile(
     /** The profile's name in the device report. */
@@ -20,8 +22,13 @@ data class BatchingProfile(
     val reportLatencyMicros: Int,
     /** The heart rate: the waking variant where the watch has one, so its batch wakes the watch; else the other. */
     val heartRate: SensorFacts?,
-    /** The accelerometer and the barometer: the variants that do not wake the watch. */
-    val accelerometer: SensorFacts?,
+    /**
+     * The sensors that serve the movement minute: the plain accelerometer, or
+     * the linear-acceleration and gravity pair whose buffers hold far more,
+     * which the recorder sums back to the plain signal. One entry or two;
+     * empty on a watch with no movement sensor.
+     */
+    val motion: List<SensorFacts>,
     val barometer: SensorFacts?,
     /** The step counter that counts while the processor sleeps and reports with the heart rate's batches. */
     val stepCounter: SensorFacts?,
@@ -41,10 +48,51 @@ data class BatchingProfile(
             name = HUB_40S,
             reportLatencyMicros = HUB_40S_LATENCY_MICROS,
             heartRate = hardware.heartRate.let { it.wakeUp ?: it.nonWakeUp },
-            accelerometer = hardware.accelerometer.nonWakeUp,
+            motion = motionOf(hardware),
             barometer = hardware.barometer.nonWakeUp,
             stepCounter = hardware.stepCounter.nonWakeUp,
             stepCounterWaking = hardware.stepCounter.wakeUp,
         )
+
+        /**
+         * The movement minute's sensors, from the facts alone. The plain
+         * accelerometer where the heart rate's batch wakes the watch: its
+         * buffer has only to last the report latency, which each wake-up's
+         * flush empties. Where nothing wakes the watch — a heart rate
+         * without its waking variant — the only flushes are the sleep hold's
+         * timer and chance wake-ups, and a buffer of a minute loses the
+         * minutes between them (issue #115's watch: 950 readings at 12.5 Hz,
+         * 76 seconds, against flushes minutes apart). There the
+         * linear-acceleration and gravity pair stands in where both can
+         * batch and each holds more than the plain one: the two sum back to
+         * the plain signal, whose features the sleep minutes read, and their
+         * buffers hold hours.
+         */
+        private fun motionOf(hardware: WatchHardware): List<SensorFacts> {
+            val plain = hardware.accelerometer.nonWakeUp ?: return emptyList()
+            if (hardware.heartRate.wakeUp != null) return listOf(plain)
+            val linear = hardware.linearAcceleration.nonWakeUp
+            val gravity = hardware.gravity.nonWakeUp
+            if (linear == null || gravity == null) return listOf(plain)
+            if (linear.mode != 0 || gravity.mode != 0) return listOf(plain)
+            if (bufferSeconds(linear) <= bufferSeconds(plain) || bufferSeconds(gravity) <= bufferSeconds(plain)) {
+                return listOf(plain)
+            }
+            return listOf(linear, gravity)
+        }
+
+        /**
+         * How long [sensor]'s buffer holds readings at the movement sampling
+         * period, in seconds: at the requested period unless the sensor
+         * cannot go that slow ([SensorFacts.maxDelayMicros] is the slowest
+         * period it honors, 0 for no limit), in which case at its slowest.
+         */
+        private fun bufferSeconds(sensor: SensorFacts): Double {
+            val periodMicros = when (sensor.maxDelayMicros) {
+                0 -> ACCELEROMETER_SAMPLING_MICROS.toLong()
+                else -> minOf(ACCELEROMETER_SAMPLING_MICROS.toLong(), sensor.maxDelayMicros.toLong())
+            }
+            return sensor.fifoMax * periodMicros / 1_000_000.0
+        }
     }
 }

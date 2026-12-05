@@ -54,7 +54,8 @@ class WatchHardwareTest {
         assertEquals(BatchingProfile.HUB_40S, profile.name)
         assertEquals(40_000_000, profile.reportLatencyMicros)
         assertEquals(true, profile.heartRate?.wakeUp)
-        assertEquals(false, profile.accelerometer?.wakeUp)
+        assertEquals(listOf(WatchHardware.ACCELEROMETER), profile.motion.map { it.type })
+        assertEquals(false, profile.motion.single().wakeUp)
         assertEquals(false, profile.barometer?.wakeUp)
         assertEquals(false, profile.stepCounter?.wakeUp)
         // No waking step counter there: the non-waking one stays while the heart rate rests.
@@ -78,7 +79,7 @@ class WatchHardwareTest {
         assertNull(profile.barometer)
         // As the platform's default sensor of these types is the non-waking one.
         assertNull(profile.stepCounter)
-        assertNull(profile.accelerometer)
+        assertEquals(emptyList<SensorFacts>(), profile.motion)
         assertEquals(true, profile.stepCounterWaking?.wakeUp)
     }
 
