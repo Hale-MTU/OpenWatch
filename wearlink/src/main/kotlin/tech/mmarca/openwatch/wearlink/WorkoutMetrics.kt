@@ -117,8 +117,12 @@ object WorkoutMetrics {
         )
     }
 
-    /** The run's analysis, from the route's splits with the heart rate and the step minutes; null without a route or splits. */
+    /**
+     * The run's analysis, from the route's splits with the heart rate and the step minutes; null without a route or
+     * splits, and for a sport not on foot: its power is a runner's cost of transport, and a ride's cadence no stride.
+     */
     private fun runAnalysis(workout: WearLinkWorkout, samples: List<HeartRateSample>, steps: List<StepsInMinute>, profile: BodyProfile): RunAnalysis? {
+        if (WorkoutSport.fromExerciseType(workout.exerciseType) !in ON_FOOT) return null
         if (workout.route.size < 2) return null
         val splits = buildActivitySplits(exerciseData(workout), routePoints(workout), emptyList(), samples, METRES_PER_KM)
         return RunAnalyzer.analyze(splits, steps, profile.weightKg)
@@ -251,6 +255,10 @@ object WorkoutMetrics {
         CardioLoadTimeWindow(Instant.ofEpochMilli(fromMillis), Instant.ofEpochMilli(toMillis))
 
     private const val METRES_PER_KM = 1000.0
+
+    /** The sports a run analysis is for: [RunAnalysis]'s power and stride are a walker's or a runner's. */
+    private val ON_FOOT = setOf(WorkoutSport.WALKING, WorkoutSport.RUNNING, WorkoutSport.HIKING)
+
     private const val MINUTE_MILLIS = 60_000.0
     private const val MILLIS_PER_SECOND = 1_000L
     private const val E7 = 1e7
