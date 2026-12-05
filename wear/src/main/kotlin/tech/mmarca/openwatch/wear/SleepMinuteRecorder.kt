@@ -14,6 +14,8 @@ import android.os.HandlerThread
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.edit
+import java.time.LocalDate
 import java.util.TimeZone
 import tech.mmarca.openwatch.wear.sources.BedtimeSignal
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
@@ -135,6 +137,9 @@ internal class SleepMinuteRecorder(
 
     /** The minutes held today and on the days before, by how; kept across runs, read by the debug snapshots. */
     val holdBudget = SleepHoldBudget()
+
+    /** What [holdBudget] last saved for the next run; on the handler thread. */
+    private var savedHold: SleepHoldBudget.Day? = null
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
         .apply { setReferenceCounted(false) }
@@ -207,6 +212,7 @@ internal class SleepMinuteRecorder(
         handler = workerHandler
         wakeSync?.join(this)
         workerHandler.post {
+            restoreHold(System.currentTimeMillis())
             bedtime = BedtimeMonitor(context, workerHandler, bedtimeSignal) { applyHold() }.also { it.start() }
             applyHold()
         }
@@ -337,16 +343,37 @@ internal class SleepMinuteRecorder(
 
     /** The minutes held per day, for the debug protocol: a line per finished day, one when today's lock passes the budget. */
     private fun countHold(now: Long, mode: SleepHoldBudget.Mode) {
-        for (day in holdBudget.update(now, mode)) {
-            debug.event(
-                "SleepHold", "day",
-                "date" to day.date.toString(), "lockMin" to day.lockMinutes, "syncedMin" to day.syncedMinutes,
-                "budgetMin" to SleepHoldBudget.LOCK_BUDGET_MINUTES,
-            )
-        }
+        for (day in holdBudget.update(now, mode)) dayLine(day)
         holdBudget.newlyOverBudget(now)?.let { day ->
             debug.event("SleepHold", "over_budget", "lockMin" to day.lockMinutes, "budgetMin" to SleepHoldBudget.LOCK_BUDGET_MINUTES)
         }
+        val today = holdBudget.today(now)
+        if (today != savedHold) {
+            savedHold = today
+            holdPrefs().edit {
+                putString(KEY_HOLD_DATE, today.date.toString())
+                putLong(KEY_HOLD_LOCK_MIN, today.lockMinutes)
+                putLong(KEY_HOLD_SYNCED_MIN, today.syncedMinutes)
+            }
+        }
+    }
+
+    /** The minutes a previous run of the process held today: an update or a restart does not start the day at zero. */
+    private fun restoreHold(now: Long) {
+        val prefs = holdPrefs()
+        val date = prefs.getString(KEY_HOLD_DATE, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return
+        val saved = SleepHoldBudget.Day(date, prefs.getLong(KEY_HOLD_LOCK_MIN, 0), prefs.getLong(KEY_HOLD_SYNCED_MIN, 0))
+        for (day in holdBudget.restore(saved, now)) dayLine(day)
+    }
+
+    private fun holdPrefs() = context.getSharedPreferences(HOLD_PREFS, Context.MODE_PRIVATE)
+
+    private fun dayLine(day: SleepHoldBudget.Day) {
+        debug.event(
+            "SleepHold", "day",
+            "date" to day.date.toString(), "lockMin" to day.lockMinutes, "syncedMin" to day.syncedMinutes,
+            "budgetMin" to SleepHoldBudget.LOCK_BUDGET_MINUTES,
+        )
     }
 
     private fun setSleepHolding(holding: Boolean) {
@@ -441,5 +468,11 @@ internal class SleepMinuteRecorder(
          * (180) at the full ten-second rate, six a minute. At a slower rate they reach further back.
          */
         const val SEED_LEVEL_LIMIT = 180 * 6
+
+        /** Today's held minutes, saved for the next run of the process ([SleepHoldBudget.restore]). */
+        const val HOLD_PREFS = "sleep_hold_budget"
+        const val KEY_HOLD_DATE = "date"
+        const val KEY_HOLD_LOCK_MIN = "lock_min"
+        const val KEY_HOLD_SYNCED_MIN = "synced_min"
     }
 }
