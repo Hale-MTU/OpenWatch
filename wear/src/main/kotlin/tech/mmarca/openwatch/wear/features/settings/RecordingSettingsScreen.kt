@@ -187,9 +187,12 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
             actions.onAutoStartWorkout(!autoStart)
         }
     }
-    val recordMotion = settings.recordMotion
-    setting(spec, if (recordMotion) R.string.settings_record_motion_on else R.string.settings_record_motion_off, R.string.settings_record_motion_explained) {
-        actions.onRecordMotion(!recordMotion)
+    // A debuggable build only: the files are read with adb's run-as, which a release build refuses.
+    if (state.rawMotion) {
+        val recordMotion = settings.recordMotion
+        setting(spec, if (recordMotion) R.string.settings_record_motion_on else R.string.settings_record_motion_off, R.string.settings_record_motion_explained) {
+            actions.onRecordMotion(!recordMotion)
+        }
     }
     val choices = state.heartRateChoices.isNotEmpty() || state.hrvChoices.isNotEmpty()
     // Skin temperature and SpO2 stand under it too, also on a watch with no choice of source (a Pixel Watch's skin sensor).

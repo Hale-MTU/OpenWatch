@@ -231,7 +231,8 @@ class WorkoutRecorder internal constructor(
                 debug.registered("workoutAccel", it, ACCELEROMETER_PERIOD_MICROS, 0)
             }
         }
-        if (settings().recordMotion) {
+        // Only where the files can be read, so a switch the phone set costs a release build nothing.
+        if (settings().recordMotion && debug.isEnabled) {
             motionLog = MotionLog(context, debug).also { if (!it.start(h, tracker?.startMillis ?: now)) motionLog = null }
         }
         if (sport.elevation) {
