@@ -111,18 +111,20 @@ object WearOsSleepImport {
         offset: ZoneOffset,
         version: Long,
         salt: String = "",
+        /** What the watch recorded of the night, written into the notes so the estimate can be weighed later. */
+        quality: WearNight.DataQuality? = null,
     ): SleepSessionRecord? =
         estimatedSleepSessionRecord(
             session = night.session,
             offset = offset,
             clientRecordId = clientRecordId(date, salt),
             version = version,
-            notes = NOTES,
+            notes = quality?.let { "$NOTES ${it.describe()}" } ?: NOTES,
         )
 
     /** Both steps, for callers that do not log the night. */
     fun record(minutes: List<WearSleepMinute>, date: LocalDate, offset: ZoneOffset, version: Long, salt: String = ""): SleepSessionRecord? =
-        night(minutes, date, offset)?.let { record(it, date, offset, version, salt) }
+        night(minutes, date, offset)?.let { record(it, date, offset, version, salt, WearNight.dataQuality(minutesOfNight(minutes, date, offset), it)) }
 
     private const val NIGHT_WINDOW_START_HOUR = 18
 
