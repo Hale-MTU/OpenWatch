@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 class SleepHoldTest {
 
@@ -23,6 +24,12 @@ class SleepHoldTest {
     private fun SleepHold.day(count: Int = 30) = repeat(count) { onMinute(minute(movement = 12f, bpm = 75)) }
 
     private fun SleepHold.falling(count: Int) = repeat(count) { index -> onMinute(minute(bpm = 70 - index)) }
+
+    /** Readings kept before [start], [perMinute] to a minute, one minute per value, oldest first. */
+    private fun kept(bpm: List<Int>, perMinute: Int = 1) = bpm.flatMapIndexed { index, value ->
+        val minuteStart = start - 60_000L * (bpm.size - index)
+        List(perMinute) { WearLinkProtocol.HeartRateSample(minuteStart + 60_000L / perMinute * it, value) }
+    }
 
     @Test
     fun `ten quiet minutes with a falling heart rate start the hold`() {
@@ -148,17 +155,43 @@ class SleepHoldTest {
     }
 
     @Test
-    fun `using the phone ends the hold and keeps it off for half an hour`() {
+    fun `using the phone is one waking minute, not the end of the hold`() {
         val hold = SleepHold()
         hold.day()
         hold.falling(12)
         assertTrue(hold.isHolding)
 
+        hold.onPhoneActive(start + 60_000L * next + 30_000L)
+        hold.onMinute(minute(bpm = 58))
+        hold.onMinute(minute(screen = true, bpm = 58))
+        hold.onMinute(minute(bpm = 58))
+
+        assertTrue(hold.isHolding)
+    }
+
+    @Test
+    fun `phone use counts toward the waking minutes that release the hold`() {
+        val hold = SleepHold()
+        hold.day()
+        hold.falling(12)
+
         hold.onPhoneActive(start + 60_000L * next)
+        hold.onMinute(minute(bpm = 58))
+        repeat(4) { hold.onMinute(minute(screen = true, bpm = 58)) }
+
         assertFalse(hold.isHolding)
-        hold.falling(25)
+    }
+
+    @Test
+    fun `using the phone keeps no hold from starting once the wearer is quiet again`() {
+        val hold = SleepHold()
+        hold.day()
+        hold.falling(5)
+        hold.onPhoneActive(start + 60_000L * next)
+        hold.onMinute(minute(bpm = 66))
         assertFalse(hold.isHolding)
-        hold.falling(15)
+
+        hold.falling(10)
         assertTrue(hold.isHolding)
     }
 
@@ -171,6 +204,65 @@ class SleepHoldTest {
         hold.onMinute(minute(screen = true, bpm = 58))
         hold.onMinute(minute(bpm = 58))
 
+        assertTrue(hold.isHolding)
+    }
+
+    @Test
+    fun `a seeded level starts the hold without fresh day readings first`() {
+        val hold = SleepHold()
+        hold.seedLevel(kept(List(60) { 75 }))
+
+        hold.falling(10)
+
+        assertTrue(hold.isHolding)
+    }
+
+    @Test
+    fun `fewer seeded readings than the day needs do not start it`() {
+        val hold = SleepHold()
+        hold.seedLevel(emptyList())
+
+        // The ten falling minutes are themselves counted toward the level while not yet holding,
+        // so they alone (ten) still fall short of minLevelReadings (twenty).
+        hold.falling(10)
+
+        assertFalse(hold.isHolding)
+    }
+
+    @Test
+    fun `seeded readings count once a minute, as the level is fed live`() {
+        val hold = SleepHold()
+        // Five minutes at the full ten-second rate: thirty readings, but five of the level's values.
+        // With the ten falling minutes that is fifteen, short of minLevelReadings (twenty); counted
+        // one by one, the thirty readings alone would have passed it.
+        hold.seedLevel(kept(List(5) { 75 }, perMinute = 6))
+
+        hold.falling(10)
+
+        assertFalse(hold.isHolding)
+    }
+
+    @Test
+    fun `seeding only takes the newest readings, up to the level's own size`() {
+        val hold = SleepHold()
+        // 200 low readings (an old, already-sleeping level), then 100 at the real waking level: the
+        // median of the kept window (levelReadings, 180) is dominated by the newer, higher ones.
+        hold.seedLevel(kept(List(200) { 50 } + List(100) { 75 }))
+
+        hold.falling(10)
+
+        assertTrue(hold.isHolding)
+    }
+
+    @Test
+    fun `a reading already seen through onMinute is never overwritten by seeding`() {
+        val hold = SleepHold()
+        hold.day()
+
+        hold.seedLevel(kept(List(60) { 50 }))
+        hold.falling(10)
+
+        // The real day() level (75) decides, not the seed's lower one: still starts as day() alone would.
         assertTrue(hold.isHolding)
     }
 }

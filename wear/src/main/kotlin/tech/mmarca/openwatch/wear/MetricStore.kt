@@ -275,6 +275,26 @@ class MetricStore(context: Context, name: String? = DB_NAME) : SQLiteOpenHelper(
             null,
         ).use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getLong(0)) } }
 
+    /**
+     * The newest [limit] values newer than [epochMillis], oldest first: unlike [since], a limit
+     * cuts the oldest rows, not the newest. Rows this build cannot read are skipped.
+     */
+    fun <T> newest(metric: WearMetric<T>, epochMillis: Long, limit: Int): List<T> =
+        readableDatabase.query(
+            TABLE,
+            arrayOf(COL_LINE),
+            "$COL_METRIC = ? AND $COL_TIME > ?",
+            arrayOf(metric.key, epochMillis.toString()),
+            null,
+            null,
+            "$COL_TIME DESC",
+            limit.coerceAtLeast(1).toString(),
+        ).use { cursor ->
+            buildList(cursor.count) {
+                while (cursor.moveToNext()) metric.decode(cursor.getString(0))?.let(::add)
+            }.asReversed()
+        }
+
     /** The newest value, or null when there is none or this build cannot read it. */
     fun <T> latest(metric: WearMetric<T>): T? =
         readableDatabase.query(
