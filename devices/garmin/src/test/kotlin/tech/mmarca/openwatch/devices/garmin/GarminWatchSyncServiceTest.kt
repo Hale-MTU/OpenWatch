@@ -113,7 +113,7 @@ class GarminWatchSyncServiceTest {
         fileStore = fileStore,
         radio = radio,
         hydration = GarminHydrationStore(
-            FakeDeviceStateRepository(), deviceRepository, hydrationSink, FakeSharedGoals(), CoroutineScope(SupervisorJob()),
+            FakeDeviceStateRepository(), deviceRepository, hydrationSink, FakeSharedGoals(), { null }, CoroutineScope(SupervisorJob()),
             zone = { ZoneOffset.UTC }, today = { LocalDate.EPOCH },
         ),
     )

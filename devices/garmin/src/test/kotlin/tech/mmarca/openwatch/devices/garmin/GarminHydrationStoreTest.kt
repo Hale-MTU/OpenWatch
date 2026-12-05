@@ -55,10 +55,11 @@ class GarminHydrationStoreTest {
     private val registry = FakeDeviceRegistry(listOf(watch))
     private val sink = RecordingMeasurementSink()
     private val goals = FakeSharedGoals()
+    private var drinkSizes: List<Int>? = null
     private var today = LocalDate.parse("2026-11-28")
 
     private fun TestScope.store(sink: MeasurementSink = this@GarminHydrationStoreTest.sink) =
-        GarminHydrationStore(state, registry, sink, goals, backgroundScope, zone = { madrid }, today = { today })
+        GarminHydrationStore(state, registry, sink, goals, { drinkSizes }, backgroundScope, zone = { madrid }, today = { today })
 
     private fun at(text: String) = LocalDateTime.parse(text)
 
@@ -80,6 +81,16 @@ class GarminHydrationStoreTest {
         assertEquals(GarminHydrationRecords.KEY_PREFIX + Instant.parse("2026-11-28T08:30:00Z").toEpochMilli(), first.key)
         assertEquals(listOf(250.0, 500.0), handed().map { it.milliliters })
         assertEquals(3600, handed().first().offsetSeconds)
+    }
+
+    @Test
+    fun `the widget's containers are the quick drink sizes the apps share, none while there are none`() = runTest {
+        val log = store().log(watch.id)
+        assertNull(log.containersMilliliters())
+
+        drinkSizes = listOf(300, 500, 750)
+
+        assertEquals(listOf(300, 500, 750), log.containersMilliliters())
     }
 
     @Test

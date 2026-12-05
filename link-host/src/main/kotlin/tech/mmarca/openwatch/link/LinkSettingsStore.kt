@@ -19,6 +19,7 @@ import tech.mmarca.openlink.OpenLinkSettingKey
 import tech.mmarca.openlink.OpenLinkSettingKeys
 import tech.mmarca.openlink.OpenLinkSettings
 import tech.mmarca.openwatch.devices.core.DailyGoal
+import tech.mmarca.openwatch.devices.core.SharedDrinkSizes
 import tech.mmarca.openwatch.devices.core.SharedGoals
 
 /**
@@ -29,13 +30,14 @@ import tech.mmarca.openwatch.devices.core.SharedGoals
  *
  * Read from memory, since the link answers on a binder thread. [changes] says what to publish:
  * every change, whether it came from a connected app or was made here. The daily goals are also
- * what a watch's sync sends and what its card sets ([SharedGoals]), in plain numbers.
+ * what a watch's sync sends and what its card sets ([SharedGoals]), in plain numbers, and the
+ * quick drink sizes what a Garmin watch's hydration widget lists ([SharedDrinkSizes]).
  */
 @Singleton
 class LinkSettingsStore(
     private val prefs: SharedPreferences,
     private val clock: () -> Long = System::currentTimeMillis,
-) : SharedGoals {
+) : SharedGoals, SharedDrinkSizes {
 
     @Inject
     constructor(@ApplicationContext context: Context) : this(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
@@ -91,6 +93,9 @@ class LinkSettingsStore(
         val key = GOAL_KEYS.getValue(goal)
         setLocal(key, listOfNotNull(value?.toDouble()))
     }
+
+    override fun quickSizesMilliliters(): List<Int>? =
+        state.value.numbers(OpenLinkSettingKeys.WATER_QUICK_SIZES_ML)?.map { it.roundToInt() }
 
     /** What is held, checked as OpenLink checks it: a time this clock set ahead before it was put right pins nothing. */
     private fun held(): OpenLinkSettings = state.value.valid(clock())

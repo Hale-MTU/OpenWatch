@@ -105,6 +105,18 @@ class LinkSettingsStoreTest {
     }
 
     @Test
+    fun `the quick drink sizes an app shares are what a watch lists, none until it does or once it clears them`() {
+        val store = store()
+        assertNull(store.quickSizesMilliliters())
+
+        store.accept(OpenLinkSettings().with(OpenLinkSettingKeys.WATER_QUICK_SIZES_ML, listOf(300.0, 500.0, 300.0), atMillis = 500L))
+        assertEquals(listOf(300, 500, 300), store().quickSizesMilliliters())
+
+        store.accept(OpenLinkSettings().with(OpenLinkSettingKeys.WATER_QUICK_SIZES_ML, emptyList(), atMillis = 600L))
+        assertNull(store.quickSizesMilliliters())
+    }
+
+    @Test
     fun `the daily goals are what a watch reads and sets, in plain numbers`() {
         val store = store()
         assertTrue("a goal never set has no entry", store.current().isEmpty())

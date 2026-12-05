@@ -17,6 +17,7 @@ import tech.mmarca.openlink.host.OpenLinkTrustStore
 import tech.mmarca.openlink.host.SharedPreferencesTrustStorage
 import tech.mmarca.openwatch.MainActivity
 import tech.mmarca.openwatch.StartupActor
+import tech.mmarca.openwatch.devices.core.SharedDrinkSizes
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.domain.preferences.SharedUnits
 import tech.mmarca.openwatch.link.AppLabelResolver
@@ -43,6 +44,10 @@ object LinkModule {
     /** The daily goals the connected apps share, as a watch's sync and card read and set them. */
     @Provides
     fun provideSharedGoals(store: LinkSettingsStore): SharedGoals = store
+
+    /** The quick drink sizes a connected app (OpenVitals) shares, which a Garmin watch's hydration widget lists. */
+    @Provides
+    fun provideSharedDrinkSizes(store: LinkSettingsStore): SharedDrinkSizes = store
 
     /** The units a connected app (OpenVitals) decides, which OpenWatch's own give way to. */
     @Provides

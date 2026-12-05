@@ -19,6 +19,7 @@ class GarminHydrationInterceptorTest {
         val entries = mutableListOf<GarminHydrationEntry>()
         var kept: String? = null
         var goal = GarminHydrationDay.DEFAULT_GOAL_MILLILITERS
+        var chosen: List<Int>? = null
 
         override fun log(entry: GarminHydrationEntry) {
             entries += entry
@@ -28,6 +29,8 @@ class GarminHydrationInterceptorTest {
             val ofDay = entries.filter { it.at.toLocalDate() == date }
             return GarminHydrationDay(ofDay.sumOf { it.milliliters }, ofDay.maxOfOrNull { it.at }, goal)
         }
+
+        override fun containersMilliliters(): List<Int>? = chosen
 
         override fun settings(): String? = kept
 
@@ -107,22 +110,46 @@ class GarminHydrationInterceptorTest {
     }
 
     @Test
-    fun `the settings are the defaults until the watch sends its own, then those`() {
-        val defaults = rawJson(proxy.handle(raw(settings)))
-        assertEquals("milliliter", defaults.getString("hydrationMeasurementUnit"))
-        assertEquals(listOf(250, 500, 750), (0 until 3).map { defaults.getJSONArray("hydrationContainers").getJSONObject(it).getInt("volume") })
+    fun `without sizes chosen on the phone the settings ask is refused, whatever the watch sent, so the watch keeps its own`() {
+        assertEquals(0L, rawStatus(proxy.handle(raw(settings))) ?: 0L)
 
         val sent = JSONObject()
             .put("hydrationMeasurementUnit", "ounce")
             .put("hydrationContainers", org.json.JSONArray().put(JSONObject().put("volume", 16).put("unit", "ounce")))
             .put("valueInML", 1200.0)
         proxy.handle(raw("$summary/allData/2026-11-28", GarminHttpMethod.PUT, sent.toString()))
-        val kept = rawJson(proxy.handle(raw(settings, GarminHttpMethod.GET)))
 
-        assertEquals("ounce", kept.getString("hydrationMeasurementUnit"))
-        assertEquals(16, kept.getJSONArray("hydrationContainers").getJSONObject(0).getInt("volume"))
-        // The day's figures in that body are the watch's own, not settings.
-        assertTrue("valueInML" !in JSONObject(log.kept!!).keys().asSequence().toList())
+        assertEquals(0L, rawStatus(proxy.handle(raw(settings, GarminHttpMethod.GET))) ?: 0L)
+        val response = service(proxy.handle(connectIq(settings, GarminHttpMethod.GET)), 2)
+        assertEquals(0L, protobufField(response, 1)?.varint ?: 0L)
+        assertNull(protobufField(response, 3))
+        // Of that body only the unit is kept: the day's figures and the containers are the watch's own.
+        assertEquals(listOf("hydrationMeasurementUnit"), JSONObject(log.kept!!).keys().asSequence().toList())
+    }
+
+    @Test
+    fun `the sizes chosen on the phone are the containers, in milliliters, beside the unit the watch sent`() {
+        log.chosen = listOf(300, 500, 300)
+
+        val first = rawJson(proxy.handle(raw(settings)))
+
+        val containers = first.getJSONArray("hydrationContainers")
+        assertEquals(listOf(300, 500, 300), (0 until containers.length()).map { containers.getJSONObject(it).getInt("volume") })
+        assertEquals(List(3) { "milliliter" }, (0 until 3).map { containers.getJSONObject(it).getString("unit") })
+        assertEquals("milliliter", first.getString("hydrationMeasurementUnit"))
+
+        val sent = JSONObject()
+            .put("hydrationMeasurementUnit", "ounce")
+            .put("hydrationContainers", org.json.JSONArray().put(JSONObject().put("volume", 16).put("unit", "ounce")))
+        proxy.handle(raw("$summary/allData/2026-11-28", GarminHttpMethod.PUT, sent.toString()))
+        val afterTheWatchSentItsOwn = rawJson(proxy.handle(raw(settings)))
+
+        assertEquals("ounce", afterTheWatchSentItsOwn.getString("hydrationMeasurementUnit"))
+        assertEquals(300, afterTheWatchSentItsOwn.getJSONArray("hydrationContainers").getJSONObject(0).getInt("volume"))
+
+        // Removed on the phone: no answer again.
+        log.chosen = null
+        assertEquals(0L, rawStatus(proxy.handle(raw(settings))) ?: 0L)
     }
 
     @Test

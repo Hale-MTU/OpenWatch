@@ -38,7 +38,13 @@ public interface GarminHydrationLog {
     /** What the watch logged on [date], and the goal to show beside it. */
     public fun day(date: LocalDate): GarminHydrationDay
 
-    /** The containers and unit the watch last sent, as their JSON, or null before it sent any. */
+    /**
+     * The sizes the user chose for the widget's containers, in milliliters and in the widget's
+     * order, or null while they chose none and the watch's own are left alone.
+     */
+    public fun containersMilliliters(): List<Int>?
+
+    /** The unit and the auto-goal switch the watch last sent, as their JSON, or null before it sent any. */
     public fun settings(): String?
 
     public fun keepSettings(json: String)
@@ -47,8 +53,10 @@ public interface GarminHydrationLog {
 /**
  * Answers the watch's hydration widget, which talks to Garmin Connect's hydration service through
  * the phone: a drink logged, the day's total, the widget's containers. A drink goes to [log], and
- * every answer comes from what it kept, so the widget shows the day the phone has. The paths and
- * the answers' shapes are Gadgetbridge's (`HydrationInterceptor`).
+ * every answer comes from what it kept, so the widget shows the day the phone has. The watch takes
+ * the containers of a settings answer as its own, so that ask is answered only with sizes the user
+ * chose on the phone and refused without them: the sizes set on the watch stay. The paths and the
+ * answers' shapes are Gadgetbridge's (`HydrationInterceptor`).
  */
 public class GarminHydrationInterceptor(private val log: GarminHydrationLog) : GarminHttpInterceptor {
 
@@ -77,7 +85,10 @@ public class GarminHydrationInterceptor(private val log: GarminHydrationLog) : G
             else -> null
         }
         if (json == null) {
-            GarminLog.log("[GARMIN-HYDRATION] refused an ask the widget made (method ${request.method})")
+            // The settings ask without sizes chosen on the phone has said so already.
+            if (!(read && path == PATH_SETTINGS)) {
+                GarminLog.log("[GARMIN-HYDRATION] refused an ask the widget made (method ${request.method})")
+            }
             return null
         }
         return GarminHttpResponse(
@@ -124,27 +135,38 @@ public class GarminHydrationInterceptor(private val log: GarminHydrationLog) : G
         }
     }
 
-    /** What the watch last set, over the defaults: three containers of 250, 500 and 750 ml. */
-    private fun settings(): JSONObject {
+    /**
+     * The widget's settings with the sizes the user chose on the phone as its containers, or null
+     * while they chose none. The watch replaces its containers with the ones of an answer, so
+     * without a choice there is none: refused, as before OpenWatch spoke to the widget, the ask
+     * leaves the sizes set on the watch or in Garmin Connect as they are. The unit and the
+     * auto-goal switch are the watch's.
+     */
+    private fun settings(): JSONObject? {
+        val chosen = log.containersMilliliters()?.takeIf { it.isNotEmpty() }
+        if (chosen == null) {
+            GarminLog.log("[GARMIN-HYDRATION] no sizes chosen on the phone: the widget keeps its containers")
+            return null
+        }
+        GarminLog.log("[GARMIN-HYDRATION] the widget takes the sizes chosen on the phone")
         val kept = log.settings()?.let { text -> runCatching { JSONObject(text) }.getOrNull() }
         return JSONObject().apply {
             put("hydrationMeasurementUnit", kept?.optString(KEY_UNIT)?.takeIf { it.isNotEmpty() } ?: UNIT_MILLILITER)
-            put(
-                KEY_CONTAINERS,
-                kept?.optJSONArray(KEY_CONTAINERS) ?: JSONArray().apply {
-                    for (volume in DEFAULT_CONTAINERS_ML) {
-                        put(JSONObject().put("volume", volume).put("unit", UNIT_MILLILITER))
-                    }
-                },
-            )
+            put(KEY_CONTAINERS, containers(chosen))
             put(KEY_AUTO_GOAL, kept?.optBoolean(KEY_AUTO_GOAL) ?: false)
         }
     }
 
-    /** Keeps the containers, the unit and the auto-goal switch from what the watch sent; the rest is the day's. */
+    private fun containers(milliliters: List<Int>): JSONArray = JSONArray().apply {
+        for (volume in milliliters) put(JSONObject().put("volume", volume).put("unit", UNIT_MILLILITER))
+    }
+
+    /**
+     * Keeps the unit and the auto-goal switch from what the watch sent, for the settings answer.
+     * Its containers are not kept: they are never given back, and the rest is the day's.
+     */
     private fun keepSettings(body: JSONObject) {
         val kept = JSONObject()
-        body.optJSONArray(KEY_CONTAINERS)?.let { kept.put(KEY_CONTAINERS, it) }
         body.optString(KEY_UNIT).takeIf { it.isNotEmpty() }?.let { kept.put(KEY_UNIT, it) }
         if (body.has(KEY_AUTO_GOAL)) kept.put(KEY_AUTO_GOAL, body.optBoolean(KEY_AUTO_GOAL))
         if (kept.length() > 0) log.keepSettings(kept.toString())
@@ -163,7 +185,6 @@ public class GarminHydrationInterceptor(private val log: GarminHydrationLog) : G
         const val KEY_UNIT = "hydrationMeasurementUnit"
         const val KEY_AUTO_GOAL = "hydrationAutoGoalEnabled"
         const val UNIT_MILLILITER = "milliliter"
-        val DEFAULT_CONTAINERS_ML = listOf(250, 500, 750)
 
         /** Any number: the widget shows none, and there is no account behind it. */
         const val USER_ID = 1L

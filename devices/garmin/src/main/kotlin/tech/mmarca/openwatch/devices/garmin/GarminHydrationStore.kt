@@ -14,6 +14,7 @@ import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
 import tech.mmarca.openwatch.devices.core.DailyGoal
+import tech.mmarca.openwatch.devices.core.SharedDrinkSizes
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.devices.core.measure.MeasurementOutcome
 import tech.mmarca.openwatch.devices.core.measure.MeasurementSink
@@ -32,6 +33,8 @@ import tech.mmarca.openwatch.domain.model.DeviceIntegration
  *
  * The widget's goal is the daily water goal the apps connected over OpenLink share ([SharedGoals]:
  * set in OpenVitals or on a Wear OS watch's card), or Garmin's two litres while there is none.
+ * Its containers are the quick drink sizes those apps share ([SharedDrinkSizes]: chosen in
+ * OpenVitals); while there are none, the watch is given none and keeps its own.
  */
 @Singleton
 class GarminHydrationStore(
@@ -39,6 +42,7 @@ class GarminHydrationStore(
     private val registry: DeviceRegistry,
     private val sink: MeasurementSink,
     private val goals: SharedGoals,
+    private val drinkSizes: SharedDrinkSizes,
     private val scope: CoroutineScope,
     private val zone: () -> ZoneId,
     private val today: () -> LocalDate,
@@ -50,8 +54,9 @@ class GarminHydrationStore(
         registry: DeviceRegistry,
         sink: MeasurementSink,
         goals: SharedGoals,
+        drinkSizes: SharedDrinkSizes,
         @ApplicationScope scope: CoroutineScope,
-    ) : this(state, registry, sink, goals, scope, ZoneId::systemDefault, LocalDate::now)
+    ) : this(state, registry, sink, goals, drinkSizes, scope, ZoneId::systemDefault, LocalDate::now)
 
     /** One read-modify-write of a day at a time: the held link and a sync may both be answering. */
     private val lock = Any()
@@ -65,6 +70,8 @@ class GarminHydrationStore(
             val goal = goals.current()[DailyGoal.WATER_ML]?.toDouble() ?: GarminHydrationDay.DEFAULT_GOAL_MILLILITERS
             return GarminHydrationDay(netDrinks(entries).values.sum(), entries.maxOfOrNull { it.at }, goal)
         }
+
+        override fun containersMilliliters(): List<Int>? = drinkSizes.quickSizesMilliliters()
 
         override fun settings(): String? = state.get(deviceId, KEY_SETTINGS)
 
