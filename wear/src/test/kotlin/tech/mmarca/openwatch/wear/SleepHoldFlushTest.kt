@@ -1,7 +1,9 @@
 package tech.mmarca.openwatch.wear
 
 import android.app.Application
+import android.hardware.Sensor
 import android.os.Handler
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Duration
@@ -11,7 +13,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import tech.mmarca.openwatch.wear.sources.BedtimeSignal
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
  * A sleep hold on a watch whose hub hands nothing over by itself: the heart
@@ -117,5 +121,138 @@ class SleepHoldFlushTest {
         port.settle(syncedHandler, after = Duration.ofMinutes(2))
         assertEquals(0, port.flushed.size)
         assertEquals(0, heartRateFlushes)
+    }
+
+    /** The same watch with the pair its fusion sensors offer: 40960-reading buffers where the accelerometer holds 950. */
+    private val silentHubWithPair = WatchHardware(
+        silentHub.sensors +
+            listOf(
+                SensorFacts(2, WatchHardware.LINEAR_ACCELERATION, wakeUp = false, fifoMax = 40_960, name = "linear acceleration"),
+                SensorFacts(3, WatchHardware.GRAVITY, wakeUp = false, fifoMax = 40_960, name = "gravity"),
+            ),
+    )
+
+    @Test
+    fun `where nothing wakes the watch, the pair serves the movement minute and its readings sum to the plain signal`() {
+        val plainHub = BatchingProfile.decide(silentHub).motion.single()
+        assertEquals("accelerometer", plainHub.name)
+        val paired = BatchingProfile.decide(silentHubWithPair).motion.map { it.name }
+        assertEquals(listOf("linear acceleration", "gravity"), paired)
+
+        val plain = recordedMinute(FakeSensorPort(silentHub), withPair = false)
+        val pair = recordedMinute(FakeSensorPort(silentHubWithPair), withPair = true)
+        assertEquals(plain, pair)
+        assertTrue("a turn a reading is movement", plain.movement > 0f)
+        assertTrue(plain.sampleCount > 0)
+    }
+
+    /**
+     * Records one minute of a turn a reading — the plain accelerometer's
+     * signal, or the pair's two streams whose sum is that signal — and hands
+     * the stored row back. The minute closes on a reading 95 seconds later on
+     * the recorder's own clock, past the aggregator's close lag; its own
+     * bucket stays open and unstored.
+     */
+    private fun recordedMinute(port: FakeSensorPort, withPair: Boolean): WearLinkProtocol.SleepMinute {
+        val store = MetricStore(app, name = null)
+        var clock = System.currentTimeMillis()
+        val recorder = SleepMinuteRecorder(
+            app, store, WearLinkState(), DebugProtocol.off(), port,
+            BatchingProfile.decide(if (withPair) silentHubWithPair else silentHub),
+            isHeartRateRecording = { true },
+            now = { clock },
+            eventTime = { clock },
+        )
+        threads += recorder
+        assertTrue(recorder.start())
+        // The same movement signal on both paths: on the pair's, the turn rides the linear acceleration and the orientation the gravity.
+        val movement = 4f
+        for (i in 0 until 12) {
+            if (withPair) {
+                port.deliver("sleepMinutesGravity", Sensor.TYPE_GRAVITY, 0f, 0f, 9.80665f)
+                port.deliver("sleepMinutesLinear", Sensor.TYPE_LINEAR_ACCELERATION, if (i % 2 == 0) movement else 0f, 0f, 0f)
+            } else {
+                port.deliver("sleepMinutes", Sensor.TYPE_ACCELEROMETER, if (i % 2 == 0) movement else 0f, 0f, 9.80665f)
+            }
+        }
+        val handler = port.of(if (withPair) "sleepMinutesLinear" else "sleepMinutes").handler
+        clock += 95_000
+        if (withPair) {
+            port.deliver("sleepMinutesGravity", Sensor.TYPE_GRAVITY, 0f, 0f, 9.80665f)
+            port.deliver("sleepMinutesLinear", Sensor.TYPE_LINEAR_ACCELERATION, 0f, 0f, 0f)
+        } else {
+            port.deliver("sleepMinutes", Sensor.TYPE_ACCELEROMETER, 0f, 0f, 9.80665f)
+        }
+        port.settle(handler)
+        recorder.stop()
+        val minute = store.since(WearMetrics.SLEEP_MINUTES, 0, 10).single()
+        store.close()
+        return minute
+    }
+
+    @Test
+    fun `a long buffer of the pair, one sensor's whole buffer then the other's, gives whole minutes`() {
+        for (gravityFirst in listOf(true, false)) {
+            val rows = recordedBatch(gravityFirst)
+            assertEquals("gravity first $gravityFirst", BATCH_MINUTES, rows.size)
+            rows.forEachIndexed { minute, row ->
+                assertEquals("minute $minute, gravity first $gravityFirst", READINGS_A_MINUTE, row.sampleCount)
+                // The wrist turned halfway: each reading carries the gravity of its own time, not the buffer's last.
+                val down = if (minute < BATCH_MINUTES / 2) 2 else 0
+                assertEquals("minute $minute, gravity first $gravityFirst", 1000, row.meanMilliG[down])
+            }
+        }
+    }
+
+    /**
+     * The pair's buffers handed over ten minutes late, as after a silence nothing woke the watch in:
+     * one sensor's whole buffer, then the other's. Returns the rows of the buffer's minutes.
+     */
+    private fun recordedBatch(gravityFirst: Boolean): List<WearLinkProtocol.SleepMinute> {
+        val port = FakeSensorPort(silentHubWithPair)
+        val store = MetricStore(app, name = null)
+        val start = System.currentTimeMillis() / 60_000 * 60_000
+        var wall = start
+        var event = start
+        val recorder = SleepMinuteRecorder(
+            app, store, WearLinkState(), DebugProtocol.off(), port, BatchingProfile.decide(silentHubWithPair),
+            isHeartRateRecording = { false },
+            now = { wall },
+            eventTime = { event },
+        )
+        threads += recorder
+        assertTrue(recorder.start())
+        val times = (0 until BATCH_MINUTES * READINGS_A_MINUTE).map { start + it * (60_000L / READINGS_A_MINUTE) }
+        val gravity = {
+            for (at in times) {
+                event = at
+                val turned = at >= start + BATCH_MINUTES / 2 * 60_000L
+                port.deliver("sleepMinutesGravity", Sensor.TYPE_GRAVITY, if (turned) 9.80665f else 0f, 0f, if (turned) 0f else 9.80665f)
+            }
+        }
+        val linear = {
+            for (at in times) {
+                event = at
+                port.deliver("sleepMinutesLinear", Sensor.TYPE_LINEAR_ACCELERATION, 0f, 0f, 0f)
+            }
+        }
+        wall = start + BATCH_MINUTES * 60_000L + 5_000
+        if (gravityFirst) { gravity(); linear() } else { linear(); gravity() }
+        port.completeFlush("sleepMinutesGravity")
+        port.completeFlush("sleepMinutesLinear")
+        // The next readings, past the close lag, close the buffer's last minutes.
+        wall += 100_000
+        event = wall
+        port.deliver("sleepMinutesGravity", Sensor.TYPE_GRAVITY, 9.80665f, 0f, 0f)
+        port.deliver("sleepMinutesLinear", Sensor.TYPE_LINEAR_ACCELERATION, 0f, 0f, 0f)
+        recorder.stop()
+        val rows = store.since(WearMetrics.SLEEP_MINUTES, 0, 100).filter { it.epochMillis < start + BATCH_MINUTES * 60_000L }
+        store.close()
+        return rows
+    }
+
+    private companion object {
+        const val BATCH_MINUTES = 10
+        const val READINGS_A_MINUTE = 30
     }
 }

@@ -49,18 +49,24 @@ internal class AndroidSensorPort(context: Context, private val debug: DebugProto
         gps = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS),
     )
 
-    /** A listener's registrations, newest last; a listener holds one sensor at a time. */
-    private val held = LinkedHashMap<SensorEventListener, SensorPort.Registration>()
+    /** A listener's registrations, newest last; a listener may hold several sensors (the sleep minutes' pair). */
+    private val held = LinkedHashMap<SensorEventListener, MutableList<SensorPort.Registration>>()
 
     override val registrations: List<SensorPort.Registration>
-        get() = synchronized(held) { held.values.toList() }
+        get() = synchronized(held) { held.values.flatten() }
 
     override fun register(tag: String, listener: SensorEventListener, sensor: SensorFacts, sampling: Int, latencyMicros: Int, handler: Handler): Boolean {
         val found = sensors.getOrNull(sensor.index) ?: return false
         val registered = sensorManager?.registerListener(listener, found, sampling, latencyMicros, handler) == true
         if (registered) {
             debug.registered(tag, found, sampling, latencyMicros)
-            synchronized(held) { held[listener] = SensorPort.Registration(tag, sensor, SensorReport.samplingMicros(sampling), latencyMicros) }
+            synchronized(held) {
+                val listenerRegistrations = held.getOrPut(listener) { ArrayList() }
+                // A tag re-registered replaces itself, in its place.
+                val at = listenerRegistrations.indexOfFirst { it.tag == tag }
+                if (at >= 0) listenerRegistrations[at] = SensorPort.Registration(tag, sensor, SensorReport.samplingMicros(sampling), latencyMicros)
+                else listenerRegistrations += SensorPort.Registration(tag, sensor, SensorReport.samplingMicros(sampling), latencyMicros)
+            }
         }
         return registered
     }
