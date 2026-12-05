@@ -55,6 +55,8 @@ internal class RecordingSettingsActions(
     val onSpo2AtNight: (Boolean) -> Unit,
     val onAutoPause: (Boolean) -> Unit = {},
     val onAutoDetect: (Boolean) -> Unit = {},
+    val onNightHrv: (Boolean) -> Unit = {},
+    val onAutoStartWorkout: (Boolean) -> Unit = {},
 )
 
 /**
@@ -106,6 +108,8 @@ internal fun RecordingSettingsRoute() {
             },
             onAutoPause = viewModel::setAutoPause,
             onAutoDetect = viewModel::setAutoDetect,
+            onNightHrv = viewModel::setNightHrv,
+            onAutoStartWorkout = viewModel::setAutoStartWorkout,
         )
     }
     RecordingSettingsScreen(state, actions)
@@ -160,6 +164,10 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
     setting(spec, if (synced) R.string.settings_sleep_hold_synced else R.string.settings_sleep_hold_wake_lock, R.string.settings_sleep_hold_explained) {
         actions.onSyncedSleepHold(!synced)
     }
+    val nightHrv = settings.nightHrv
+    setting(spec, if (nightHrv) R.string.settings_night_hrv_on else R.string.settings_night_hrv_off, R.string.settings_night_hrv_explained) {
+        actions.onNightHrv(!nightHrv)
+    }
     section(spec, R.string.settings_section_workouts)
     val autoPause = settings.autoPause
     setting(spec, if (autoPause) R.string.settings_auto_pause_on else R.string.settings_auto_pause_off, R.string.settings_auto_pause_explained) {
@@ -168,6 +176,12 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
     val autoDetect = settings.autoDetect
     setting(spec, if (autoDetect) R.string.settings_auto_detect_on else R.string.settings_auto_detect_off, R.string.settings_auto_detect_explained) {
         actions.onAutoDetect(!autoDetect)
+    }
+    if (autoDetect) {
+        val autoStart = settings.autoStartWorkout
+        setting(spec, if (autoStart) R.string.settings_auto_start_on else R.string.settings_auto_start_off, R.string.settings_auto_start_explained) {
+            actions.onAutoStartWorkout(!autoStart)
+        }
     }
     val choices = state.heartRateChoices.isNotEmpty() || state.hrvChoices.isNotEmpty()
     // Skin temperature and SpO2 stand under it too, also on a watch with no choice of source (a Pixel Watch's skin sensor).

@@ -65,6 +65,8 @@ internal object WearSettings {
     /** Whether a workout pauses by itself, and whether a walk, run or ride is offered as one; both on until the wearer switches them off. */
     private const val KEY_AUTO_PAUSE = "auto_pause"
     private const val KEY_AUTO_DETECT = "auto_detect"
+    private const val KEY_NIGHT_HRV = "night_hrv"
+    private const val KEY_AUTO_START = "auto_start_workout"
     private const val KEY_GOAL_STEPS = "goal_steps"
     private const val KEY_GOAL_KCAL = "goal_kcal"
     private const val KEY_GOAL_WATER = "goal_water"
@@ -182,6 +184,8 @@ internal object WearSettings {
         },
         autoPause = prefs(context).getBoolean(KEY_AUTO_PAUSE, true),
         autoDetect = prefs(context).getBoolean(KEY_AUTO_DETECT, true),
+        nightHrv = prefs(context).getBoolean(KEY_NIGHT_HRV, true),
+        autoStartWorkout = prefs(context).getBoolean(KEY_AUTO_START, false),
         stepGoal = goal(context, KEY_GOAL_STEPS, WatchPreferences.DEFAULT_STEP_GOAL),
         activeKcalGoal = goal(context, KEY_GOAL_KCAL, WatchPreferences.DEFAULT_ACTIVE_KCAL_GOAL),
         waterGoalMl = goal(context, KEY_GOAL_WATER, WatchPreferences.DEFAULT_WATER_GOAL_ML) ?: WatchPreferences.DEFAULT_WATER_GOAL_ML,
@@ -207,6 +211,8 @@ internal object WearSettings {
             .putInt(KEY_BIRTH_YEAR, preferences.birthYear ?: 0)
             .putBoolean(KEY_AUTO_PAUSE, preferences.autoPause)
             .putBoolean(KEY_AUTO_DETECT, preferences.autoDetect)
+            .putBoolean(KEY_NIGHT_HRV, preferences.nightHrv)
+            .putBoolean(KEY_AUTO_START, preferences.autoStartWorkout)
             .putInt(KEY_GOAL_STEPS, preferences.stepGoal ?: 0)
             .putInt(KEY_GOAL_KCAL, preferences.activeKcalGoal ?: 0)
             .putInt(KEY_GOAL_WATER, preferences.waterGoalMl)
