@@ -56,6 +56,8 @@ internal class RecordingSettingsActions(
     val onAutoPause: (Boolean) -> Unit = {},
     val onAutoDetect: (Boolean) -> Unit = {},
     val onNightHrv: (Boolean) -> Unit = {},
+    val onRecordMotion: (Boolean) -> Unit = {},
+    val onRunningDynamics: (Boolean) -> Unit = {},
     val onAutoStartWorkout: (Boolean) -> Unit = {},
     val onSweatLoss: (Boolean) -> Unit = {},
 )
@@ -110,6 +112,8 @@ internal fun RecordingSettingsRoute() {
             onAutoPause = viewModel::setAutoPause,
             onAutoDetect = viewModel::setAutoDetect,
             onNightHrv = viewModel::setNightHrv,
+            onRecordMotion = viewModel::setRecordMotion,
+            onRunningDynamics = viewModel::setRunningDynamics,
             onAutoStartWorkout = viewModel::setAutoStartWorkout,
             onSweatLoss = viewModel::setSweatLoss,
         )
@@ -183,6 +187,17 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
         val autoStart = settings.autoStartWorkout
         setting(spec, if (autoStart) R.string.settings_auto_start_on else R.string.settings_auto_start_off, R.string.settings_auto_start_explained) {
             actions.onAutoStartWorkout(!autoStart)
+        }
+    }
+    val dynamics = settings.runningDynamics
+    setting(spec, if (dynamics) R.string.settings_running_dynamics_on else R.string.settings_running_dynamics_off, R.string.settings_running_dynamics_explained) {
+        actions.onRunningDynamics(!dynamics)
+    }
+    // A debuggable build only: the files are read with adb's run-as, which a release build refuses.
+    if (state.rawMotion) {
+        val recordMotion = settings.recordMotion
+        setting(spec, if (recordMotion) R.string.settings_record_motion_on else R.string.settings_record_motion_off, R.string.settings_record_motion_explained) {
+            actions.onRecordMotion(!recordMotion)
         }
     }
     val choices = state.heartRateChoices.isNotEmpty() || state.hrvChoices.isNotEmpty()
