@@ -296,6 +296,9 @@ internal class SamsungHealthPlatform(
         const val TRACKER_ECG = "ECG"
         const val TRACKER_BIA = "BIA"
         const val TRACKER_PPG = "PPG_CONTINUOUS"
+
+        /** The SDK's `ACCELEROMETER_CONTINUOUS`; the platform knows it by this name only, and fails on the other. */
+        const val TRACKER_ACCELEROMETER = "ACCELEROMETER"
         const val PPG_GREEN = "GREEN"
         const val PPG_RED = "RED"
         const val PPG_IR = "IR"

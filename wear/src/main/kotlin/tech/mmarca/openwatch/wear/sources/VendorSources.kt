@@ -94,6 +94,8 @@ internal class VendorSources(
     val spotSpo2: SpotSource<Spo2Reading>? = null,
     val platformSpots: PlatformSpots? = null,
     val bedtime: BedtimeSignal? = null,
+    /** The wrist's movement from the vendor's own collector, for the sleep minutes; null where there is none. */
+    val motion: MotionSource? = null,
     val choices: SourceChoices? = null,
     /** Lines for the status screen, as string resources. Reads settings: not on the main thread. */
     val statusNotes: () -> List<Int> = { emptyList() },
@@ -110,6 +112,7 @@ internal class VendorSources(
         spotSpo2 = spotSpo2 ?: other.spotSpo2,
         platformSpots = platformSpots ?: other.platformSpots,
         bedtime = bedtime ?: other.bedtime,
+        motion = motion ?: other.motion,
         choices = choices ?: other.choices,
         statusNotes = { statusNotes() + other.statusNotes() },
         debugCapture = debugCapture ?: other.debugCapture,
