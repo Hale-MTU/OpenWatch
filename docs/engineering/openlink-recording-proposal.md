@@ -142,7 +142,9 @@ sync of the watch writes it to Health Connect. Where it differs from below:
 - `STOPPED` carries the workout summary the watch's own summary screen shows: the time in each
   zone and the zones' bounds, the TRIMP, and the recovery's falls. The watch sends it with the
   `WS` of a stopped session; when the recovery is not there yet, the phone asks once more 150
-  seconds after the stop and sends `STOPPED` again with the fuller summary.
+  seconds after the stop and sends `STOPPED` again with the fuller summary. The app's stop chooses
+  the recovery as the workout screen does (read from a rest before the stop, or measured for two
+  minutes after it when the heart rate was in a zone); a measured one starts without asking.
 - `recordingFeatures` names heart rate, pause and auto-pause, and GPS where the watch's last hello
   announced a GPS receiver (capability `gp`), which the phone keeps per watch.
 - A Garmin cannot be told to record one: `FAILED`, `unsupported`.
