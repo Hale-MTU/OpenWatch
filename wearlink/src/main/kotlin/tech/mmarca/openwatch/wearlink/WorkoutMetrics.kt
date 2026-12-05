@@ -122,10 +122,14 @@ object WorkoutMetrics {
      * splits, and for a sport not on foot: its power is a runner's cost of transport, and a ride's cadence no stride.
      */
     private fun runAnalysis(workout: WearLinkWorkout, samples: List<HeartRateSample>, steps: List<StepsInMinute>, profile: BodyProfile): RunAnalysis? {
-        if (WorkoutSport.fromExerciseType(workout.exerciseType) !in ON_FOOT) return null
+        val sport = WorkoutSport.fromExerciseType(workout.exerciseType)
+        if (sport !in ON_FOOT) return null
         if (workout.route.size < 2) return null
         val splits = buildActivitySplits(exerciseData(workout), routePoints(workout), emptyList(), samples, METRES_PER_KM)
-        return RunAnalyzer.analyze(splits, steps, profile.weightKg)
+        // The power rests on Minetti's cost of running, which a walk's or a hike's gait does not follow
+        // (its own curve lies about half as high on the flat): the analyzer gives none without a weight.
+        val weightKg = profile.weightKg.takeIf { sport == WorkoutSport.RUNNING }
+        return RunAnalyzer.analyze(splits, steps, weightKg)
     }
 
     /** The session less its pauses: the time every figure counts. */
