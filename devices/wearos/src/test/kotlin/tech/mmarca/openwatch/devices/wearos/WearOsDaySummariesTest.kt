@@ -75,6 +75,30 @@ class WearOsDaySummariesTest {
         assertEquals(500_000, ultra.distanceMetres)
     }
 
+    private fun night(date: String, celsius: Double) = WearOsSkinTemperatureImport.NightMedian(LocalDate.parse(date), celsius, 300)
+
+    @Test
+    fun `the morning's skin variation is last night's median against the phone's baseline`() {
+        val nights = listOf(night("2026-11-05", 33.0), night("2026-11-06", 33.5), night("2026-11-07", 34.0), night("2026-11-08", 34.3))
+        val summary = WearOsDaySummaries.summaries(listOf(day), zone, emptyList(), emptyList(), emptyMap(), nights).single()
+        // The night of the 8th ends on the 9th; the baseline is the other nights' median, 33.5.
+        assertEquals(80, summary.skinDelta100)
+        assertNull(summary.skinNightsNeeded)
+    }
+
+    @Test
+    fun `a night before the baseline says how many nights it still needs, a day without a night says nothing`() {
+        val nights = listOf(night("2026-11-07", 34.0), night("2026-11-08", 34.3))
+        val (before, morning) = WearOsDaySummaries.summaries(listOf(day.minusDays(1), day), zone, emptyList(), emptyList(), emptyMap(), nights)
+        assertNull(morning.skinDelta100)
+        assertEquals(2, morning.skinNightsNeeded)
+        // The 8th's morning closed the night of the 7th: its baseline, like the phone's record, counts every other night.
+        assertEquals(2, before.skinNightsNeeded)
+        val noNight = WearOsDaySummaries.summaries(listOf(day.plusDays(1)), zone, emptyList(), emptyList(), emptyMap(), nights).single()
+        assertNull(noNight.skinDelta100)
+        assertNull(noNight.skinNightsNeeded)
+    }
+
     @Test
     fun `the last days run oldest first to today`() {
         assertEquals(
