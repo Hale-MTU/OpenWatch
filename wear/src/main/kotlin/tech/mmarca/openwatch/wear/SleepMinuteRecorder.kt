@@ -486,6 +486,8 @@ internal class SleepMinuteRecorder(
                     steps = stepsInMinute(row.epochMillis),
                     worn = !notWorn,
                     daytime = isDaytime(row.epochMillis),
+                    // A sparse minute's few spans say little about the angle.
+                    angleChange = row.zAngleDelta.takeUnless { row.hasFlag(WearLinkProtocol.FLAG_SPARSE) },
                 ),
             )
         }

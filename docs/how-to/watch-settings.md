@@ -28,7 +28,7 @@ Battery figures below come from a Galaxy Watch7 and are for the whole watch; see
 
 ## Sleep
 
-The watch can only record your sleep completely while it stays awake: a sleeping watch hardly reads its motion sensor. So during sleep it holds itself awake and records every minute. It does this while **bedtime mode** is on (on watches without it, Do Not Disturb or theater mode between 21:00 and 09:00), or once it sees you falling asleep: ten still minutes on the wrist with a falling heart rate (twenty by day). It stops when you wake up and move around, take the watch off, put it on the charger, or after ten hours. A look at the watch or the phone does not stop it.
+The watch can only record your sleep completely while it stays awake: a sleeping watch hardly reads its motion sensor. So during sleep it holds itself awake and records every minute. It does this while **bedtime mode** is on (on watches without it, Do Not Disturb or theater mode between 21:00 and 09:00), or once it sees you falling asleep: ten still minutes, the arm keeping its angle, on the wrist with a falling heart rate (twenty by day). It stops when you wake up and move around, take the watch off, put it on the charger, or after ten hours. A look at the watch or the phone does not stop it.
 
 Bedtime mode is the reliable way. The automatic start needs to see you fall asleep, so if you fall asleep right after putting the watch on, it may miss it.
 

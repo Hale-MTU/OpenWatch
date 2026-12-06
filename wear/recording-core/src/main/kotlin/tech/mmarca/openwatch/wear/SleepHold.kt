@@ -36,7 +36,13 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * the start is judged again; only a minute newer than any before counts
  * toward a running hold.
  *
- * Against false starts: by day ([Minute.daytime]) the quiet run must be
+ * Against false starts: the arm must have kept its angle too. A wrist at a desk turns by a few
+ * degrees a minute as the hand works a mouse or a keyboard, while the pulse falls as in sleep; in
+ * sleep it turns by well under one. So the median of the run's [Minute.angleChange] must be at most
+ * [Config.quietAngleChange] (minutes that do not know it are left out; a run where none does is not
+ * held back). On the author's watch, eight nights: the two starts at a desk at night went, every
+ * night's start stayed. The same angle finds the sleep period on the phone (HDCZA). By day
+ * ([Minute.daytime]) the quiet run must be ([Minute.daytime]) the quiet run must be
  * [Config.quietMinutesByDay] long, since sitting still to read or watch a film
  * lowers the pulse too. Using the phone ([onPhoneActive], an unlock the
  * phone reports) is a waking minute, as a glance at the watch is: it proves
@@ -54,6 +60,7 @@ class SleepHold(private val config: Config = Config()) {
         val quietMovement: Float = 2f,
         val wakeMovement: Float = 8f,
         val belowLevelBpm: Float = 4f,
+        val quietAngleChange: Float = 1f,
         val levelReadings: Int = 180,
         val minLevelReadings: Int = 20,
         val wakeMinutesToRelease: Int = 5,
@@ -73,6 +80,8 @@ class SleepHold(private val config: Config = Config()) {
         val daytime: Boolean = false,
         /** The wearer used the phone in this minute ([onPhoneActive]). */
         val phoneUsed: Boolean = false,
+        /** Degrees: how much the arm's angle changed between the minute's five-second spans; null when unknown. */
+        val angleChange: Float? = null,
     ) {
         val waking: Boolean get() = screenOn || steps > 0 || phoneUsed
     }
@@ -181,6 +190,8 @@ class SleepHold(private val config: Config = Config()) {
         // The run is the [need] minutes up to the newest, every one of them there.
         val run = (need - 1 downTo 0).map { recent[newest - it * MINUTE_MILLIS] ?: return false }
         if (run.any { it.waking || it.movement > config.quietMovement }) return false
+        val angles = run.mapNotNull { it.angleChange }.sorted()
+        if (angles.isNotEmpty() && angles[angles.size / 2] > config.quietAngleChange) return false
         if (levelSamples.size < config.minLevelReadings) return false
         val half = run.size / 2
         val later = run.drop(half).mapNotNull { it.bpm }
