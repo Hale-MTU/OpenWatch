@@ -44,6 +44,8 @@ data class WatchPreferences(
      * where the watch lists the estimate. On the watch only, not a link token; off until the wearer switches it on.
      */
     val sweatLoss: Boolean = false,
+    /** A reminder to move after fifty minutes of sitting by day (`MoveReminder`). On the watch only. */
+    val moveReminder: Boolean = true,
     /**
      * The daily goals the rings, the steps complication and the quick log tile are drawn against,
      * set on the phone; health-calculations' defaults until it does. Null for no step or energy goal.
