@@ -3,16 +3,36 @@ package tech.mmarca.openwatch.wear.features.settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
+import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.BatterySaver
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Bloodtype
+import androidx.compose.material.icons.outlined.EventSeat
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.MonitorHeart
+import androidx.compose.material.icons.outlined.PauseCircle
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Thermostat
+import androidx.compose.material.icons.outlined.Vibration
+import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -22,12 +42,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.AlertDialog
+import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SplitSwitchButton
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
@@ -56,8 +80,12 @@ internal class RecordingSettingsActions(
     val onAutoPause: (Boolean) -> Unit = {},
     val onAutoDetect: (Boolean) -> Unit = {},
     val onNightHrv: (Boolean) -> Unit = {},
+    val onRecordMotion: (Boolean) -> Unit = {},
+    val onRunningDynamics: (Boolean) -> Unit = {},
     val onAutoStartWorkout: (Boolean) -> Unit = {},
     val onSweatLoss: (Boolean) -> Unit = {},
+    val onPlatformMotion: (Boolean) -> Unit = {},
+    val onMoveReminder: (Boolean) -> Unit = {},
 )
 
 /**
@@ -110,8 +138,12 @@ internal fun RecordingSettingsRoute() {
             onAutoPause = viewModel::setAutoPause,
             onAutoDetect = viewModel::setAutoDetect,
             onNightHrv = viewModel::setNightHrv,
+            onRecordMotion = viewModel::setRecordMotion,
+            onRunningDynamics = viewModel::setRunningDynamics,
             onAutoStartWorkout = viewModel::setAutoStartWorkout,
+            onMoveReminder = viewModel::setMoveReminder,
             onSweatLoss = viewModel::setSweatLoss,
+            onPlatformMotion = viewModel::setPlatformMotion,
         )
     }
     RecordingSettingsScreen(state, actions)
@@ -119,19 +151,22 @@ internal fun RecordingSettingsRoute() {
 
 /**
  * The watch's own recording settings ([WearSettings]), grouped under a
- * heading each (all day, sleep, workouts, Samsung sources), each with a line
- * on what it does, what it costs in battery and what it loses: the heart rate outside
- * bedtime mode and how a sleep hold works, a workout's pause by itself and
- * the offer of a walk or a run the watch sees, and, where the watch's vendor
- * offers more than the sensor, where the heart rate and the HRV windows come
- * from; skin temperature and SpO2 wherever the watch has a source of each.
- * The running service follows a change at once, and a change the phone makes
- * shows at once too.
+ * heading each (all day, sleep, workouts, Samsung sources), in the phone's
+ * shape: one compact row each, a switch with its icon whose text opens
+ * what it does (a source: a button that steps to the next, its long press opens it), what it costs in battery and what it loses — the heart rate
+ * outside bedtime mode and how a sleep hold works, a workout's pause by
+ * itself and the offer of a walk or a run the watch sees, and, where the
+ * watch's vendor offers more than the sensor, where the heart rate and the
+ * HRV windows come from; skin temperature and SpO2 wherever the watch has a
+ * source of each. The running service follows a change at once, and a change
+ * the phone makes shows at once too.
  */
 @Composable
 internal fun RecordingSettingsScreen(state: RecordingSettingsUiState, actions: RecordingSettingsActions) {
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
+    // The setting whose explanation the long press opened: label and explained.
+    var info by remember { mutableStateOf<Info?>(null) }
     ScreenScaffold(scrollState = listState) { contentPadding ->
         TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
@@ -141,90 +176,132 @@ internal fun RecordingSettingsScreen(state: RecordingSettingsUiState, actions: R
                 ) { Text(stringResource(R.string.settings_recording)) }
             }
             state.settings?.let { settings ->
-                recordingSettingsItems(settings, state, spec, actions)
+                recordingSettingsItems(settings, state, spec, actions) { label, explained -> info = Info(label, explained) }
             }
         }
     }
+    info?.let { opened ->
+        AlertDialog(
+            visible = true,
+            onDismissRequest = { info = null },
+            confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = { info = null }) },
+            title = { Text(stringResource(opened.label)) },
+            text = { Text(stringResource(opened.explained)) },
+        )
+    }
 }
+
+/** One setting's explanation, opened from its row's long press. */
+private data class Info(@StringRes val label: Int, @StringRes val explained: Int)
 
 private fun TransformingLazyColumnScope.recordingSettingsItems(
     settings: WatchPreferences,
     state: RecordingSettingsUiState,
     spec: TransformationSpec,
     actions: RecordingSettingsActions,
+    showInfo: (Int, Int) -> Unit,
 ) {
     section(spec, R.string.settings_section_day)
     val powerSave = settings.heartRateDay == HeartRateInterval.POWER_SAVE
-    setting(
+    toggle(
         spec,
-        if (powerSave) R.string.settings_heart_rate_power_save else R.string.settings_heart_rate_every_10_seconds,
+        R.string.settings_toggle_power_save,
         if (powerSave) R.string.settings_heart_rate_power_save_note else R.string.settings_heart_rate_every_10_seconds_explained,
-    ) { actions.onHeartRatePowerSave(!powerSave) }
+        powerSave,
+        Icons.Outlined.BatterySaver,
+        showInfo,
+        actions.onHeartRatePowerSave,
+    )
+    toggle(spec, R.string.settings_toggle_move_reminder, R.string.settings_move_reminder_explained, settings.moveReminder, Icons.Outlined.EventSeat, showInfo, actions.onMoveReminder)
     section(spec, R.string.settings_section_sleep)
     item { Line(stringResource(R.string.settings_sleep_note)) }
-    val synced = settings.syncedSleepHold
-    setting(spec, if (synced) R.string.settings_sleep_hold_synced else R.string.settings_sleep_hold_wake_lock, R.string.settings_sleep_hold_explained) {
-        actions.onSyncedSleepHold(!synced)
-    }
-    val nightHrv = settings.nightHrv
-    setting(spec, if (nightHrv) R.string.settings_night_hrv_on else R.string.settings_night_hrv_off, R.string.settings_night_hrv_explained) {
-        actions.onNightHrv(!nightHrv)
-    }
+    toggle(spec, R.string.settings_toggle_synced_wake, R.string.settings_sleep_hold_explained, settings.syncedSleepHold, Icons.Outlined.Bedtime, showInfo, actions.onSyncedSleepHold)
+    toggle(spec, R.string.settings_toggle_night_hrv, R.string.settings_night_hrv_explained, settings.nightHrv, Icons.Outlined.MonitorHeart, showInfo, actions.onNightHrv)
     section(spec, R.string.settings_section_workouts)
-    val autoPause = settings.autoPause
-    setting(spec, if (autoPause) R.string.settings_auto_pause_on else R.string.settings_auto_pause_off, R.string.settings_auto_pause_explained) {
-        actions.onAutoPause(!autoPause)
+    toggle(spec, R.string.settings_toggle_auto_pause, R.string.settings_auto_pause_explained, settings.autoPause, Icons.Outlined.PauseCircle, showInfo, actions.onAutoPause)
+    toggle(spec, R.string.settings_toggle_auto_detect, R.string.settings_auto_detect_explained, settings.autoDetect, Icons.AutoMirrored.Outlined.DirectionsWalk, showInfo, actions.onAutoDetect)
+    if (settings.autoDetect) {
+        toggle(spec, R.string.settings_toggle_auto_start, R.string.settings_auto_start_explained, settings.autoStartWorkout, Icons.Outlined.PlayCircle, showInfo, actions.onAutoStartWorkout)
     }
-    val autoDetect = settings.autoDetect
-    setting(spec, if (autoDetect) R.string.settings_auto_detect_on else R.string.settings_auto_detect_off, R.string.settings_auto_detect_explained) {
-        actions.onAutoDetect(!autoDetect)
-    }
-    if (autoDetect) {
-        val autoStart = settings.autoStartWorkout
-        setting(spec, if (autoStart) R.string.settings_auto_start_on else R.string.settings_auto_start_off, R.string.settings_auto_start_explained) {
-            actions.onAutoStartWorkout(!autoStart)
-        }
+    toggle(spec, R.string.settings_toggle_running_dynamics, R.string.settings_running_dynamics_explained, settings.runningDynamics, Icons.AutoMirrored.Outlined.DirectionsRun, showInfo, actions.onRunningDynamics)
+    // A debuggable build only: the files are read with adb's run-as, which a release build refuses.
+    if (state.rawMotion) {
+        toggle(spec, R.string.settings_toggle_record_motion, R.string.settings_record_motion_explained, settings.recordMotion, Icons.Outlined.Sensors, showInfo, actions.onRecordMotion)
     }
     val choices = state.heartRateChoices.isNotEmpty() || state.hrvChoices.isNotEmpty()
     // Skin temperature and SpO2 stand under it too, also on a watch with no choice of source (a Pixel Watch's skin sensor).
     if (choices || state.skin || state.spo2) section(spec, R.string.settings_section_sources)
     if (choices) {
         state.sourcesNote?.let { note -> item { Line(stringResource(note)) } }
-        sourceSetting(spec, state.heartRateChoices, settings.heartRateSource, R.string.settings_heart_rate_source_explained, actions.onHeartRateSource)
-        sourceSetting(spec, state.hrvChoices, settings.hrvSource, R.string.settings_hrv_source_explained, actions.onHrvSource)
+        sourceSetting(spec, state.heartRateChoices, settings.heartRateSource, R.string.settings_heart_rate_source_explained, Icons.Outlined.FavoriteBorder, showInfo, actions.onHeartRateSource)
+        sourceSetting(spec, state.hrvChoices, settings.hrvSource, R.string.settings_hrv_source_explained, Icons.Outlined.Insights, showInfo, actions.onHrvSource)
+    }
+    if (state.motion) {
+        toggle(spec, R.string.settings_toggle_platform_motion, R.string.settings_platform_motion_explained, settings.platformMotion, Icons.Outlined.Vibration, showInfo, actions.onPlatformMotion)
     }
     // Above the two the refusal stops: what happened, and the way out on this watch.
     state.refusedNote?.let { note -> item { Line(stringResource(note), MaterialTheme.colorScheme.error) } }
     if (state.skin) {
-        val skin = settings.skinTemperature
-        setting(spec, if (skin) R.string.settings_skin_temperature_on else R.string.settings_skin_temperature_off, R.string.settings_skin_explained) {
-            actions.onSkinTemperature(!skin)
-        }
+        toggle(spec, R.string.settings_toggle_skin, R.string.settings_skin_explained, settings.skinTemperature, Icons.Outlined.Thermostat, showInfo, actions.onSkinTemperature)
     }
     if (state.spo2) {
-        val spo2 = settings.spo2AtNight
-        setting(spec, if (spo2) R.string.settings_spo2_on else R.string.settings_spo2_off, R.string.settings_spo2_explained) {
-            actions.onSpo2AtNight(!spo2)
-        }
+        toggle(spec, R.string.settings_toggle_spo2, R.string.settings_spo2_explained, settings.spo2AtNight, Icons.Outlined.Bloodtype, showInfo, actions.onSpo2AtNight)
     }
     if (state.sweatLoss) {
-        val sweatLoss = settings.sweatLoss
-        setting(spec, if (sweatLoss) R.string.settings_sweat_loss_on else R.string.settings_sweat_loss_off, R.string.settings_sweat_loss_explained) {
-            actions.onSweatLoss(!sweatLoss)
-        }
+        toggle(spec, R.string.settings_toggle_sweat, R.string.settings_sweat_loss_explained, settings.sweatLoss, Icons.Outlined.WaterDrop, showInfo, actions.onSweatLoss)
     }
 }
 
-/** A source's setting: a button that names the source in use and steps to the next of [choices]; nothing without any. */
+/** A source's setting: a button that names the source in use and steps to the next of [choices], its long press opens what it does; nothing without any. */
 private fun TransformingLazyColumnScope.sourceSetting(
     spec: TransformationSpec,
     choices: List<SourceChoice>,
     chosen: MeasurementSource,
     @StringRes explained: Int,
+    icon: ImageVector,
+    showInfo: (Int, Int) -> Unit,
     onChoose: (SourceChoice) -> Unit,
 ) {
     val current = choices.firstOrNull { it.id == chosen } ?: choices.firstOrNull() ?: return
-    setting(spec, current.label, explained) { nextChoice(choices, current.id)?.let(onChoose) }
+    item {
+        Button(
+            onClick = { nextChoice(choices, current.id)?.let(onChoose) },
+            onLongClick = { showInfo(current.label, explained) },
+            onLongClickLabel = stringResource(R.string.settings_setting_info),
+            label = { Text(stringResource(current.label)) },
+            icon = { Icon(icon, contentDescription = null) },
+            colors = ButtonDefaults.filledTonalButtonColors(),
+            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+        )
+    }
+}
+
+/**
+ * One setting that is on or off: the switch switches it, a tap on its text opens what it does,
+ * as the phone's info button does.
+ */
+private fun TransformingLazyColumnScope.toggle(
+    spec: TransformationSpec,
+    @StringRes label: Int,
+    @StringRes explained: Int,
+    checked: Boolean,
+    icon: ImageVector,
+    showInfo: (Int, Int) -> Unit,
+    onChange: (Boolean) -> Unit,
+) {
+    item {
+        SplitSwitchButton(
+            checked = checked,
+            onCheckedChange = onChange,
+            toggleContentDescription = stringResource(label),
+            onContainerClick = { showInfo(label, explained) },
+            containerClickLabel = stringResource(R.string.settings_setting_info),
+            label = { Row(verticalAlignment = Alignment.CenterVertically) { Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(20.dp)); Text(stringResource(label)) } },
+            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+        )
+    }
 }
 
 /** A group of settings under its heading. */
@@ -235,20 +312,6 @@ private fun TransformingLazyColumnScope.section(spec: TransformationSpec, @Strin
             transformation = SurfaceTransformation(spec),
         ) { Text(stringResource(title), style = MaterialTheme.typography.titleSmall) }
     }
-}
-
-/** One setting: a button that shows how it stands and switches it, and a line on what it does. */
-private fun TransformingLazyColumnScope.setting(spec: TransformationSpec, @StringRes label: Int, @StringRes explained: Int, onClick: () -> Unit) {
-    item {
-        Button(
-            onClick = onClick,
-            label = { Text(stringResource(label)) },
-            colors = ButtonDefaults.filledTonalButtonColors(),
-            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-            transformation = SurfaceTransformation(spec),
-        )
-    }
-    item { Line(stringResource(explained)) }
 }
 
 @Composable

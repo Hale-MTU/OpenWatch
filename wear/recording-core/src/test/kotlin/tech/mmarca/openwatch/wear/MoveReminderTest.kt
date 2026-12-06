@@ -1,0 +1,77 @@
+package tech.mmarca.openwatch.wear
+
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol.MinuteKind
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol.SleepMinute
+
+class MoveReminderTest {
+
+    private val zone = ZoneOffset.UTC
+
+    /** 10:00 on a weekday: by day. */
+    private val start = LocalDateTime.of(2026, 12, 7, 10, 0).toEpochSecond(zone) * 1000
+
+    private fun minute(index: Int, flags: Int = 0) = SleepMinute(
+        epochMillis = start + index * 60_000L,
+        kind = MinuteKind.RAW,
+        offsetSeconds = 0,
+        flags = flags,
+        sampleCount = 300,
+        movement10 = 0,
+        bpm = 70,
+        heartRateSd10 = 10,
+        heartRateSamples = 6,
+        meanMilliG = intArrayOf(0, 0, 1000),
+        sdMilliG = intArrayOf(1, 1, 1),
+        zAngleMin = 80,
+        zAngleMax = 80,
+        zAngleDelta10 = 0,
+    )
+
+    private fun sitting(count: Int = MoveReminder.SITTING_MINUTES) = (0 until count).map { minute(it) }
+
+    /** Just after the [count]th minute closed. */
+    private fun nowAfter(count: Int) = start + count * 60_000L + 5_000L
+
+    private fun steps(index: Int, steps: Int) = WearLinkProtocol.StepMinute(start + index * 60_000L, steps)
+
+    @Test
+    fun `fifty worn minutes without walking by day are due a reminder, forty-nine are not`() {
+        assertTrue(MoveReminder.due(sitting(), emptyList(), nowAfter(50), 0, zone))
+        assertFalse(MoveReminder.due(sitting(49), emptyList(), nowAfter(49), 0, zone))
+    }
+
+    @Test
+    fun `a few steps to the printer do not count as moving, a minute of walking does`() {
+        assertTrue(MoveReminder.due(sitting(), listOf(steps(20, 12)), nowAfter(50), 0, zone))
+        assertFalse(MoveReminder.due(sitting(), listOf(steps(20, 80)), nowAfter(50), 0, zone))
+    }
+
+    @Test
+    fun `a minute off the wrist, on the charger or without its row is no proof of sitting`() {
+        val off = sitting().toMutableList().also { it[10] = minute(10, WearLinkProtocol.FLAG_OFF_BODY) }
+        assertFalse(MoveReminder.due(off, emptyList(), nowAfter(50), 0, zone))
+        val charging = sitting().toMutableList().also { it[10] = minute(10, WearLinkProtocol.FLAG_CHARGING) }
+        assertFalse(MoveReminder.due(charging, emptyList(), nowAfter(50), 0, zone))
+        assertFalse(MoveReminder.due(sitting().filterNot { it.epochMillis == start + 600_000L }, emptyList(), nowAfter(50), 0, zone))
+    }
+
+    @Test
+    fun `one reminder per fifty minutes of sitting`() {
+        val reminded = nowAfter(50)
+        assertFalse(MoveReminder.due(sitting(51), emptyList(), nowAfter(51), reminded, zone))
+        assertTrue(MoveReminder.due(sitting(100), emptyList(), nowAfter(100), reminded, zone))
+    }
+
+    @Test
+    fun `not in the evening or at night`() {
+        val evening = LocalDateTime.of(2026, 12, 7, 21, 0).toEpochSecond(zone) * 1000
+        val rows = (0 until 50).map { minute(it).copy(epochMillis = evening + it * 60_000L) }
+        assertFalse(MoveReminder.due(rows, emptyList(), evening + 50 * 60_000L + 5_000L, 0, zone))
+    }
+}

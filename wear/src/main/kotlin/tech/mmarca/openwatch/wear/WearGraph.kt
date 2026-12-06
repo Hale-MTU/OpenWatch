@@ -195,6 +195,7 @@ internal class WearGraph(private val app: Application) {
             // A long difference of the step counter waits for these minutes' movement.
             onMinutesStored = { steps.noteMovementStored(it) },
             bedtimeSignal = bedtimeSignal,
+            motion = vendor.motion,
         )
     }
 
@@ -248,6 +249,15 @@ internal class WearGraph(private val app: Application) {
     /** The offer of a walk or a run seen in the step minutes, while no workout or recovery runs. The service starts it. */
     val detection: ActivityDetectionMonitor by lazy {
         ActivityDetectionMonitor(app, store, debug, settings = { settings.value }, workoutRunning = { workout.isActive || workout.isRecovering }, runningStartMillis = { workoutState.state.value.startMillis })
+    }
+
+    /** The reminder to move after sitting by day. The service starts it. */
+    val moveReminder: MoveReminderMonitor by lazy {
+        MoveReminderMonitor(
+            app, store, debug, settings = { settings.value },
+            sleepHolding = { linkState.state.value.sleepHoldActive },
+            workoutRunning = { workout.isActive || workout.isRecovering },
+        )
     }
 
     /** A vendor's research capture of a raw signal, for debuggable builds; null on a watch without one. */
@@ -398,6 +408,9 @@ internal class WearGraph(private val app: Application) {
                     vendor.choices,
                     skinAvailable = vendor.skin?.source?.isAvailable == true,
                     spo2Available = vendor.spotSpo2?.isAvailable == true,
+                    sweatLossListed = vendor.sweatLoss?.isListed == true,
+                    platformMotionAvailable = vendor.motion != null,
+                    rawMotionAvailable = debug.isEnabled,
                 )
             },
         )

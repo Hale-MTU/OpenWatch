@@ -130,6 +130,7 @@ class WearAppService : Service(), WearGraph.Host {
         debugSnapshots.start()
         graph.syncReminder.start()
         graph.detection.start()
+        graph.moveReminder.start()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -345,6 +346,7 @@ class WearAppService : Service(), WearGraph.Host {
         hasStepCounter = graph.steps.hasSensor,
         hasAccelerometer = graph.sleepMinutes.hasSensor,
         hasBarometer = graph.ascent.hasSensor,
+        hasPlatformMotion = graph.vendor.motion != null,
         worn = heartRateWanted,
         bedtime = bedtimeMonitor.isBedtime,
         sleepHolding = graph.sleepMinutes.isSleepHolding,
@@ -376,6 +378,7 @@ class WearAppService : Service(), WearGraph.Host {
         "sleepHold" to graph.sleepMinutes.isSleepHolding,
         "syncedHold" to WearSettings.syncedSleepHold(this),
         "lock" to graph.sleepMinutes.holdsLastingLock,
+        "motion" to if (graph.sleepMinutes.motionFromPlatform) "platform" else "sensor",
         "skin" to graph.skinTemperature.isRunning,
         "spo2" to graph.spo2.isRunning,
         "workout" to graph.workout.isActive,
@@ -407,6 +410,7 @@ class WearAppService : Service(), WearGraph.Host {
             graph.worn.stop()
             graph.syncReminder.stop()
             graph.detection.stop()
+            graph.moveReminder.stop()
             bedtimeMonitor.stop()
             debugSnapshots.stop()
             mainHandler.removeCallbacksAndMessages(null)
@@ -425,7 +429,7 @@ class WearAppService : Service(), WearGraph.Host {
         private const val CHANNEL_ID = "phone_link"
         private const val WORKOUT_CHANNEL_ID = "workout"
         private const val NOTIFICATION_ID = 1
-        // 2 is WearPhoneRequests.NOTIFICATION_ID, 4 SyncReminder's, 5 ActivityDetectionMonitor's. The phone's
+        // 2 is WearPhoneRequests.NOTIFICATION_ID, 4 SyncReminder's, 5 ActivityDetectionMonitor's, 6 MoveReminderMonitor's. The phone's
         // notifications (PhoneNotifications) are tagged `phone`, their summaries `phone_group`, so their ids never meet these.
         private const val WORKOUT_NOTIFICATION_ID = 3
         private const val MILLIS_PER_SECOND = 1_000L
