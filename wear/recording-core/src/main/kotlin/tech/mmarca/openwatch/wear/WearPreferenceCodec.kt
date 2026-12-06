@@ -41,8 +41,13 @@ data class WatchPreferences(
     val autoStartWorkout: Boolean = false,
     /** Whether a workout also keeps its raw accelerometer and gyroscope readings in a file (for study; off). */
     val recordMotion: Boolean = false,
-    /** Whether a run works out its dynamics (cadence, contact, impact, arm swing) from the motion sensors once it ends. */
+    /**
+     * The sport analysis: a run works out its dynamics (cadence, contact, impact, arm swing) and a pool
+     * swim its lengths, strokes and stroke from the motion sensors once it ends.
+     */
     val runningDynamics: Boolean = true,
+    /** The pool a swim is in, in metres, one of [Preferences.POOL_LENGTHS]: its lengths make its distance. */
+    val poolLengthMetres: Int = Preferences.POOL_LENGTHS.first(),
     /**
      * A run or a walk asks the watch's service for its sweat loss, kept with the workout (`WorkoutSweatLoss`),
      * where the watch lists the estimate. Off until the wearer switches it on.
@@ -141,6 +146,7 @@ object WearPreferenceCodec {
         Preferences.NIGHT_HRV to flag(preferences.nightHrv),
         Preferences.AUTO_START to flag(preferences.autoStartWorkout),
         Preferences.RUNNING_DYNAMICS to flag(preferences.runningDynamics),
+        Preferences.POOL_LENGTH to preferences.poolLengthMetres.toString(),
         Preferences.RECORD_MOTION to flag(preferences.recordMotion),
         Preferences.SWEAT_LOSS to flag(preferences.sweatLoss),
         Preferences.PLATFORM_MOTION to flag(preferences.platformMotion),
@@ -183,6 +189,7 @@ object WearPreferenceCodec {
         Preferences.NIGHT_HRV -> flag(value)?.let { preferences.copy(nightHrv = it) }
         Preferences.AUTO_START -> flag(value)?.let { preferences.copy(autoStartWorkout = it) }
         Preferences.RUNNING_DYNAMICS -> flag(value)?.let { preferences.copy(runningDynamics = it) }
+        Preferences.POOL_LENGTH -> value.toIntOrNull()?.takeIf { it in Preferences.POOL_LENGTHS }?.let { preferences.copy(poolLengthMetres = it) }
         Preferences.RECORD_MOTION -> flag(value)?.let { preferences.copy(recordMotion = it) }
         Preferences.SWEAT_LOSS -> flag(value)?.let { preferences.copy(sweatLoss = it) }
         Preferences.PLATFORM_MOTION -> flag(value)?.let { preferences.copy(platformMotion = it) }

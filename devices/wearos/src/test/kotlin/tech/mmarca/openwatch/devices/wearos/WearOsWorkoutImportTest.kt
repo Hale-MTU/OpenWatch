@@ -154,4 +154,41 @@ class WearOsWorkoutImportTest {
         assertNull(record)
         assertTrue(result is WorkoutEnergyResult.MissingInputs)
     }
+
+    private fun swim() = WearOsWorkout(
+        start = start,
+        end = start.plusSeconds(600),
+        exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+        steps = null,
+        distanceMetres = 100,
+        ascentMetres = null,
+        pauses = listOf(start.plusSeconds(100)..start.plusSeconds(160)),
+        route = emptyList(),
+        lengths = listOf(
+            WearOsSwimLength(start.plusSeconds(10), start.plusSeconds(40), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 16),
+            WearOsSwimLength(start.plusSeconds(45), start.plusSeconds(75), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 18),
+            WearOsSwimLength(start.plusSeconds(90), start.plusSeconds(120), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 17),
+            WearOsSwimLength(start.plusSeconds(200), start.plusSeconds(240), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE, 12),
+        ),
+    )
+
+    @Test
+    fun `a pool swim's lengths are segments of their stroke with their strokes, none across a pause`() {
+        val session = WearOsWorkoutImport.records(swim(), zone).filterIsInstance<ExerciseSessionRecord>().single()
+
+        assertEquals(
+            listOf(
+                ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE to 16,
+                ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE to 18,
+                ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE to 0,
+                ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE to 12,
+            ),
+            session.segments.map { it.segmentType to it.repetitions },
+        )
+    }
+
+    @Test
+    fun `lengths of another sport are not a swim's`() {
+        assertTrue(WearOsWorkoutImport.swimLengths(swim().copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING)).isEmpty())
+    }
 }

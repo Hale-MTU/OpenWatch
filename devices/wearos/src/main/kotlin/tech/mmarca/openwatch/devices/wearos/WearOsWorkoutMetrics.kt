@@ -6,11 +6,15 @@ import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Length
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.insights.RunAnalysis
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryQuality
+import tech.mmarca.healthcalculations.insights.SwimLength
+import tech.mmarca.healthcalculations.insights.SwimStyle
+import tech.mmarca.healthcalculations.insights.SwimSummary
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WorkoutMetrics
@@ -56,20 +60,54 @@ internal object WearOsWorkoutMetrics {
         sweatLossMl = workout.sweatLossMl,
     )
 
-    /** The splits as laps of a kilometre each, every one inside the session as Health Connect requires. */
-    fun laps(workout: WearOsWorkout, summary: WorkoutMetrics.Summary): List<ExerciseLap> = summary.splits
-        .map { ExerciseLap(Instant.ofEpochMilli(it.startMillis), Instant.ofEpochMilli(it.endMillis), Length.meters(METRES_PER_KM)) }
-        .filter { !it.startTime.isBefore(workout.start) && !it.endTime.isAfter(workout.end) && it.startTime.isBefore(it.endTime) }
+    /**
+     * The laps: a pool swim's lengths, each of the pool's length (its distance over its lengths), or
+     * else the splits as laps of a kilometre each; every one inside the session as Health Connect requires.
+     */
+    fun laps(workout: WearOsWorkout, summary: WorkoutMetrics.Summary?): List<ExerciseLap> {
+        val lengths = WearOsWorkoutImport.swimLengths(workout)
+        val laps = if (lengths.isNotEmpty()) {
+            val pool = workout.distanceMetres?.takeIf { it > 0 }?.let { it.toDouble() / workout.lengths.size }
+            lengths.map { ExerciseLap(it.start, it.end, pool?.let(Length::meters)) }
+        } else {
+            summary?.splits.orEmpty().map { ExerciseLap(Instant.ofEpochMilli(it.startMillis), Instant.ofEpochMilli(it.endMillis), Length.meters(METRES_PER_KM)) }
+        }
+        return laps.filter { !it.startTime.isBefore(workout.start) && !it.endTime.isAfter(workout.end) && it.startTime.isBefore(it.endTime) }
+    }
+
+    /**
+     * A pool swim's line for the notes: its lengths, distance, strokes, the mean SWOLF (a length's
+     * seconds plus its strokes) and its main stroke, as health-calculations' [SwimSummary] counts them
+     * on the watch. Null for any other workout.
+     */
+    fun swimNote(workout: WearOsWorkout): String? {
+        val lengths = WearOsWorkoutImport.swimLengths(workout).mapNotNull { length ->
+            SwimStyle.ofSegmentType(length.segmentType)?.let {
+                SwimLength(seconds(workout.start, length.start), seconds(workout.start, length.end), it, length.strokes)
+            }
+        }
+        val swim = SwimSummary.of(lengths).takeIf { lengths.isNotEmpty() } ?: return null
+        return buildList {
+            add("${lengths.size} lengths")
+            workout.distanceMetres?.takeIf { it > 0 }?.let { add("$it m") }
+            swim.strokes?.let { add("$it strokes") }
+            swim.meanSwolf?.let { add("SWOLF ${it.roundToInt()}") }
+            swim.mainStyle?.let { add("mostly ${it.name.lowercase()}") }
+        }.joinToString(", ")
+    }
+
+    private fun seconds(from: Instant, to: Instant): Double = Duration.between(from, to).toMillis() / 1000.0
 
     /**
      * One line of plain figures for the session's notes, the way another app shows a session's
      * text: the mean and highest heart rate, the minutes per zone (zone 1 first), the TRIMP and
      * the heart rate's fall after the stop, with the reading's verdict where it is less than
      * clean, as the watch's summary says it, then the sweat loss the watch estimated ([sweatLossMl]),
-     * which comes without figures too. Null with nothing to say.
+     * which comes without figures too, and a pool swim's line ([swimNote]) first. Null with nothing to say.
      */
-    fun notes(summary: WorkoutMetrics.Summary?, sweatLossMl: Int? = null): String? {
+    fun notes(summary: WorkoutMetrics.Summary?, sweatLossMl: Int? = null, swim: String? = null): String? {
         val parts = buildList {
+            swim?.let(::add)
             if (summary != null) addAll(figureNotes(summary))
             sweatLossMl?.takeIf { it > 0 }?.let { add("Sweat loss $it ml") }
         }

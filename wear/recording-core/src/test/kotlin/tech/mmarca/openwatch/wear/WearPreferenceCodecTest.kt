@@ -32,7 +32,7 @@ class WearPreferenceCodecTest {
                 "body_hg" to "0", "body_cm" to "0", "birth_year" to "0", "sex" to "0",
                 "goal_steps" to "8000", "goal_kcal" to "400", "goal_water" to "2000",
                 "auto_pause" to "1", "auto_detect" to "1",
-                "night_hrv" to "1", "auto_start" to "0", "run_dynamics" to "1", "record_motion" to "0",
+                "night_hrv" to "1", "auto_start" to "0", "run_dynamics" to "1", "pool_length" to "25", "record_motion" to "0",
                 "sweat_loss" to "0", "platform_motion" to "1", "units" to "metric",
                 "samsung" to "1", "skin_sensor" to "0", "skin_granted" to "1", "spo2_granted" to "0",
             ),

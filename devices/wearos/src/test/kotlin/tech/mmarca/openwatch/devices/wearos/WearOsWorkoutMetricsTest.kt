@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.devices.wearos
 
+import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -273,4 +274,36 @@ class WearOsWorkoutMetricsTest {
         samples = (0 until seconds).map { HeartRateRecord.Sample(from.plusSeconds(it), bpm) },
         metadata = Metadata.autoRecorded(device = Device(type = Device.TYPE_WATCH), clientRecordId = id),
     )
+
+    private fun swim() = WearOsWorkout(
+        start = start,
+        end = start.plusSeconds(600),
+        exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+        steps = null,
+        distanceMetres = 100,
+        ascentMetres = null,
+        pauses = emptyList(),
+        route = emptyList(),
+        lengths = listOf(
+            WearOsSwimLength(start.plusSeconds(10), start.plusSeconds(40), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 16),
+            WearOsSwimLength(start.plusSeconds(45), start.plusSeconds(75), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 18),
+            WearOsSwimLength(start.plusSeconds(90), start.plusSeconds(120), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 17),
+            WearOsSwimLength(start.plusSeconds(200), start.plusSeconds(240), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE, 12),
+        ),
+    )
+
+    @Test
+    fun `a pool swim's laps are its lengths, each of the pool's length`() {
+        val laps = WearOsWorkoutMetrics.laps(swim(), null)
+
+        assertEquals(4, laps.size)
+        assertEquals(start.plusSeconds(10), laps.first().startTime)
+        assertEquals(25.0, laps.first().length!!.inMeters, 0.0)
+    }
+
+    @Test
+    fun `a pool swim's note names its lengths, strokes, SWOLF and main stroke`() {
+        assertEquals("4 lengths, 100 m, 63 strokes, SWOLF 48, mostly freestyle", WearOsWorkoutMetrics.swimNote(swim()))
+        assertNull(WearOsWorkoutMetrics.swimNote(workout))
+    }
 }

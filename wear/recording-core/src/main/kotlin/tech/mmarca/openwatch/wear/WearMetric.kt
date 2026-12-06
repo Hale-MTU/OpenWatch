@@ -164,6 +164,16 @@ object WearMetrics {
         retentionMillis = WearMetric.MONTH_MILLIS,
     )
 
+    /** The pool lengths of the swims, keyed on a length's start; an analysis run again writes over them. */
+    val WORKOUT_LENGTHS = WearMetric(
+        key = "wl",
+        encode = WearLinkWorkoutLines::formatLength,
+        decode = WearLinkWorkoutLines::parseLength,
+        timeOf = { it.startMillis },
+        onSameTime = WearMetric.OnSameTime.REPLACE,
+        retentionMillis = WearMetric.MONTH_MILLIS,
+    )
+
     /** The GPS fixes of the workouts, keyed on a fix's time. Stored as they arrive, so a killed app keeps its route. */
     val WORKOUT_POINTS = WearMetric(
         key = "wr",
@@ -191,7 +201,7 @@ object WearMetrics {
 
     /**
      * A run's dynamics, a row a minute, keyed on the minute's start: worked out from the motion
-     * sensors once the run ends (`RunDynamicsJob`), so final once written. Kept a month, like a workout.
+     * sensors once the run ends (`SportAnalysisJob`), so final once written. Kept a month, like a workout.
      */
     val RUN_DYNAMICS = WearMetric(
         key = WearLinkProtocol.CAP_RUN_DYNAMICS,
@@ -224,5 +234,5 @@ object WearMetrics {
         retentionMillis = 24 * 60 * 60_000L,
     )
 
-    val ALL: List<WearMetric<*>> = SERIES + listOf(WORKOUTS, WORKOUT_PAUSES, WORKOUT_POINTS)
+    val ALL: List<WearMetric<*>> = SERIES + listOf(WORKOUTS, WORKOUT_PAUSES, WORKOUT_POINTS, WORKOUT_LENGTHS)
 }

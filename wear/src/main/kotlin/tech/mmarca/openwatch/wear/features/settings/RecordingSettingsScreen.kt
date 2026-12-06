@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Pool
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Thermostat
 import androidx.compose.material.icons.outlined.Vibration
@@ -67,6 +68,7 @@ import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
+import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
 
 /** The recording settings' buttons: each switches its setting between two values. */
 internal class RecordingSettingsActions(
@@ -87,6 +89,7 @@ internal class RecordingSettingsActions(
     val onSweatLoss: (Boolean) -> Unit = {},
     val onPlatformMotion: (Boolean) -> Unit = {},
     val onMoveReminder: (Boolean) -> Unit = {},
+    val onPoolLength: (Int) -> Unit = {},
 )
 
 /**
@@ -141,6 +144,7 @@ internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (Record
             onNightHrv = viewModel::setNightHrv,
             onRecordMotion = viewModel::setRecordMotion,
             onRunningDynamics = viewModel::setRunningDynamics,
+            onPoolLength = viewModel::setPoolLength,
             onAutoStartWorkout = viewModel::setAutoStartWorkout,
             onMoveReminder = viewModel::setMoveReminder,
             onSweatLoss = viewModel::setSweatLoss,
@@ -310,6 +314,25 @@ private fun TransformingLazyColumnScope.pageItems(
         else -> Unit
     }
     toggles(page, settings, state, actions).forEach { toggle(spec, it, showInfo) }
+    if (page == RecordingPage.WORKOUTS) poolLength(spec, settings.poolLengthMetres, showInfo, actions.onPoolLength)
+}
+
+/** The pool a swim is in: a tap steps to the next length, a long press opens what it does. */
+private fun TransformingLazyColumnScope.poolLength(spec: TransformationSpec, metres: Int, showInfo: (Int, Int) -> Unit, onChoose: (Int) -> Unit) {
+    item {
+        val lengths = Preferences.POOL_LENGTHS
+        Button(
+            onClick = { onChoose(lengths[(lengths.indexOf(metres) + 1) % lengths.size]) },
+            onLongClick = { showInfo(R.string.settings_pool_length, R.string.settings_pool_length_explained) },
+            onLongClickLabel = stringResource(R.string.settings_setting_info),
+            label = { Text(stringResource(R.string.settings_pool_length)) },
+            secondaryLabel = { Text(stringResource(R.string.settings_pool_length_metres, metres)) },
+            icon = { Icon(Icons.Outlined.Pool, contentDescription = null) },
+            colors = ButtonDefaults.filledTonalButtonColors(),
+            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+        )
+    }
 }
 
 private fun TransformingLazyColumnScope.refusedNote(state: RecordingSettingsUiState) {

@@ -79,6 +79,7 @@ class WorkoutRecorder internal constructor(
 ) : SensorEventListener, LocationListener {
 
     private val store = WorkoutStore(MetricStoreWorkoutRows(metricStore))
+    private val analysis = SportAnalysisJob(metricStore, store, debug)
     private val sweatLoss = WorkoutSweatLoss(sweatLossSource, store, debug)
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val locations = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -168,7 +169,8 @@ class WorkoutRecorder internal constructor(
     }
 
     /** The start of a kept workout whose header is still to be completed, which the phone is not handed yet. Any thread. */
-    fun syncHeldFrom(nowMillis: Long): Long? = sweatLoss.awaitedStart(nowMillis)
+    fun syncHeldFrom(nowMillis: Long): Long? =
+        listOfNotNull(sweatLoss.awaitedStart(nowMillis), analysis.heldFrom).minOrNull()
 
     /**
      * Ends the workout and saves it; a slip shorter than half a minute is dropped. With
@@ -233,8 +235,12 @@ class WorkoutRecorder internal constructor(
         }
         val prefs = settings()
         // The raw file is kept only where it can be read (a debuggable build); the dynamics read it in any build.
-        if (keepsMotion(prefs) || (prefs.runningDynamics && sport in RunDynamicsJob.SPORTS)) {
-            motionLog = MotionLog(context, debug).also { if (!it.start(h, tracker?.startMillis ?: now, keepOld = keepsMotion(prefs))) motionLog = null }
+        if (keepsMotion(prefs) || (prefs.runningDynamics && sport in SportAnalysisJob.SPORTS)) {
+            // A swim's analysis reads the accelerometer alone: the gyroscope runs only for a run, or for a file kept for study.
+            val gyroscope = keepsMotion(prefs) || sport != WorkoutSport.SWIMMING_POOL
+            motionLog = MotionLog(context, debug).also {
+                if (!it.start(h, tracker?.startMillis ?: now, keepOld = keepsMotion(prefs), gyroscope = gyroscope)) motionLog = null
+            }
         }
         if (sport.elevation) {
             sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
@@ -331,6 +337,9 @@ class WorkoutRecorder internal constructor(
         val rest = t.restRecovery(end).takeIf { atStop == RecoveryAtStop.FROM_REST }
         val workout = t.finish(end)
         sweatLoss.expect(workout.startMillis)
+        // Held from the phone before it is stored, as the sweat loss is: its lengths come with the analysis.
+        val swimAnalysed = t.sport == WorkoutSport.SWIMMING_POOL && motionLog != null && settings().runningDynamics
+        if (swimAnalysed) analysis.expect(workout.startMillis)
         val kept = store.finish(workout, now)
         if (kept) sweatLoss.finish(workout.startMillis) else sweatLoss.cancel()
         val last = t.snapshot(end)
@@ -351,11 +360,14 @@ class WorkoutRecorder internal constructor(
         teardown(keepState = false)
         if (motion != null) {
             val prefs = settings()
-            if (kept && prefs.runningDynamics && t.sport in RunDynamicsJob.SPORTS) {
-                RunDynamicsJob(metricStore, debug).start(motion, workout, keepFile = keepsMotion(prefs))
-            } else if (!keepsMotion(prefs)) {
-                motion.delete()
+            if (kept && prefs.runningDynamics && t.sport in SportAnalysisJob.SPORTS) {
+                analysis.start(motion, workout, t.sport, prefs.poolLengthMetres, keepFile = keepsMotion(prefs))
+            } else {
+                analysis.release()
+                if (!keepsMotion(prefs)) motion.delete()
             }
+        } else if (swimAnalysed) {
+            analysis.release()
         }
         state.update {
             WorkoutUiState(sport = t.sport, running = false, snapshot = last, finished = kept, gps = gps, startMillis = t.startMillis, recovery = recovery)

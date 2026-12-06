@@ -26,6 +26,12 @@ private class MemoryRows : WorkoutRows {
         return true
     }
     override fun pauses(fromMillis: Long, toMillis: Long) = pauseRows.values.filter { it.startMillis in fromMillis..toMillis }
+    val lengthRows = sortedMapOf<Long, WearLinkWorkout.SwimLength>()
+    override fun putLengths(lengths: List<WearLinkWorkout.SwimLength>): Boolean {
+        lengths.forEach { lengthRows[it.startMillis] = it }
+        return writable
+    }
+    override fun lengths(fromMillis: Long, toMillis: Long) = lengthRows.values.filter { it.startMillis in fromMillis..toMillis }
     override fun putHeader(workout: WearLinkWorkout): Boolean {
         if (writable) headerRows.putIfAbsent(workout.startMillis, workout)
         return writable
@@ -79,6 +85,20 @@ class WorkoutStoreTest {
 
         val stored = store.workoutsSince(0, 5).items.single()
         assertEquals(w.copy(sweatLossMl = 850), stored)
+    }
+
+    @Test fun `a swim's lengths and their distance come with its workout, and only with it`() {
+        val w = workout().copy(route = emptyList(), distanceMetres = null)
+        assertTrue(store.finish(w, t0 + 2_000_000))
+        val lengths = listOf(
+            WearLinkWorkout.SwimLength(t0 + 10_000, t0 + 40_000, 56, 14),
+            WearLinkWorkout.SwimLength(t0 + 50_000, t0 + 82_000, 56, 15),
+        )
+
+        assertTrue(store.setSwim(t0, lengths, 50))
+        assertFalse(store.setSwim(t0 + 1, lengths, 50))
+
+        assertEquals(w.copy(distanceMetres = 50, lengths = lengths), store.workoutsSince(0, 5).items.single())
     }
 
     @Test fun `a page cuts at the limit and says more remain`() {

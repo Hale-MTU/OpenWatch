@@ -101,7 +101,7 @@ class WearLinkServer(
             while (true) {
                 val request = readRequest(reader) ?: return if (watchdog.hasFired) Outcome.IDLE else Outcome.SERVED
                 watchdog.reset(options.idleTimeoutMillis)
-                answer(writer, request, connection.peerAddress)
+                answer(writer, request, connection.peerAddress, hello.capabilities)
                 writer.flush()
             }
         } finally {
@@ -143,7 +143,7 @@ class WearLinkServer(
         return WearLinkProtocol.HelloReply.Ok(hello.version, handler.capabilities(), handler.localName(), clock)
     }
 
-    private fun answer(writer: LineWriter, line: String, peerAddress: String) {
+    private fun answer(writer: LineWriter, line: String, peerAddress: String, phoneCapabilities: Set<String>) {
         when (val request = WearLinkProtocol.parseRequest(line)) {
             null -> writer.line(WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
             WearLinkProtocol.Request.Ping -> writer.line(WearLinkProtocol.PONG)
@@ -168,7 +168,8 @@ class WearLinkServer(
             }
             is WearLinkProtocol.Request.WorkoutsSince -> {
                 val page = handler.workoutsSince(request.sinceEpochMillis, request.limit)
-                for (workout in page.items) for (line in WearLinkWorkoutLines.lines(workout)) writer.line(line)
+                val withLengths = WearLinkProtocol.CAP_SWIM_LENGTHS in phoneCapabilities
+                for (workout in page.items) for (line in WearLinkWorkoutLines.lines(workout, withLengths)) writer.line(line)
                 writer.line(WearLinkProtocol.formatEnd(page.items.size, page.more))
             }
             is WearLinkProtocol.Request.PutDay -> {
