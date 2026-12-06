@@ -202,6 +202,7 @@ internal class WearGraph(private val app: Application) {
             // A long difference of the step counter waits for these minutes' movement.
             onMinutesStored = { steps.noteMovementStored(it) },
             bedtimeSignal = bedtimeSignal,
+            motion = vendor.motion,
         )
     }
 

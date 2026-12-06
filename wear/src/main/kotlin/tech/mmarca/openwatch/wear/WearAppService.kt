@@ -186,6 +186,7 @@ class WearAppService : Service(), WearGraph.Host {
         if (wanted) {
             graph.heartRate.resetFallBack()
             graph.nightHrv.resetFallBack()
+            graph.sleepMinutes.resetMotionFallBack()
         }
         reconcileRecorders()
     }
@@ -352,6 +353,7 @@ class WearAppService : Service(), WearGraph.Host {
         hasStepCounter = graph.steps.hasSensor,
         hasAccelerometer = graph.sleepMinutes.hasSensor,
         hasBarometer = graph.ascent.hasSensor,
+        hasPlatformMotion = graph.vendor.motion != null,
         worn = heartRateWanted,
         bedtime = bedtimeMonitor.isBedtime,
         sleepHolding = graph.sleepMinutes.isSleepHolding,
@@ -383,6 +385,7 @@ class WearAppService : Service(), WearGraph.Host {
         "sleepHold" to graph.sleepMinutes.isSleepHolding,
         "syncedHold" to WearSettings.syncedSleepHold(this),
         "lock" to graph.sleepMinutes.holdsLastingLock,
+        "motion" to if (graph.sleepMinutes.motionFromPlatform) "platform" else "sensor",
         "skin" to graph.skinTemperature.isRunning,
         "spo2" to graph.spo2.isRunning,
         "workout" to graph.workout.isActive,
