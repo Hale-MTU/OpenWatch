@@ -48,6 +48,8 @@ data class WatchPreferences(
      * where the watch lists the estimate. Off until the wearer switches it on.
      */
     val sweatLoss: Boolean = false,
+    /** A reminder to move after fifty minutes of sitting by day (`MoveReminder`). On the watch only. */
+    val moveReminder: Boolean = true,
     /**
      * The sleep minutes read the wrist's movement from the vendor's own collector where the watch has one
      * and the wearer chose that vendor's platform for the heart rate or the HRV (`RecorderPlan`): no reading

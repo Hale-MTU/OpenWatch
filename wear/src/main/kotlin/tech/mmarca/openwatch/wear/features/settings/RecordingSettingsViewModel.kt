@@ -146,6 +146,8 @@ internal class RecordingSettingsViewModel(
 
     fun setAutoStartWorkout(on: Boolean) = change { it.copy(autoStartWorkout = on) }
 
+    fun setMoveReminder(on: Boolean) = change { it.copy(moveReminder = on) }
+
     /** Whether a run or a walk asks the watch for its sweat loss; a workout that runs keeps what it started with. */
     fun setSweatLoss(on: Boolean) = change { it.copy(sweatLoss = on) }
 

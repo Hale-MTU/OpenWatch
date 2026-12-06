@@ -53,16 +53,8 @@
     <string name="phone_call_incoming">Połączenie przychodzące</string>
     <string name="status_samsung_diagnostics_off">Diagnostyka Samsung: wyłączona</string>
     <string name="status_samsung_diagnostics_on">Diagnostyka Samsung: włączona · wyłącz w Ustawieniach</string>
-    <string name="settings_heart_rate_every_10_seconds">Tętno: co 10 s</string>
-    <string name="settings_heart_rate_power_save">Tętno: oszczędzanie energii</string>
-    <string name="settings_sleep_hold_wake_lock">Sen: blokada uśpienia</string>
-    <string name="settings_sleep_hold_synced">Sen: zsynchronizowane wybudzenia</string>
     <string name="settings_heart_rate_source_sensor">Tętno: czujnik</string>
     <string name="settings_heart_rate_source_samsung">Tętno: platforma Samsung</string>
-    <string name="settings_skin_temperature_off">Temperatura skóry: wyłączona</string>
-    <string name="settings_skin_temperature_on">Temperatura skóry: włączona</string>
-    <string name="settings_spo2_off">SpO2: wyłączone</string>
-    <string name="settings_spo2_on">SpO2: Samsung, co godzinę w nocy</string>
     <string name="status_hrv_source_samsung">HRV: platforma Samsung</string>
     <string name="status_ppg_logging">Dziennik surowego PPG włączony · przytrzymaj, aby zatrzymać</string>
     <string name="tile_heart_rate_label">Tętno</string>
@@ -325,10 +317,6 @@
     <string name="settings_recording_description">Oszczędzanie energii, sen, źródła</string>
     <string name="settings_samsung_not_permitted">Health Platform odrzuciła OpenWatch, więc SpO2 i temperatura skóry nie są zapisywane. Włącz jej tryb dewelopera: Ustawienia, Aplikacje, Health Platform, dotknij jej tytułu 10 razy.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">Autopauza: włączona</string>
-    <string name="settings_auto_pause_off">Autopauza: wyłączona</string>
-    <string name="settings_auto_detect_on">Wykrywanie treningów: włączone</string>
-    <string name="settings_auto_detect_off">Wykrywanie treningów: wyłączone</string>
     <string name="detected_channel_name">Wykryte treningi</string>
     <string name="detected_walk">Wygląda na spacer</string>
     <string name="detected_run">Wygląda na bieg</string>
