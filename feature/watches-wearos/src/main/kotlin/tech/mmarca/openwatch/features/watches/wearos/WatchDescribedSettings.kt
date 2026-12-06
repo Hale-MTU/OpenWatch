@@ -1,14 +1,20 @@
 package tech.mmarca.openwatch.features.watches.wearos
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -17,9 +23,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import tech.mmarca.openwatch.core.ui.R as UiR
@@ -31,20 +39,51 @@ import tech.mmarca.openwatch.wearlink.WearLinkSettings.Control
 
 /**
  * The settings the watch has the phone show, drawn as the watch describes them: grouped under its
- * areas in its order, each with its words, its control and, behind an info button, what it does.
- * Nothing here names a setting, so a setting a newer watch app adds shows without a phone update.
+ * areas in its order, each area a row that opens and closes its settings (all closed at first, so a
+ * long list stays short), each setting with its words, its control and, behind an info button, what
+ * it does. Nothing here names a setting, so a setting a newer watch app adds shows without a phone update.
  */
 @Composable
 internal fun WatchDescribedSettings(settings: List<WearLinkSettings.Setting>, busy: Boolean, onSet: (key: String, value: String) -> Unit) {
     val byArea = remember(settings) { settings.groupBy { it.area } }
+    var open by rememberSaveable { mutableStateOf(emptyList<String>()) }
     byArea.forEach { (area, inArea) ->
-        Text(
-            text = area,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.md, bottom = Spacing.xs),
+        val expanded = area in open
+        AreaRow(area, inArea, expanded) { open = if (expanded) open - area else open + area }
+        AnimatedVisibility(visible = expanded) {
+            Column { inArea.forEach { setting -> DescribedSetting(setting, enabled = !busy, onSet = onSet) } }
+        }
+    }
+}
+
+/** An area's row: its name, how many of its switches are on, and whether it is open. */
+@Composable
+private fun AreaRow(area: String, inArea: List<WearLinkSettings.Setting>, expanded: Boolean, onClick: () -> Unit) {
+    val switches = inArea.mapNotNull { setting -> (setting.control as? Control.Switch)?.let { setting.value == it.on } }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = area, onClick = onClick)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = area, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(
+                text = if (switches.isEmpty()) {
+                    pluralStringResource(R.plurals.watch_settings_area_count, inArea.size, inArea.size)
+                } else {
+                    stringResource(R.string.watch_settings_area_on, switches.count { it }, switches.size)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(
+            imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        inArea.forEach { setting -> DescribedSetting(setting, enabled = !busy, onSet = onSet) }
     }
 }
 

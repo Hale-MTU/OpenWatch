@@ -26,4 +26,9 @@
     <string name="settings_watch_wearos_notifications_held_back">Das Telefon sendet gerade an keine Uhr Benachrichtigungen. Schalte sie unten ein.</string>
     <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable oder die Pixel Watch-App ist installiert: Die Uhr zeigt jede Benachrichtigung womöglich doppelt. Schalte ihre Benachrichtigungen in dieser App aus.</string>
     <string name="watch_settings_update_watch">Aktualisiere OpenWatch auf der Uhr, um ihre Einstellungen hier zu ändern.</string>
+    <string name="watch_settings_area_on">%1$d von %2$d an</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d Einstellung</item>
+        <item quantity="other">%d Einstellungen</item>
+    </plurals>
 </resources>

@@ -5,7 +5,7 @@
 
 The OpenWatch watch app records on its own, with the screen off and the app closed. Its settings decide how often it measures, how it records your sleep and, on a Samsung watch, where some readings come from. Most people never need to change them: the defaults record everything, and the one thing worth doing is **turning on bedtime mode at night**.
 
-The settings are on the watch under **Settings → Recording**, and on the phone on the watch's device screen under **Watch settings** (tap **Read from the watch** first). Both show the same settings, kept on the watch; a change on either side takes effect at once. On the watch a setting that is on or off is a switch with its icon, and a tap on its name opens what it does; a source is a button that names the one in use, a tap steps to the next and a long press opens what it does.
+The settings are on the watch under **Settings → Recording**, and on the phone on the watch's device screen under **Watch settings** (tap **Read from the watch** first). Both show the same settings, kept on the watch; a change on either side takes effect at once. On the watch, Recording lists its pages (All day, Sleep, Workouts, and Sources where the watch has a choice of source), each with how many of its switches are on; on the phone each area is a row that opens its settings. On the watch a setting that is on or off is a switch with its icon, and a tap on its name opens what it does; a source is a button that names the one in use, a tap steps to the next and a long press opens what it does.
 
 Battery figures below come from a Galaxy Watch7 and are for the whole watch; see [Supported devices](../features/devices.md#expected-battery-use) for how they were measured.
 
