@@ -18,7 +18,8 @@ class SleepHoldTest {
         steps: Int = 0,
         worn: Boolean = true,
         daytime: Boolean = false,
-    ) = SleepHold.Minute(start + 60_000L * next++, movement, bpm, screen, steps, worn, daytime)
+        angle: Float? = null,
+    ) = SleepHold.Minute(start + 60_000L * next++, movement, bpm, screen, steps, worn, daytime, angleChange = angle)
 
     /** Thirty minutes of the day at a pulse of 75 so the level is known. */
     private fun SleepHold.day(count: Int = 30) = repeat(count) { onMinute(minute(movement = 12f, bpm = 75)) }
@@ -324,5 +325,27 @@ class SleepHoldTest {
 
         // The real day() level (75) decides, not the seed's lower one: still starts as day() alone would.
         assertTrue(hold.isHolding)
+    }
+
+    @Test
+    fun `a wrist that keeps turning at a desk does not start the hold, however low the pulse`() {
+        // As the author's watch saw a night at the computer: still, pulse down, the angle changing 2 to 5 degrees.
+        val hold = SleepHold()
+        hold.day()
+        repeat(15) { hold.onMinute(minute(bpm = 56, angle = 3f)) }
+        assertFalse(hold.isHolding)
+    }
+
+    @Test
+    fun `an arm that keeps its angle, or one whose angle is unknown, starts it`() {
+        val still = SleepHold()
+        still.day()
+        repeat(10) { still.onMinute(minute(bpm = 60, angle = if (it == 4) 6f else 0.3f)) }
+        assertTrue("one turn in the run does not hold it back", still.isHolding)
+
+        val unknown = SleepHold()
+        unknown.day()
+        repeat(10) { unknown.onMinute(minute(bpm = 60)) }
+        assertTrue(unknown.isHolding)
     }
 }
