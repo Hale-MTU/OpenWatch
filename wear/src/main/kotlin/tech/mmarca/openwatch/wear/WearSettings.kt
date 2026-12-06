@@ -69,6 +69,7 @@ internal object WearSettings {
     private const val KEY_AUTO_DETECT = "auto_detect"
     private const val KEY_NIGHT_HRV = "night_hrv"
     private const val KEY_RECORD_MOTION = "record_motion"
+    private const val KEY_RUNNING_DYNAMICS = "running_dynamics"
     private const val KEY_AUTO_START = "auto_start_workout"
     private const val KEY_SWEAT_LOSS = "sweat_loss"
     private const val KEY_GOAL_STEPS = "goal_steps"
@@ -190,6 +191,7 @@ internal object WearSettings {
         autoDetect = prefs(context).getBoolean(KEY_AUTO_DETECT, true),
         nightHrv = prefs(context).getBoolean(KEY_NIGHT_HRV, true),
         recordMotion = prefs(context).getBoolean(KEY_RECORD_MOTION, false),
+        runningDynamics = prefs(context).getBoolean(KEY_RUNNING_DYNAMICS, true),
         autoStartWorkout = prefs(context).getBoolean(KEY_AUTO_START, false),
         sweatLoss = prefs(context).getBoolean(KEY_SWEAT_LOSS, false),
         stepGoal = goal(context, KEY_GOAL_STEPS, WatchPreferences.DEFAULT_STEP_GOAL),
@@ -219,6 +221,7 @@ internal object WearSettings {
             .putBoolean(KEY_AUTO_DETECT, preferences.autoDetect)
             .putBoolean(KEY_NIGHT_HRV, preferences.nightHrv)
             .putBoolean(KEY_RECORD_MOTION, preferences.recordMotion)
+            .putBoolean(KEY_RUNNING_DYNAMICS, preferences.runningDynamics)
             .putBoolean(KEY_AUTO_START, preferences.autoStartWorkout)
             .putBoolean(KEY_SWEAT_LOSS, preferences.sweatLoss)
             .putInt(KEY_GOAL_STEPS, preferences.stepGoal ?: 0)
