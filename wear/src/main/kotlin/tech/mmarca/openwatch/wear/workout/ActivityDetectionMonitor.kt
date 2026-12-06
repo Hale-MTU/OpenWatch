@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.MainActivity
 import tech.mmarca.openwatch.wear.MetricStore
+import tech.mmarca.openwatch.wear.MovementMinute
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.WearAppService
@@ -82,6 +83,8 @@ internal class ActivityDetectionMonitor(
         // the heart rate also wakes the look, but only with zones to measure a ride by.
         val writes = merge(
             store.updates(WearMetrics.STEPS).drop(1),
+            // A minute of the wrist's movement is written as the vendor's collector wakes the watch anyway.
+            store.updates(WearMetrics.MOVEMENT).drop(1),
             store.updates(WearMetrics.HEART_RATE).drop(1).filter { heartRateWakes() },
         )
         looking.launch {
@@ -148,7 +151,8 @@ internal class ActivityDetectionMonitor(
         } else {
             emptyList()
         }
-        if (!ActivityDetector.ended(started.sport, steps, heartRate, now, riding)) return
+        val movement = store.since(WearMetrics.MOVEMENT, now - ActivityDetector.END_MINUTES * 2 * 60_000L, LOOKBACK_ROWS)
+        if (!ActivityDetector.ended(started.sport, steps, heartRate, now, riding, movement)) return
         debug.event("Workout", "autoStop", "sport" to started.sport.id)
         autoStarted = null
         // Cut to where the wearer stopped: the idle minutes that told of the end are not the workout's.
@@ -167,20 +171,21 @@ internal class ActivityDetectionMonitor(
         }
         if (!settings().autoDetect) return null
         val rows = store.since(WearMetrics.STEPS, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
-        val found = ActivityDetector.detect(rows, now) ?: detectRide(rows, now) ?: return null
+        val movement = store.since(WearMetrics.MOVEMENT, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
+        val found = ActivityDetector.detect(rows, now, movement) ?: detectRide(rows, movement, now) ?: return null
         if (found.startMillis <= ignoreBefore) return null
         ignoreBefore = now
         return found
     }
 
     /** A ride, only with a maximum heart rate from the phone: without it there are no zones to measure the effort by. */
-    private fun detectRide(steps: List<WearLinkProtocol.StepMinute>, now: Long): ActivityDetector.Detection? {
+    private fun detectRide(steps: List<WearLinkProtocol.StepMinute>, movement: List<MovementMinute>, now: Long): ActivityDetector.Detection? {
         val riding = settings().zoneBasis()?.boundsBpm?.getOrNull(LIGHT_ZONE) ?: return null
         // From the last offer or workout on (a ride that began before it is refused anyway, with two minutes' slack
         // for a detection's own minute), at most as far back as a workout may begin.
         val from = maxOf(ignoreBefore - 2 * 60_000L, now - LOOKBACK_MILLIS)
         val heartRate = store.since(WearMetrics.HEART_RATE, from, RIDE_LOOKBACK_ROWS)
-        return ActivityDetector.detectRide(steps, heartRate, now, riding)
+        return ActivityDetector.detectRide(steps, heartRate, now, riding, movement)
     }
 
     private fun offer(found: ActivityDetector.Detection): Notification {

@@ -164,9 +164,18 @@ internal class SleepMinuteRecorder(
     @Volatile
     private var heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
 
+    /** The vendor collector's minutes of movement, for the activity detection. Handler thread. */
+    private val movement = MovementMinutes()
+
     private val motionSink = object : MotionSource.Sink {
         override fun onAcceleration(epochMillis: Long, xG: Double, yG: Double, zG: Double) =
             aggregator.onAcceleration(epochMillis, xG, yG, zG)
+
+        override fun onRawAcceleration(epochMillis: Long, xG: Double, yG: Double, zG: Double) {
+            // Readings the collector already hands over: telling the minute costs no wake-up of its own.
+            val closed = movement.add(epochMillis, xG, yG, zG) ?: return
+            store.put(WearMetrics.MOVEMENT, closed)
+        }
 
         override fun onBatch() {
             // The collector's batch is the wake-up: the heart rate's batch is asked for in it, so a minute does not
@@ -198,6 +207,8 @@ internal class SleepMinuteRecorder(
         if ((source != null) == motionFromPlatform) return
         // Posted before a stop, run after it: that run is over, and the next one asks for itself.
         val workerHandler = handler?.takeIf { it.looper == Looper.myLooper() } ?: return
+        // A minute of movement is the collector's alone: one it began before a switch is not finished.
+        movement.reset()
         if (source != null) {
             wakeSync?.leave(this)
             port.unregister(this)
@@ -616,6 +627,7 @@ internal class SleepMinuteRecorder(
         if (now - lastPrunedAt > PRUNE_EVERY_MILLIS) {
             lastPrunedAt = now
             store.prune(WearMetrics.SLEEP_MINUTES, now)
+            store.prune(WearMetrics.MOVEMENT, now)
         }
     }
 

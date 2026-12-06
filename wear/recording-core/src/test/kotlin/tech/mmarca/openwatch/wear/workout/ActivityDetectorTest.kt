@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.signal.MovementRhythm
+import tech.mmarca.openwatch.wear.MovementMinute
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WorkoutSport
 
@@ -132,14 +134,61 @@ class ActivityDetectorTest {
         assertEquals(12, found.minutes)
     }
 
-    @Test fun `a minute that misses with many steps, or two in a row, break the ride`() {
+    @Test fun `a minute that misses with many steps, or four in a row, break the ride`() {
         val steps = IntArray(12) { 4 }.also { it[5] = 90 }
         val bpm = IntArray(12) { 130 }.also { it[5] = 95 }
         // The minute with many steps breaks it: the six minutes after it are too few.
         assertNull(ActivityDetector.detectRide(rows(*steps), heartRate(*bpm), nowAfter(12), light))
 
-        val two = IntArray(12) { 130 }.also { it[5] = 95; it[6] = 95 }
-        assertNull(ActivityDetector.detectRide(rows(*IntArray(12) { 0 }), heartRate(*two), nowAfter(12), light))
+        val four = IntArray(14) { 130 }.also { for (i in 5..8) it[i] = 95 }
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(14) { 0 }), heartRate(*four), nowAfter(14), light))
+    }
+
+    @Test fun `a stop of three minutes at a junction does not break a ride`() {
+        val bpm = IntArray(14) { 130 }.also { for (i in 5..7) it[i] = 98 }
+        assertEquals(14, ActivityDetector.detectRide(rows(*IntArray(14) { 0 }), heartRate(*bpm), nowAfter(14), light)!!.minutes)
+    }
+
+    private fun movement(vararg kinds: MovementRhythm.Kind) = kinds.mapIndexed { i, kind ->
+        MovementMinute(t0 + i * 60_000L, kind, rhythm = 0.0, sdG = 0.0, shakeG = 0.0)
+    }
+
+    @Test fun `minutes whose arm swing was a walk are a walk whatever steps the late counter spread over them`() {
+        // A dozing watch's counter reported late, and its steps were spread evenly: 75 a minute.
+        val steps = rows(*IntArray(12) { 75 })
+        assertNull(ActivityDetector.detect(steps, nowAfter(12)))
+
+        val found = ActivityDetector.detect(steps, nowAfter(12), movement(*Array(12) { MovementRhythm.Kind.WALK }))!!
+        assertEquals(WorkoutSport.WALKING, found.sport)
+        assertEquals(12, found.minutes)
+    }
+
+    @Test fun `minutes that ran are a run, though their steps were spread low`() {
+        val found = ActivityDetector.detect(rows(*IntArray(9) { 100 }), nowAfter(9), movement(*Array(9) { MovementRhythm.Kind.RUN }))!!
+        assertEquals(WorkoutSport.RUNNING, found.sport)
+    }
+
+    @Test fun `a minute of no movement told ends a walk the steps alone would not have ended`() {
+        val kinds = Array(12) { MovementRhythm.Kind.WALK }.also { it[5] = MovementRhythm.Kind.OTHER; it[6] = MovementRhythm.Kind.OTHER }
+        val found = ActivityDetector.detect(rows(*IntArray(12) { 60 }), nowAfter(12), movement(*kinds))
+        assertNull("five walking minutes after the break are too few", found)
+    }
+
+    @Test fun `a ride's shaking lets a lower heart rate count, never the walk's swing`() {
+        val bpm = IntArray(12) { light - 5 }
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(12) { 0 }), heartRate(*bpm), nowAfter(12), light))
+        val found = ActivityDetector.detectRide(rows(*IntArray(12) { 0 }), heartRate(*bpm), nowAfter(12), light, movement(*Array(12) { MovementRhythm.Kind.RIDE }))
+        assertEquals(12, found!!.minutes)
+
+        val walking = ActivityDetector.detectRide(rows(*IntArray(12) { 0 }), heartRate(*IntArray(12) { 130 }), nowAfter(12), light, movement(*Array(12) { MovementRhythm.Kind.WALK }))
+        assertNull(walking)
+    }
+
+    @Test fun `a walk told by its movement does not end while the arm still swings`() {
+        val now = nowAfter(10)
+        val kinds = movement(*Array(10) { MovementRhythm.Kind.WALK })
+        assertFalse(ActivityDetector.ended(WorkoutSport.WALKING, rows(*IntArray(10) { 10 }), emptyList(), now, null, kinds))
+        assertTrue(ActivityDetector.ended(WorkoutSport.WALKING, rows(*IntArray(10) { 10 }), emptyList(), now, null))
     }
 
     @Test fun `a walk ends when five minutes in a row have too few steps, one active minute among them keeps it going`() {

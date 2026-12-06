@@ -58,6 +58,7 @@ internal class SamsungMotionSource(
         for (point in points) {
             if (point.ints.size < 3 || SensorTime.isStale(point.epochMillis)) continue
             if (count > 0 && point.epochMillis - lastAt > GROUP_GAP_MILLIS) dropGroup()
+            target.onRawAcceleration(point.epochMillis, point.ints[0] / COUNTS_PER_G, point.ints[1] / COUNTS_PER_G, point.ints[2] / COUNTS_PER_G)
             sumX += point.ints[0]
             sumY += point.ints[1]
             sumZ += point.ints[2]

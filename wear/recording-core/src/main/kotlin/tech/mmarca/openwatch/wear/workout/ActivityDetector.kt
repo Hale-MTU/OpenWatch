@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear.workout
 
+import tech.mmarca.healthcalculations.signal.MovementRhythm
+import tech.mmarca.openwatch.wear.MovementMinute
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WorkoutSport
 
@@ -13,7 +15,14 @@ import tech.mmarca.openwatch.wearlink.WorkoutSport
  * break it, if it still has [DIP_FLOOR] steps and a minute above the floor
  * comes before it. The newest minute, still being written, is left out. The
  * numbers are judgement, not fitted to data; they are to be tuned on
- * wearers' own days. Pure.
+ * wearers' own days.
+ *
+ * Where the watch has the vendor's continuous accelerometer, its minutes of movement
+ * ([MovementMinute], `WearMetrics.MOVEMENT`) are read beside the steps: a minute whose arm swing
+ * looked like a walk or a run counts as one whatever steps it was given (the step counter of a
+ * dozing watch reports late, and the steps are spread evenly over the minutes), and a run is told
+ * by its minutes of running. For a ride, a minute whose wrist shook like a ride's needs
+ * [RIDE_SHAKE_BPM_ALLOWANCE] less heart rate. Without those minutes it is the steps alone. Pure.
  */
 object ActivityDetector {
 
@@ -40,31 +49,49 @@ object ActivityDetector {
 
     private const val MINUTE_MILLIS = 60_000L
 
-    /** The walk or run [rows] end in at [nowMillis], or null. */
-    fun detect(rows: List<WearLinkProtocol.StepMinute>, nowMillis: Long): Detection? {
+    /** Bpm a ride's minute may lie under the riding heart rate when the wrist shook like a ride's. */
+    const val RIDE_SHAKE_BPM_ALLOWANCE = 10
+
+    /** Minutes still on a ride (a stop at a light or a junction) that do not break it, if a minute of the ride lies before them. */
+    const val RIDE_MAX_STOP_MINUTES = 3
+
+    private fun kinds(movement: List<MovementMinute>, newest: Long): Map<Long, MovementRhythm.Kind> =
+        movement.filter { it.epochMillis <= newest }.associate { it.epochMillis to it.kind }
+
+    private fun MovementRhythm.Kind?.onFoot() = this == MovementRhythm.Kind.WALK || this == MovementRhythm.Kind.RUN
+
+    /** The walk or run [rows] and [movement] end in at [nowMillis], or null. */
+    fun detect(rows: List<WearLinkProtocol.StepMinute>, nowMillis: Long, movement: List<MovementMinute> = emptyList()): Detection? {
         val newest = nowMillis - Math.floorMod(nowMillis, MINUTE_MILLIS) - MINUTE_MILLIS
         val byMinute = rows.filter { it.epochMillis <= newest }.associate { it.epochMillis to it.steps }
-        val last = (0..MAX_IDLE_MINUTES).map { newest - it * MINUTE_MILLIS }.firstOrNull { (byMinute[it] ?: 0) >= WALK_FLOOR } ?: return null
+        val kindBy = kinds(movement, newest)
+        fun walking(minute: Long) = (byMinute[minute] ?: 0) >= WALK_FLOOR || kindBy[minute].onFoot()
+        val last = (0..MAX_IDLE_MINUTES).map { newest - it * MINUTE_MILLIS }.firstOrNull(::walking) ?: return null
 
         var first = last
         var minute = last
-        val qualifying = arrayListOf(byMinute.getValue(last))
+        val qualifying = arrayListOf(last)
         while (true) {
             val before = minute - MINUTE_MILLIS
             val steps = byMinute[before] ?: 0
             when {
-                steps >= WALK_FLOOR -> {
-                    qualifying += steps
+                walking(before) -> {
+                    qualifying += before
                     first = before
                 }
                 // One slower minute is a crossing if a good minute lies before it.
-                steps >= DIP_FLOOR && (byMinute[before - MINUTE_MILLIS] ?: 0) >= WALK_FLOOR -> Unit
+                (steps >= DIP_FLOOR || kindBy.containsKey(before)) && walking(before - MINUTE_MILLIS) -> Unit
                 else -> break
             }
             minute = before
         }
         val minutes = ((last - first) / MINUTE_MILLIS).toInt() + 1
-        val running = qualifying.sorted()[qualifying.size / 2] >= RUN_CADENCE
+        val told = qualifying.mapNotNull { kindBy[it]?.takeIf { kind -> kind.onFoot() } }
+        val running = if (told.size * 2 > qualifying.size) {
+            told.count { it == MovementRhythm.Kind.RUN } * 2 > told.size
+        } else {
+            qualifying.map { byMinute[it] ?: 0 }.sorted()[qualifying.size / 2] >= RUN_CADENCE
+        }
         if (minutes < if (running) RUN_MINUTES else MIN_MINUTES) return null
         val steps = (first..last step MINUTE_MILLIS).sumOf { byMinute[it] ?: 0 }
         return Detection(if (running) WorkoutSport.RUNNING else WorkoutSport.WALKING, first, minutes, steps)
@@ -84,6 +111,7 @@ object ActivityDetector {
         heartRate: List<WearLinkProtocol.HeartRateSample>,
         nowMillis: Long,
         ridingBpm: Int?,
+        movement: List<MovementMinute> = emptyList(),
     ): Boolean {
         val newest = nowMillis - Math.floorMod(nowMillis, MINUTE_MILLIS) - MINUTE_MILLIS
         val minutes = (0 until END_MINUTES).map { newest - it * MINUTE_MILLIS }
@@ -93,7 +121,8 @@ object ActivityDetector {
             return minutes.none { (bpmBy[it] ?: 0) >= threshold }
         }
         val stepsBy = steps.associate { it.epochMillis to it.steps }
-        return minutes.none { (stepsBy[it] ?: 0) >= DIP_FLOOR }
+        val kindBy = kinds(movement, newest)
+        return minutes.none { (stepsBy[it] ?: 0) >= DIP_FLOOR || kindBy[it].onFoot() }
     }
 
     /**
@@ -112,8 +141,8 @@ object ActivityDetector {
      * than [DIP_FLOOR] steps and a median heart rate of at least [ridingBpm], the lower bound of zone 2 (the
      * ACSM's light intensity, from the wearer's maximum and resting heart rate), so an easy ride counts too;
      * sitting or a drive stays under it. A minute without a heart rate
-     * sample is no minute of a ride, so power save, with a sample every ten minutes, sees none. One minute that
-     * misses (a stop at a light, with fewer than [DIP_FLOOR] steps) does not break it if a minute of the ride lies before it. Indoors and outdoors
+     * sample is no minute of a ride, so power save, with a sample every ten minutes, sees none. Up to [RIDE_MAX_STOP_MINUTES] minutes that
+     * miss (a stop at a light, with fewer than [DIP_FLOOR] steps) do not break it if a minute of the ride lies before it. Indoors and outdoors
      * look the same here; the offer is a ride, recorded without GPS.
      */
     fun detectRide(
@@ -121,12 +150,17 @@ object ActivityDetector {
         heartRate: List<WearLinkProtocol.HeartRateSample>,
         nowMillis: Long,
         ridingBpm: Int,
+        movement: List<MovementMinute> = emptyList(),
     ): Detection? {
         val newest = nowMillis - Math.floorMod(nowMillis, MINUTE_MILLIS) - MINUTE_MILLIS
         val stepsBy = steps.filter { it.epochMillis <= newest }.associate { it.epochMillis to it.steps }
         val bpmBy = medianPerMinute(heartRate, newest)
-        fun standing(minute: Long) = (stepsBy[minute] ?: 0) < DIP_FLOOR
-        fun riding(minute: Long) = (bpmBy[minute] ?: 0) >= ridingBpm && standing(minute)
+        val kindBy = kinds(movement, newest)
+        fun standing(minute: Long) = (stepsBy[minute] ?: 0) < DIP_FLOOR && !kindBy[minute].onFoot()
+        fun riding(minute: Long): Boolean {
+            val floor = if (kindBy[minute] == MovementRhythm.Kind.RIDE) ridingBpm - RIDE_SHAKE_BPM_ALLOWANCE else ridingBpm
+            return (bpmBy[minute] ?: 0) >= floor && standing(minute)
+        }
 
         val last = (0..MAX_IDLE_MINUTES).map { newest - it * MINUTE_MILLIS }.firstOrNull(::riding) ?: return null
         var first = last
@@ -135,8 +169,10 @@ object ActivityDetector {
             val before = minute - MINUTE_MILLIS
             when {
                 riding(before) -> first = before
-                // A stop at a light is standing still: the minute that misses has few steps, and a ride lies on both sides of it.
-                standing(before) && riding(before - MINUTE_MILLIS) -> Unit
+                // A stop at a light is standing still: the minutes that miss have few steps, and a ride lies on both sides.
+                standing(before) && (1..RIDE_MAX_STOP_MINUTES).any { stop ->
+                    (0 until stop).all { standing(before - it * MINUTE_MILLIS) } && riding(before - stop * MINUTE_MILLIS)
+                } -> Unit
                 else -> break
             }
             minute = before
