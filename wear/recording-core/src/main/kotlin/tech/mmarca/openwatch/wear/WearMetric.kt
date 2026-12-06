@@ -211,5 +211,18 @@ object WearMetrics {
         HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, HRV, RESPIRATORY_RATE, SKIN_TEMPERATURE, SPO2, ENTRIES, RUN_DYNAMICS,
     )
 
+    /**
+     * The wrist's movement per minute, for the activity detection; on the watch only, never announced
+     * nor sent (not in [ALL]). A day is enough: the detection looks back three hours.
+     */
+    val MOVEMENT = WearMetric(
+        key = "mv",
+        encode = MovementMinute::format,
+        decode = MovementMinute::parse,
+        timeOf = { it.epochMillis },
+        onSameTime = WearMetric.OnSameTime.REPLACE,
+        retentionMillis = 24 * 60 * 60_000L,
+    )
+
     val ALL: List<WearMetric<*>> = SERIES + listOf(WORKOUTS, WORKOUT_PAUSES, WORKOUT_POINTS)
 }
