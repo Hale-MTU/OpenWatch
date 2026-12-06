@@ -8,8 +8,8 @@
     <string-array name="openlink_known_signers" translatable="false">
         <!-- OpenVitals release and nightly builds (GitHub), CN=Manuel Marcatili, OU=OpenVitals -->
         <item>0416c0651543e951ef3b6c1ed9beb13833bff3a2be9ddacf492270712861e05d</item>
-        <!-- OpenVitals from Google Play, signed by Play's app-signing key -->
-        <item>63ce8aa47f88e6b58dd83a82b170c2adaaf629f2f56d22d0005f94ef8a588541</item>
+        <!-- OpenVitals from Google Play, signed by Play's app-signing key (Play Console, App integrity) -->
+        <item>20c6e4ece8d933ed4125ef9afd98fc2572ccfbecaa565888d545cc2139d69160</item>
     </string-array>
 
     <!--
