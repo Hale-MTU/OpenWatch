@@ -211,6 +211,7 @@ internal class WearGraph(private val app: Application) {
             isHolding = { linkState.state.value.sleepHoldActive },
             sources = NightHrvSources(vendor.hrv.map { HrvChoice(it.id, it.name, it.night, it.isPermitted) }),
             claim = hrvClaim,
+            spo2Busy = { spo2Claim.holder != null },
         )
     }
 
@@ -220,7 +221,7 @@ internal class WearGraph(private val app: Application) {
     }
 
     val spo2: Spo2Recorder by lazy {
-        Spo2Recorder(app, store, vendor.nightSpo2 ?: SpotSource.absent(), debug, isHolding = { linkState.state.value.sleepHoldActive }, claim = spo2Claim)
+        Spo2Recorder(app, store, vendor.nightSpo2 ?: SpotSource.absent(), debug, isHolding = { linkState.state.value.sleepHoldActive }, claim = spo2Claim, hrvBusy = { hrvClaim.holder != null })
     }
 
     /**

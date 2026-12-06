@@ -61,7 +61,6 @@
     <string name="settings_skin_temperature_off">Temperatura da pel: desactivada</string>
     <string name="settings_skin_temperature_on">Temperatura da pel: activada</string>
     <string name="settings_spo2_off">SpO2: desactivada</string>
-    <string name="settings_spo2_on">SpO2: Samsung, cada hora pola noite</string>
     <string name="status_hrv_source_samsung">VFC: plataforma Samsung</string>
     <string name="status_ppg_logging">Rexistro de PPG sen procesar activo · mantén premido para detelo</string>
     <string name="tile_heart_rate_label">Pulso</string>
@@ -345,6 +344,5 @@
     <string name="phone_settings_power_save">Frecuencia cardíaca en aforro</string>
     <string name="phone_settings_synced">Espertares agrupados durante o sono</string>
     <string name="phone_settings_skin">Temperatura da pel pola noite</string>
-    <string name="phone_settings_spo2">SpO2 cada hora pola noite</string>
     <string name="phone_settings_allow_on_watch">Permíteo no reloxo: abre alí OpenWatch e actívao unha vez.</string>
 </resources>

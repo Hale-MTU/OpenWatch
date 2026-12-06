@@ -97,6 +97,8 @@ internal class NightHrvRecorder(
     private val chosen: () -> MeasurementSource = { WearSettings.hrvSource(context) },
     /** Shared with the spot HRV: one window at a time reads the sensor. */
     private val claim: SensorClaim = SensorClaim(),
+    /** Whether an SpO2 measurement, the night's or a spot one, shines its light now; a window waits for its end. */
+    private val spo2Busy: () -> Boolean = { false },
 ) : Recorder {
 
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
@@ -187,8 +189,8 @@ internal class NightHrvRecorder(
     private fun beginWindow(now: Long) {
         val choice = sources.choose(chosen()) ?: return
         val workerHandler = handler ?: return
-        // A spot HRV holds the sensor: the next tick tries again.
-        if (!claim.take(CLAIM)) return
+        // A spot HRV holds the sensor, or a night SpO2 measurement shines its light: the next tick tries again.
+        if (spo2Busy() || !claim.take(CLAIM)) return
         val started = choice.source.begin(workerHandler, now)
         nextAllowedAt = NightHrvSchedule.nextStartAfter(now, spoiled = !started)
         if (!started) {

@@ -60,7 +60,6 @@
     <string name="settings_skin_temperature_off">皮膚温度: オフ</string>
     <string name="settings_skin_temperature_on">皮膚温度: オン</string>
     <string name="settings_spo2_off">SpO2: オフ</string>
-    <string name="settings_spo2_on">SpO2: Samsung、夜間 1 時間ごと</string>
     <string name="status_hrv_source_samsung">HRV: Samsung プラットフォーム</string>
     <string name="status_ppg_logging">生の PPG ログ: オン · 長押しで停止</string>
     <string name="tile_heart_rate_label">心拍数</string>
@@ -339,6 +338,5 @@
     <string name="phone_settings_power_save">省電力の心拍</string>
     <string name="phone_settings_synced">睡眠中のまとめた起動</string>
     <string name="phone_settings_skin">夜間の皮膚温度</string>
-    <string name="phone_settings_spo2">夜間の SpO2（1 時間ごと）</string>
     <string name="phone_settings_allow_on_watch">ウォッチで許可してください：ウォッチで OpenWatch を開き、一度オンにします。</string>
 </resources>

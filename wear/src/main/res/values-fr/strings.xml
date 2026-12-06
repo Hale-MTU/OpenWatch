@@ -62,7 +62,6 @@
     <string name="settings_skin_temperature_off">Température cutanée : désactivée</string>
     <string name="settings_skin_temperature_on">Température cutanée : activée</string>
     <string name="settings_spo2_off">SpO2 : désactivée</string>
-    <string name="settings_spo2_on">SpO2 : Samsung, toutes les heures la nuit</string>
     <string name="status_hrv_source_samsung">VFC : plateforme Samsung</string>
     <string name="status_ppg_logging">Journal PPG brut activé · appui long pour arrêter</string>
     <string name="tile_heart_rate_label">Pouls</string>
@@ -351,6 +350,5 @@
     <string name="phone_settings_power_save">Fréquence cardiaque en mode économie</string>
     <string name="phone_settings_synced">Réveils groupés pendant le sommeil</string>
     <string name="phone_settings_skin">Température cutanée la nuit</string>
-    <string name="phone_settings_spo2">SpO2 toutes les heures la nuit</string>
     <string name="phone_settings_allow_on_watch">Autorisez-le sur la montre : ouvrez OpenWatch dessus et activez-le une fois.</string>
 </resources>

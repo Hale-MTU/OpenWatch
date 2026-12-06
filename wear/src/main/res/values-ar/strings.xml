@@ -65,7 +65,6 @@
     <string name="settings_skin_temperature_off">درجة حرارة الجلد: متوقفة</string>
     <string name="settings_skin_temperature_on">درجة حرارة الجلد: مفعّلة</string>
     <string name="settings_spo2_off">قياس SpO2: متوقف</string>
-    <string name="settings_spo2_on">قياس SpO2: Samsung، كل ساعة ليلًا</string>
     <string name="status_hrv_source_samsung">قياس HRV: منصة Samsung</string>
     <string name="status_ppg_logging">سجل PPG الخام مفعّل · اضغط مطولًا للإيقاف</string>
     <string name="tile_heart_rate_label">معدل نبض القلب</string>
@@ -369,6 +368,5 @@
     <string name="phone_settings_power_save">معدل نبض القلب في وضع توفير الطاقة</string>
     <string name="phone_settings_synced">عمليات إيقاظ متزامنة أثناء النوم</string>
     <string name="phone_settings_skin">درجة حرارة الجلد ليلًا</string>
-    <string name="phone_settings_spo2">قياس SpO2 كل ساعة ليلًا</string>
     <string name="phone_settings_allow_on_watch">اسمح بذلك على الساعة: افتح OpenWatch هناك وفعّله مرة واحدة.</string>
 </resources>
