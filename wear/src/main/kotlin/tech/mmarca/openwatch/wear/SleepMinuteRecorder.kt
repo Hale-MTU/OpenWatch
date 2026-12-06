@@ -11,6 +11,7 @@ import android.hardware.SensorEventListener2
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
@@ -18,6 +19,7 @@ import androidx.core.content.edit
 import java.time.LocalDate
 import java.util.TimeZone
 import tech.mmarca.openwatch.wear.sources.BedtimeSignal
+import tech.mmarca.openwatch.wear.sources.MotionSource
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
@@ -67,6 +69,11 @@ internal class SleepMinuteRecorder(
     private val flushHeartRate: () -> Unit = {},
     /** The vendor's own bedtime switch, which [BedtimeMonitor] asks before Do Not Disturb; null on a watch without one. */
     private val bedtimeSignal: BedtimeSignal? = null,
+    /**
+     * The vendor's own collector of the wrist's movement (`VendorSources.motion`), read instead of the
+     * movement sensors while the plan says so ([RecorderPlan.Plan.platformMotion]); null on a watch without one.
+     */
+    private val motion: MotionSource? = null,
     /** The wall clock, and the time on it of a sensor event stamped in elapsed-realtime nanoseconds; their own but in a test. */
     private val now: () -> Long = System::currentTimeMillis,
     private val eventTime: (elapsedRealtimeNanos: Long) -> Long = SensorTime::epochMillisOf,
@@ -138,7 +145,108 @@ internal class SleepMinuteRecorder(
     val hasSensor: Boolean = batching.motion.isNotEmpty()
 
     override fun apply(plan: RecorderPlan.Plan) {
-        if (plan.sleepMinutes) start() else stop()
+        if (!plan.sleepMinutes) return stop()
+        if (!start()) return
+        val wanted = plan.platformMotion
+        handler?.post { useMotion(wanted) }
+    }
+
+    /** Whether the minutes read the vendor's collector now, not the movement sensors; for the debug snapshots. */
+    @Volatile
+    var motionFromPlatform: Boolean = false
+        private set
+
+    /** The collector failed this run: the sensors stand in until the plan stops asking for it. Handler thread; reset by [stop]. */
+    @Volatile
+    private var motionFailed = false
+
+    /** When a batch last asked for the heart rate's, on the elapsed clock; the first batch always asks. Handler thread; reset by [stop]. */
+    @Volatile
+    private var heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
+
+    /** The vendor collector's minutes of movement, for the activity detection. Handler thread. */
+    private val movement = MovementMinutes()
+
+    private val motionSink = object : MotionSource.Sink {
+        override fun onAcceleration(epochMillis: Long, xG: Double, yG: Double, zG: Double) =
+            aggregator.onAcceleration(epochMillis, xG, yG, zG)
+
+        override fun onRawAcceleration(epochMillis: Long, xG: Double, yG: Double, zG: Double) {
+            // Readings the collector already hands over: telling the minute costs no wake-up of its own.
+            val closed = movement.add(epochMillis, xG, yG, zG) ?: return
+            store.put(WearMetrics.MOVEMENT, closed)
+        }
+
+        override fun onBatch() {
+            // The collector's batch is the wake-up: the heart rate's batch is asked for in it, so a minute does not
+            // close before its pulse arrives, and no lasting lock is needed for that.
+            val elapsed = SystemClock.elapsedRealtime()
+            if (elapsed - heartRateFlushedAt >= HOLD_FLUSH_EVERY_MILLIS) {
+                heartRateFlushedAt = elapsed
+                flushHeartRate()
+            }
+            closeMinutes(now())
+        }
+
+        override fun onFailed(why: String) {
+            if (!motionFromPlatform) return
+            debug.event("Motion", "failed", "why" to why)
+            Log.w(TAG, "The vendor's movement failed, back to the movement sensors")
+            motionFailed = true
+            useMotion(wanted = true)
+        }
+    }
+
+    /**
+     * Reads the vendor's collector or the movement sensors, as [wanted] and the collector's last failure allow:
+     * one of the two at a time, the sensors joined to [wakeSync] only while they are read. Handler thread.
+     */
+    private fun useMotion(wanted: Boolean) {
+        if (!wanted) motionFailed = false
+        val source = motion?.takeIf { wanted && !motionFailed }
+        if ((source != null) == motionFromPlatform) return
+        // Posted before a stop, run after it: that run is over, and the next one asks for itself.
+        val workerHandler = handler?.takeIf { it.looper == Looper.myLooper() } ?: return
+        // A minute of movement is the collector's alone: one it began before a switch is not finished.
+        movement.reset()
+        if (source != null) {
+            wakeSync?.leave(this)
+            port.unregister(this)
+            clearPairs()
+            if (source.start(workerHandler, motionSink)) {
+                motionFromPlatform = true
+                debug.event("Motion", "platform")
+                applyHold()
+                return
+            }
+            motionFailed = true
+        } else {
+            motion?.stop()
+            motionFromPlatform = false
+        }
+        // A pair's buffered readings from before are not read again: the collector had those minutes.
+        startedAt = now()
+        if (registerMotion(workerHandler)) wakeSync?.join(this) else Log.w(TAG, "Accelerometer listener not registered")
+        debug.event("Motion", "sensor")
+        applyHold()
+    }
+
+    /** Every movement sensor of [batching], at the heart rate's latency so both batches arrive in one wake-up; all or none. */
+    private fun registerMotion(workerHandler: Handler): Boolean {
+        val registered = batching.motion.map { sensor ->
+            port.register(tagOf(sensor), this, sensor, BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, batching.reportLatencyMicros, workerHandler)
+        }
+        if (registered.all { it }) return true
+        port.unregister(this)
+        return false
+    }
+
+    /** The pair's queues and flush cycle, as a fresh run has them. Handler thread, or before the run's thread starts. */
+    private fun clearPairs() {
+        linearPending.clear()
+        gravityPending.clear()
+        gravityBefore = null
+        flushedTypes.clear()
     }
 
     /** A movement sensor's name in the debug protocol: the pair's two apart, so the report shows both. */
@@ -201,10 +309,7 @@ internal class SleepMinuteRecorder(
         autoHold = SleepHold()
         worn = true
         ticking = false
-        linearPending.clear()
-        gravityPending.clear()
-        gravityBefore = null
-        flushedTypes.clear()
+        clearPairs()
         startedAt = now()
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
@@ -219,12 +324,7 @@ internal class SleepMinuteRecorder(
         workerHandler.post {
             hold.seedLevel(store.newest(WearMetrics.HEART_RATE, System.currentTimeMillis() - SEED_LOOKBACK_MILLIS, SEED_LEVEL_LIMIT))
         }
-        // The heart rate's latency, so both batches arrive in one wake-up.
-        val registered = batching.motion.map { sensor ->
-            port.register(tagOf(sensor), this, sensor, BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, batching.reportLatencyMicros, workerHandler)
-        }
-        if (registered.any { !it }) {
-            port.unregister(this)
+        if (!registerMotion(workerHandler)) {
             worker.quitSafely()
             Log.w(TAG, "Accelerometer listener not registered")
             return false
@@ -232,6 +332,8 @@ internal class SleepMinuteRecorder(
         // The sticky battery broadcast seeds the charging state; the two power actions follow it.
         val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val plugged = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        // Restored before anything is counted: the first count would start today at zero and save that.
+        workerHandler.post { restoreHold(System.currentTimeMillis()) }
         workerHandler.post { setCharging(System.currentTimeMillis(), plugged != 0) }
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
@@ -243,7 +345,6 @@ internal class SleepMinuteRecorder(
         handler = workerHandler
         wakeSync?.join(this)
         workerHandler.post {
-            restoreHold(System.currentTimeMillis())
             bedtime = BedtimeMonitor(context, workerHandler, bedtimeSignal) { applyHold() }.also { it.start() }
             applyHold()
         }
@@ -256,6 +357,12 @@ internal class SleepMinuteRecorder(
         wakeSync?.leave(this)
         port.unregister(this)
         runCatching { context.unregisterReceiver(receiver) }
+        // Here, not on the old thread: a start right after this one subscribes again, and must find the motion stopped
+        // and these as a fresh run has them.
+        if (motionFromPlatform) motion?.stop()
+        motionFromPlatform = false
+        motionFailed = false
+        heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
         handler?.post {
             bedtime?.stop()
             bedtime = null
@@ -390,8 +497,9 @@ internal class SleepMinuteRecorder(
     private fun applyHold() {
         val next = BedtimeHold.decide(bedtime?.isBedtime == true, worn, charging)
         val holding = next == BedtimeHold.HOLDING || (autoHold.isHolding && worn && !charging)
-        // A synced hold keeps the minutes whole with the heart rate's wake-ups and no lasting lock.
-        val lasting = holding && !syncedHold()
+        // A synced hold keeps the minutes whole with the heart rate's wake-ups and no lasting lock; the vendor's
+        // collector keeps them whole by itself, the processor waking for its batches.
+        val lasting = holding && !syncedHold() && !motionFromPlatform
         if (lasting) {
             val now = SystemClock.elapsedRealtime()
             if (!wakeLock.isHeld || now - holdRenewedAt >= HOLD_RENEW_EVERY_MILLIS) {
@@ -519,6 +627,7 @@ internal class SleepMinuteRecorder(
         if (now - lastPrunedAt > PRUNE_EVERY_MILLIS) {
             lastPrunedAt = now
             store.prune(WearMetrics.SLEEP_MINUTES, now)
+            store.prune(WearMetrics.MOVEMENT, now)
         }
     }
 
