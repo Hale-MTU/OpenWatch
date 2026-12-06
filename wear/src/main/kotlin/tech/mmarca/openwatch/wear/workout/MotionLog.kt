@@ -14,7 +14,7 @@ import tech.mmarca.openwatch.wear.SensorTime
 
 /**
  * The raw accelerometer and gyroscope of one workout at 50 Hz, in a file of its own: a run's dynamics are worked
- * out from it once the run ends ([RunDynamicsJob]), which deletes it, unless the `record_motion` setting keeps it
+ * out from it once the run ends ([SportAnalysisJob]), which deletes it, unless the `record_motion` setting keeps it
  * for study. One gzip CSV a workout in `files/motion/`, `epochMillis,sensor,x,y,z` with `a` for the accelerometer
  * (m/s²) and `g` for the gyroscope (rad/s); the newest [KEEP] files stay. It never leaves the watch by itself: a
  * kept one is read with adb (`run-as`). Runs on the handler it is started with.

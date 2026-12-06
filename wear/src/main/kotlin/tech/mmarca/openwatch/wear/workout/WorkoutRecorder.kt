@@ -79,6 +79,7 @@ class WorkoutRecorder internal constructor(
 ) : SensorEventListener, LocationListener {
 
     private val store = WorkoutStore(MetricStoreWorkoutRows(metricStore))
+    private val analysis = SportAnalysisJob(metricStore, store, debug)
     private val sweatLoss = WorkoutSweatLoss(sweatLossSource, store, debug)
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val locations = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -168,7 +169,8 @@ class WorkoutRecorder internal constructor(
     }
 
     /** The start of a kept workout whose header is still to be completed, which the phone is not handed yet. Any thread. */
-    fun syncHeldFrom(nowMillis: Long): Long? = sweatLoss.awaitedStart(nowMillis)
+    fun syncHeldFrom(nowMillis: Long): Long? =
+        listOfNotNull(sweatLoss.awaitedStart(nowMillis), analysis.heldFrom).minOrNull()
 
     /**
      * Ends the workout and saves it; a slip shorter than half a minute is dropped. With
@@ -233,7 +235,7 @@ class WorkoutRecorder internal constructor(
         }
         val prefs = settings()
         // The raw file is kept only where it can be read (a debuggable build); the dynamics read it in any build.
-        if (keepsMotion(prefs) || (prefs.runningDynamics && sport in RunDynamicsJob.SPORTS)) {
+        if (keepsMotion(prefs) || (prefs.runningDynamics && sport in SportAnalysisJob.SPORTS)) {
             motionLog = MotionLog(context, debug).also { if (!it.start(h, tracker?.startMillis ?: now)) motionLog = null }
         }
         if (sport.elevation) {
@@ -351,8 +353,8 @@ class WorkoutRecorder internal constructor(
         teardown(keepState = false)
         if (motion != null) {
             val prefs = settings()
-            if (kept && prefs.runningDynamics && t.sport in RunDynamicsJob.SPORTS) {
-                RunDynamicsJob(metricStore, debug).start(motion, workout, keepFile = keepsMotion(prefs))
+            if (kept && prefs.runningDynamics && t.sport in SportAnalysisJob.SPORTS) {
+                analysis.start(motion, workout, t.sport, prefs.poolLengthMetres, keepFile = keepsMotion(prefs))
             } else if (!keepsMotion(prefs)) {
                 motion.delete()
             }

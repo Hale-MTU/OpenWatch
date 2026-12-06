@@ -84,4 +84,19 @@ class WearLinkWorkoutLinesTest {
         assertTrue(lines[2].startsWith("WR "))
         assertEquals(2 + WearLinkWorkoutLines.MAX_POINTS, lines.size)
     }
+
+    @Test fun `a pool length round-trips, and a nonsense one is refused`() {
+        val length = WearLinkWorkout.SwimLength(t, t + 30_000, 81, 18)
+        assertEquals("WL 1700000000000 1700000030000 81 18", WearLinkWorkoutLines.formatLength(length))
+        assertEquals(length, WearLinkWorkoutLines.parseLength(WearLinkWorkoutLines.formatLength(length)))
+        assertNull(WearLinkWorkoutLines.parseLength("WL 1700000000000 1700000000000 81 18"))
+        assertNull(WearLinkWorkoutLines.parseLength("WL 1700000000000 1700000030000 81 -1"))
+        assertNull(WearLinkWorkoutLines.parseLength("WP 1700000000000 1700000030000"))
+    }
+
+    @Test fun `lengths go last, and only to a phone that reads them`() {
+        val workout = WearLinkWorkout(t, t + 60_000, 74, null, 50, null, lengths = listOf(WearLinkWorkout.SwimLength(t, t + 30_000, 81, 18)))
+        assertEquals("WL", WearLinkWorkoutLines.lines(workout).last().substringBefore(' '))
+        assertTrue(WearLinkWorkoutLines.lines(workout, withLengths = false).none { it.startsWith("WL ") })
+    }
 }

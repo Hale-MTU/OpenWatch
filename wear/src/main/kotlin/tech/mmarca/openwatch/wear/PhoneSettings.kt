@@ -102,6 +102,13 @@ internal object PhoneSettings {
                     info = text(R.string.settings_running_dynamics_explained),
                 ),
             )
+            add(
+                setting(
+                    workouts, Preferences.POOL_LENGTH, R.string.phone_settings_pool_length,
+                    Control.Choice(Preferences.POOL_LENGTHS.map { Option(it.toString(), context.getString(R.string.settings_pool_length_metres, it)) }),
+                    info = text(R.string.settings_pool_length_explained),
+                ),
+            )
             if (sweatLossListed) {
                 add(setting(workouts, Preferences.SWEAT_LOSS, R.string.phone_settings_sweat_loss, onOff, info = text(R.string.settings_sweat_loss_explained)))
             }

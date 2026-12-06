@@ -66,8 +66,15 @@ object WearLinkPreferences {
     /** A workout the watch detects starts and ends by itself. [OFF] / [ON]. */
     const val AUTO_START: String = "auto_start"
 
-    /** A run works out its dynamics from the motion sensors once it ends. [OFF] / [ON]. */
+    /** A run or a pool swim is analysed from the motion sensors once it ends (the sport analysis). [OFF] / [ON]. */
     const val RUNNING_DYNAMICS: String = "run_dynamics"
+
+    /**
+     * The pool a swim is in, in metres: [POOL_LENGTHS], which turn its lengths into a distance. An
+     * older watch sends no token; the phone then shows no such setting.
+     */
+    const val POOL_LENGTH: String = "pool_length"
+    val POOL_LENGTHS: List<Int> = listOf(25, 50)
 
     /** A workout keeps its raw motion readings in a file, for study. [OFF] / [ON]. */
     const val RECORD_MOTION: String = "record_motion"

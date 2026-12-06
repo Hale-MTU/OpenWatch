@@ -235,6 +235,13 @@ object WearLinkProtocol {
      */
     const val CAP_WRIST_ACTIONS: String = "nb"
 
+    /**
+     * The phone, in its hello: it reads a workout's `WL` pool lengths ([WearLinkWorkout.SwimLength]).
+     * A watch sends them only to a phone whose hello announced it; an older phone would stop at the
+     * first line it does not know.
+     */
+    const val CAP_SWIM_LENGTHS: String = "sl"
+
     const val NO_CAPABILITIES: String = "-"
 
     /** The phone's opening line. */

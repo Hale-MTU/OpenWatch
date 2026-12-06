@@ -144,6 +144,8 @@ internal class RecordingSettingsViewModel(
     fun setRecordMotion(on: Boolean) = change { it.copy(recordMotion = on) }
     fun setRunningDynamics(on: Boolean) = change { it.copy(runningDynamics = on) }
 
+    fun setPoolLength(metres: Int) = change { it.copy(poolLengthMetres = metres) }
+
     fun setAutoStartWorkout(on: Boolean) = change { it.copy(autoStartWorkout = on) }
 
     fun setMoveReminder(on: Boolean) = change { it.copy(moveReminder = on) }
