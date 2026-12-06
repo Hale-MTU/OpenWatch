@@ -39,6 +39,8 @@ data class WatchPreferences(
      * ends by itself when the wearer has stopped. Off: the watch offers it in a notification. On the watch only.
      */
     val autoStartWorkout: Boolean = false,
+    /** Whether a workout also keeps its raw accelerometer and gyroscope readings in a file (for study; off). */
+    val recordMotion: Boolean = false,
     /**
      * A run or a walk asks the watch's service for its sweat loss, kept with the workout (`WorkoutSweatLoss`),
      * where the watch lists the estimate. On the watch only, not a link token; off until the wearer switches it on.
