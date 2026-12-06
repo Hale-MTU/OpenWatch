@@ -62,7 +62,6 @@
     <string name="settings_skin_temperature_off">Teplota kůže: vypnuto</string>
     <string name="settings_skin_temperature_on">Teplota kůže: zapnuto</string>
     <string name="settings_spo2_off">SpO2: vypnuto</string>
-    <string name="settings_spo2_on">SpO2: Samsung, každou hodinu v noci</string>
     <string name="status_hrv_source_samsung">HRV: platforma Samsung</string>
     <string name="status_ppg_logging">Záznam surového PPG zapnut · dlouhým stiskem zastavíte</string>
     <string name="tile_heart_rate_label">Tep</string>
@@ -346,6 +345,5 @@
     <string name="phone_settings_power_save">Úsporný tep</string>
     <string name="phone_settings_synced">Sdružené probouzení ve spánku</string>
     <string name="phone_settings_skin">Teplota kůže v noci</string>
-    <string name="phone_settings_spo2">SpO2 každou hodinu v noci</string>
     <string name="phone_settings_allow_on_watch">Povolte to na hodinkách: otevřete tam OpenWatch a jednou to zapněte.</string>
 </resources>

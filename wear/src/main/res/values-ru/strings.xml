@@ -62,7 +62,6 @@
     <string name="settings_skin_temperature_off">Температура кожи: выкл.</string>
     <string name="settings_skin_temperature_on">Температура кожи: вкл.</string>
     <string name="settings_spo2_off">SpO2: выкл.</string>
-    <string name="settings_spo2_on">SpO2: Samsung, каждый час ночью</string>
     <string name="status_hrv_source_samsung">HRV: платформа Samsung</string>
     <string name="status_ppg_logging">Журнал сырого PPG включён · долгое нажатие, чтобы остановить</string>
     <string name="tile_heart_rate_label">Пульс</string>
@@ -346,6 +345,5 @@
     <string name="phone_settings_power_save">Пульс в экономном режиме</string>
     <string name="phone_settings_synced">Совмещённые пробуждения во сне</string>
     <string name="phone_settings_skin">Температура кожи ночью</string>
-    <string name="phone_settings_spo2">SpO2 каждый час ночью</string>
     <string name="phone_settings_allow_on_watch">Разрешите это на часах: откройте там OpenWatch и включите один раз.</string>
 </resources>

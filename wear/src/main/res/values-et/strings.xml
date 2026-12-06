@@ -61,7 +61,6 @@
     <string name="settings_skin_temperature_off">Naha temperatuur: väljas</string>
     <string name="settings_skin_temperature_on">Naha temperatuur: sees</string>
     <string name="settings_spo2_off">SpO2: väljas</string>
-    <string name="settings_spo2_on">SpO2: Samsung, iga tund öösel</string>
     <string name="status_hrv_source_samsung">HRV: Samsungi platvorm</string>
     <string name="status_ppg_logging">Toore PPG logi sees · peatamiseks vajuta pikalt</string>
     <string name="tile_heart_rate_label">Pulss</string>
@@ -345,6 +344,5 @@
     <string name="phone_settings_power_save">Säästlik pulss</string>
     <string name="phone_settings_synced">Koondatud äratused une ajal</string>
     <string name="phone_settings_skin">Naha temperatuur öösel</string>
-    <string name="phone_settings_spo2">SpO2 iga tund öösel</string>
     <string name="phone_settings_allow_on_watch">Luba see kellas: ava seal OpenWatch ja lülita see üks kord sisse.</string>
 </resources>

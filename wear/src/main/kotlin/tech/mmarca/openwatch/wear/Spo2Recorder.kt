@@ -36,6 +36,8 @@ internal class Spo2Recorder(
     private val isHolding: () -> Boolean,
     /** Shared with a spot SpO2: the platform starts its tracker for the first reader only. */
     private val claim: SensorClaim = SensorClaim(),
+    /** Whether an HRV window reads the pulse now; a measurement waits for its end. */
+    private val hrvBusy: () -> Boolean = { false },
 ) : Recorder, SpotSource.Sink<Spo2Reading> {
 
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
@@ -90,7 +92,7 @@ internal class Spo2Recorder(
     private fun onTick() {
         val workerHandler = handler ?: return
         val now = System.currentTimeMillis()
-        if (measuringSince == 0L && isHolding() && now >= nextAllowedAt) {
+        if (measuringSince == 0L && isHolding() && now >= nextAllowedAt && !hrvBusy()) {
             val rows = store.since(WearMetrics.SLEEP_MINUTES, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
             if (NightHrvSchedule.mayStart(rows, now, nextAllowedAt)) beginMeasurement(now)
         }
@@ -162,8 +164,12 @@ internal class Spo2Recorder(
         const val WAKE_LOCK_TAG = "OpenWatch:spo2"
         const val TICK_MILLIS = 60_000L
 
-        /** One measurement an hour: enough for a night's curve, little light and wake time. */
-        const val MIN_GAP_MILLIS = 60L * 60 * 1000
+        /**
+         * One measurement every five minutes while sleep is held, as the vendors' own night SpO2 reads
+         * it: a curve that shows a night's dips, at about ten seconds of light each. Never during an
+         * HRV window ([hrvBusy]), whose pulse the light would disturb.
+         */
+        const val MIN_GAP_MILLIS = 5L * 60 * 1000
         const val RETRY_GAP_MILLIS = 15L * 60 * 1000
 
         /** A measurement completed after 13 s on the bench; past a minute it is given up. */

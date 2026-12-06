@@ -25,7 +25,7 @@ internal class SamsungHeartRateSource(
     private var subscribedAt = 0L
     private var delivered = false
     private var lastBatchAt = 0L
-    private val noDataTask = Runnable { sink?.onFailed("no_data") }
+    private val noDataTask = Runnable { sink?.onFailed(HeartRateSource.Sink.SILENT) }
 
     override val isAvailable: Boolean
         get() = feed.isAvailable

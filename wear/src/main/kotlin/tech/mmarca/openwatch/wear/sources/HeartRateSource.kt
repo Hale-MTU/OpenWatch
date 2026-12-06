@@ -42,8 +42,13 @@ internal interface HeartRateSource {
         /** No contact with the wrist, or a reading the source marked unusable. */
         fun onNoContact(epochMillis: Long)
 
-        /** The source failed or stayed silent, for [why]; the recorder falls back to the sensor. */
+        /** The source failed or stayed silent ([SILENT]), for [why]; the recorder falls back to the sensor. */
         fun onFailed(why: String)
+
+        companion object {
+            /** The [onFailed] reason of a source that sent no point in time. */
+            const val SILENT = "no_data"
+        }
 
         /**
          * A batch arrived: the processor is awake, so every other sensor's buffer can be emptied in the
