@@ -79,7 +79,7 @@ internal class WearOsWorkoutSync(
         val notes = WearOsWorkoutMetrics.notes(
             summary,
             workout.sweatLossMl,
-            WearOsWorkoutMetrics.swimNote(workout) ?: WearOsWorkoutMetrics.machineNote(workout),
+            WearOsWorkoutMetrics.swimNote(workout) ?: WearOsWorkoutMetrics.machineNote(workout) ?: WearOsWorkoutMetrics.strengthNote(workout),
         )
         if (summary == null) return WearOsWorkoutImport.records(workout, zone(), salt, laps = WearOsWorkoutMetrics.laps(workout, null), notes = notes)
         val session = WearOsWorkoutImport.records(workout, zone(), salt, laps = WearOsWorkoutMetrics.laps(workout, summary), notes = notes)

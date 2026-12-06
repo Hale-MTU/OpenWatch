@@ -271,4 +271,19 @@ class WearOsWorkoutMetricsTest {
         assertNull(WearOsWorkoutMetrics.machineNote(swim()))
         assertTrue(WearOsWorkoutMetrics.laps(rowing(), null).isEmpty())
     }
+
+    @Test
+    fun `a strength workout's note counts its sets and repetitions`() {
+        val strength = swim().copy(
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+            distanceMetres = null,
+            segments = listOf(
+                WearOsSegment(start, start.plusSeconds(40), ExerciseSegment.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING, 12),
+                WearOsSegment(start.plusSeconds(90), start.plusSeconds(130), ExerciseSegment.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING, 10),
+            ),
+        )
+        assertEquals("2 sets, 22 reps (12/10)", WearOsWorkoutMetrics.strengthNote(strength))
+        assertNull(WearOsWorkoutMetrics.strengthNote(rowing()))
+        assertTrue(WearOsWorkoutMetrics.laps(strength, null).isEmpty())
+    }
 }

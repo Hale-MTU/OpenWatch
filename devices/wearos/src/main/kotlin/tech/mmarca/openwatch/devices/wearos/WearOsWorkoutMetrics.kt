@@ -15,6 +15,9 @@ import tech.mmarca.healthcalculations.insights.CardioMachine
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryQuality
 import tech.mmarca.healthcalculations.insights.MachineMinute
 import tech.mmarca.healthcalculations.insights.MachineSummary
+import tech.mmarca.healthcalculations.insights.StrengthAnalysis
+import tech.mmarca.healthcalculations.insights.StrengthSet
+import tech.mmarca.healthcalculations.insights.StrengthSummary
 import tech.mmarca.healthcalculations.insights.SwimLength
 import tech.mmarca.healthcalculations.insights.SwimStyle
 import tech.mmarca.healthcalculations.insights.SwimSummary
@@ -117,6 +120,19 @@ internal object WearOsWorkoutMetrics {
         }.joinToString(", ")
     }
 
+    /**
+     * A strength workout's line for the notes: its sets and their repetitions, as health-calculations'
+     * [StrengthAnalysis] counts them on the watch. Null for any other workout.
+     */
+    fun strengthNote(workout: WearOsWorkout): String? {
+        if (workout.exerciseType !in StrengthAnalysis.EXERCISE_TYPES) return null
+        val sets = WearOsWorkoutImport.analysedSegments(workout).map {
+            StrengthSet(seconds(workout.start, it.start), seconds(workout.start, it.end), it.repetitions)
+        }
+        val summary = StrengthSummary(sets).takeIf { sets.isNotEmpty() } ?: return null
+        return "${sets.size} sets, ${summary.repetitions} reps (" + sets.joinToString("/") { it.repetitions.toString() } + ")"
+    }
+
     private fun seconds(from: Instant, to: Instant): Double = Duration.between(from, to).toMillis() / 1000.0
 
     /**
@@ -124,7 +140,7 @@ internal object WearOsWorkoutMetrics {
      * text: the mean and highest heart rate, the minutes per zone (zone 1 first), the TRIMP and
      * the heart rate's fall after the stop, with the reading's verdict where it is less than
      * clean, as the watch's summary says it, then the sweat loss the watch estimated ([sweatLossMl]),
-     * which comes without figures too, and the sport analysis' line ([swimNote], [machineNote]) first. Null with nothing to say.
+     * which comes without figures too, and the sport analysis' line ([swimNote], [machineNote], [strengthNote]) first. Null with nothing to say.
      */
     fun notes(summary: WorkoutMetrics.Summary?, sweatLossMl: Int? = null, analysis: String? = null): String? {
         val parts = buildList {

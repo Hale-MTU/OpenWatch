@@ -4,6 +4,7 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import tech.mmarca.healthcalculations.insights.CardioMachine
 import tech.mmarca.healthcalculations.insights.MachineAnalysis
+import tech.mmarca.healthcalculations.insights.StrengthAnalysis
 import tech.mmarca.healthcalculations.insights.SwimAnalysis
 import tech.mmarca.healthcalculations.signal.MovementRhythm
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
@@ -11,7 +12,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 /**
  * What the sport analysis finds in the motion file `MotionLog` wrote (`epochMillis,sensor,x,y,z`,
  * `a` for the accelerometer in m/s²): a pool swim's lengths ([swim]), a cardio machine's minutes
- * ([machine]). health-calculations reads the accelerometer at [MovementRhythm.HZ] in g, so each
+ * ([machine]), a strength workout's sets ([strength]). health-calculations reads the accelerometer at [MovementRhythm.HZ] in g, so each
  * slot of that rate takes the mean of the readings in it, and a slot the sensor left empty the one
  * before: a still wrist, which is what a gap looks like to the analysis anyway. At 25 readings a
  * second an hour is 90 000 of each axis, which a watch holds easily.
@@ -47,6 +48,15 @@ object SegmentFile {
     }
 
     private fun millis(seconds: Double): Long = (seconds * 1000).roundToLong()
+
+    /** A strength workout's sets, each with its repetitions. */
+    fun strength(lines: Sequence<String>): List<WearLinkWorkout.Segment> {
+        val slots = read(lines)
+        val origin = slots.origin ?: return emptyList()
+        return StrengthAnalysis.analyse(slots.x(), slots.y(), slots.z()).sets.map {
+            WearLinkWorkout.Segment(origin + millis(it.startSeconds), origin + millis(it.endSeconds), StrengthAnalysis.SEGMENT_TYPE, it.repetitions)
+        }
+    }
 
     private fun read(lines: Sequence<String>): Slots {
         val slots = Slots()

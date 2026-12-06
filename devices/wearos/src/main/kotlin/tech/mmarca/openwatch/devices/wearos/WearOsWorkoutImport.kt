@@ -16,6 +16,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import tech.mmarca.healthcalculations.insights.CardioMachine
+import tech.mmarca.healthcalculations.insights.StrengthAnalysis
 import tech.mmarca.healthcalculations.insights.WorkoutEnergyResult
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openwatch.devices.core.saltedRecordId
@@ -109,11 +110,13 @@ object WearOsWorkoutImport {
     /**
      * The sport analysis' segments inside the workout, in order and apart, of a type Health Connect
      * allows in the session: a stroke ([SWIM_SEGMENTS]) in a pool swim, the machine's own segment on a
-     * rowing machine, an elliptical or a stepper ([CardioMachine]); none for any other session.
+     * rowing machine, an elliptical or a stepper ([CardioMachine]), a strength workout's sets
+     * ([StrengthAnalysis]); none for any other session.
      */
     fun analysedSegments(workout: WearOsWorkout): List<WearOsSegment> {
         val allowed = when (workout.exerciseType) {
             ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL -> SWIM_SEGMENTS
+            in StrengthAnalysis.EXERCISE_TYPES -> setOf(StrengthAnalysis.SEGMENT_TYPE)
             else -> CardioMachine.ofExerciseType(workout.exerciseType)?.let { setOf(it.segmentType) } ?: return emptyList()
         }
         val kept = ArrayList<WearOsSegment>()

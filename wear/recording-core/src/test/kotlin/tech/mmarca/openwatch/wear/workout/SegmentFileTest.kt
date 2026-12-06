@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.healthcalculations.insights.CardioMachine
+import tech.mmarca.healthcalculations.insights.StrengthAnalysis
 import tech.mmarca.healthcalculations.insights.SwimStyle
 
 class SegmentFileTest {
@@ -49,5 +50,18 @@ class SegmentFileTest {
 
         assertEquals(listOf(t0, t0 + 60_000), minutes.map { it.startMillis })
         assertTrue(minutes.all { it.segmentType == CardioMachine.ROWING_MACHINE.segmentType && it.repetitions in 23..25 })
+    }
+
+    @Test fun `a set of twelve curls between rests is one set of about twelve, as weightlifting`() {
+        val lines = stretch(t0, 30, false) + (0 until 30 * 50).map { i ->
+            val lift = 0.4 * sin(2 * PI * (i / 50.0) / 2.5)
+            "${t0 + 30_000 + i * 20L},a,${9.80665 * 0.6 * lift},${9.80665 * 0.8 * lift},${9.80665 * (1 + 0.2 * lift)}"
+        } + stretch(t0 + 60_000, 30, false)
+
+        val set = SegmentFile.strength(lines.asSequence()).single()
+
+        assertEquals(StrengthAnalysis.SEGMENT_TYPE, set.segmentType)
+        assertTrue(set.repetitions in 10..14)
+        assertTrue(set.startMillis in t0 + 26_000..t0 + 34_000)
     }
 }

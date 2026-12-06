@@ -211,4 +211,20 @@ class WearOsWorkoutImportTest {
             session.segments.map { it.segmentType to it.repetitions },
         )
     }
+
+    @Test
+    fun `a strength workout's sets are weightlifting segments with their repetitions`() {
+        val strength = swim().copy(
+            exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+            distanceMetres = null,
+            pauses = emptyList(),
+            segments = listOf(
+                WearOsSegment(start, start.plusSeconds(40), ExerciseSegment.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING, 12),
+                WearOsSegment(start.plusSeconds(90), start.plusSeconds(130), ExerciseSegment.EXERCISE_SEGMENT_TYPE_ROWING_MACHINE, 20),
+            ),
+        )
+        val session = WearOsWorkoutImport.records(strength, zone).filterIsInstance<ExerciseSessionRecord>().single()
+
+        assertEquals(listOf(ExerciseSegment.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING to 12), session.segments.map { it.segmentType to it.repetitions })
+    }
 }
