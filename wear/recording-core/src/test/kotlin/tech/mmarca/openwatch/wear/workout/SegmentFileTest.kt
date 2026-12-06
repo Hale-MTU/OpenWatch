@@ -5,9 +5,10 @@ import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.insights.CardioMachine
 import tech.mmarca.healthcalculations.insights.SwimStyle
 
-class SwimFileTest {
+class SegmentFileTest {
 
     private val t0 = 1_800_000_000_000L
 
@@ -22,18 +23,31 @@ class SwimFileTest {
         val lines = stretch(t0, 30, true) + stretch(t0 + 30_000, 10, false) + stretch(t0 + 40_000, 30, true) +
             listOf("${t0 + 1},g,0.1,0.1,0.1", "not a line")
 
-        val swim = SwimFile.analyze(lines.asSequence(), poolLengthMetres = 25)
+        val swim = SegmentFile.swim(lines.asSequence(), poolLengthMetres = 25)
 
         assertEquals(2, swim.lengths.size)
         assertEquals(50, swim.distanceMetres)
         assertTrue(swim.lengths.all { it.segmentType == SwimStyle.FREESTYLE.segmentType })
         assertTrue(swim.lengths[0].endMillis <= swim.lengths[1].startMillis)
-        assertTrue(swim.lengths.all { it.strokes in 15..22 })
+        assertTrue(swim.lengths.all { it.repetitions in 15..22 })
     }
 
     @Test fun `a file with no accelerometer reading is no swim`() {
-        val swim = SwimFile.analyze(sequenceOf("${t0},g,0.1,0.1,0.1"), poolLengthMetres = 25)
+        val swim = SegmentFile.swim(sequenceOf("${t0},g,0.1,0.1,0.1"), poolLengthMetres = 25)
         assertTrue(swim.lengths.isEmpty())
         assertEquals(null, swim.distanceMetres)
+    }
+
+    @Test fun `two minutes on a rowing machine are two minutes of its strokes, under its segment`() {
+        val lines = (0 until 120 * 50).map { i ->
+            val phase = (i / 50.0 % 2.5) / 2.5
+            val surge = if (phase < 0.35) 0.3 * sin(PI * phase / 0.35) else -0.08 * sin(PI * (phase - 0.35) / 0.65)
+            "${t0 + i * 20L},a,0.5,0.3,${9.80665 * (1 + surge)}"
+        }
+
+        val minutes = SegmentFile.machine(lines.asSequence(), CardioMachine.ROWING_MACHINE)
+
+        assertEquals(listOf(t0, t0 + 60_000), minutes.map { it.startMillis })
+        assertTrue(minutes.all { it.segmentType == CardioMachine.ROWING_MACHINE.segmentType && it.repetitions in 23..25 })
     }
 }

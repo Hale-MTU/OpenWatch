@@ -1,29 +1,54 @@
 package tech.mmarca.openwatch.wear.workout
 
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
+import tech.mmarca.healthcalculations.insights.CardioMachine
+import tech.mmarca.healthcalculations.insights.MachineAnalysis
 import tech.mmarca.healthcalculations.insights.SwimAnalysis
 import tech.mmarca.healthcalculations.signal.MovementRhythm
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 
 /**
- * A pool swim's lengths from the motion file `MotionLog` wrote (`epochMillis,sensor,x,y,z`, `a`
- * for the accelerometer in m/s²). [SwimAnalysis] reads the accelerometer at [MovementRhythm.HZ] in
- * g, so each slot of that rate takes the mean of the readings in it, and a slot the sensor left
- * empty the one before: a still wrist, which is what a gap looks like to the analysis anyway. At
- * 25 readings a second an hour is 90 000 of each axis, which a watch holds easily.
+ * What the sport analysis finds in the motion file `MotionLog` wrote (`epochMillis,sensor,x,y,z`,
+ * `a` for the accelerometer in m/s²): a pool swim's lengths ([swim]), a cardio machine's minutes
+ * ([machine]). health-calculations reads the accelerometer at [MovementRhythm.HZ] in g, so each
+ * slot of that rate takes the mean of the readings in it, and a slot the sensor left empty the one
+ * before: a still wrist, which is what a gap looks like to the analysis anyway. At 25 readings a
+ * second an hour is 90 000 of each axis, which a watch holds easily.
  */
-object SwimFile {
+object SegmentFile {
 
     /** What a swim's file gave: its lengths and, with a pool length, the distance they make. */
-    data class Swim(val lengths: List<WearLinkWorkout.SwimLength>, val distanceMetres: Int?)
+    data class Swim(val lengths: List<WearLinkWorkout.Segment>, val distanceMetres: Int?)
 
-    /** The longest swim read, at most a day of slots; the rest of a longer file is left out. */
+    /** The longest workout read, at most a day of slots; the rest of a longer file is left out. */
     private const val MAX_SLOTS = 24 * 3600 * MovementRhythm.HZ
 
     private const val STANDARD_GRAVITY = 9.80665
     private const val FIELDS = 5
 
-    fun analyze(lines: Sequence<String>, poolLengthMetres: Int?): Swim {
+    fun swim(lines: Sequence<String>, poolLengthMetres: Int?): Swim {
+        val slots = read(lines)
+        val origin = slots.origin ?: return Swim(emptyList(), null)
+        val summary = SwimAnalysis.analyse(slots.x(), slots.y(), slots.z(), poolLengthMetres?.toDouble())
+        val lengths = summary.lengths.map {
+            WearLinkWorkout.Segment(origin + millis(it.startSeconds), origin + millis(it.endSeconds), it.style.segmentType, it.strokes)
+        }
+        return Swim(lengths, summary.distanceMeters?.roundToInt())
+    }
+
+    /** A rowing machine's, an elliptical's or a stepper's moving minutes, each with its strokes or steps. */
+    fun machine(lines: Sequence<String>, machine: CardioMachine): List<WearLinkWorkout.Segment> {
+        val slots = read(lines)
+        val origin = slots.origin ?: return emptyList()
+        return MachineAnalysis.analyse(slots.x(), slots.y(), slots.z(), machine).minutes.map {
+            WearLinkWorkout.Segment(origin + millis(it.startSeconds), origin + millis(it.endSeconds), machine.segmentType, it.count)
+        }
+    }
+
+    private fun millis(seconds: Double): Long = (seconds * 1000).roundToLong()
+
+    private fun read(lines: Sequence<String>): Slots {
         val slots = Slots()
         for (line in lines) {
             val f = line.split(',')
@@ -34,17 +59,7 @@ object SwimFile {
             val z = f[4].toDoubleOrNull() ?: continue
             if (!slots.add(at, x / STANDARD_GRAVITY, y / STANDARD_GRAVITY, z / STANDARD_GRAVITY)) break
         }
-        val origin = slots.origin ?: return Swim(emptyList(), null)
-        val summary = SwimAnalysis.analyse(slots.x(), slots.y(), slots.z(), poolLengthMetres?.toDouble())
-        val lengths = summary.lengths.map {
-            WearLinkWorkout.SwimLength(
-                startMillis = origin + (it.startSeconds * 1000).roundToInt(),
-                endMillis = origin + (it.endSeconds * 1000).roundToInt(),
-                segmentType = it.style.segmentType,
-                strokes = it.strokes,
-            )
-        }
-        return Swim(lengths, summary.distanceMeters?.roundToInt())
+        return slots
     }
 
     /** The readings in slots of 1/[MovementRhythm.HZ] second from the first one's time. */

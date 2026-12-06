@@ -164,11 +164,11 @@ object WearMetrics {
         retentionMillis = WearMetric.MONTH_MILLIS,
     )
 
-    /** The pool lengths of the swims, keyed on a length's start; an analysis run again writes over them. */
-    val WORKOUT_LENGTHS = WearMetric(
+    /** What the sport analysis found in the workouts (a swim's lengths, a machine's minutes), keyed on a segment's start; an analysis run again writes over them. */
+    val WORKOUT_SEGMENTS = WearMetric(
         key = "wl",
-        encode = WearLinkWorkoutLines::formatLength,
-        decode = WearLinkWorkoutLines::parseLength,
+        encode = WearLinkWorkoutLines::formatSegment,
+        decode = WearLinkWorkoutLines::parseSegment,
         timeOf = { it.startMillis },
         onSameTime = WearMetric.OnSameTime.REPLACE,
         retentionMillis = WearMetric.MONTH_MILLIS,
@@ -221,5 +221,5 @@ object WearMetrics {
         HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, HRV, RESPIRATORY_RATE, SKIN_TEMPERATURE, SPO2, ENTRIES, RUN_DYNAMICS,
     )
 
-    val ALL: List<WearMetric<*>> = SERIES + listOf(WORKOUTS, WORKOUT_PAUSES, WORKOUT_POINTS, WORKOUT_LENGTHS)
+    val ALL: List<WearMetric<*>> = SERIES + listOf(WORKOUTS, WORKOUT_PAUSES, WORKOUT_POINTS, WORKOUT_SEGMENTS)
 }
