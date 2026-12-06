@@ -61,7 +61,7 @@
     <string name="settings_skin_temperature_off">Hauttemperatur: aus</string>
     <string name="settings_skin_temperature_on">Hauttemperatur: an</string>
     <string name="settings_spo2_off">SpO2: aus</string>
-    <string name="settings_spo2_on">SpO2: Samsung, stündlich nachts</string>
+    <string name="settings_spo2_on">SpO2: Samsung, alle 5 Min. nachts</string>
     <string name="status_hrv_source_ppg">HRV: Sensor</string>
     <string name="status_hrv_source_samsung">HRV: Samsung-Plattform</string>
     <string name="status_hrv_source_samsung_ppg">HRV: Samsung-PPG</string>
@@ -345,7 +345,7 @@
     <string name="settings_heart_rate_source_explained">Sensor: der eigene Puls der Uhr, sofort gelesen. Samsung: der Puls der Samsung-Plattform, der bei ausgeschaltetem Display bis zu 10 Minuten später ankommt. Trainings nutzen immer den Sensor.</string>
     <string name="settings_hrv_source_explained">Herzfrequenzvariabilität in der Nacht. Sensor: aus dem rohen Pulssignal berechnet. Samsung: aus den Schlag-zu-Schlag-Daten der Plattform, die derzeit viele Schläge verlieren, daher bekommen weniger Nächte einen Wert. Samsung-PPG: das grüne Lichtsignal der Plattform, hier ausgewertet wie das rohe; es braucht Zugriff auf zusätzliche Gesundheitsdaten.</string>
     <string name="settings_skin_explained">Misst während des Schlafs einmal pro Minute die Hauttemperatur am Handgelenk. Braucht wenig Akku. Das Handy zeigt die Veränderung, sobald drei Nächte aufgezeichnet sind.</string>
-    <string name="settings_spo2_explained">Misst während des Schlafs höchstens einmal pro Stunde den Blutsauerstoff, mit etwa 15 Sekunden rotem Licht. Braucht etwas Akku; entfällt, wenn sich der Arm bewegt.</string>
+    <string name="settings_spo2_explained">Misst während des Schlafs alle fünf Minuten den Blutsauerstoff, solange der Arm ruht, mit jeweils etwa 10 Sekunden rotem Licht, nie während einer HRV-Messung. Braucht etwas Akku.</string>
     <string name="settings_samsung_not_permitted">Die Health Platform hat OpenWatch abgelehnt, daher werden SpO2 und Hauttemperatur nicht aufgezeichnet. Ihren Entwicklermodus einschalten: Einstellungen, Apps, Health Platform, 10-mal auf den Titel tippen.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_on">Auto-Pause: an</string>
@@ -393,10 +393,10 @@
     <string name="phone_settings_synced">Gebündeltes Aufwecken im Schlaf</string>
     <string name="phone_settings_synced_body">Lässt die Uhr zwischen den Pulsmessungen ruhen, während sie deinen Schlaf aufzeichnet, statt die ganze Nacht wach zu bleiben (etwa 4 Prozent Akku pro Stunde). Soll weniger brauchen; funktioniert nur mit dem Puls vom Sensor, nicht von der Samsung-Plattform.</string>
     <string name="phone_settings_skin">Hauttemperatur in der Nacht</string>
-    <string name="phone_settings_spo2">SpO2 stündlich in der Nacht</string>
+    <string name="phone_settings_spo2">SpO2 alle 5 Minuten in der Nacht</string>
     <string name="phone_settings_allow_on_watch">Erlaube es auf der Uhr: Öffne dort OpenWatch und schalte es einmal ein.</string>
     <string name="phone_settings_skin_explained">Misst während des Schlafs einmal pro Minute die Hauttemperatur am Handgelenk. Braucht wenig Akku. Das Handy zeigt die Veränderung, sobald drei Nächte aufgezeichnet sind.</string>
-    <string name="phone_settings_spo2_explained">Misst während des Schlafs höchstens einmal pro Stunde den Blutsauerstoff, mit etwa 15 Sekunden rotem Licht. Braucht etwas Akku; entfällt, wenn sich der Arm bewegt.</string>
+    <string name="phone_settings_spo2_explained">Misst während des Schlafs alle fünf Minuten den Blutsauerstoff, solange der Arm ruht, mit jeweils etwa 10 Sekunden rotem Licht, nie während einer HRV-Messung. Braucht etwas Akku.</string>
     <string name="phone_settings_goals_explained">Tagesziele, an denen die Uhr ihre Ringe misst. Apps, die mit der Einstellungs-Berechtigung mit OpenWatch verbunden sind, teilen sie in beide Richtungen; ein leeres Ziel zeigt keinen Ring.</string>
     <string name="phone_settings_goal_steps">Schrittziel</string>
     <string name="phone_settings_goal_active_kcal">Ziel aktive Energie (kcal)</string>

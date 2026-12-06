@@ -21,7 +21,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * ([WearSettings.hrvSource]) where the watch has it and it may be used.
  * This class is the clock, the wake lock and the store around them. A window
  * starts only while the sleep recorder holds the processor awake
- * ([BedtimeHold.HOLDING]: bedtime mode, worn, off the charger) and the last
+ * ([BedtimeHold.HOLDING]: bedtime mode or detected sleep, worn, off the charger) and the last
  * ten minute rows show no movement. The result waits until the minute rows
  * that cover the window have closed, and is dropped when the arm moved. A
  * spot HRV the wearer started holds the sensor ([SensorClaim]) for its three
@@ -89,7 +89,7 @@ internal class NightHrvRecorder(
     private val context: Context,
     private val store: MetricStore,
     private val debug: DebugProtocol,
-    /** Whether bedtime mode holds the processor awake now; read on the recorder's thread. */
+    /** Whether sleep is held now (bedtime mode or detected sleep); read on the recorder's thread. */
     private val isHolding: () -> Boolean,
     /** The sources this watch has for a window, and which of them one uses. */
     private val sources: NightHrvSources,
@@ -97,6 +97,8 @@ internal class NightHrvRecorder(
     private val chosen: () -> MeasurementSource = { WearSettings.hrvSource(context) },
     /** Shared with the spot HRV: one window at a time reads the sensor. */
     private val claim: SensorClaim = SensorClaim(),
+    /** Whether an SpO2 measurement, the night's or a spot one, shines its light now; a window waits for its end. */
+    private val spo2Busy: () -> Boolean = { false },
 ) : Recorder {
 
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
@@ -168,7 +170,7 @@ internal class NightHrvRecorder(
         if (windowStartedAt != 0L) {
             when {
                 !isHolding() -> {
-                    Log.i(TAG, "Window dropped: no longer in bedtime hold")
+                    Log.i(TAG, "Window dropped: sleep no longer held")
                     debug.event("NightHrv", "window_dropped", "why" to "hold_ended")
                     endWindow()
                 }
@@ -187,8 +189,8 @@ internal class NightHrvRecorder(
     private fun beginWindow(now: Long) {
         val choice = sources.choose(chosen()) ?: return
         val workerHandler = handler ?: return
-        // A spot HRV holds the sensor: the next tick tries again.
-        if (!claim.take(CLAIM)) return
+        // A spot HRV holds the sensor, or a night SpO2 measurement shines its light: the next tick tries again.
+        if (spo2Busy() || !claim.take(CLAIM)) return
         val started = choice.source.begin(workerHandler, now)
         nextAllowedAt = NightHrvSchedule.nextStartAfter(now, spoiled = !started)
         if (!started) {

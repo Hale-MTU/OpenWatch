@@ -60,7 +60,6 @@
     <string name="settings_skin_temperature_off">皮肤温度：关闭</string>
     <string name="settings_skin_temperature_on">皮肤温度：开启</string>
     <string name="settings_spo2_off">SpO2：关闭</string>
-    <string name="settings_spo2_on">SpO2：Samsung，夜间每小时</string>
     <string name="status_hrv_source_samsung">HRV：Samsung 平台</string>
     <string name="status_ppg_logging">原始 PPG 日志已开启 · 长按停止</string>
     <string name="tile_heart_rate_label">心率</string>
@@ -339,6 +338,5 @@
     <string name="phone_settings_power_save">省电心率</string>
     <string name="phone_settings_synced">睡眠时合并唤醒</string>
     <string name="phone_settings_skin">夜间皮肤温度</string>
-    <string name="phone_settings_spo2">夜间每小时 SpO2</string>
     <string name="phone_settings_allow_on_watch">请在手表上允许：在手表上打开 OpenWatch 并开启一次。</string>
 </resources>

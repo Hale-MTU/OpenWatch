@@ -70,6 +70,6 @@ Heart rate variability, measured at night while you lie still.
 
 **Skin temperature** (off by default): the skin temperature at your wrist while you sleep, once a minute. Uses little battery. The phone shows how it changes once three nights are recorded.
 
-**SpO2** (off by default): blood oxygen at most once an hour while you sleep, with about 15 seconds of red light. Uses a little battery; skipped when your arm moves.
+**SpO2** (off by default): blood oxygen every five minutes while you sleep and your arm is still, about 10 seconds of red light each, never during an HRV reading. Uses a little battery; skipped when your arm moves.
 
 Skin temperature and SpO2 need a permission only the watch can grant: switch them on once on the watch. After that they can be switched from the phone too.

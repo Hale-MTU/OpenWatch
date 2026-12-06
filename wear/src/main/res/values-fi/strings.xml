@@ -61,7 +61,6 @@
     <string name="settings_skin_temperature_off">Ihon lämpötila: pois</string>
     <string name="settings_skin_temperature_on">Ihon lämpötila: päällä</string>
     <string name="settings_spo2_off">SpO2: pois</string>
-    <string name="settings_spo2_on">SpO2: Samsung, tunnin välein yöllä</string>
     <string name="status_hrv_source_samsung">HRV: Samsung-alusta</string>
     <string name="status_ppg_logging">Raaka-PPG-loki päällä · lopeta painamalla pitkään</string>
     <string name="tile_heart_rate_label">Syke</string>
@@ -345,6 +344,5 @@
     <string name="phone_settings_power_save">Säästävä syke</string>
     <string name="phone_settings_synced">Yhdistetyt herätykset unen aikana</string>
     <string name="phone_settings_skin">Ihon lämpötila yöllä</string>
-    <string name="phone_settings_spo2">SpO2 tunnin välein yöllä</string>
     <string name="phone_settings_allow_on_watch">Salli se kellossa: avaa siellä OpenWatch ja kytke se päälle kerran.</string>
 </resources>

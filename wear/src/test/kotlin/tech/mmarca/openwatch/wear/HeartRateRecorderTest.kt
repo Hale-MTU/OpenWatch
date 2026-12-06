@@ -52,6 +52,7 @@ class HeartRateRecorderTest {
     private val contact = ArrayList<Pair<Long, Boolean>>()
     private var sourceChanges = 0
     private var wakes = 0
+    private var charging = false
     private val recorder = HeartRateRecorder(
         store,
         sensor = sensor,
@@ -61,6 +62,7 @@ class HeartRateRecorderTest {
         onSample = { at, bpm -> samples += at to bpm },
         onContact = { at, on -> contact += at to on },
         onWake = { wakes++ },
+        onCharger = { charging },
     )
 
     @After
@@ -86,6 +88,22 @@ class HeartRateRecorderTest {
         recorder.resetFallBack()
         recorder.setPlan(HeartRateInterval.EVERY_10_SECONDS, WearSettings.Source.SAMSUNG_PLATFORM)
         assertEquals(2, samsung.starts.size)
+    }
+
+    @Test
+    fun `a platform silent on the charger is waited out, an error there still hands over`() {
+        charging = true
+        recorder.setPlan(HeartRateInterval.EVERY_10_SECONDS, WearSettings.Source.SAMSUNG_PLATFORM)
+
+        samsung.sink!!.onFailed(HeartRateSource.Sink.SILENT)
+
+        assertEquals(WearSettings.Source.SAMSUNG_PLATFORM, recorder.source)
+        assertEquals(2, samsung.starts.size)
+        assertTrue(sensor.starts.isEmpty())
+        assertEquals(0, sourceChanges)
+
+        samsung.sink!!.onFailed("error")
+        assertEquals(WearSettings.Source.RAW_SENSOR, recorder.source)
     }
 
     @Test

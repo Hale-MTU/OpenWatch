@@ -62,7 +62,6 @@
     <string name="settings_skin_temperature_off">Temperatura skóry: wyłączona</string>
     <string name="settings_skin_temperature_on">Temperatura skóry: włączona</string>
     <string name="settings_spo2_off">SpO2: wyłączone</string>
-    <string name="settings_spo2_on">SpO2: Samsung, co godzinę w nocy</string>
     <string name="status_hrv_source_samsung">HRV: platforma Samsung</string>
     <string name="status_ppg_logging">Dziennik surowego PPG włączony · przytrzymaj, aby zatrzymać</string>
     <string name="tile_heart_rate_label">Tętno</string>
@@ -346,6 +345,5 @@
     <string name="phone_settings_power_save">Tętno w trybie oszczędzania</string>
     <string name="phone_settings_synced">Zsynchronizowane wybudzenia podczas snu</string>
     <string name="phone_settings_skin">Temperatura skóry w nocy</string>
-    <string name="phone_settings_spo2">SpO2 co godzinę w nocy</string>
     <string name="phone_settings_allow_on_watch">Zezwól na zegarku: otwórz tam OpenWatch i włącz to raz.</string>
 </resources>

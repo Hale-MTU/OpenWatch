@@ -90,7 +90,7 @@ While sleep is held, the watch can measure more than the minutes:
 
 - **Heart rate variability (HRV)**: a five-minute window once the arm was still for ten minutes, at most every half hour, written as RMSSD to Health Connect. The beats come from the raw pulse signal by default, or from the Samsung platform's own beat intervals.
 - **Breathing rate**: from the same windows, written unless you switch off *Breathing rate from the watch (experimental)* in the phone's settings; it is not yet checked against a reference. A window gives one when its two routes agree, or when only one of them has a clear rhythm.
-- **SpO2** (Samsung watches): a spot measurement once an hour while the arm is still, written as oxygen saturation.
+- **SpO2** (Samsung watches): a spot measurement every five minutes while sleep is held and the arm is still, never during an HRV window, written as oxygen saturation.
 - **Skin temperature** (Samsung watches): one value a minute, written per night as the difference from your own usual night. The first three nights form that usual night and are not written: the Watch Sync card says so after a sync that brought such a night, and for as long as the usual night is forming it says how many more nights are needed, also between syncs and with the watch out of reach. The count goes while skin temperature is switched off on the watch. A night the tracker dropped out of, or one synced in several parts, counts once, with all of it.
 
 None of these is checked against a reference device yet. Each needs its Health Connect grant on the phone; without it the values wait on the watch for a week and the sync card asks.
