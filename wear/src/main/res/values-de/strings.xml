@@ -396,7 +396,7 @@
     <string name="phone_settings_night_hrv">HRV in der Nacht</string>
     <string name="phone_settings_platform_motion">Bewegung von der Plattform der Uhr</string>
     <string name="phone_settings_auto_start">Trainings selbst starten</string>
-    <string name="phone_settings_running_dynamics">Laufdynamik</string>
+    <string name="phone_settings_running_dynamics">Sportanalyse</string>
     <string name="phone_settings_sweat_loss">Schweißverlust</string>
     <string name="phone_settings_record_motion">Bewegungsdaten aufzeichnen</string>
     <string name="settings_toggle_power_save">Puls-Stromsparen</string>
@@ -413,7 +413,8 @@
     <string name="move_reminder_channel">Bewegungserinnerung</string>
     <string name="move_reminder_title">Zeit für Bewegung</string>
     <string name="move_reminder_body">%1$d min gesessen. Steh auf und geh ein paar Schritte.</string>
-    <string name="settings_toggle_running_dynamics">Laufdynamik</string>
+    <string name="settings_toggle_running_dynamics">Sportanalyse</string>
     <string name="settings_toggle_record_motion">Bewegungsdaten</string>
     <string name="settings_toggle_platform_motion">Bewegung von Plattform</string>
+    <string name="settings_page_on">%1$d von %2$d an</string>
 </resources>

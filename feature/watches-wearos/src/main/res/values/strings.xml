@@ -34,4 +34,13 @@
     <string name="settings_watch_wearos_notifications_held_back">The phone sends notifications to no watch right now. Switch them on below.</string>
     <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable or the Pixel Watch app is installed: the watch may show each notification twice. Turn its notifications off in that app.</string>
     <string name="watch_settings_update_watch">Update OpenWatch on the watch to change its settings here.</string>
+    <string name="watch_settings_area_on">%1$d of %2$d on</string>
+    <string name="watch_settings_area_expand">Open</string>
+    <string name="watch_settings_area_collapse">Close</string>
+    <string name="watch_settings_area_expanded">Open</string>
+    <string name="watch_settings_area_collapsed">Closed</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d setting</item>
+        <item quantity="other">%d settings</item>
+    </plurals>
 </resources>

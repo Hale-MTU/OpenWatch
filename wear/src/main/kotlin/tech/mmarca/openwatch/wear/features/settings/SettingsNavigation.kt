@@ -16,7 +16,8 @@ import tech.mmarca.openwatch.wear.WearRoutes
  * The watch's settings, `settings`, which the dashboard opens, and the
  * screens they lead to: the phone, `phone`, the sensor access, `sensors`,
  * which leads on to the link and recorder status, the recording
- * settings, `recording_settings`, and what the watch is built of,
+ * settings, `recording_settings`, with a page each under
+ * `recording_settings/<page>` ([RecordingPage]), and what the watch is built of,
  * `hardware`. What only the activity can do (ask for the
  * grants, open the Bluetooth settings) comes in [actions].
  */
@@ -33,7 +34,10 @@ internal fun NavGraphBuilder.settingsDestinations(navController: NavHostControll
             onHardwareClick = { navController.navigate(WearRoutes.HARDWARE) { launchSingleTop = true } },
         )
     }
-    composable(WearRoutes.RECORDING_SETTINGS) { RecordingSettingsRoute() }
+    composable(WearRoutes.RECORDING_SETTINGS) {
+        RecordingSettingsRoute { page -> navController.navigate(recordingPageRoute(page)) { launchSingleTop = true } }
+    }
+    RecordingPage.entries.forEach { page -> composable(recordingPageRoute(page)) { RecordingSettingsRoute(page) } }
     composable(WearRoutes.HARDWARE) { HardwareRoute() }
     composable(WearRoutes.PHONE) {
         val viewModel = settingsViewModel()
@@ -67,3 +71,6 @@ private fun settingsViewModel(): SettingsViewModel {
     }
     return viewModel
 }
+
+/** The route of one page of the recording settings. */
+private fun recordingPageRoute(page: RecordingPage) = "${WearRoutes.RECORDING_SETTINGS}/${page.path}"
