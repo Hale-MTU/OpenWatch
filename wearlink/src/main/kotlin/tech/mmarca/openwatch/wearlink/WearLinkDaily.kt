@@ -5,7 +5,10 @@ package tech.mmarca.openwatch.wearlink
  * screens, since it cannot work them out itself: the night that ended on the
  * day (asleep, and the minutes of each stage), the resting heart rate, and
  * the active energy and distance Health Connect holds for the day, from any
- * app. Null is "not known". [epochDay] is the local date's day number.
+ * app, and the night's skin temperature against the wearer's baseline as the
+ * phone writes it to Health Connect ([skinDelta100], hundredths of a degree
+ * Celsius), or the nights that baseline still needs ([skinNightsNeeded]).
+ * Null is "not known". [epochDay] is the local date's day number.
  */
 data class DaySummary(
     val epochDay: Long,
@@ -17,20 +20,23 @@ data class DaySummary(
     val restingBpm: Int? = null,
     val activeKcal: Int? = null,
     val distanceMetres: Int? = null,
+    val skinDelta100: Int? = null,
+    val skinNightsNeeded: Int? = null,
 )
 
 /**
  * The phone's figures for one day, pushed to the watch after a sync:
  *
- * `PUT_DAY <epochDay> <sleep> <awake> <rem> <light> <deep> <restingBpm> <activeKcal> <distanceMetres>`
+ * `PUT_DAY <epochDay> <sleep> <awake> <rem> <light> <deep> <restingBpm> <activeKcal> <distanceMetres> <skinDelta100> <skinNightsNeeded>`
  * → `DAY_OK`, or `ERROR bad_request` for a line the watch does not take.
  *
  * Each value is a whole number or `-` for none: minutes of the night (each at
  * most a day's), beats per minute, kilocalories and metres. Only a watch that
  * announces [WearLinkProtocol.CAP_DAY_SUMMARY] is asked. Added without a
  * version bump: a watch that does not know `dy` is never sent it. A reader
- * takes the ten fields it knows and ignores any after them, so the line may
- * grow at its end.
+ * takes the fields it knows and ignores any after them, so the line may grow
+ * at its end; the two skin fields came that way, and a line without them (an
+ * older phone) reads them as not known.
  */
 object WearLinkDaily {
 
@@ -49,6 +55,15 @@ object WearLinkDaily {
     private const val NO_VALUE = "-"
     private const val FIELDS = 10
 
+    /** The skin fields after [FIELDS], optional: an older phone sends none. */
+    private const val SKIN_FIELDS = 2
+
+    /** The widest variation a night may hold, hundredths of a degree either way. */
+    const val MAX_SKIN_DELTA100: Int = 1000
+
+    /** The most nights a baseline may still need. */
+    const val MAX_SKIN_NIGHTS_NEEDED: Int = 30
+
     /** The most a value may be, in the line's order after the day: five night stages, the resting rate, energy, distance. */
     private val LIMITS = List(5) { MAX_MINUTES } + listOf(WearLinkProtocol.MAX_BPM, MAX_KCAL, MAX_DISTANCE_METRES)
 
@@ -57,6 +72,7 @@ object WearLinkDaily {
         day.epochDay.toString(),
         field(day.sleepMinutes), field(day.awakeMinutes), field(day.remMinutes), field(day.lightMinutes), field(day.deepMinutes),
         field(day.restingBpm), field(day.activeKcal), field(day.distanceMetres),
+        field(day.skinDelta100), field(day.skinNightsNeeded),
     ).joinToString(" ")
 
     /** Null unless [line] is a well-formed `PUT_DAY`: a day number, and every value missing or within what a day can hold. */
@@ -67,8 +83,24 @@ object WearLinkDaily {
         val values = fields.subList(2, FIELDS).mapIndexed { index, text ->
             if (text == NO_VALUE) null else text.toIntOrNull()?.takeIf { it in 0..LIMITS[index] } ?: return null
         }
-        return DaySummary(epochDay, values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7])
+        val skin = if (fields.size >= FIELDS + SKIN_FIELDS) {
+            val delta = optional(fields[FIELDS], -MAX_SKIN_DELTA100..MAX_SKIN_DELTA100) ?: return null
+            val needed = optional(fields[FIELDS + 1], 0..MAX_SKIN_NIGHTS_NEEDED) ?: return null
+            delta to needed
+        } else {
+            Optional(null) to Optional(null)
+        }
+        return DaySummary(
+            epochDay, values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7],
+            skinDelta100 = skin.first.value, skinNightsNeeded = skin.second.value,
+        )
     }
 
     private fun field(value: Int?): String = value?.toString() ?: NO_VALUE
+
+    /** A value that may be missing; null for a field that is neither missing nor in [range]. */
+    private fun optional(text: String, range: IntRange): Optional? =
+        if (text == NO_VALUE) Optional(null) else text.toIntOrNull()?.takeIf { it in range }?.let(::Optional)
+
+    private class Optional(val value: Int?)
 }

@@ -14,8 +14,10 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 /**
  * The phone's figures per local day that the watch shows on its screens
  * (`PUT_DAY`): the longest night that ended on the day, with its stages, the
- * day's latest resting heart rate, and the active energy and distance Health
- * Connect holds for it. Pure, so it is testable without a device.
+ * day's latest resting heart rate, the active energy and distance Health
+ * Connect holds for it, and the skin temperature of the night that ended on
+ * it against the baseline the phone writes its records with
+ * ([WearOsSkinTemperatureImport.baseline]). Pure, so it is testable without a device.
  */
 internal object WearOsDaySummaries {
 
@@ -27,12 +29,17 @@ internal object WearOsDaySummaries {
         sleep: List<SleepSessionRecord>,
         resting: List<RestingHeartRateRecord>,
         totals: Map<LocalDate, DayTotals>,
+        skinNights: List<WearOsSkinTemperatureImport.NightMedian> = emptyList(),
     ): List<DaySummary> = days.map { date ->
         val night = sleep.filter { it.endTime.atZone(zone).toLocalDate() == date }
             .maxByOrNull { Duration.between(it.startTime, it.endTime) }
         val restingBpm = resting.filter { it.time.atZone(zone).toLocalDate() == date }.maxByOrNull { it.time }?.beatsPerMinute
         val dayTotals = totals[date]
         val stages = night?.let(::stageMinutes)
+        // A skin night is named by the evening it began, so the day's is the one before.
+        val skinNight = date.minusDays(1)
+        val skinMedian = skinNights.firstOrNull { it.night == skinNight }?.celsius
+        val skinBaseline = skinMedian?.let { WearOsSkinTemperatureImport.baseline(skinNight, skinNights) }
         DaySummary(
             epochDay = date.toEpochDay(),
             sleepMinutes = night?.let { asleepMinutes(it, stages) },
@@ -44,6 +51,14 @@ internal object WearOsDaySummaries {
             // Clamped to what `PUT_DAY` takes: a value past it would make the watch refuse the whole day.
             activeKcal = dayTotals?.activeKcal?.let { Math.round(it).toInt().coerceIn(0, WearLinkDaily.MAX_KCAL) },
             distanceMetres = dayTotals?.distanceMetres?.let { Math.round(it).toInt().coerceIn(0, WearLinkDaily.MAX_DISTANCE_METRES) },
+            skinDelta100 = skinBaseline?.let {
+                Math.round((skinMedian - it) * 100).toInt().coerceIn(-WearLinkDaily.MAX_SKIN_DELTA100, WearLinkDaily.MAX_SKIN_DELTA100)
+            },
+            skinNightsNeeded = if (skinMedian != null && skinBaseline == null) {
+                WearOsSkinTemperatureImport.nightsToBaseline(skinNights.filter { it.night != skinNight })
+            } else {
+                null
+            },
         )
     }
 

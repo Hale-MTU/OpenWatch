@@ -401,7 +401,17 @@ internal class WearGraph(private val app: Application) {
             heldPreferences = { WearPreferenceCodec.encode(WearSettings.read(app), abilities()) },
             setPreference = ::applyPhonePreference,
             workouts = ::workoutsPulled,
-            putDay = { day -> phoneDays.put(day) },
+            putDay = { day ->
+                phoneDays.put(day).also {
+                    // The skin variation comes with the day: its tile shows it now, not at its next refresh.
+                    if (day.skinDelta100 != null || day.skinNightsNeeded != null) {
+                        TileService.getUpdater(app).requestUpdate(SkinTemperatureTileService::class.java)
+                        // The complication too, or the face shows yesterday's figure until its hourly ask.
+                        ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, SkinTemperatureComplicationService::class.java))
+                            .requestUpdateAll()
+                    }
+                }
+            },
             notifications = phoneNotifications,
             workoutControl = remoteWorkout::control,
             hasGps = { sensors.gps },

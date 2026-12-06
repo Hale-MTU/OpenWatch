@@ -52,7 +52,7 @@ OpenWatch is not a dashboard; it shows no history. It reads, with your permissio
 
 - Your weight and height, to estimate body composition from the scale and to let the Wear OS watch app estimate calories.
 - Heart rate, resting heart rate, sleep and exercise sessions: to leave alone a day another source already covers (and a night, if you switch off writing the watch's sleep beside other apps), to keep a workout's calories from being counted twice, to work out a workout's energy and its other figures (the time in heart rate zones, the training load, VO2 max, the heart rate recovery), and to send the watch what it needs for its own display, such as your heart rate zones.
-- Each day's active calories and distance, from every app, with the last week's nights and resting heart rates: sent to the Wear OS watch after a sync, so the watch app shows them. They are kept on the watch for two weeks and go nowhere else.
+- Each day's active calories and distance, from every app, with the last week's nights, resting heart rates and each night's skin temperature against your baseline (the figure the phone writes to Health Connect): sent to the Wear OS watch after a sync, so the watch app shows them. They are kept on the watch for two weeks and go nowhere else.
 - Records older than 30 days, only to find your latest weight and height when they were entered longer ago than that.
 
 Background reading is used only for a scheduled sync.
