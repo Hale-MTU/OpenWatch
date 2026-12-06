@@ -47,8 +47,11 @@ class PhoneSettingsTest {
         refusedNote = R.string.settings_units,
     )
 
-    private fun described(skin: Boolean = true, spo2: Boolean = true, sources: SourceChoices? = choices) =
-        PhoneSettings.describe(context, preferences, abilities, sources, skinAvailable = skin, spo2Available = spo2)
+    private fun described(skin: Boolean = true, spo2: Boolean = true, sources: SourceChoices? = choices, vendorExtras: Boolean = true, rawMotion: Boolean = true) =
+        PhoneSettings.describe(
+            context, preferences, abilities, sources, skinAvailable = skin, spo2Available = spo2,
+            sweatLossListed = vendorExtras, platformMotionAvailable = vendorExtras, rawMotionAvailable = rawMotion,
+        )
 
     private fun valuesOf(control: Control): List<String> = when (control) {
         is Control.Switch -> listOf(control.on, control.off)
@@ -86,12 +89,16 @@ class PhoneSettingsTest {
 
     @Test
     fun `what the watch cannot offer is left out`() {
-        val keys = described(skin = false, spo2 = false, sources = null).map { it.key }
+        val keys = described(skin = false, spo2 = false, sources = null, vendorExtras = false, rawMotion = false).map { it.key }
 
         assertFalse(Preferences.SKIN_TEMPERATURE in keys)
         assertFalse(Preferences.SPO2 in keys)
         assertFalse(Preferences.HEART_RATE_SOURCE in keys)
         assertFalse(Preferences.HRV_SOURCE in keys)
+        assertFalse(Preferences.SWEAT_LOSS in keys)
+        assertFalse(Preferences.PLATFORM_MOTION in keys)
+        assertFalse("raw motion only in a debuggable build", Preferences.RECORD_MOTION in keys)
         assertTrue(Preferences.HEART_RATE_DAY in keys)
+        assertTrue(Preferences.NIGHT_HRV in keys)
     }
 }

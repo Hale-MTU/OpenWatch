@@ -53,16 +53,8 @@
     <string name="phone_call_incoming">Chiamata in arrivo</string>
     <string name="status_samsung_diagnostics_off">Diagnostica Samsung: disattivata</string>
     <string name="status_samsung_diagnostics_on">Diagnostica Samsung: attiva · disattivala in Impostazioni</string>
-    <string name="settings_heart_rate_every_10_seconds">Battito: ogni 10 s</string>
-    <string name="settings_heart_rate_power_save">Battito: risparmio energetico</string>
-    <string name="settings_sleep_hold_wake_lock">Sonno: wake lock</string>
-    <string name="settings_sleep_hold_synced">Sonno: risvegli sincronizzati</string>
     <string name="settings_heart_rate_source_sensor">Battito: sensore</string>
     <string name="settings_heart_rate_source_samsung">Battito: piattaforma Samsung</string>
-    <string name="settings_skin_temperature_off">Temperatura cutanea: disattivata</string>
-    <string name="settings_skin_temperature_on">Temperatura cutanea: attivata</string>
-    <string name="settings_spo2_off">SpO2: disattivata</string>
-    <string name="settings_spo2_on">SpO2: Samsung, ogni ora di notte</string>
     <string name="status_hrv_source_samsung">HRV: piattaforma Samsung</string>
     <string name="status_ppg_logging">Registro PPG grezzo attivo · tieni premuto per fermarlo</string>
     <string name="tile_heart_rate_label">Battito</string>
@@ -331,10 +323,6 @@
     <string name="settings_recording_description">Risparmio energetico, sonno, fonti</string>
     <string name="settings_samsung_not_permitted">Health Platform ha rifiutato OpenWatch, quindi SpO2 e temperatura cutanea non vengono registrate. Attiva la sua modalità sviluppatore: Impostazioni, Applicazioni, Health Platform, tocca il titolo 10 volte.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">Pausa automatica: attiva</string>
-    <string name="settings_auto_pause_off">Pausa automatica: disattivata</string>
-    <string name="settings_auto_detect_on">Rileva allenamenti: attivo</string>
-    <string name="settings_auto_detect_off">Rileva allenamenti: disattivato</string>
     <string name="detected_channel_name">Allenamenti rilevati</string>
     <string name="detected_walk">Sembra una camminata</string>
     <string name="detected_run">Sembra una corsa</string>
