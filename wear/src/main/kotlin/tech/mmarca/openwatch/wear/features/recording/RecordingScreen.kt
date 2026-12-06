@@ -188,12 +188,14 @@ fun RecordingScreen(
 /**
  * While a workout's screen shows, a short press of a button turns to the next page and a long one
  * switches the water lock (`WorkoutButtons`). Called above the ambient layout, so a press works there too.
+ * A swim ([lockAtStart]) starts locked, as water reaches the screen with the first stroke.
  */
 @Composable
-internal fun WorkoutButtonsEffect(screenState: RecordingScreenState) {
+internal fun WorkoutButtonsEffect(screenState: RecordingScreenState, lockAtStart: Boolean = false) {
     val buttons = LocalWorkoutButtons.current
     val scope = rememberCoroutineScope()
     DisposableEffect(buttons, screenState) {
+        if (lockAtStart) buttons.locked = true
         buttons.listener = { press ->
             when (press) {
                 ButtonPresses.Press.SHORT -> scope.launch {

@@ -105,6 +105,7 @@
     <string name="workout_sport_pilates">Pilates</string>
     <string name="workout_sport_stretching">Stretching</string>
     <string name="workout_sport_dancing">Dancing</string>
+    <string name="workout_sport_swimming">Pool swim</string>
     <string name="workout_sport_volleyball">Volleyball</string>
     <string name="workout_sport_other">Other workout</string>
     <plurals name="tile_heart_rate_caption_minutes">

@@ -116,6 +116,7 @@
     <string name="workout_sport_pilates">Pilates</string>
     <string name="workout_sport_stretching">Dehnen</string>
     <string name="workout_sport_dancing">Tanzen</string>
+    <string name="workout_sport_swimming">Schwimmen (Becken)</string>
     <string name="workout_sport_volleyball">Volleyball</string>
     <string name="workout_sport_other">Anderes Training</string>
     <plurals name="tile_heart_rate_caption_minutes">
