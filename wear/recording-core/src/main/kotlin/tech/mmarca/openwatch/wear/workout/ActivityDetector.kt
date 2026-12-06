@@ -98,6 +98,18 @@ object ActivityDetector {
         return Detection(if (running) WorkoutSport.RUNNING else WorkoutSport.WALKING, first, minutes, steps)
     }
 
+    /**
+     * g: a minute whose wrist moved less than this (the larger of its spread and its shaking) is no
+     * minute of a ride, whatever the heart rate: a still wrist is a sitting or lying wearer. Every
+     * cycling minute of PAMAP2 and HHAR moved it by 0.12 g or more, lying and sitting by 0.02 at most.
+     * A night where the pulse read double its rate was taken for a three-hour ride without it.
+     */
+    const val RIDE_MIN_MOVEMENT_G = 0.05
+
+    /** The minutes of [movement] whose wrist stayed still (below [RIDE_MIN_MOVEMENT_G]). */
+    private fun still(movement: List<MovementMinute>): Set<Long> =
+        movement.filter { maxOf(it.sdG, it.shakeG) < RIDE_MIN_MOVEMENT_G }.mapTo(HashSet()) { it.epochMillis }
+
     /** Minutes at a pool's edge, between lengths, that do not break a swim if a minute of the swim lies before them. */
     const val SWIM_MAX_REST_MINUTES = 2
 
@@ -146,7 +158,8 @@ object ActivityDetector {
         if (sport == WorkoutSport.BIKING) {
             val threshold = ridingBpm ?: return false
             val bpmBy = medianPerMinute(heartRate, newest)
-            return minutes.none { (bpmBy[it] ?: 0) >= threshold }
+            val still = still(movement)
+            return minutes.none { (bpmBy[it] ?: 0) >= threshold && it !in still }
         }
         if (sport == WorkoutSport.SWIMMING_POOL) {
             val kindBy = kinds(movement, newest)
@@ -189,7 +202,9 @@ object ActivityDetector {
         val bpmBy = medianPerMinute(heartRate, newest)
         val kindBy = kinds(movement, newest)
         fun standing(minute: Long) = (stepsBy[minute] ?: 0) < DIP_FLOOR && !kindBy[minute].onFoot()
+        val still = still(movement)
         fun riding(minute: Long): Boolean {
+            if (minute in still) return false
             val floor = if (kindBy[minute] == MovementRhythm.Kind.RIDE) ridingBpm - RIDE_SHAKE_BPM_ALLOWANCE else ridingBpm
             return (bpmBy[minute] ?: 0) >= floor && standing(minute)
         }

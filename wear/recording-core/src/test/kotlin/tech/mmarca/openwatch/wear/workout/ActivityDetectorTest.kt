@@ -150,7 +150,7 @@ class ActivityDetectorTest {
     }
 
     private fun movement(vararg kinds: MovementRhythm.Kind) = kinds.mapIndexed { i, kind ->
-        MovementMinute(t0 + i * 60_000L, kind, rhythm = 0.0, sdG = 0.0, shakeG = 0.0)
+        MovementMinute(t0 + i * 60_000L, kind, rhythm = 0.0, sdG = 0.2, shakeG = 0.3)
     }
 
     @Test fun `minutes whose arm swing was a walk are a walk whatever steps the late counter spread over them`() {
@@ -228,5 +228,15 @@ class ActivityDetectorTest {
         val resting = movement(*Array(10) { if (it < 5) MovementRhythm.Kind.SWIM else MovementRhythm.Kind.OTHER })
         assertTrue(ActivityDetector.ended(WorkoutSport.SWIMMING_POOL, emptyList(), emptyList(), nowAfter(10), null, resting))
         assertFalse(ActivityDetector.ended(WorkoutSport.SWIMMING_POOL, emptyList(), emptyList(), nowAfter(8), null, resting))
+    }
+
+    @Test fun `a high pulse on a still wrist is no ride, and a still wrist ends one`() {
+        // A night whose pulse the sensor read at double its rate: 115 bpm, no steps, the wrist at rest.
+        val asleep = (0 until 25).map { MovementMinute(t0 + it * 60_000L, MovementRhythm.Kind.OTHER, rhythm = 0.1, sdG = 0.004, shakeG = 0.006) }
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(25) { 0 }), heartRate(*IntArray(25) { 115 }), nowAfter(25), light, asleep))
+        assertTrue(ActivityDetector.ended(WorkoutSport.BIKING, emptyList(), heartRate(*IntArray(25) { 115 }), nowAfter(25), light, asleep))
+
+        val pedalling = asleep.map { it.copy(sdG = 0.15, shakeG = 0.2) }
+        assertEquals(25, ActivityDetector.detectRide(rows(*IntArray(25) { 0 }), heartRate(*IntArray(25) { 115 }), nowAfter(25), light, pedalling)!!.minutes)
     }
 }
