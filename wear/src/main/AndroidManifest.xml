@@ -266,6 +266,8 @@
              already open (onNewIntent), with the screen a tile asked for. -->
         <activity
             android:name=".MainActivity"
+            android:enableOnBackInvokedCallback="false"
+            tools:targetApi="33"
             android:exported="true"
             android:launchMode="singleTask"
             android:taskAffinity="">
