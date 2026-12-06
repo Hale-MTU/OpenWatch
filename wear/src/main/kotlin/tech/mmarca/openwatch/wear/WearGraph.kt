@@ -5,6 +5,7 @@ import android.app.Application
 import android.bluetooth.BluetoothManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -173,6 +174,7 @@ internal class WearGraph(private val app: Application) {
             onContact = { at, contact -> sleepMinutes.noteHeartRateContact(at, contact) },
             // Whichever source delivers, its batch is the wake-up every other sensor's buffer is emptied in.
             onWake = { wakeSync.onWake() },
+            onCharger = { app.getSystemService(BatteryManager::class.java)?.isCharging == true },
         )
     }
 
