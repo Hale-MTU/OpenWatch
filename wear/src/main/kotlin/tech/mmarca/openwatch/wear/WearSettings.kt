@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
+import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
 
 /**
  * The choices made on the watch's status screen, kept on the watch.
@@ -31,6 +32,10 @@ import tech.mmarca.openwatch.wearlink.HeartRateInterval
  *   heart rate (with the phone's maximum), both on by default.
  * - `sweat_loss` ([WatchPreferences.sweatLoss]): a run's or a walk's sweat
  *   loss estimate, where the watch lists one; off by default.
+ * - `move_reminder` ([WatchPreferences.moveReminder]): a reminder to move
+ *   after fifty minutes of sitting by day (`MoveReminder`); on by default.
+ * - `pool_length` ([WatchPreferences.poolLengthMetres]): the pool a swim is
+ *   in, 25 or 50 metres, which turns its lengths into a distance; 25 by default.
  */
 internal object WearSettings {
 
@@ -66,9 +71,14 @@ internal object WearSettings {
 
     /** Whether a workout pauses by itself, and whether a walk, run or ride is offered as one; both on until the wearer switches them off. */
     private const val KEY_AUTO_PAUSE = "auto_pause"
+    private const val KEY_PLATFORM_MOTION = "platform_motion"
     private const val KEY_AUTO_DETECT = "auto_detect"
     private const val KEY_NIGHT_HRV = "night_hrv"
+    private const val KEY_RECORD_MOTION = "record_motion"
+    private const val KEY_RUNNING_DYNAMICS = "running_dynamics"
+    private const val KEY_POOL_LENGTH = "pool_length"
     private const val KEY_AUTO_START = "auto_start_workout"
+    private const val KEY_MOVE_REMINDER = "move_reminder"
     private const val KEY_SWEAT_LOSS = "sweat_loss"
     private const val KEY_GOAL_STEPS = "goal_steps"
     private const val KEY_GOAL_KCAL = "goal_kcal"
@@ -188,8 +198,14 @@ internal object WearSettings {
         autoPause = prefs(context).getBoolean(KEY_AUTO_PAUSE, true),
         autoDetect = prefs(context).getBoolean(KEY_AUTO_DETECT, true),
         nightHrv = prefs(context).getBoolean(KEY_NIGHT_HRV, true),
+        recordMotion = prefs(context).getBoolean(KEY_RECORD_MOTION, false),
+        runningDynamics = prefs(context).getBoolean(KEY_RUNNING_DYNAMICS, true),
+        poolLengthMetres = prefs(context).getInt(KEY_POOL_LENGTH, Preferences.POOL_LENGTHS.first()).takeIf { it in Preferences.POOL_LENGTHS }
+            ?: Preferences.POOL_LENGTHS.first(),
         autoStartWorkout = prefs(context).getBoolean(KEY_AUTO_START, false),
         sweatLoss = prefs(context).getBoolean(KEY_SWEAT_LOSS, false),
+        platformMotion = prefs(context).getBoolean(KEY_PLATFORM_MOTION, true),
+        moveReminder = prefs(context).getBoolean(KEY_MOVE_REMINDER, true),
         stepGoal = goal(context, KEY_GOAL_STEPS, WatchPreferences.DEFAULT_STEP_GOAL),
         activeKcalGoal = goal(context, KEY_GOAL_KCAL, WatchPreferences.DEFAULT_ACTIVE_KCAL_GOAL),
         waterGoalMl = goal(context, KEY_GOAL_WATER, WatchPreferences.DEFAULT_WATER_GOAL_ML) ?: WatchPreferences.DEFAULT_WATER_GOAL_ML,
@@ -216,8 +232,13 @@ internal object WearSettings {
             .putBoolean(KEY_AUTO_PAUSE, preferences.autoPause)
             .putBoolean(KEY_AUTO_DETECT, preferences.autoDetect)
             .putBoolean(KEY_NIGHT_HRV, preferences.nightHrv)
+            .putBoolean(KEY_RECORD_MOTION, preferences.recordMotion)
+            .putBoolean(KEY_RUNNING_DYNAMICS, preferences.runningDynamics)
+            .putInt(KEY_POOL_LENGTH, preferences.poolLengthMetres)
             .putBoolean(KEY_AUTO_START, preferences.autoStartWorkout)
             .putBoolean(KEY_SWEAT_LOSS, preferences.sweatLoss)
+            .putBoolean(KEY_PLATFORM_MOTION, preferences.platformMotion)
+            .putBoolean(KEY_MOVE_REMINDER, preferences.moveReminder)
             .putInt(KEY_GOAL_STEPS, preferences.stepGoal ?: 0)
             .putInt(KEY_GOAL_KCAL, preferences.activeKcalGoal ?: 0)
             .putInt(KEY_GOAL_WATER, preferences.waterGoalMl)

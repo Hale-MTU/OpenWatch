@@ -52,16 +52,8 @@
     <string name="phone_call_incoming">Chamada recebida</string>
     <string name="status_samsung_diagnostics_off">Diagnóstico Samsung: desativado</string>
     <string name="status_samsung_diagnostics_on">Diagnóstico Samsung: ativado · desative nas Definições</string>
-    <string name="settings_heart_rate_every_10_seconds">Pulsação: a cada 10 s</string>
-    <string name="settings_heart_rate_power_save">Pulsação: poupança de energia</string>
-    <string name="settings_sleep_hold_wake_lock">Sono: wake lock</string>
-    <string name="settings_sleep_hold_synced">Sono: despertares agrupados</string>
     <string name="settings_heart_rate_source_sensor">Pulsação: sensor</string>
     <string name="settings_heart_rate_source_samsung">Pulsação: plataforma Samsung</string>
-    <string name="settings_skin_temperature_off">Temperatura da pele: desativada</string>
-    <string name="settings_skin_temperature_on">Temperatura da pele: ativada</string>
-    <string name="settings_spo2_off">SpO2: desativada</string>
-    <string name="settings_spo2_on">SpO2: Samsung, de hora em hora à noite</string>
     <string name="status_hrv_source_samsung">VFC: plataforma Samsung</string>
     <string name="status_ppg_logging">Registo de PPG em bruto ativo · mantenha premido para parar</string>
     <string name="tile_heart_rate_label">Pulsação</string>
@@ -320,10 +312,6 @@
     <string name="settings_recording_description">Poupança de energia, sono, fontes</string>
     <string name="settings_samsung_not_permitted">O Health Platform recusou o OpenWatch, por isso o SpO2 e a temperatura da pele não são registados. Ative o modo desenvolvedor: Definições, Aplicações, Health Platform, toque no título 10 vezes.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">Pausa automática: ativada</string>
-    <string name="settings_auto_pause_off">Pausa automática: desativada</string>
-    <string name="settings_auto_detect_on">Detetar treinos: ativado</string>
-    <string name="settings_auto_detect_off">Detetar treinos: desativado</string>
     <string name="detected_channel_name">Treinos detetados</string>
     <string name="detected_walk">Parece uma caminhada</string>
     <string name="detected_run">Parece uma corrida</string>

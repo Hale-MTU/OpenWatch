@@ -81,6 +81,11 @@ internal class SamsungHeartRateSource(
         target.onBatch()
     }
 
+    /** Asks the platform for the points it still batches: the sleep hold's wake-ups read them before a minute closes. */
+    override fun flush() {
+        if (sink != null) feed.flush()
+    }
+
     override fun onError() {
         sink?.onFailed("error")
     }

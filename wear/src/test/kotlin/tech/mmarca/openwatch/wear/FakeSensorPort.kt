@@ -58,6 +58,12 @@ internal class FakeSensorPort(override val hardware: WatchHardware) : SensorPort
     /** The registration [tag] holds now. */
     fun of(tag: String): Held = synchronized(held) { held.last { it.tag == tag } }
 
+    /**
+     * The last registration [tag] made, held now or not: for the handler of a run whose thread may
+     * already have unregistered it (a switch to the vendor's motion does so on its own thread).
+     */
+    fun lastOf(tag: String): Held = synchronized(held) { history.last { it.tag == tag } }
+
     /** Hands [values] to the listener registered under [tag], stamped now, and waits until its thread has taken them. */
     fun deliver(tag: String, sensorType: Int, vararg values: Float) {
         val registration = of(tag)

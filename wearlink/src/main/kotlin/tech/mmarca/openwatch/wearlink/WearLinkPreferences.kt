@@ -60,6 +60,31 @@ object WearLinkPreferences {
     /** The watch offers to record a walk, a run or a ride it sees on its own. [OFF] / [ON]. */
     const val AUTO_DETECT: String = "auto_detect"
 
+    /** The night's HRV windows. [OFF] / [ON]. */
+    const val NIGHT_HRV: String = "night_hrv"
+
+    /** A workout the watch detects starts and ends by itself. [OFF] / [ON]. */
+    const val AUTO_START: String = "auto_start"
+
+    /** A run or a pool swim is analysed from the motion sensors once it ends (the sport analysis). [OFF] / [ON]. */
+    const val RUNNING_DYNAMICS: String = "run_dynamics"
+
+    /**
+     * The pool a swim is in, in metres: [POOL_LENGTHS], which turn its lengths into a distance. An
+     * older watch sends no token; the phone then shows no such setting.
+     */
+    const val POOL_LENGTH: String = "pool_length"
+    val POOL_LENGTHS: List<Int> = listOf(25, 50)
+
+    /** A workout keeps its raw motion readings in a file, for study. [OFF] / [ON]. */
+    const val RECORD_MOTION: String = "record_motion"
+
+    /** A run or a walk asks the watch's service for its sweat loss. [OFF] / [ON]. */
+    const val SWEAT_LOSS: String = "sweat_loss"
+
+    /** The sleep minutes read the wrist's movement from the vendor's own collector. [OFF] / [ON]. */
+    const val PLATFORM_MOTION: String = "platform_motion"
+
     /**
      * How the watch's screens and tiles show a reading. [METRIC] / [IMPERIAL]. An older watch
      * sends none of these three tokens; the phone then shows none of them.

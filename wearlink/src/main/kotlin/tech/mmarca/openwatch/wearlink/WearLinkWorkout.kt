@@ -18,6 +18,11 @@ package tech.mmarca.openwatch.wearlink
  *   — one GPS fix: degrees times 10^7, the altitude above sea level and the
  *   horizontal accuracy, both in decimetres.
  *
+ * - `WL <startMillis> <endMillis> <segmentType> <strokes>` — one length of a pool swim, from the
+ *   wrist's movement: its Health Connect `EXERCISE_SEGMENT_TYPE_SWIMMING_*` stroke and the strokes
+ *   of the arm that wears the watch. Sent only to a phone that announced
+ *   [WearLinkProtocol.CAP_SWIM_LENGTHS], so an older phone never reads one.
+ *
  * A workout is keyed on its start. Its lines never exceed
  * [WearLinkProtocol.MAX_LINE_LENGTH].
  */
@@ -31,8 +36,12 @@ data class WearLinkWorkout(
     val pauses: List<Pause> = emptyList(),
     val route: List<RoutePoint> = emptyList(),
     val sweatLossMl: Int? = null,
+    val lengths: List<SwimLength> = emptyList(),
 ) {
     data class Pause(val startMillis: Long, val endMillis: Long)
+
+    /** One length of a pool swim: [segmentType] is Health Connect's segment for its stroke. */
+    data class SwimLength(val startMillis: Long, val endMillis: Long, val segmentType: Int, val strokes: Int)
 
     data class RoutePoint(
         val epochMillis: Long,
@@ -49,6 +58,7 @@ object WearLinkWorkoutLines {
     const val WORKOUT: String = "WO"
     const val PAUSE: String = "WP"
     const val POINT: String = "WR"
+    const val LENGTH: String = "WL"
 
     /** No workout is longer than a day; a longer one is a clock that jumped. */
     const val MAX_DURATION_MILLIS: Long = 24L * 60 * 60 * 1000
@@ -58,6 +68,11 @@ object WearLinkWorkoutLines {
 
     /** The most pauses one workout carries. */
     const val MAX_PAUSES: Int = 200
+
+    /** The most pool lengths one workout carries: a day of 25-metre lengths at a fast pace. */
+    const val MAX_LENGTHS: Int = 4000
+
+    private const val MAX_STROKES = 1000
 
     const val MAX_STEPS: Int = 1_000_000
     const val MAX_DISTANCE_METRES: Int = 1_000_000
@@ -101,6 +116,20 @@ object WearLinkWorkoutLines {
         return if (start > 0 && end > start) WearLinkWorkout.Pause(start, end) else null
     }
 
+    fun formatLength(length: WearLinkWorkout.SwimLength): String =
+        "$LENGTH ${length.startMillis} ${length.endMillis} ${length.segmentType} ${length.strokes}"
+
+    fun parseLength(line: String): WearLinkWorkout.SwimLength? {
+        val f = fields(line)
+        if (f.size < 5 || f[0] != LENGTH) return null
+        val start = f[1].toLongOrNull() ?: return null
+        val end = f[2].toLongOrNull() ?: return null
+        val type = f[3].toIntOrNull() ?: return null
+        val strokes = f[4].toIntOrNull() ?: return null
+        if (start <= 0 || end <= start || type !in 0..MAX_EXERCISE_TYPE || strokes !in 0..MAX_STROKES) return null
+        return WearLinkWorkout.SwimLength(start, end, type, strokes)
+    }
+
     fun formatPoint(point: WearLinkWorkout.RoutePoint): String =
         "$POINT ${point.epochMillis} ${point.latitudeE7} ${point.longitudeE7} " +
             "${point.altitudeDecimetres ?: NO_VALUE} ${point.accuracyDecimetres ?: NO_VALUE}"
@@ -117,11 +146,15 @@ object WearLinkWorkoutLines {
         return WearLinkWorkout.RoutePoint(at, lat, lon, altitude.value, accuracy.value)
     }
 
-    /** The header, the pauses and the points of [workout] as wire lines, in the order they are sent. */
-    fun lines(workout: WearLinkWorkout): Sequence<String> = sequence {
+    /**
+     * The header, the pauses, the points and, with [withLengths] (a phone that announced
+     * [WearLinkProtocol.CAP_SWIM_LENGTHS]), the pool lengths of [workout] as wire lines, in the order they are sent.
+     */
+    fun lines(workout: WearLinkWorkout, withLengths: Boolean = true): Sequence<String> = sequence {
         yield(formatHeader(workout))
         for (pause in workout.pauses.take(MAX_PAUSES)) yield(formatPause(pause))
         for (point in workout.route.take(MAX_POINTS)) yield(formatPoint(point))
+        if (withLengths) for (length in workout.lengths.take(MAX_LENGTHS)) yield(formatLength(length))
     }
 
     private class Optional(val value: Int?)

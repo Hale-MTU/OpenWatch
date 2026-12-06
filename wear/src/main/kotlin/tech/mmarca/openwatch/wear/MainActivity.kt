@@ -1,18 +1,25 @@
 package tech.mmarca.openwatch.wear
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
+import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import tech.mmarca.openwatch.wear.features.recording.LocalWorkoutButtons
+import tech.mmarca.openwatch.wear.features.recording.WorkoutButtons
 
 /**
  * The watch app: today's dashboard, with the quick log, the workout recorder
@@ -37,6 +44,9 @@ class MainActivity : ComponentActivity() {
     /** The screen a tile asked for, until the navigation has opened it. */
     private var deepLink by mutableStateOf<String?>(null)
 
+    /** The buttons and the water lock of a running workout's screen. */
+    private val workoutButtons = WorkoutButtons()
+
     /** What the screens ask of the activity. */
     private val actions = ActivityActions(
         requestGrants = ::requestMissingPermissions,
@@ -58,26 +68,41 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) deepLink = intent.getStringExtra(EXTRA_ROUTE)
 
         setContent {
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            val workout by graph.workoutState.state.collectAsStateWithLifecycle()
-            OpenWatchWearApp(
-                state = uiState,
-                workoutActive = workout.running || workout.finished,
-                workoutRequests = workoutRequests,
-                deepLink = deepLink,
-                onDeepLinkHandled = { deepLink = null },
-                onLog = viewModel::log,
-                onEditTiles = viewModel::editTiles,
-                onResetTiles = viewModel::resetTiles,
-                onEditQuickLog = viewModel::editQuickLog,
-                onResetQuickLog = viewModel::resetQuickLog,
-                spot = graph.spot::run,
-                onMeasureListOpened = graph::refreshListedSpots,
-                liveHeartRate = graph.liveHeartRate::bpm,
-                actions = actions,
-            )
+            CompositionLocalProvider(LocalWorkoutButtons provides workoutButtons) { App() }
         }
     }
+
+    @Composable
+    private fun App() {
+        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+        val workout by graph.workoutState.state.collectAsStateWithLifecycle()
+        OpenWatchWearApp(
+            state = uiState,
+            workoutActive = workout.running || workout.finished,
+            workoutRequests = workoutRequests,
+            deepLink = deepLink,
+            onDeepLinkHandled = { deepLink = null },
+            onLog = viewModel::log,
+            onEditTiles = viewModel::editTiles,
+            onResetTiles = viewModel::resetTiles,
+            onEditQuickLog = viewModel::editQuickLog,
+            onResetQuickLog = viewModel::resetQuickLog,
+            spot = graph.spot::run,
+            onMeasureListOpened = graph::refreshListedSpots,
+            liveHeartRate = graph.liveHeartRate::bpm,
+            actions = actions,
+        )
+    }
+
+    // Activity.dispatchKeyEvent is public; lint flags it only because ComponentActivity's own override
+    // is marked restricted. The buttons must be read here, before the back key reaches the back stack.
+    @SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = workoutButtons.onKey(event) || super.dispatchKeyEvent(event)
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean = workoutButtons.swallows(event) || super.dispatchTouchEvent(event)
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+        workoutButtons.swallows(event) || super.dispatchGenericMotionEvent(event)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

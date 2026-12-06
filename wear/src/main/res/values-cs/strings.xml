@@ -53,16 +53,8 @@
     <string name="phone_call_incoming">Příchozí hovor</string>
     <string name="status_samsung_diagnostics_off">Diagnostika Samsung: vypnuto</string>
     <string name="status_samsung_diagnostics_on">Diagnostika Samsung: zapnuto · vypněte v Nastavení</string>
-    <string name="settings_heart_rate_every_10_seconds">Tep: každých 10 s</string>
-    <string name="settings_heart_rate_power_save">Tep: úsporný režim</string>
-    <string name="settings_sleep_hold_wake_lock">Spánek: wake lock</string>
-    <string name="settings_sleep_hold_synced">Spánek: sdružené probouzení</string>
     <string name="settings_heart_rate_source_sensor">Tep: snímač</string>
     <string name="settings_heart_rate_source_samsung">Tep: platforma Samsung</string>
-    <string name="settings_skin_temperature_off">Teplota kůže: vypnuto</string>
-    <string name="settings_skin_temperature_on">Teplota kůže: zapnuto</string>
-    <string name="settings_spo2_off">SpO2: vypnuto</string>
-    <string name="settings_spo2_on">SpO2: Samsung, každou hodinu v noci</string>
     <string name="status_hrv_source_samsung">HRV: platforma Samsung</string>
     <string name="status_ppg_logging">Záznam surového PPG zapnut · dlouhým stiskem zastavíte</string>
     <string name="tile_heart_rate_label">Tep</string>
@@ -325,10 +317,6 @@
     <string name="settings_recording_description">Úspora energie, spánek, zdroje</string>
     <string name="settings_samsung_not_permitted">Health Platform odmítla OpenWatch, takže se SpO2 ani teplota kůže nezaznamenávají. Zapněte její vývojářský režim: Nastavení, Aplikace, Health Platform, klepněte 10× na její název.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">Automatická pauza: zapnuto</string>
-    <string name="settings_auto_pause_off">Automatická pauza: vypnuto</string>
-    <string name="settings_auto_detect_on">Rozpoznávání tréninků: zapnuto</string>
-    <string name="settings_auto_detect_off">Rozpoznávání tréninků: vypnuto</string>
     <string name="detected_channel_name">Rozpoznané tréninky</string>
     <string name="detected_walk">Vypadá to na chůzi</string>
     <string name="detected_run">Vypadá to na běh</string>

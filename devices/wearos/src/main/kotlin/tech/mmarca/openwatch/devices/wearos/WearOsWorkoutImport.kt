@@ -72,8 +72,7 @@ object WearOsWorkoutImport {
             endZoneOffset = endOffset,
             metadata = metadata(importKey(workout.start, salt)),
             exerciseType = workout.exerciseType,
-            segments = mergedPauses(workout)
-                .map { ExerciseSegment(it.start, it.endInclusive, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE) },
+            segments = segments(workout),
             exerciseRoute = route.takeIf { it.isNotEmpty() }?.let(::ExerciseRoute),
             laps = laps,
             notes = notes,
@@ -90,6 +89,42 @@ object WearOsWorkoutImport {
         }
         return listOfNotNull(session, distance)
     }
+
+    /**
+     * The session's segments: its pauses, and a pool swim's lengths each under its stroke with its
+     * strokes as repetitions. A length that crosses a pause, or the session's ends, is left out:
+     * Health Connect refuses a session whose segments overlap or leave it.
+     */
+    private fun segments(workout: WearOsWorkout): List<ExerciseSegment> {
+        val pauses = mergedPauses(workout)
+        val lengths = swimLengths(workout).filter { length -> pauses.none { it.start < length.end && length.start < it.endInclusive } }
+        return (
+            pauses.map { ExerciseSegment(it.start, it.endInclusive, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE) } +
+                lengths.map { ExerciseSegment(it.start, it.end, it.segmentType, repetitions = it.strokes) }
+            ).sortedBy { it.startTime }
+    }
+
+    /**
+     * A pool swim's lengths inside the workout, in order and apart: only a stroke Health Connect
+     * allows in a pool swim's session ([SWIM_SEGMENTS]), and only when the session is one.
+     */
+    fun swimLengths(workout: WearOsWorkout): List<WearOsSwimLength> {
+        if (workout.exerciseType != ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL) return emptyList()
+        val kept = ArrayList<WearOsSwimLength>()
+        for (length in workout.lengths.sortedBy { it.start }) {
+            if (length.segmentType !in SWIM_SEGMENTS || length.start < workout.start || length.end > workout.end || length.end <= length.start) continue
+            if (kept.isNotEmpty() && length.start < kept.last().end) continue
+            kept += length
+        }
+        return kept
+    }
+
+    private val SWIM_SEGMENTS = setOf(
+        ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE,
+        ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE,
+        ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BACKSTROKE,
+        ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BUTTERFLY,
+    )
 
     /**
      * The pauses inside the workout, overlapping ones joined: Health Connect refuses a session with

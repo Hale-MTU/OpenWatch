@@ -95,6 +95,9 @@ import java.util.UUID
  *   on the watch, logged by hand (`h`) or spot-measured (`m`), its values in
  *   thousandths of its type's unit ([WearLinkEntries]). Added without a
  *   version bump: a phone that does not know `lg` never asks for it.
+ * - `RD <minuteMillis> <workoutStartMillis> <steps> <cadence10> ...` — one minute of a
+ *   run's dynamics from the watch's motion sensors ([WearLinkDynamics]). Added without a
+ *   version bump: a phone that does not know `rd` never asks for it.
  * - `SM <epochMillis> <kind> <offsetSeconds> <flags> <n> <mv10> <bpm|-> <hsd10|->
  *   <hn> <mx> <my> <mz> <sx> <sy> <sz> <zmin|-> <zmax|-> <zd10|->` — one sleep
  *   minute, the sleep pipeline's input on the phone, every field an integer
@@ -213,6 +216,9 @@ object WearLinkProtocol {
     /** The watch keeps the entries made on it, logged by hand or spot-measured: `SINCE lg` ([WearLinkEntries]). */
     const val CAP_ENTRIES: String = "lg"
 
+    /** The watch keeps each run's dynamics from its motion sensors, a line a minute: `SINCE rd` ([WearLinkDynamics]). */
+    const val CAP_RUN_DYNAMICS: String = "rd"
+
     /** The watch takes `PUT_DAY`: it shows the phone's figures for a day ([WearLinkDaily]). */
     const val CAP_DAY_SUMMARY: String = "dy"
 
@@ -228,6 +234,13 @@ object WearLinkProtocol {
      * phone of a dismissal, only for a phone whose last hello announced it.
      */
     const val CAP_WRIST_ACTIONS: String = "nb"
+
+    /**
+     * The phone, in its hello: it reads a workout's `WL` pool lengths ([WearLinkWorkout.SwimLength]).
+     * A watch sends them only to a phone whose hello announced it; an older phone would stop at the
+     * first line it does not know.
+     */
+    const val CAP_SWIM_LENGTHS: String = "sl"
 
     const val NO_CAPABILITIES: String = "-"
 

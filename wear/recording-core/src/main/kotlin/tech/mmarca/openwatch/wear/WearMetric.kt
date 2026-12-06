@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.openwatch.wearlink.WearLinkDynamics
 import tech.mmarca.openwatch.wearlink.WearLinkEntries
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutLines
@@ -163,6 +164,16 @@ object WearMetrics {
         retentionMillis = WearMetric.MONTH_MILLIS,
     )
 
+    /** The pool lengths of the swims, keyed on a length's start; an analysis run again writes over them. */
+    val WORKOUT_LENGTHS = WearMetric(
+        key = "wl",
+        encode = WearLinkWorkoutLines::formatLength,
+        decode = WearLinkWorkoutLines::parseLength,
+        timeOf = { it.startMillis },
+        onSameTime = WearMetric.OnSameTime.REPLACE,
+        retentionMillis = WearMetric.MONTH_MILLIS,
+    )
+
     /** The GPS fixes of the workouts, keyed on a fix's time. Stored as they arrive, so a killed app keeps its route. */
     val WORKOUT_POINTS = WearMetric(
         key = "wr",
@@ -189,13 +200,26 @@ object WearMetrics {
     )
 
     /**
+     * A run's dynamics, a row a minute, keyed on the minute's start: worked out from the motion
+     * sensors once the run ends (`SportAnalysisJob`), so final once written. Kept a month, like a workout.
+     */
+    val RUN_DYNAMICS = WearMetric(
+        key = WearLinkProtocol.CAP_RUN_DYNAMICS,
+        encode = WearLinkDynamics::format,
+        decode = WearLinkDynamics::parse,
+        timeOf = { it.epochMillis },
+        onSameTime = WearMetric.OnSameTime.KEEP,
+        retentionMillis = WearMetric.MONTH_MILLIS,
+    )
+
+    /**
      * The series whose row is one value and one whole protocol line: what the link serves to
      * `SINCE` by key, straight from the store. A workout is a header with its pauses and route
      * under three keys, so it keeps its own request.
      */
     val SERIES: List<WearMetric<*>> = listOf(
-        HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, HRV, RESPIRATORY_RATE, SKIN_TEMPERATURE, SPO2, ENTRIES,
+        HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, HRV, RESPIRATORY_RATE, SKIN_TEMPERATURE, SPO2, ENTRIES, RUN_DYNAMICS,
     )
 
-    val ALL: List<WearMetric<*>> = SERIES + listOf(WORKOUTS, WORKOUT_PAUSES, WORKOUT_POINTS)
+    val ALL: List<WearMetric<*>> = SERIES + listOf(WORKOUTS, WORKOUT_PAUSES, WORKOUT_POINTS, WORKOUT_LENGTHS)
 }
