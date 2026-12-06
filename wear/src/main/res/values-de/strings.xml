@@ -70,6 +70,17 @@
     <string name="tile_steps_caption">Schritte auf dieser Uhr</string>
     <string name="tile_steps_no_sensor">kein Schrittzähler</string>
     <string name="tile_floors_label">Etagen</string>
+    <string name="tile_skin_label">Hauttemperatur</string>
+    <string name="tile_skin_description">Hauttemperatur der letzten Nacht im Vergleich zu deinem eigenen Ausgangswert</string>
+    <string name="tile_skin_caption">zu deinem Ausgangswert</string>
+    <string name="tile_skin_spoken">%1$s gegenüber deinem Ausgangswert letzte Nacht</string>
+    <string name="tile_skin_no_night">Letzte Nacht kein Messwert</string>
+    <string name="tile_skin_week">letzte 7 Nächte</string>
+    <plurals name="tile_skin_building">
+        <item quantity="one">Noch %d Nacht bis zu deinem Ausgangswert</item>
+        <item quantity="other">Noch %d Nächte bis zu deinem Ausgangswert</item>
+    </plurals>
+    <string name="complication_skin_title">Haut</string>
     <string name="tile_floors_description">Die Etagen, die du seit Mitternacht gestiegen bist, und wann</string>
     <string name="tile_floors_caption">Etagen heute</string>
     <string name="tile_floors_climbed">%1$s m gestiegen</string>
@@ -334,6 +345,9 @@
     <string name="recovery_one_minute">Erholung nach 1 min</string>
     <string name="recovery_two_minutes">Erholung nach 2 min</string>
     <string name="settings_recording">Aufzeichnung</string>
+    <string name="settings_hardware">Diese Uhr</string>
+    <string name="settings_hardware_description">Sensoren und wie sie Werte melden</string>
+    <string name="hardware_note">Woraus diese Uhr besteht und wie OpenWatch sie ausliest. Keine Messwerte. Um diese Angaben mit einem Fehlerbericht zu senden, öffne diese Uhr in OpenWatch auf dem Telefon.</string>
     <string name="settings_recording_description">Stromsparen, Schlaf, Quellen</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Misst den Puls den ganzen Tag alle 10 Sekunden: eine vollständige Tageskurve, und die Uhr merkt, wenn du einschläfst. Braucht tagsüber am meisten Akku.</string>
     <string name="settings_sleep_hold_explained">Während du schläfst, zeichnet die Uhr jede Minute auf. Wake Lock: hält die Uhr die ganze Nacht wach, am zuverlässigsten, etwa 4 Prozent Akku pro Stunde. Gebündeltes Aufwecken: lässt sie zwischen den Pulsmessungen ruhen, soll weniger brauchen; braucht den Puls vom Sensor.</string>

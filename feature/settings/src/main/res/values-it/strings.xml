@@ -35,4 +35,22 @@
     <string name="settings_unit_metric">Metrico</string>
     <string name="settings_unit_imperial">Imperiale</string>
     <string name="settings_unit_follow_system_body">Attualmente %1$s, dall\'impostazione del sistema di misura del dispositivo.</string>
+    <string name="settings_units_decided_by">Impostato in %1$s, che OpenWatch segue finché condivide le sue impostazioni.</string>
+    <string name="settings_elevation_title">Altitudine dai riquadri di elevazione</string>
+    <string name="settings_elevation_info">Il barometro di un orologio deriva con il meteo. Dove i riquadri di elevazione coprono un intero percorso, un\'attività da un orologio Garmin prende da essi le altitudini e il suo dislivello positivo viene ricalcolato. OpenWatch non importa riquadri: OpenVitals condivide quelli importati lì finché la sua correzione dell\'elevazione è attiva (Impostazioni, Attività, Correzione dell\'elevazione), e OpenWatch ne conserva una copia finché OpenVitals può condividerli (App collegate).</string>
+    <string name="settings_elevation_none">Nessun riquadro. Importali in OpenVitals e lascia attiva la sua correzione dell\'elevazione.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d riquadro da %2$s</item>
+        <item quantity="many">%1$d riquadri da %2$s</item>
+        <item quantity="other">%1$d riquadri da %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d riquadro</item>
+        <item quantity="many">%1$d riquadri</item>
+        <item quantity="other">%1$d riquadri</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">Autorizzazioni</string>
+    <string name="settings_section_you">Tu</string>
+    <string name="settings_section_access">App e accesso</string>
+    <string name="settings_section_about">Informazioni</string>
 </resources>

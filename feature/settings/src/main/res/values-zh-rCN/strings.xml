@@ -35,4 +35,18 @@
     <string name="settings_unit_metric">公制</string>
     <string name="settings_unit_imperial">英制</string>
     <string name="settings_unit_follow_system_body">当前 %1$s，来自设备的度量系统设置。</string>
+    <string name="settings_units_decided_by">在 %1$s 中设置；在它共享设置期间，OpenWatch 会跟随它的设置。</string>
+    <string name="settings_elevation_title">取自海拔瓦片的海拔</string>
+    <string name="settings_elevation_info">手表的气压计会随天气漂移。当海拔瓦片覆盖整条路线时，来自 Garmin 手表的活动会采用瓦片中的海拔，并重新计算其爬升。OpenWatch 不导入瓦片：OpenVitals 在其海拔校正开启时（设置、活动、海拔校正）共享在其中导入的瓦片，OpenWatch 会在 OpenVitals 可以共享这些瓦片期间保留一份副本（已连接的应用）。</string>
+    <string name="settings_elevation_none">没有瓦片。请在 OpenVitals 中导入瓦片，并保持其海拔校正开启。</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="other">来自 %2$s 的 %1$d 个瓦片</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="other">%1$d 个瓦片</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">权限</string>
+    <string name="settings_section_you">个人</string>
+    <string name="settings_section_access">应用和访问权限</string>
+    <string name="settings_section_about">关于</string>
 </resources>

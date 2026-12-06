@@ -35,4 +35,22 @@
     <string name="settings_unit_metric">Métrico</string>
     <string name="settings_unit_imperial">Imperial</string>
     <string name="settings_unit_follow_system_body">Atualmente %1$s, a partir da definição do sistema de medida do dispositivo.</string>
+    <string name="settings_units_decided_by">Definidas em %1$s, que o OpenWatch segue enquanto partilha as suas definições.</string>
+    <string name="settings_elevation_title">Altitude dos mosaicos de elevação</string>
+    <string name="settings_elevation_info">O barómetro de um relógio desvia-se quando o tempo muda. Onde os mosaicos de elevação cobrem um percurso inteiro, uma atividade de um relógio Garmin vai buscar-lhes as altitudes e a subida é calculada de novo. O OpenWatch não importa mosaicos: o OpenVitals partilha os que lá foram importados enquanto a correção de altitude estiver ativada (Definições, Atividades, Correção de elevação), e o OpenWatch guarda uma cópia enquanto o OpenVitals os puder partilhar (Apps ligadas).</string>
+    <string name="settings_elevation_none">Sem mosaicos. Importe-os no OpenVitals e deixe a correção de altitude ativada.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d mosaico de %2$s</item>
+        <item quantity="many">%1$d mosaicos de %2$s</item>
+        <item quantity="other">%1$d mosaicos de %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d mosaico</item>
+        <item quantity="many">%1$d mosaicos</item>
+        <item quantity="other">%1$d mosaicos</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">Permissões</string>
+    <string name="settings_section_you">Sobre si</string>
+    <string name="settings_section_access">Apps e acesso</string>
+    <string name="settings_section_about">Acerca de</string>
 </resources>

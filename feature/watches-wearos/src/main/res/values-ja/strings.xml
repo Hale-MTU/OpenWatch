@@ -18,10 +18,27 @@
     <string name="watch_settings_not_read">これらの設定はウォッチ自体が保持します。ここで変更するには読み込んでください。</string>
     <string name="watch_settings_unreachable">ウォッチが応答しませんでした。近くにあり、OpenWatch アプリが動作していますか？</string>
     <string name="watch_settings_read">ウォッチから読み込む</string>
+    <string name="watch_hardware_title">ウォッチのハードウェアレポート</string>
+    <string name="watch_hardware_body">このウォッチの構成: モデル、センサー、OpenWatch がそれらをどのように受信しているか。測定値や、あなたやウォッチを特定する情報は含みません。ウォッチの記録がうまくいかないときは、レポートに添えて送ってください。</string>
+    <string name="watch_hardware_read">ウォッチから読み込む</string>
+    <string name="watch_hardware_unavailable">ウォッチアプリが古いため取得できません。ウォッチの OpenWatch を更新してください。</string>
+    <string name="watch_hardware_unreachable">ウォッチが応答しませんでした。近くに置いて、もう一度お試しください。</string>
+    <string name="watch_hardware_copy">コピー</string>
+    <string name="watch_hardware_share">共有</string>
+    <string name="watch_hardware_close">閉じる</string>
     <string name="settings_watch_wearos_companion_missing">Android はこのウォッチを OpenWatch にリンクしていません。リンクがないと、別のアプリがウォッチで開始したワークアウトを OpenWatch は記録できません。</string>
     <string name="settings_watch_wearos_companion_link">ウォッチをリンク</string>
     <string name="settings_watch_wearos_notifications_switch">スマートフォンの通知を表示</string>
     <string name="settings_watch_wearos_notifications_switch_body">スマートフォンの通知がこのウォッチにも表示されます。送信するアプリは下で選び、すべてのウォッチに適用されます。</string>
     <string name="settings_watch_wearos_notifications_held_back">現在、スマートフォンはどのウォッチにも通知を送っていません。下でオンにしてください。</string>
     <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable または Pixel Watch アプリがインストールされています：ウォッチに同じ通知が 2 回表示されることがあります。そのアプリでこのウォッチの通知をオフにしてください。</string>
+    <string name="watch_settings_update_watch">ここで設定を変更するには、ウォッチの OpenWatch を更新してください。</string>
+    <string name="watch_settings_area_on">%2$d 件中 %1$d 件オン</string>
+    <string name="watch_settings_area_expand">開く</string>
+    <string name="watch_settings_area_collapse">閉じる</string>
+    <string name="watch_settings_area_expanded">開く</string>
+    <string name="watch_settings_area_collapsed">閉じている</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="other">%d 件の設定</item>
+    </plurals>
 </resources>

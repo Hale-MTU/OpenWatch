@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="action_cancel">Zrušit</string>
+    <string name="action_ok">OK</string>
+    <string name="setting_info">Informace: %1$s</string>
     <string name="action_save">Uložit</string>
     <string name="action_grant">Udělit</string>
     <string name="action_grant_permission">Udělit oprávnění</string>

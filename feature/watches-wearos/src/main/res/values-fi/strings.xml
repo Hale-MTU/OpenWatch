@@ -19,10 +19,28 @@
     <string name="watch_settings_not_read">Kello säilyttää nämä asetukset itse. Lue ne muuttaaksesi niitä täällä.</string>
     <string name="watch_settings_unreachable">Kello ei vastannut. Onko se lähellä ja onko sen OpenWatch-sovellus käynnissä?</string>
     <string name="watch_settings_read">Lue kellosta</string>
+    <string name="watch_hardware_title">Kellon laitteistoraportti</string>
+    <string name="watch_hardware_body">Mistä tämä kello on rakennettu: sen malli, anturit ja miten OpenWatch kuuntelee niitä. Ei lukemia eikä mitään, mikä nimeäisi sinut tai kellon. Lähetä se raportin mukana, kun kello tallentaa huonosti.</string>
+    <string name="watch_hardware_read">Lue kellosta</string>
+    <string name="watch_hardware_unavailable">Kellosovellus on liian vanha kertomaan tätä. Päivitä OpenWatch kellossa.</string>
+    <string name="watch_hardware_unreachable">Kello ei vastannut. Pidä se lähellä ja yritä uudelleen.</string>
+    <string name="watch_hardware_copy">Kopioi</string>
+    <string name="watch_hardware_share">Jaa</string>
+    <string name="watch_hardware_close">Sulje</string>
     <string name="settings_watch_wearos_companion_missing">Android ei ole linkittänyt tätä kelloa OpenWatchiin. Ilman linkkiä OpenWatch ei voi tallentaa harjoituksia, jotka toinen sovellus käynnistää kellossa.</string>
     <string name="settings_watch_wearos_companion_link">Linkitä kello</string>
     <string name="settings_watch_wearos_notifications_switch">Näytä puhelimen ilmoitukset</string>
     <string name="settings_watch_wearos_notifications_switch_body">Puhelimen ilmoitukset näkyvät myös tässä kellossa. Lähettävät sovellukset valitaan alla, kaikille kelloille.</string>
     <string name="settings_watch_wearos_notifications_held_back">Puhelin ei lähetä nyt ilmoituksia mihinkään kelloon. Ota ne käyttöön alla.</string>
     <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable tai Pixel Watch -sovellus on asennettu: kello voi näyttää jokaisen ilmoituksen kahdesti. Poista sen ilmoitukset käytöstä siinä sovelluksessa.</string>
+    <string name="watch_settings_update_watch">Päivitä OpenWatch kellossa, jotta voit muuttaa sen asetuksia täällä.</string>
+    <string name="watch_settings_area_on">%1$d/%2$d päällä</string>
+    <string name="watch_settings_area_expand">Avaa</string>
+    <string name="watch_settings_area_collapse">Sulje</string>
+    <string name="watch_settings_area_expanded">Avaa</string>
+    <string name="watch_settings_area_collapsed">Suljettu</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d asetus</item>
+        <item quantity="other">%d asetusta</item>
+    </plurals>
 </resources>

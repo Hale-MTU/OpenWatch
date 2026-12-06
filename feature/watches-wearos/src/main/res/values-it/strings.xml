@@ -20,10 +20,29 @@
     <string name="watch_settings_not_read">L\'orologio conserva queste impostazioni. Leggile per modificarle qui.</string>
     <string name="watch_settings_unreachable">L\'orologio non ha risposto. È vicino e la sua app OpenWatch è in esecuzione?</string>
     <string name="watch_settings_read">Leggi dall\'orologio</string>
+    <string name="watch_hardware_title">Rapporto hardware dell\'orologio</string>
+    <string name="watch_hardware_body">Di cosa è fatto questo orologio: il modello, i sensori e come OpenWatch li ascolta. Nessuna lettura e niente che indichi il tuo nome o quello dell\'orologio. Invialo con una segnalazione quando un orologio registra male.</string>
+    <string name="watch_hardware_read">Leggi dall\'orologio</string>
+    <string name="watch_hardware_unavailable">L\'app dell\'orologio è troppo vecchia per dirlo. Aggiorna OpenWatch sull\'orologio.</string>
+    <string name="watch_hardware_unreachable">L\'orologio non ha risposto. Tienilo vicino e riprova.</string>
+    <string name="watch_hardware_copy">Copia</string>
+    <string name="watch_hardware_share">Condividi</string>
+    <string name="watch_hardware_close">Chiudi</string>
     <string name="settings_watch_wearos_companion_missing">Android non ha collegato questo orologio a OpenWatch. Senza il collegamento, OpenWatch non può registrare gli allenamenti che un\'altra app avvia sull\'orologio.</string>
     <string name="settings_watch_wearos_companion_link">Collega orologio</string>
     <string name="settings_watch_wearos_notifications_switch">Mostra le notifiche del telefono</string>
     <string name="settings_watch_wearos_notifications_switch_body">Le notifiche del telefono compaiono anche su questo orologio. Le app che le inviano si scelgono qui sotto, per tutti gli orologi.</string>
     <string name="settings_watch_wearos_notifications_held_back">Al momento il telefono non invia notifiche a nessun orologio. Attivale qui sotto.</string>
     <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable o l\'app Pixel Watch è installata: l\'orologio potrebbe mostrare ogni notifica due volte. Disattiva le sue notifiche in quell\'app.</string>
+    <string name="watch_settings_update_watch">Aggiorna OpenWatch sull\'orologio per modificarne le impostazioni qui.</string>
+    <string name="watch_settings_area_on">%1$d di %2$d attive</string>
+    <string name="watch_settings_area_expand">Apri</string>
+    <string name="watch_settings_area_collapse">Chiudi</string>
+    <string name="watch_settings_area_expanded">Apri</string>
+    <string name="watch_settings_area_collapsed">Chiusa</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d impostazione</item>
+        <item quantity="many">%d impostazioni</item>
+        <item quantity="other">%d impostazioni</item>
+    </plurals>
 </resources>

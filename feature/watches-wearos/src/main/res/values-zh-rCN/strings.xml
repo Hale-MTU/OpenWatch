@@ -18,10 +18,27 @@
     <string name="watch_settings_not_read">这些设置保存在手表上。读取后即可在此更改。</string>
     <string name="watch_settings_unreachable">手表没有响应。它在附近吗？OpenWatch 应用在运行吗？</string>
     <string name="watch_settings_read">从手表读取</string>
+    <string name="watch_hardware_title">手表硬件报告</string>
+    <string name="watch_hardware_body">这块手表由什么构成：型号、传感器，以及 OpenWatch 如何监听它们。不含任何读数，也不含你或这块手表的名称。当手表记录异常时，请将其随问题报告一起发送。</string>
+    <string name="watch_hardware_read">从手表读取</string>
+    <string name="watch_hardware_unavailable">手表应用版本过旧，无法提供此信息。请在手表上更新 OpenWatch。</string>
+    <string name="watch_hardware_unreachable">手表没有响应。请让它靠近一些，然后重试。</string>
+    <string name="watch_hardware_copy">复制</string>
+    <string name="watch_hardware_share">分享</string>
+    <string name="watch_hardware_close">关闭</string>
     <string name="settings_watch_wearos_companion_missing">Android 尚未将此手表关联到 OpenWatch。没有此关联，OpenWatch 无法记录其他应用在手表上开始的锻炼。</string>
     <string name="settings_watch_wearos_companion_link">关联手表</string>
     <string name="settings_watch_wearos_notifications_switch">显示手机通知</string>
     <string name="settings_watch_wearos_notifications_switch_body">手机通知也会显示在这块手表上。发送通知的应用在下方选择，适用于所有手表。</string>
     <string name="settings_watch_wearos_notifications_held_back">手机目前不向任何手表发送通知。请在下方开启。</string>
     <string name="settings_watch_wearos_notifications_twice">已安装 Galaxy Wearable 或 Pixel Watch 应用：手表可能会把每条通知显示两次。请在该应用中关闭它的通知。</string>
+    <string name="watch_settings_update_watch">请在手表上更新 OpenWatch，才能在此更改其设置。</string>
+    <string name="watch_settings_area_on">已开启 %1$d / %2$d</string>
+    <string name="watch_settings_area_expand">打开</string>
+    <string name="watch_settings_area_collapse">关闭</string>
+    <string name="watch_settings_area_expanded">打开</string>
+    <string name="watch_settings_area_collapsed">闭合</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="other">%d 项设置</item>
+    </plurals>
 </resources>

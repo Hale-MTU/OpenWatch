@@ -35,4 +35,20 @@
     <string name="settings_unit_metric">Meetriline</string>
     <string name="settings_unit_imperial">Inglise</string>
     <string name="settings_unit_follow_system_body">Praegu %1$s, sinu seadme mõõtesüsteemi seadistuse järgi.</string>
+    <string name="settings_units_decided_by">Määratud rakenduses %1$s, mida OpenWatch järgib, kuni see oma seadeid jagab.</string>
+    <string name="settings_elevation_title">Kõrgus kõrguspaanidelt</string>
+    <string name="settings_elevation_info">Kella baromeetri näit triivib ilma muutudes. Kui kõrguspaanid katavad kogu marsruudi, võtab Garmini kella treening oma kõrgused neilt ja selle tõus arvutatakse uuesti. OpenWatch ei impordi paane: OpenVitals jagab sinna imporditud paane, kuni selle kõrguse korrigeerimine on sees (Seaded, Treeningud, Kõrguse korrigeerimine), ja OpenWatch hoiab neist koopiat seni, kuni OpenVitals tohib neid jagada (Ühendatud rakendused).</string>
+    <string name="settings_elevation_none">Paane pole. Impordi need OpenVitalsis ja jäta selle kõrguse korrigeerimine sisse.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d paan rakendusest %2$s</item>
+        <item quantity="other">%1$d paani rakendusest %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d paan</item>
+        <item quantity="other">%1$d paani</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">Load</string>
+    <string name="settings_section_you">Sina</string>
+    <string name="settings_section_access">Rakendused ja juurdepääs</string>
+    <string name="settings_section_about">Teave</string>
 </resources>

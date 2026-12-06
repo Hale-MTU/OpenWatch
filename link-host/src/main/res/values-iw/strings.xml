@@ -4,6 +4,7 @@
     <string name="link_streaming_heart_rate">הדופק נשלח אל %1$s</string>
     <string name="link_streaming_heart_rate_steps">הדופק והצעדים נשלחים אל %1$s</string>
     <string name="link_streaming_keeping">השעון ממשיך לשדר עבור %1$s</string>
+    <string name="link_recording_workout">השעון שלך מקליט אימון עבור %1$s</string>
     <string name="link_streaming_waiting">ממתין לשעון, עבור %1$s</string>
     <string name="link_streaming_from">מ-%1$s</string>
     <string name="link_streaming_waiting_for">ממתין לקריאה מ-%1$s</string>

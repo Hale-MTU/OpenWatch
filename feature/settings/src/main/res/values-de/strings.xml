@@ -35,6 +35,18 @@
     <string name="settings_unit_metric">Metrisch</string>
     <string name="settings_unit_imperial">Imperial</string>
     <string name="settings_unit_follow_system_body">Derzeit %1$s, aus der Maßsystem-Einstellung deines Geräts.</string>
+    <string name="settings_units_decided_by">Festgelegt in %1$s; OpenWatch folgt dieser App, solange sie ihre Einstellungen teilt.</string>
+    <string name="settings_elevation_title">Höhe aus Höhenkacheln</string>
+    <string name="settings_elevation_info">Das Barometer einer Uhr driftet mit dem Wetter. Wo Höhenkacheln eine ganze Route abdecken, übernimmt eine Aktivität von einer Garmin-Uhr ihre Höhen daraus, und ihr Anstieg wird neu berechnet. OpenWatch importiert keine Kacheln: OpenVitals teilt die dort importierten, solange seine Höhenkorrektur an ist (Einstellungen, Aktivitäten, Höhenkorrektur), und OpenWatch behält eine Kopie, solange OpenVitals sie teilen darf (Verbundene Apps).</string>
+    <string name="settings_elevation_none">Keine Kacheln. Importiere sie in OpenVitals und lass dort die Höhenkorrektur an.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d Kachel von %2$s</item>
+        <item quantity="other">%1$d Kacheln von %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d Kachel</item>
+        <item quantity="other">%1$d Kacheln</item>
+    </plurals>
     <string name="settings_health_connect_permissions">Berechtigungen</string>
     <string name="settings_section_you">Du</string>
     <string name="settings_section_access">Apps und Zugriff</string>

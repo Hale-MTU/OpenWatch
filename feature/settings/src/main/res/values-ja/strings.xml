@@ -35,4 +35,18 @@
     <string name="settings_unit_metric">メートル法</string>
     <string name="settings_unit_imperial">ヤード・ポンド法</string>
     <string name="settings_unit_follow_system_body">現在は %1$s（デバイスの単位設定に基づく）。</string>
+    <string name="settings_units_decided_by">%1$s で設定されています。設定が共有されている間、OpenWatch はそれに従います。</string>
+    <string name="settings_elevation_title">標高タイルによる高度</string>
+    <string name="settings_elevation_info">ウォッチの気圧計は天候の変化でずれが生じます。標高タイルがルート全体をカバーしている場合、Garmin ウォッチのアクティビティは高度をタイルから取得し、上昇量を計算し直します。OpenWatch はタイルをインポートしません。OpenVitals の高度補正がオンの間（設定、アクティビティ、標高補正）、OpenVitals はそこでインポートしたタイルを共有し、OpenWatch は OpenVitals に共有が許可されている間（接続済みのアプリ）そのコピーを保持します。</string>
+    <string name="settings_elevation_none">タイルがありません。OpenVitals でインポートし、高度補正をオンのままにしてください。</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="other">%2$s からのタイル %1$d 枚</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="other">タイル %1$d 枚</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">権限</string>
+    <string name="settings_section_you">あなた</string>
+    <string name="settings_section_access">アプリとアクセス</string>
+    <string name="settings_section_about">アプリについて</string>
 </resources>

@@ -35,4 +35,22 @@
     <string name="settings_unit_metric">Métrique</string>
     <string name="settings_unit_imperial">Impérial</string>
     <string name="settings_unit_follow_system_body">Actuellement %1$s, d\'après le système de mesure réglé sur votre appareil.</string>
+    <string name="settings_units_decided_by">Défini dans %1$s, qu\'OpenWatch suit tant que cette application partage ses réglages.</string>
+    <string name="settings_elevation_title">Altitude d\'après les tuiles d\'altitude</string>
+    <string name="settings_elevation_info">Le baromètre d\'une montre dérive avec la météo. Là où des tuiles d\'altitude couvrent tout un itinéraire, une activité d\'une montre Garmin prend ses altitudes dans ces tuiles et son dénivelé positif est recalculé. OpenWatch n\'importe aucune tuile : OpenVitals partage celles qui y ont été importées tant que sa correction de l\'altitude est activée (Réglages, Activités, Correction de l\'altitude), et OpenWatch en garde une copie tant qu\'OpenVitals peut les partager (Applications connectées).</string>
+    <string name="settings_elevation_none">Aucune tuile. Importez-les dans OpenVitals et laissez sa correction de l\'altitude activée.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d tuile de %2$s</item>
+        <item quantity="many">%1$d tuiles de %2$s</item>
+        <item quantity="other">%1$d tuiles de %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d tuile</item>
+        <item quantity="many">%1$d tuiles</item>
+        <item quantity="other">%1$d tuiles</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">Autorisations</string>
+    <string name="settings_section_you">Vous</string>
+    <string name="settings_section_access">Applications et accès</string>
+    <string name="settings_section_about">À propos</string>
 </resources>

@@ -19,6 +19,14 @@
     <string name="watch_settings_not_read">Die Uhr speichert diese Einstellungen selbst. Lies sie aus, um sie hier zu ändern.</string>
     <string name="watch_settings_unreachable">Die Uhr hat nicht geantwortet. Ist sie in der Nähe und läuft ihre OpenWatch-App?</string>
     <string name="watch_settings_read">Von der Uhr lesen</string>
+    <string name="watch_hardware_title">Hardwarebericht der Uhr</string>
+    <string name="watch_hardware_body">Woraus diese Uhr besteht: ihr Modell, ihre Sensoren und wie OpenWatch sie ausliest. Keine Messwerte und nichts, was deinen Namen oder den der Uhr nennt. Schick ihn mit einem Fehlerbericht, wenn eine Uhr schlecht aufzeichnet.</string>
+    <string name="watch_hardware_read">Von der Uhr lesen</string>
+    <string name="watch_hardware_unavailable">Die Uhr-App ist zu alt, um das zu sagen. Aktualisiere OpenWatch auf der Uhr.</string>
+    <string name="watch_hardware_unreachable">Die Uhr hat nicht geantwortet. Halte sie in der Nähe und versuche es erneut.</string>
+    <string name="watch_hardware_copy">Kopieren</string>
+    <string name="watch_hardware_share">Teilen</string>
+    <string name="watch_hardware_close">Schließen</string>
     <string name="settings_watch_wearos_companion_missing">Android hat diese Uhr nicht mit OpenWatch verknüpft. Ohne die Verknüpfung kann OpenWatch keine Workouts aufzeichnen, die eine andere App auf der Uhr startet.</string>
     <string name="settings_watch_wearos_companion_link">Uhr verknüpfen</string>
     <string name="settings_watch_wearos_notifications_switch">Telefonbenachrichtigungen anzeigen</string>

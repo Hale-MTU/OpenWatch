@@ -6,6 +6,7 @@
     <string name="connected_apps_session_heart_rate">Nagrywanie: przesyłanie tętna z %1$s</string>
     <string name="connected_apps_session_heart_rate_steps">Nagrywanie: przesyłanie tętna i kroków z %1$s</string>
     <string name="connected_apps_session_keeping">Nagrywanie: %1$s nadal nadaje</string>
+    <string name="connected_apps_session_workout">Nagrywanie: %1$s nagrywa trening</string>
     <string name="connected_apps_session_waiting">Nagrywanie: oczekiwanie na odczyt z %1$s</string>
     <string name="connected_apps_intro">Te aplikacje poprosiły o korzystanie z OpenWatch. Każda widzi tylko to, na co tutaj pozwolisz, i nic nie opuszcza telefonu.</string>
     <string name="connected_apps_empty">Żadna aplikacja jeszcze o to nie poprosiła. OpenVitals połączy się, gdy obie aplikacje będą zainstalowane.</string>
@@ -20,7 +21,11 @@
     <string name="connected_apps_block">Zablokuj</string>
     <string name="connected_apps_forget">Zapomnij</string>
     <string name="connected_apps_unblock">Odblokuj</string>
+    <string name="connected_apps_capability_devices">Widzieć Twoje zegarki i wagę, ich baterię i ostatnią synchronizację, kiedy i jakie rodzaje danych o zdrowiu zapisał OpenWatch (na przykład masę ciała o 07:12, nigdy wartość), oraz uruchamiać synchronizację</string>
     <string name="connected_apps_capability_profile">Udostępniać profil ciała (rok urodzenia, płeć, wzrost, masa ciała) OpenWatch, w obie strony</string>
     <string name="connected_apps_capability_recording">Utrzymywać nadawanie zegarka, gdy nagrywa aktywność</string>
     <string name="connected_apps_capability_live">Odbierać tętno i kroki z zegarka podczas nagrywania</string>
+    <string name="connected_apps_capability_settings">Udostępniać dzienne cele (kroki, energia aktywna, woda) OpenWatch, w obie strony, oraz ustawiać jednostki wyświetlane przez OpenWatch i rozmiary napojów oferowane przez zegarek Garmin</string>
+    <string name="connected_apps_capability_elevation">Przekazywać OpenWatch swoje kafelki wysokościowe; OpenWatch przechowuje ich kopię i koryguje nimi wysokość aktywności nagranych przez zegarek Garmin</string>
+    <string name="connected_apps_capability_dynamics">Odczytywać dynamikę Twoich biegów, którą zegarek wylicza ze swoich czujników ruchu (kadencja, szacowany kontakt z podłożem, uderzenie, wymach ręki)</string>
 </resources>

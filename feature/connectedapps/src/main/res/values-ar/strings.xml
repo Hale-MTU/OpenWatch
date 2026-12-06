@@ -6,6 +6,7 @@
     <string name="connected_apps_session_heart_rate">تسجيل: يُرسل معدل نبض القلب من %1$s</string>
     <string name="connected_apps_session_heart_rate_steps">تسجيل: يُرسل معدل نبض القلب والخطوات من %1$s</string>
     <string name="connected_apps_session_keeping">تسجيل: يبقى %1$s في البث</string>
+    <string name="connected_apps_session_workout">تسجيل: يسجّل %1$s التمرين</string>
     <string name="connected_apps_session_waiting">تسجيل: في انتظار قراءة من %1$s</string>
     <string name="connected_apps_intro">طلبت هذه التطبيقات استخدام OpenWatch. لا يرى كل منها إلا ما تسمح به هنا، ولا يغادر أي شيء الهاتف.</string>
     <string name="connected_apps_empty">لم يطلب أي تطبيق ذلك بعد. يتصل OpenVitals بمجرد تثبيت التطبيقين.</string>
@@ -20,7 +21,11 @@
     <string name="connected_apps_block">حظر</string>
     <string name="connected_apps_forget">نسيان</string>
     <string name="connected_apps_unblock">إلغاء الحظر</string>
+    <string name="connected_apps_capability_devices">رؤية ساعاتك وميزانك، وبطارياتها وآخر مزامنة لها، ومتى كتب OpenWatch بيانات صحية وأي أنواعها (مثل وزن في 07:12، دون القيمة أبدًا)، وبدء مزامنة</string>
     <string name="connected_apps_capability_profile">مشاركة ملفك الجسدي (سنة الميلاد والجنس والطول والوزن) مع OpenWatch في الاتجاهين</string>
     <string name="connected_apps_capability_recording">إبقاء ساعتك في البث أثناء تسجيلها نشاطًا</string>
     <string name="connected_apps_capability_live">تلقي معدل نبض القلب والخطوات من ساعتك أثناء التسجيل</string>
+    <string name="connected_apps_capability_settings">مشاركة أهدافك اليومية (الخطوات والطاقة النشطة والماء) مع OpenWatch في الاتجاهين، وضبط الوحدات التي يعرضها OpenWatch وأحجام المشروبات التي تقدّمها ساعة Garmin</string>
+    <string name="connected_apps_capability_elevation">تسليم مربّعات الارتفاع الخاصة به إلى OpenWatch، الذي يحتفظ بنسخة منها ويصحّح بها ارتفاع الأنشطة التي تسجّلها ساعة Garmin</string>
+    <string name="connected_apps_capability_dynamics">قراءة ديناميكيات جريك التي تحسبها الساعة من مستشعرات الحركة فيها (الإيقاع، وملامسة الأرض التقديرية، والصدمة، وتأرجح الذراع)</string>
 </resources>

@@ -6,6 +6,7 @@
     <string name="connected_apps_session_heart_rate">הקלטה: הדופק נשלח מ-%1$s</string>
     <string name="connected_apps_session_heart_rate_steps">הקלטה: הדופק והצעדים נשלחים מ-%1$s</string>
     <string name="connected_apps_session_keeping">הקלטה: %1$s ממשיך לשדר</string>
+    <string name="connected_apps_session_workout">הקלטה: %1$s מקליט את האימון</string>
     <string name="connected_apps_session_waiting">הקלטה: ממתין לקריאה מ-%1$s</string>
     <string name="connected_apps_intro">האפליקציות האלה ביקשו להשתמש ב-OpenWatch. כל אחת רואה רק את מה שאישרת כאן, ושום דבר לא יוצא מהטלפון.</string>
     <string name="connected_apps_empty">עדיין אף אפליקציה לא ביקשה. OpenVitals מתחבר ברגע ששתי האפליקציות מותקנות.</string>
@@ -20,7 +21,11 @@
     <string name="connected_apps_block">חסימה</string>
     <string name="connected_apps_forget">הסרה</string>
     <string name="connected_apps_unblock">ביטול החסימה</string>
+    <string name="connected_apps_capability_devices">לראות את השעונים והמשקל שלך, את הסוללה והסנכרון האחרון שלהם, מתי ואילו סוגים של נתוני בריאות OpenWatch כתב (למשל שקילה בשעה 07:12, אף פעם לא הערך), ולהתחיל סנכרון</string>
     <string name="connected_apps_capability_profile">לשתף את פרופיל הגוף שלך (שנת לידה, מין, גובה, משקל) עם OpenWatch, בשני הכיוונים</string>
     <string name="connected_apps_capability_recording">להשאיר את השעון שלך משדר בזמן שהוא מקליט פעילות</string>
     <string name="connected_apps_capability_live">לקבל את הדופק והצעדים מהשעון שלך בזמן שהוא מקליט</string>
+    <string name="connected_apps_capability_settings">לשתף את היעדים היומיים שלך (צעדים, אנרגיה פעילה, מים) עם OpenWatch, בשני הכיוונים, ולקבוע את היחידות ש-OpenWatch מציג ואת גדלי המשקאות ששעון Garmin מציע</string>
+    <string name="connected_apps_capability_elevation">להעביר את אריחי הגובה שלה ל-OpenWatch, ששומר עותק ומתקן בעזרתם את הגובה של הפעילויות ששעון Garmin מקליט</string>
+    <string name="connected_apps_capability_dynamics">לקרוא את הדינמיקה של הריצות שלך שהשעון מחשב מחיישני התנועה שלו (קדנס, הערכה של מגע בקרקע, עוצמת פגיעה, תנופת הזרוע)</string>
 </resources>
