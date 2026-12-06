@@ -51,15 +51,8 @@
     <string name="phone_call_incoming">来电</string>
     <string name="status_samsung_diagnostics_off">Samsung 诊断：关闭</string>
     <string name="status_samsung_diagnostics_on">Samsung 诊断：开启 · 可在设置中关闭</string>
-    <string name="settings_heart_rate_every_10_seconds">心率：每 10 秒</string>
-    <string name="settings_heart_rate_power_save">心率：省电</string>
-    <string name="settings_sleep_hold_wake_lock">睡眠：唤醒锁</string>
-    <string name="settings_sleep_hold_synced">睡眠：合并唤醒</string>
     <string name="settings_heart_rate_source_sensor">心率：传感器</string>
     <string name="settings_heart_rate_source_samsung">心率：Samsung 平台</string>
-    <string name="settings_skin_temperature_off">皮肤温度：关闭</string>
-    <string name="settings_skin_temperature_on">皮肤温度：开启</string>
-    <string name="settings_spo2_off">SpO2：关闭</string>
     <string name="status_hrv_source_samsung">HRV：Samsung 平台</string>
     <string name="status_ppg_logging">原始 PPG 日志已开启 · 长按停止</string>
     <string name="tile_heart_rate_label">心率</string>
@@ -320,10 +313,6 @@
     <string name="settings_recording_description">省电、睡眠、数据来源</string>
     <string name="settings_samsung_not_permitted">Health Platform 拒绝了 OpenWatch，因此不会记录 SpO2 和皮肤温度。请开启其开发者模式：设置、应用程序、Health Platform，点按其标题 10 次。</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">自动暂停：开启</string>
-    <string name="settings_auto_pause_off">自动暂停：关闭</string>
-    <string name="settings_auto_detect_on">检测锻炼：开启</string>
-    <string name="settings_auto_detect_off">检测锻炼：关闭</string>
     <string name="detected_channel_name">检测到的锻炼</string>
     <string name="detected_walk">看起来你在步行</string>
     <string name="detected_run">看起来你在跑步</string>

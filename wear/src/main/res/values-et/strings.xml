@@ -52,15 +52,8 @@
     <string name="phone_call_incoming">Sissetulev kõne</string>
     <string name="status_samsung_diagnostics_off">Samsungi diagnostika: väljas</string>
     <string name="status_samsung_diagnostics_on">Samsungi diagnostika: sees · lülita Seadetes välja</string>
-    <string name="settings_heart_rate_every_10_seconds">Pulss: iga 10 s</string>
-    <string name="settings_heart_rate_power_save">Pulss: energiasääst</string>
-    <string name="settings_sleep_hold_wake_lock">Uni: äratuslukk</string>
-    <string name="settings_sleep_hold_synced">Uni: koondatud äratused</string>
     <string name="settings_heart_rate_source_sensor">Pulss: andur</string>
     <string name="settings_heart_rate_source_samsung">Pulss: Samsungi platvorm</string>
-    <string name="settings_skin_temperature_off">Naha temperatuur: väljas</string>
-    <string name="settings_skin_temperature_on">Naha temperatuur: sees</string>
-    <string name="settings_spo2_off">SpO2: väljas</string>
     <string name="status_hrv_source_samsung">HRV: Samsungi platvorm</string>
     <string name="status_ppg_logging">Toore PPG logi sees · peatamiseks vajuta pikalt</string>
     <string name="tile_heart_rate_label">Pulss</string>
@@ -325,10 +318,6 @@
     <string name="settings_recording_description">Energiasääst, uni, allikad</string>
     <string name="settings_samsung_not_permitted">Health Platform keeldus OpenWatchist, seega SpO2 ja naha temperatuuri ei salvestata. Lülita sisse selle arendajarežiim: Seaded, Rakendused, Health Platform, puuduta selle pealkirja 10 korda.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">Automaatne paus: sees</string>
-    <string name="settings_auto_pause_off">Automaatne paus: väljas</string>
-    <string name="settings_auto_detect_on">Treeningute tuvastus: sees</string>
-    <string name="settings_auto_detect_off">Treeningute tuvastus: väljas</string>
     <string name="detected_channel_name">Tuvastatud treeningud</string>
     <string name="detected_walk">Tundub, et kõnnid</string>
     <string name="detected_run">Tundub, et jooksed</string>

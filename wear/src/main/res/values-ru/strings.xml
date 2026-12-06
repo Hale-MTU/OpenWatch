@@ -53,15 +53,8 @@
     <string name="phone_call_incoming">Входящий вызов</string>
     <string name="status_samsung_diagnostics_off">Диагностика Samsung: выкл.</string>
     <string name="status_samsung_diagnostics_on">Диагностика Samsung: вкл. · выключите в настройках</string>
-    <string name="settings_heart_rate_every_10_seconds">Пульс: каждые 10 с</string>
-    <string name="settings_heart_rate_power_save">Пульс: экономный режим</string>
-    <string name="settings_sleep_hold_wake_lock">Сон: wake lock</string>
-    <string name="settings_sleep_hold_synced">Сон: совмещённые пробуждения</string>
     <string name="settings_heart_rate_source_sensor">Пульс: датчик</string>
     <string name="settings_heart_rate_source_samsung">Пульс: платформа Samsung</string>
-    <string name="settings_skin_temperature_off">Температура кожи: выкл.</string>
-    <string name="settings_skin_temperature_on">Температура кожи: вкл.</string>
-    <string name="settings_spo2_off">SpO2: выкл.</string>
     <string name="status_hrv_source_samsung">HRV: платформа Samsung</string>
     <string name="status_ppg_logging">Журнал сырого PPG включён · долгое нажатие, чтобы остановить</string>
     <string name="tile_heart_rate_label">Пульс</string>
@@ -324,10 +317,6 @@
     <string name="settings_recording_description">Экономия энергии, сон, источники</string>
     <string name="settings_samsung_not_permitted">Health Platform отклонила OpenWatch, поэтому SpO2 и температура кожи не записываются. Включите её режим разработчика: Настройки, Приложения, Health Platform, коснитесь заголовка 10 раз.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">Автопауза: вкл.</string>
-    <string name="settings_auto_pause_off">Автопауза: выкл.</string>
-    <string name="settings_auto_detect_on">Распознавание тренировок: вкл.</string>
-    <string name="settings_auto_detect_off">Распознавание тренировок: выкл.</string>
     <string name="detected_channel_name">Обнаруженные тренировки</string>
     <string name="detected_walk">Похоже на прогулку</string>
     <string name="detected_run">Похоже на пробежку</string>

@@ -56,15 +56,8 @@
     <string name="phone_call_incoming">مكالمة واردة</string>
     <string name="status_samsung_diagnostics_off">تشخيصات Samsung: متوقفة</string>
     <string name="status_samsung_diagnostics_on">تشخيصات Samsung: مفعّلة · أوقفها من الإعدادات</string>
-    <string name="settings_heart_rate_every_10_seconds">معدل نبض القلب: كل 10 ثوانٍ</string>
-    <string name="settings_heart_rate_power_save">معدل نبض القلب: توفير الطاقة</string>
-    <string name="settings_sleep_hold_wake_lock">النوم: قفل التنشيط</string>
-    <string name="settings_sleep_hold_synced">النوم: إيقاظ متزامن</string>
     <string name="settings_heart_rate_source_sensor">معدل نبض القلب: المستشعر</string>
     <string name="settings_heart_rate_source_samsung">معدل نبض القلب: منصة Samsung</string>
-    <string name="settings_skin_temperature_off">درجة حرارة الجلد: متوقفة</string>
-    <string name="settings_skin_temperature_on">درجة حرارة الجلد: مفعّلة</string>
-    <string name="settings_spo2_off">قياس SpO2: متوقف</string>
     <string name="status_hrv_source_samsung">قياس HRV: منصة Samsung</string>
     <string name="status_ppg_logging">سجل PPG الخام مفعّل · اضغط مطولًا للإيقاف</string>
     <string name="tile_heart_rate_label">معدل نبض القلب</string>
@@ -345,10 +338,6 @@
     <string name="settings_recording_description">توفير الطاقة، النوم، المصادر</string>
     <string name="settings_samsung_not_permitted">رفضت Health Platform تطبيق OpenWatch، لذا لا يُسجَّل SpO2 ولا درجة حرارة الجلد. فعّل وضع المطوّر فيها: الإعدادات، التطبيقات، Health Platform، ثم انقر على عنوانها 10 مرات.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">الإيقاف المؤقت التلقائي: مفعّل</string>
-    <string name="settings_auto_pause_off">الإيقاف المؤقت التلقائي: متوقف</string>
-    <string name="settings_auto_detect_on">اكتشاف التمارين: مفعّل</string>
-    <string name="settings_auto_detect_off">اكتشاف التمارين: متوقف</string>
     <string name="detected_channel_name">التمارين المكتشفة</string>
     <string name="detected_walk">يبدو أنك تمشي</string>
     <string name="detected_run">يبدو أنك تجري</string>

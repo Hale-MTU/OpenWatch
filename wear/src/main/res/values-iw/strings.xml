@@ -53,15 +53,8 @@
     <string name="phone_call_incoming">שיחה נכנסת</string>
     <string name="status_samsung_diagnostics_off">אבחון Samsung: כבוי</string>
     <string name="status_samsung_diagnostics_on">אבחון Samsung: פעיל · אפשר לכבות בהגדרות</string>
-    <string name="settings_heart_rate_every_10_seconds">דופק: כל 10 שניות</string>
-    <string name="settings_heart_rate_power_save">דופק: חיסכון בסוללה</string>
-    <string name="settings_sleep_hold_wake_lock">שינה: השארת השעון ער</string>
-    <string name="settings_sleep_hold_synced">שינה: התעוררויות מסונכרנות</string>
     <string name="settings_heart_rate_source_sensor">דופק: חיישן</string>
     <string name="settings_heart_rate_source_samsung">דופק: פלטפורמת Samsung</string>
-    <string name="settings_skin_temperature_off">טמפרטורת העור: כבויה</string>
-    <string name="settings_skin_temperature_on">טמפרטורת העור: פעילה</string>
-    <string name="settings_spo2_off">מדידת SpO2: כבויה</string>
     <string name="status_hrv_source_samsung">מדידת HRV: פלטפורמת Samsung</string>
     <string name="status_ppg_logging">יומן PPG גולמי פעיל · לחיצה ארוכה לעצירה</string>
     <string name="tile_heart_rate_label">דופק</string>
@@ -330,10 +323,6 @@
     <string name="settings_recording_description">חיסכון בסוללה, שינה, מקורות</string>
     <string name="settings_samsung_not_permitted">Health Platform דחתה את OpenWatch, ולכן SpO2 וטמפרטורת העור אינם נרשמים. יש להפעיל את מצב המפתחים שלה: הגדרות, אפליקציות, Health Platform, ולהקיש על הכותרת 10 פעמים.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">השהיה אוטומטית: פועלת</string>
-    <string name="settings_auto_pause_off">השהיה אוטומטית: כבויה</string>
-    <string name="settings_auto_detect_on">זיהוי אימונים: פועל</string>
-    <string name="settings_auto_detect_off">זיהוי אימונים: כבוי</string>
     <string name="detected_channel_name">אימונים שזוהו</string>
     <string name="detected_walk">נראה כמו הליכה</string>
     <string name="detected_run">נראה כמו ריצה</string>

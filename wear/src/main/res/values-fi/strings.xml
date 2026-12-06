@@ -52,15 +52,8 @@
     <string name="phone_call_incoming">Saapuva puhelu</string>
     <string name="status_samsung_diagnostics_off">Samsung-diagnostiikka: pois</string>
     <string name="status_samsung_diagnostics_on">Samsung-diagnostiikka: päällä · kytke pois Asetuksista</string>
-    <string name="settings_heart_rate_every_10_seconds">Syke: 10 s välein</string>
-    <string name="settings_heart_rate_power_save">Syke: virransäästö</string>
-    <string name="settings_sleep_hold_wake_lock">Uni: herätyslukko</string>
-    <string name="settings_sleep_hold_synced">Uni: yhdistetyt herätykset</string>
     <string name="settings_heart_rate_source_sensor">Syke: anturi</string>
     <string name="settings_heart_rate_source_samsung">Syke: Samsung-alusta</string>
-    <string name="settings_skin_temperature_off">Ihon lämpötila: pois</string>
-    <string name="settings_skin_temperature_on">Ihon lämpötila: päällä</string>
-    <string name="settings_spo2_off">SpO2: pois</string>
     <string name="status_hrv_source_samsung">HRV: Samsung-alusta</string>
     <string name="status_ppg_logging">Raaka-PPG-loki päällä · lopeta painamalla pitkään</string>
     <string name="tile_heart_rate_label">Syke</string>
@@ -325,10 +318,6 @@
     <string name="settings_recording_description">Virransäästö, uni, lähteet</string>
     <string name="settings_samsung_not_permitted">Health Platform hylkäsi OpenWatchin, joten SpO2:ta ja ihon lämpötilaa ei tallenneta. Ota sen kehittäjätila käyttöön: Asetukset, Sovellukset, Health Platform, napauta sen otsikkoa 10 kertaa.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">Automaattinen tauko: päällä</string>
-    <string name="settings_auto_pause_off">Automaattinen tauko: pois</string>
-    <string name="settings_auto_detect_on">Treenien tunnistus: päällä</string>
-    <string name="settings_auto_detect_off">Treenien tunnistus: pois</string>
     <string name="detected_channel_name">Tunnistetut treenit</string>
     <string name="detected_walk">Näyttää kävelyltä</string>
     <string name="detected_run">Näyttää juoksulta</string>

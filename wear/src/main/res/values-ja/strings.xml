@@ -51,15 +51,8 @@
     <string name="phone_call_incoming">着信</string>
     <string name="status_samsung_diagnostics_off">Samsung の診断: オフ</string>
     <string name="status_samsung_diagnostics_on">Samsung の診断: オン · 設定でオフにできます</string>
-    <string name="settings_heart_rate_every_10_seconds">心拍数: 10 秒ごと</string>
-    <string name="settings_heart_rate_power_save">心拍数: 省電力</string>
-    <string name="settings_sleep_hold_wake_lock">睡眠: ウェイクロック</string>
-    <string name="settings_sleep_hold_synced">睡眠: まとめた起動</string>
     <string name="settings_heart_rate_source_sensor">心拍数: センサー</string>
     <string name="settings_heart_rate_source_samsung">心拍数: Samsung プラットフォーム</string>
-    <string name="settings_skin_temperature_off">皮膚温度: オフ</string>
-    <string name="settings_skin_temperature_on">皮膚温度: オン</string>
-    <string name="settings_spo2_off">SpO2: オフ</string>
     <string name="status_hrv_source_samsung">HRV: Samsung プラットフォーム</string>
     <string name="status_ppg_logging">生の PPG ログ: オン · 長押しで停止</string>
     <string name="tile_heart_rate_label">心拍数</string>
@@ -320,10 +313,6 @@
     <string name="settings_recording_description">省電力、睡眠、ソース</string>
     <string name="settings_samsung_not_permitted">Health Platform が OpenWatch を拒否したため、SpO2 と皮膚温度は記録されません。開発者モードをオンにしてください。設定、アプリ、Health Platform を開き、タイトルを 10 回タップします。</string>
     <string name="measure_value_placeholder">-- %1$s</string>
-    <string name="settings_auto_pause_on">自動一時停止: オン</string>
-    <string name="settings_auto_pause_off">自動一時停止: オフ</string>
-    <string name="settings_auto_detect_on">ワークアウト検出: オン</string>
-    <string name="settings_auto_detect_off">ワークアウト検出: オフ</string>
     <string name="detected_channel_name">検出したワークアウト</string>
     <string name="detected_walk">ウォーキング中のようです</string>
     <string name="detected_run">ランニング中のようです</string>

@@ -259,6 +259,15 @@ internal class WearGraph(private val app: Application) {
         ActivityDetectionMonitor(app, store, debug, settings = { settings.value }, workoutRunning = { workout.isActive || workout.isRecovering }, runningStartMillis = { workoutState.state.value.startMillis })
     }
 
+    /** The reminder to move after sitting by day. The service starts it. */
+    val moveReminder: MoveReminderMonitor by lazy {
+        MoveReminderMonitor(
+            app, store, debug, settings = { settings.value },
+            sleepHolding = { linkState.state.value.sleepHoldActive },
+            workoutRunning = { workout.isActive || workout.isRecovering },
+        )
+    }
+
     /** A vendor's research capture of a raw signal, for debuggable builds; null on a watch without one. */
     val debugCapture: DebugCapture? get() = vendor.debugCapture
 
