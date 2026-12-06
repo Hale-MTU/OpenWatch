@@ -42,6 +42,6 @@ class MovementMinutesTest {
     @Test fun `the line keeps the minute`() {
         val m = MovementMinute(t0, MovementRhythm.Kind.RIDE, rhythm = 0.123, sdG = 0.2, shakeG = 0.45)
         assertEquals(m, MovementMinute.parse(MovementMinute.format(m)))
-        assertNull(MovementMinute.parse("MV 1 SWIM 0 0 0"))
+        assertNull(MovementMinute.parse("MV 1 DIVE 0 0 0"))
     }
 }

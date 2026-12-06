@@ -212,4 +212,21 @@ class ActivityDetectorTest {
         val stopLight = heartRate(*IntArray(10) { 130 }, 90, 90, 125, 90, 90)
         assertFalse(ActivityDetector.ended(WorkoutSport.BIKING, emptyList(), stopLight, nowAfter(15), light))
     }
+
+    @Test fun `minutes of strokes with rests at the edge are a swim, offered after ten`() {
+        val kinds = Array(12) { MovementRhythm.Kind.SWIM }.also { it[4] = MovementRhythm.Kind.OTHER; it[5] = MovementRhythm.Kind.OTHER }
+        val found = ActivityDetector.detectSwim(movement(*kinds), nowAfter(12))!!
+        assertEquals(WorkoutSport.SWIMMING_POOL, found.sport)
+        assertEquals(12, found.minutes)
+        assertNull("nine minutes are too few", ActivityDetector.detectSwim(movement(*Array(9) { MovementRhythm.Kind.SWIM }), nowAfter(9)))
+    }
+
+    @Test fun `a rest of three minutes breaks a swim, and five without a stroke end one`() {
+        val kinds = Array(14) { MovementRhythm.Kind.SWIM }.also { for (i in 5..7) it[i] = MovementRhythm.Kind.OTHER }
+        assertNull(ActivityDetector.detectSwim(movement(*kinds), nowAfter(14)))
+
+        val resting = movement(*Array(10) { if (it < 5) MovementRhythm.Kind.SWIM else MovementRhythm.Kind.OTHER })
+        assertTrue(ActivityDetector.ended(WorkoutSport.SWIMMING_POOL, emptyList(), emptyList(), nowAfter(10), null, resting))
+        assertFalse(ActivityDetector.ended(WorkoutSport.SWIMMING_POOL, emptyList(), emptyList(), nowAfter(8), null, resting))
+    }
 }

@@ -172,7 +172,7 @@ internal class ActivityDetectionMonitor(
         if (!settings().autoDetect) return null
         val rows = store.since(WearMetrics.STEPS, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
         val movement = store.since(WearMetrics.MOVEMENT, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
-        val found = ActivityDetector.detect(rows, now, movement) ?: detectRide(rows, movement, now) ?: return null
+        val found = ActivityDetector.detectSwim(movement, now) ?: ActivityDetector.detect(rows, now, movement) ?: detectRide(rows, movement, now) ?: return null
         if (found.startMillis <= ignoreBefore) return null
         ignoreBefore = now
         return found
@@ -206,7 +206,7 @@ internal class ActivityDetectionMonitor(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         // A ride is told by its heart rate; its steps are few by what it is.
-        val text = found.heartRateBpm?.let { context.getString(R.string.detected_ride_body, found.minutes, it) } ?: context.getString(
+        val text = if (found.sport == WorkoutSport.SWIMMING_POOL) context.getString(R.string.detected_swim_body, found.minutes) else found.heartRateBpm?.let { context.getString(R.string.detected_ride_body, found.minutes, it) } ?: context.getString(
             R.string.detected_body,
             found.minutes,
             context.resources.getQuantityString(R.plurals.detected_steps, found.steps, found.steps),
@@ -214,6 +214,7 @@ internal class ActivityDetectionMonitor(
         val title = when (found.sport) {
             WorkoutSport.RUNNING -> R.string.detected_run
             WorkoutSport.BIKING -> R.string.detected_ride
+            WorkoutSport.SWIMMING_POOL -> R.string.detected_swim
             else -> R.string.detected_walk
         }
         return Notification.Builder(context, CHANNEL_ID)

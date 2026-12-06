@@ -22,7 +22,8 @@ import tech.mmarca.openwatch.wearlink.WorkoutSport
  * looked like a walk or a run counts as one whatever steps it was given (the step counter of a
  * dozing watch reports late, and the steps are spread evenly over the minutes), and a run is told
  * by its minutes of running. For a ride, a minute whose wrist shook like a ride's needs
- * [RIDE_SHAKE_BPM_ALLOWANCE] less heart rate. Without those minutes it is the steps alone. Pure.
+ * [RIDE_SHAKE_BPM_ALLOWANCE] less heart rate. A swim is told by those minutes alone ([detectSwim]).
+ * Without those minutes it is the steps alone. Pure.
  */
 object ActivityDetector {
 
@@ -97,13 +98,40 @@ object ActivityDetector {
         return Detection(if (running) WorkoutSport.RUNNING else WorkoutSport.WALKING, first, minutes, steps)
     }
 
+    /** Minutes at a pool's edge, between lengths, that do not break a swim if a minute of the swim lies before them. */
+    const val SWIM_MAX_REST_MINUTES = 2
+
+    /**
+     * The swim [movement] ends in at [nowMillis], or null: minutes whose stroke looked like a swim
+     * ([MovementRhythm.Kind.SWIM]), with up to [SWIM_MAX_REST_MINUTES] at the edge between them, that
+     * have lasted [MIN_MINUTES] and reach this close to now. The heart rate is not asked: in water the
+     * optical sensor reads poorly. Offered as a pool swim, the sport the watch records.
+     */
+    fun detectSwim(movement: List<MovementMinute>, nowMillis: Long): Detection? {
+        val newest = nowMillis - Math.floorMod(nowMillis, MINUTE_MILLIS) - MINUTE_MILLIS
+        val kindBy = kinds(movement, newest)
+        fun swimming(minute: Long) = kindBy[minute] == MovementRhythm.Kind.SWIM
+        val last = (0..MAX_IDLE_MINUTES).map { newest - it * MINUTE_MILLIS }.firstOrNull(::swimming) ?: return null
+        var first = last
+        var minute = last
+        while (true) {
+            val before = (1..SWIM_MAX_REST_MINUTES + 1).map { minute - it * MINUTE_MILLIS }.firstOrNull(::swimming) ?: break
+            first = before
+            minute = before
+        }
+        val minutes = ((last - first) / MINUTE_MILLIS).toInt() + 1
+        if (minutes < MIN_MINUTES) return null
+        return Detection(WorkoutSport.SWIMMING_POOL, first, minutes, steps = 0)
+    }
+
     /** Minutes at the end of an activity with no sign of it, after which a workout the watch started by itself ends. */
     const val END_MINUTES = 5
 
     /**
      * Whether the wearer has stopped the [sport] the watch started by itself: for [END_MINUTES] whole minutes up to [nowMillis]
      * no step minute reaches [DIP_FLOOR] steps (a walk or a run), or no minute's median heart rate reaches [ridingBpm]
-     * (a ride, which has no steps; without a [ridingBpm] it never ends by itself). A minute without a row is no sign of it. Pure.
+     * (a ride, which has no steps; without a [ridingBpm] it never ends by itself), or no minute's stroke was a swim's
+     * (a pool swim). A minute without a row is no sign of it. Pure.
      */
     fun ended(
         sport: WorkoutSport,
@@ -119,6 +147,10 @@ object ActivityDetector {
             val threshold = ridingBpm ?: return false
             val bpmBy = medianPerMinute(heartRate, newest)
             return minutes.none { (bpmBy[it] ?: 0) >= threshold }
+        }
+        if (sport == WorkoutSport.SWIMMING_POOL) {
+            val kindBy = kinds(movement, newest)
+            return minutes.none { kindBy[it] == MovementRhythm.Kind.SWIM }
         }
         val stepsBy = steps.associate { it.epochMillis to it.steps }
         val kindBy = kinds(movement, newest)
