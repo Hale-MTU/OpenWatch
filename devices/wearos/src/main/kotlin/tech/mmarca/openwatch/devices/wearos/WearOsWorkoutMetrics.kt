@@ -2,7 +2,6 @@ package tech.mmarca.openwatch.devices.wearos
 
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseLap
-import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
@@ -12,6 +11,9 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryQuality
+import tech.mmarca.healthcalculations.insights.SwimLength
+import tech.mmarca.healthcalculations.insights.SwimStyle
+import tech.mmarca.healthcalculations.insights.SwimSummary
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WorkoutMetrics
@@ -74,28 +76,26 @@ internal object WearOsWorkoutMetrics {
 
     /**
      * A pool swim's line for the notes: its lengths, distance, strokes, the mean SWOLF (a length's
-     * seconds plus its strokes) and its main stroke. Null for any other workout.
+     * seconds plus its strokes) and its main stroke, as health-calculations' [SwimSummary] counts them
+     * on the watch. Null for any other workout.
      */
     fun swimNote(workout: WearOsWorkout): String? {
-        val lengths = WearOsWorkoutImport.swimLengths(workout).takeIf { it.isNotEmpty() } ?: return null
-        val strokes = lengths.sumOf { it.strokes }
-        val swolf = lengths.map { Duration.between(it.start, it.end).seconds + it.strokes }.average().roundToInt()
-        val main = lengths.groupingBy { it.segmentType }.eachCount().maxBy { it.value }.key
+        val lengths = WearOsWorkoutImport.swimLengths(workout).mapNotNull { length ->
+            SwimStyle.ofSegmentType(length.segmentType)?.let {
+                SwimLength(seconds(workout.start, length.start), seconds(workout.start, length.end), it, length.strokes)
+            }
+        }
+        val swim = SwimSummary.of(lengths).takeIf { lengths.isNotEmpty() } ?: return null
         return buildList {
             add("${lengths.size} lengths")
             workout.distanceMetres?.takeIf { it > 0 }?.let { add("$it m") }
-            add("$strokes strokes")
-            add("SWOLF $swolf")
-            STROKE_NAMES[main]?.let { add("mostly $it") }
+            add("${swim.strokes} strokes")
+            swim.meanSwolf?.let { add("SWOLF ${it.roundToInt()}") }
+            swim.mainStyle?.let { add("mostly ${it.name.lowercase()}") }
         }.joinToString(", ")
     }
 
-    private val STROKE_NAMES = mapOf(
-        ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE to "freestyle",
-        ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE to "breaststroke",
-        ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BACKSTROKE to "backstroke",
-        ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BUTTERFLY to "butterfly",
-    )
+    private fun seconds(from: Instant, to: Instant): Double = Duration.between(from, to).toMillis() / 1000.0
 
     /**
      * One line of plain figures for the session's notes, the way another app shows a session's
