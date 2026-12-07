@@ -32,6 +32,18 @@ internal class SportAnalysisJob(
     var heldFrom: Long? = null
         private set
 
+    /**
+     * Holds the swim that began at [startMillis] back from the phone before it is stored, so a `WO_SINCE`
+     * answered before [start] does not hand it over without its lengths; [release] when no analysis follows.
+     */
+    fun expect(startMillis: Long) {
+        heldFrom = startMillis
+    }
+
+    fun release() {
+        heldFrom = null
+    }
+
     fun start(file: File, workout: WearLinkWorkout, sport: WorkoutSport, poolLengthMetres: Int, keepFile: Boolean) {
         val machine = CardioMachine.ofExerciseType(sport.exerciseType)
         if (sport == WorkoutSport.SWIMMING_POOL || machine != null) heldFrom = workout.startMillis
@@ -58,14 +70,18 @@ internal class SportAnalysisJob(
 
     private fun swim(file: File, workout: WearLinkWorkout, poolLengthMetres: Int) {
         val began = System.currentTimeMillis()
-        val swim = read(file) { lines -> SegmentFile.swim(lines, poolLengthMetres) }
+        val swim = read(file) { lines ->
+            SegmentFile.swim(lines, poolLengthMetres, workout.startMillis..workout.endMillis, workout.pauses.map { it.startMillis..it.endMillis })
+        }
         val stored = swim?.let { workouts.setSegments(workout.startMillis, it.lengths, it.distanceMetres) } == true
         debug.event("Workout", "swim", "lengths" to (swim?.lengths?.size ?: -1), "stored" to stored, "ms" to System.currentTimeMillis() - began)
     }
 
     private fun machine(file: File, workout: WearLinkWorkout, machine: CardioMachine) {
         val began = System.currentTimeMillis()
-        val minutes = read(file) { lines -> SegmentFile.machine(lines, machine) }
+        val minutes = read(file) { lines ->
+            SegmentFile.machine(lines, machine, workout.startMillis..workout.endMillis, workout.pauses.map { it.startMillis..it.endMillis })
+        }
         val stored = minutes?.let { workouts.setSegments(workout.startMillis, it) } == true
         debug.event("Workout", "machine", "minutes" to (minutes?.size ?: -1), "stored" to stored, "ms" to System.currentTimeMillis() - began)
     }

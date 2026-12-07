@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.SensorTime
 import tech.mmarca.openwatch.wear.sources.MotionSource
@@ -17,6 +18,9 @@ import tech.mmarca.openwatch.wear.sources.SourceFailure
  * Every [DECIMATION] readings are averaged into one, at the Android accelerometer's 6.25 Hz: the
  * minute's movement count and the features are tuned at that rate, and the hold's thresholds
  * read them. A group never spans a gap: readings further apart than [GROUP_GAP_MILLIS] start a new one.
+ *
+ * A platform that took the tracker and then delivers nothing, with no error either, fails the source
+ * after [NO_DATA_MILLIS]: the sleep minutes would otherwise wait on it with the sensors unregistered.
  */
 internal class SamsungMotionSource(
     private val feed: SamsungHeartRateFeed,
@@ -36,11 +40,36 @@ internal class SamsungMotionSource(
     private var sumZ = 0L
     private var lastAt = 0L
 
+    @Volatile
+    private var handler: Handler? = null
+
+    /** When the last batch came, or the run started, on the elapsed clock, which runs while the processor sleeps. */
+    @Volatile
+    private var lastBatchElapsed = 0L
+
+    private val watchdog = object : Runnable {
+        override fun run() {
+            val target = sink ?: return
+            // The handler's own delay pauses while the processor sleeps: the elapsed clock says how long it really was.
+            if (SystemClock.elapsedRealtime() - lastBatchElapsed >= NO_DATA_MILLIS) {
+                debug.event("Motion", "silent")
+                target.onFailed("no_data")
+            } else {
+                handler?.postDelayed(this, WATCHDOG_MILLIS)
+            }
+        }
+    }
+
     override fun start(handler: Handler, sink: MotionSource.Sink): Boolean {
         this.sink = sink
         looper = handler.looper
+        this.handler = handler
         dropGroup()
-        if (feed.subscribeRaw(SamsungHealthPlatform.TRACKER_ACCELEROMETER, this, handler)) return true
+        lastBatchElapsed = SystemClock.elapsedRealtime()
+        if (feed.subscribeRaw(SamsungHealthPlatform.TRACKER_ACCELEROMETER, this, handler)) {
+            handler.postDelayed(watchdog, WATCHDOG_MILLIS)
+            return true
+        }
         stop()
         return false
     }
@@ -48,16 +77,20 @@ internal class SamsungMotionSource(
     override fun stop() {
         sink = null
         looper = null
+        handler?.removeCallbacks(watchdog)
+        handler = null
         feed.unsubscribeRaw(SamsungHealthPlatform.TRACKER_ACCELEROMETER, this)
     }
 
     override fun onRawPoints(points: List<RawPoint>) {
         val target = sink ?: return
         if (Looper.myLooper() != looper) return
+        lastBatchElapsed = SystemClock.elapsedRealtime()
         debug.count("motion.batches")
         for (point in points) {
             if (point.ints.size < 3 || SensorTime.isStale(point.epochMillis)) continue
             if (count > 0 && point.epochMillis - lastAt > GROUP_GAP_MILLIS) dropGroup()
+            target.onRawAcceleration(point.epochMillis, point.ints[0] / COUNTS_PER_G, point.ints[1] / COUNTS_PER_G, point.ints[2] / COUNTS_PER_G)
             sumX += point.ints[0]
             sumY += point.ints[1]
             sumZ += point.ints[2]
@@ -100,5 +133,9 @@ internal class SamsungMotionSource(
 
         /** Five readings' worth at 25 Hz: readings further apart lost some between them. */
         const val GROUP_GAP_MILLIS = 200L
+
+        /** Five batches missed (one comes every 12 s): the source counts as failed. */
+        const val NO_DATA_MILLIS = 60_000L
+        const val WATCHDOG_MILLIS = 20_000L
     }
 }

@@ -236,7 +236,11 @@ class WorkoutRecorder internal constructor(
         val prefs = settings()
         // The raw file is kept only where it can be read (a debuggable build); the dynamics read it in any build.
         if (keepsMotion(prefs) || (prefs.runningDynamics && sport in SportAnalysisJob.SPORTS)) {
-            motionLog = MotionLog(context, debug).also { if (!it.start(h, tracker?.startMillis ?: now)) motionLog = null }
+            // A swim's analysis reads the accelerometer alone: the gyroscope runs only for a run, or for a file kept for study.
+            val gyroscope = keepsMotion(prefs) || sport != WorkoutSport.SWIMMING_POOL
+            motionLog = MotionLog(context, debug).also {
+                if (!it.start(h, tracker?.startMillis ?: now, keepOld = keepsMotion(prefs), gyroscope = gyroscope)) motionLog = null
+            }
         }
         if (sport.elevation) {
             sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
@@ -333,6 +337,9 @@ class WorkoutRecorder internal constructor(
         val rest = t.restRecovery(end).takeIf { atStop == RecoveryAtStop.FROM_REST }
         val workout = t.finish(end)
         sweatLoss.expect(workout.startMillis)
+        // Held from the phone before it is stored, as the sweat loss is: its lengths come with the analysis.
+        val swimAnalysed = t.sport == WorkoutSport.SWIMMING_POOL && motionLog != null && settings().runningDynamics
+        if (swimAnalysed) analysis.expect(workout.startMillis)
         val kept = store.finish(workout, now)
         if (kept) sweatLoss.finish(workout.startMillis) else sweatLoss.cancel()
         val last = t.snapshot(end)
@@ -355,9 +362,12 @@ class WorkoutRecorder internal constructor(
             val prefs = settings()
             if (kept && prefs.runningDynamics && t.sport in SportAnalysisJob.SPORTS) {
                 analysis.start(motion, workout, t.sport, prefs.poolLengthMetres, keepFile = keepsMotion(prefs))
-            } else if (!keepsMotion(prefs)) {
-                motion.delete()
+            } else {
+                analysis.release()
+                if (!keepsMotion(prefs)) motion.delete()
             }
+        } else if (swimAnalysed) {
+            analysis.release()
         }
         state.update {
             WorkoutUiState(sport = t.sport, running = false, snapshot = last, finished = kept, gps = gps, startMillis = t.startMillis, recovery = recovery)
@@ -449,7 +459,7 @@ class WorkoutRecorder internal constructor(
         // A workout ended without its finish (dropped, or the service going away): its motion file goes too, unless kept.
         motionLog?.let { log ->
             log.stop()
-            if (!settings().recordMotion) log.file?.delete()
+            if (!keepsMotion(settings())) log.file?.delete()
         }
         motionLog = null
         runCatching { locations.removeUpdates(this) }

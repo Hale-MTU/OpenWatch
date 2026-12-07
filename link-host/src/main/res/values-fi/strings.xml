@@ -4,6 +4,7 @@
     <string name="link_streaming_heart_rate">Syke välitetään sovellukseen %1$s</string>
     <string name="link_streaming_heart_rate_steps">Syke ja askeleet välitetään sovellukseen %1$s</string>
     <string name="link_streaming_keeping">Kello pidetään lähettämässä sovellukselle %1$s</string>
+    <string name="link_recording_workout">Kellosi tallentaa harjoitusta sovellukselle %1$s</string>
     <string name="link_streaming_waiting">Odotetaan kelloa sovellukselle %1$s</string>
     <string name="link_streaming_from">Laitteesta %1$s</string>
     <string name="link_streaming_waiting_for">Odotetaan lukemaa laitteesta %1$s</string>

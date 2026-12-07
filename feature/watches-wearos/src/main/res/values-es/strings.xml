@@ -20,10 +20,29 @@
     <string name="watch_settings_not_read">El reloj guarda estos ajustes. Léelos para cambiarlos aquí.</string>
     <string name="watch_settings_unreachable">El reloj no respondió. ¿Está cerca y con su app OpenWatch en marcha?</string>
     <string name="watch_settings_read">Leer del reloj</string>
+    <string name="watch_hardware_title">Informe del hardware del reloj</string>
+    <string name="watch_hardware_body">De qué está hecho este reloj: su modelo, sus sensores y cómo los escucha OpenWatch. Sin lecturas, y nada que lleve tu nombre o el del reloj. Envíalo con un informe cuando un reloj grabe mal.</string>
+    <string name="watch_hardware_read">Leer del reloj</string>
+    <string name="watch_hardware_unavailable">La app del reloj es demasiado antigua para indicarlo. Actualiza OpenWatch en el reloj.</string>
+    <string name="watch_hardware_unreachable">El reloj no respondió. Mantenlo cerca e inténtalo de nuevo.</string>
+    <string name="watch_hardware_copy">Copiar</string>
+    <string name="watch_hardware_share">Compartir</string>
+    <string name="watch_hardware_close">Cerrar</string>
     <string name="settings_watch_wearos_companion_missing">Android no ha vinculado este reloj con OpenWatch. Sin el vínculo, OpenWatch no puede grabar los entrenamientos que otra app inicia en el reloj.</string>
     <string name="settings_watch_wearos_companion_link">Vincular reloj</string>
     <string name="settings_watch_wearos_notifications_switch">Mostrar las notificaciones del teléfono</string>
     <string name="settings_watch_wearos_notifications_switch_body">Las notificaciones del teléfono también aparecen en este reloj. Las apps que envían se eligen abajo, para todos los relojes.</string>
     <string name="settings_watch_wearos_notifications_held_back">Ahora el teléfono no envía notificaciones a ningún reloj. Actívalas abajo.</string>
     <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable o la app Pixel Watch está instalada: el reloj puede mostrar cada notificación dos veces. Desactiva sus notificaciones en esa app.</string>
+    <string name="watch_settings_update_watch">Actualiza OpenWatch en el reloj para cambiar aquí sus ajustes.</string>
+    <string name="watch_settings_area_on">%1$d de %2$d activados</string>
+    <string name="watch_settings_area_expand">Abrir</string>
+    <string name="watch_settings_area_collapse">Cerrar</string>
+    <string name="watch_settings_area_expanded">Abrir</string>
+    <string name="watch_settings_area_collapsed">Cerrado</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d ajuste</item>
+        <item quantity="many">%d ajustes</item>
+        <item quantity="other">%d ajustes</item>
+    </plurals>
 </resources>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="action_cancel">Peruuta</string>
+    <string name="action_ok">OK</string>
+    <string name="setting_info">Tietoja: %1$s</string>
     <string name="action_save">Tallenna</string>
     <string name="action_grant">Myönnä</string>
     <string name="action_grant_permission">Myönnä käyttöoikeus</string>

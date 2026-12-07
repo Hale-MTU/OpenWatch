@@ -40,6 +40,12 @@ class WearLinkDynamicsTest {
     }
 
     @Test
+    fun `an estimate out of its range is unknown and the minute stays`() {
+        val lopsided = minute.copy(impactAsymmetry10 = 1_500, swing10 = 1_900)
+        assertEquals(lopsided.copy(swing10 = null), WearLinkDynamics.parse(WearLinkDynamics.format(lopsided)))
+    }
+
+    @Test
     fun `a malformed or implausible line is refused`() {
         val good = WearLinkDynamics.format(minute)
         assertNull(WearLinkDynamics.parse(good.replace(" 690 ", " x ")))

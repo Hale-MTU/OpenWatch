@@ -25,8 +25,30 @@
     <string name="watch_settings_not_read">تحتفظ الساعة بهذه الإعدادات بنفسها. اقرأها لتغييرها من هنا.</string>
     <string name="watch_settings_unreachable">لم تستجب الساعة. هل هي قريبة وتطبيق OpenWatch عليها يعمل؟</string>
     <string name="watch_settings_read">القراءة من الساعة</string>
+    <string name="watch_hardware_title">تقرير عتاد الساعة</string>
+    <string name="watch_hardware_body">مكوّنات هذه الساعة: طرازها ومستشعراتها وكيف يستمع إليها OpenWatch. بلا قراءات، ولا شيء يذكر اسمك أو اسم الساعة. أرسله مع بلاغ عندما تسجّل ساعة بشكل سيئ.</string>
+    <string name="watch_hardware_read">القراءة من الساعة</string>
+    <string name="watch_hardware_unavailable">تطبيق الساعة أقدم من أن يقدّم هذه المعلومات. حدّث OpenWatch على الساعة.</string>
+    <string name="watch_hardware_unreachable">لم تستجب الساعة. أبقِها قريبة وأعد المحاولة.</string>
+    <string name="watch_hardware_copy">نسخ</string>
+    <string name="watch_hardware_share">مشاركة</string>
+    <string name="watch_hardware_close">إغلق</string>
     <string name="settings_watch_wearos_notifications_switch">عرض إشعارات الهاتف</string>
     <string name="settings_watch_wearos_notifications_switch_body">تظهر إشعارات الهاتف على هذه الساعة أيضًا. تُختار أدناه التطبيقات التي ترسلها، لكل الساعات.</string>
     <string name="settings_watch_wearos_notifications_held_back">لا يرسل الهاتف الآن إشعارات إلى أي ساعة. فعّلها أدناه.</string>
     <string name="settings_watch_wearos_notifications_twice">تطبيق Galaxy Wearable أو Pixel Watch مثبّت: قد تعرض الساعة كل إشعار مرتين. أوقف إشعاراتها في ذلك التطبيق.</string>
+    <string name="watch_settings_update_watch">حدّث OpenWatch على الساعة لتغيير إعداداتها من هنا.</string>
+    <string name="watch_settings_area_on">%1$d من %2$d مفعّلة</string>
+    <string name="watch_settings_area_expand">افتح</string>
+    <string name="watch_settings_area_collapse">إغلق</string>
+    <string name="watch_settings_area_expanded">افتح</string>
+    <string name="watch_settings_area_collapsed">مغلق</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="zero">%d إعداد</item>
+        <item quantity="one">%d إعداد</item>
+        <item quantity="two">%d إعداد</item>
+        <item quantity="few">%d إعدادات</item>
+        <item quantity="many">%d إعدادًا</item>
+        <item quantity="other">%d إعداد</item>
+    </plurals>
 </resources>

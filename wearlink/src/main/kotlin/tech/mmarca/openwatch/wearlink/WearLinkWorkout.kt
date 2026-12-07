@@ -8,7 +8,8 @@ package tech.mmarca.openwatch.wearlink
  * - `WO <startMillis> <endMillis> <exerciseType> <steps|-> <distanceMetres|-> <ascentDecimetres|-> [<sweatLossMl|->]`
  *   `exerciseType` is the Health Connect `EXERCISE_TYPE_*` value. `steps`
  *   and `ascentDecimetres` are what the watch counted over the session,
- *   `distanceMetres` is from GPS and `-` for a sport without a route.
+ *   `distanceMetres` is from GPS, or for a pool swim its lengths times the pool's, and `-` for a
+ *   sport without either.
  *   `sweatLossMl`, the estimate the watch's service gave a run or a walk,
  *   is written only when there is one: a watch before it wrote seven
  *   fields, and a phone before it reads only the first seven, so either
@@ -18,11 +19,12 @@ package tech.mmarca.openwatch.wearlink
  *   — one GPS fix: degrees times 10^7, the altitude above sea level and the
  *   horizontal accuracy, both in decimetres.
  *
- * - `WL <startMillis> <endMillis> <segmentType> <repetitions>` — one stretch the sport analysis
+ * - `WL <startMillis> <endMillis> <segmentType> <repetitions|->` — one stretch the sport analysis
  *   found in the wrist's movement: a pool swim's length under its Health Connect
  *   `EXERCISE_SEGMENT_TYPE_SWIMMING_*` stroke with the watch arm's strokes, or a machine's minute
- *   (rowing machine, elliptical, stepper) with its strokes or steps. Sent only to a phone that announced
- *   [WearLinkProtocol.CAP_SEGMENTS], so an older phone never reads one.
+ *   (rowing machine, elliptical, stepper) with its strokes or steps; `-` when the stretch showed no
+ *   rhythm to count by (a count past [WearLinkWorkoutLines.MAX_REPETITIONS] reads as none too). Sent
+ *   only to a phone that announced [WearLinkProtocol.CAP_SEGMENTS], so an older phone never reads one.
  *
  * A workout is keyed on its start. Its lines never exceed
  * [WearLinkProtocol.MAX_LINE_LENGTH].
@@ -41,8 +43,8 @@ data class WearLinkWorkout(
 ) {
     data class Pause(val startMillis: Long, val endMillis: Long)
 
-    /** What the sport analysis found in a stretch: [segmentType] is Health Connect's segment, [repetitions] its strokes or steps. */
-    data class Segment(val startMillis: Long, val endMillis: Long, val segmentType: Int, val repetitions: Int)
+    /** What the sport analysis found in a stretch: [segmentType] is Health Connect's segment, [repetitions] its strokes or steps, null when not counted. */
+    data class Segment(val startMillis: Long, val endMillis: Long, val segmentType: Int, val repetitions: Int?)
 
     data class RoutePoint(
         val epochMillis: Long,
@@ -73,7 +75,8 @@ object WearLinkWorkoutLines {
     /** The most segments one workout carries: a day of 25-metre lengths at a fast pace, or of minutes. */
     const val MAX_SEGMENTS: Int = 4000
 
-    private const val MAX_REPETITIONS = 1000
+    /** The most strokes or steps a segment has; a count past it reads as none. */
+    const val MAX_REPETITIONS: Int = 1000
 
     const val MAX_STEPS: Int = 1_000_000
     const val MAX_DISTANCE_METRES: Int = 1_000_000
@@ -118,7 +121,7 @@ object WearLinkWorkoutLines {
     }
 
     fun formatSegment(segment: WearLinkWorkout.Segment): String =
-        "$SEGMENT ${segment.startMillis} ${segment.endMillis} ${segment.segmentType} ${segment.repetitions}"
+        "$SEGMENT ${segment.startMillis} ${segment.endMillis} ${segment.segmentType} ${segment.repetitions ?: NO_VALUE}"
 
     fun parseSegment(line: String): WearLinkWorkout.Segment? {
         val f = fields(line)
@@ -126,8 +129,9 @@ object WearLinkWorkoutLines {
         val start = f[1].toLongOrNull() ?: return null
         val end = f[2].toLongOrNull() ?: return null
         val type = f[3].toIntOrNull() ?: return null
-        val repetitions = f[4].toIntOrNull() ?: return null
-        if (start <= 0 || end <= start || type !in 0..MAX_EXERCISE_TYPE || repetitions !in 0..MAX_REPETITIONS) return null
+        // A count out of range is unknown, not the end of the segment: its time and type still hold.
+        val repetitions = if (f[4] == NO_VALUE) null else (f[4].toIntOrNull() ?: return null).takeIf { it in 0..MAX_REPETITIONS }
+        if (start <= 0 || end <= start || type !in 0..MAX_EXERCISE_TYPE) return null
         return WearLinkWorkout.Segment(start, end, type, repetitions)
     }
 
@@ -151,7 +155,7 @@ object WearLinkWorkoutLines {
      * The header, the pauses, the points and, with [withSegments] (a phone that announced
      * [WearLinkProtocol.CAP_SEGMENTS]), the analysed segments of [workout] as wire lines, in the order they are sent.
      */
-    fun lines(workout: WearLinkWorkout, withSegments: Boolean = true): Sequence<String> = sequence {
+    fun lines(workout: WearLinkWorkout, withSegments: Boolean = false): Sequence<String> = sequence {
         yield(formatHeader(workout))
         for (pause in workout.pauses.take(MAX_PAUSES)) yield(formatPause(pause))
         for (point in workout.route.take(MAX_POINTS)) yield(formatPoint(point))

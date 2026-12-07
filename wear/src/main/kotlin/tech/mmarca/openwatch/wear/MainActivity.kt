@@ -96,6 +96,8 @@ class MainActivity : ComponentActivity() {
 
     // Activity.dispatchKeyEvent is public; lint flags it only because ComponentActivity's own override
     // is marked restricted. The buttons must be read here, before the back key reaches the back stack.
+    // From API 36 predictive back keeps the back key from this method: the manifest turns it off for
+    // this activity (enableOnBackInvokedCallback="false"), or a watch's lower button could not unlock.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = workoutButtons.onKey(event) || super.dispatchKeyEvent(event)
 

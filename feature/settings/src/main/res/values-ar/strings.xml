@@ -27,6 +27,36 @@
     <string name="health_data_open_body">كل نوع من البيانات الصحية، والجهاز الذي يأتي منه، والسبب.</string>
     <string name="settings_sleep_beside_others_title">كتابة نوم الساعة إلى جانب التطبيقات الأخرى</string>
     <string name="settings_sleep_beside_others_body">يكتب الليلة حتى لو كان Samsung Health أو تطبيق آخر قد كتب ليلة بالفعل. عندها تحدد أولوية مصادر البيانات في Health Connect أي ليلة تعرضها التطبيقات. عند الإيقاف: تُعتمد ليلة التطبيق الآخر.</string>
+    <string name="settings_units_title">الوحدات</string>
+    <string name="settings_units_body">اختر طريقة عرض المسافات والأوزان والماء ودرجة الحرارة.</string>
+    <string name="settings_unit_system">النظام</string>
+    <string name="settings_unit_metric">متري</string>
+    <string name="settings_unit_imperial">إمبراطوري</string>
+    <string name="settings_unit_follow_system_body">حاليًا %1$s، وفق إعداد نظام القياس في جهازك.</string>
+    <string name="settings_units_decided_by">مضبوطة في %1$s، الذي يتّبعه OpenWatch ما دام يشارك إعداداته.</string>
+    <string name="settings_elevation_title">الارتفاع وفق مربّعات الارتفاع</string>
+    <string name="settings_elevation_info">ينحرف بارومتر الساعة مع تغيّر الطقس. حيث تغطي مربّعات الارتفاع مسارًا كاملًا، يأخذ النشاط المسجَّل بساعة Garmin ارتفاعاته منها ويُعاد حساب صعوده. لا يستورد OpenWatch أي مربّعات: يشارك OpenVitals المربّعات المستوردة فيه ما دام تصحيح الارتفاع فيه مفعّلًا (الإعدادات، الأنشطة، تصحيح الارتفاع)، ويحتفظ OpenWatch بنسخة منها ما دام OpenVitals مسموحًا له بمشاركتها (التطبيقات المتصلة).</string>
+    <string name="settings_elevation_none">لا توجد مربّعات. استوردها في OpenVitals واترك تصحيح الارتفاع فيه مفعّلًا.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="zero">%1$d مربّع من %2$s</item>
+        <item quantity="one">%1$d مربّع من %2$s</item>
+        <item quantity="two">%1$d مربّع من %2$s</item>
+        <item quantity="few">%1$d مربّعات من %2$s</item>
+        <item quantity="many">%1$d مربّعًا من %2$s</item>
+        <item quantity="other">%1$d مربّع من %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="zero">%1$d مربّع</item>
+        <item quantity="one">%1$d مربّع</item>
+        <item quantity="two">%1$d مربّع</item>
+        <item quantity="few">%1$d مربّعات</item>
+        <item quantity="many">%1$d مربّعًا</item>
+        <item quantity="other">%1$d مربّع</item>
+    </plurals>
     <string name="connected_apps_title">التطبيقات المتصلة</string>
     <string name="connected_apps_settings_body">التطبيقات التي تستخدم ساعاتك وميزانك وملفك الجسدي عبر OpenWatch، وما يُسمح لكل منها بفعله</string>
+    <string name="settings_health_connect_permissions">الأذونات</string>
+    <string name="settings_section_you">أنت</string>
+    <string name="settings_section_access">التطبيقات والوصول</string>
+    <string name="settings_section_about">حول</string>
 </resources>

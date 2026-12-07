@@ -116,6 +116,17 @@
     <string name="tile_steps_caption">steps on this watch</string>
     <string name="tile_steps_no_sensor">no step counter</string>
     <string name="tile_floors_label">Floors</string>
+    <string name="tile_skin_label">Skin temperature</string>
+    <string name="tile_skin_description">Last night\'s skin temperature against your own baseline</string>
+    <string name="tile_skin_caption">vs your baseline</string>
+    <string name="tile_skin_spoken">%1$s against your baseline last night</string>
+    <string name="tile_skin_no_night">No reading last night</string>
+    <string name="tile_skin_week">last 7 nights</string>
+    <plurals name="tile_skin_building">
+        <item quantity="one">%d more night to set your baseline</item>
+        <item quantity="other">%d more nights to set your baseline</item>
+    </plurals>
+    <string name="complication_skin_title">skin</string>
     <string name="tile_floors_description">The floors you climbed since midnight and when you climbed them</string>
     <string name="tile_floors_caption">floors today</string>
     <string name="tile_floors_climbed">%1$s m climbed</string>
@@ -356,7 +367,7 @@
     <string name="settings_heart_rate_source_explained">Sensor: the watch\'s own heart rate, read right away. Samsung: the heart rate Samsung\'s platform measures, which arrives up to 10 minutes late while the screen is off. Workouts always use the sensor.</string>
     <string name="settings_hrv_source_explained">Heart rate variability at night. Sensor: worked out from the raw pulse signal. Samsung: from the platform\'s beat-to-beat data, which currently loses many beats, so fewer nights get a value. Samsung PPG: the platform\'s green light signal, read like the raw one; it needs access to additional health data.</string>
     <string name="settings_skin_explained">Measures the skin temperature at your wrist while you sleep, once a minute. Uses little battery. The phone shows the change once three nights are recorded.</string>
-    <string name="settings_spo2_explained">Measures blood oxygen at most once an hour while you sleep, with about 15 seconds of red light. Uses a little battery; skipped when your arm moves.</string>
+    <string name="settings_spo2_explained">Measures blood oxygen every five minutes while you sleep and your arm is still, about 10 seconds of red light each, never during an HRV reading. Uses some battery.</string>
     <string name="settings_samsung_not_permitted">The Health Platform refused OpenWatch, so SpO2 and skin temperature record nothing. Turn on its Developer Mode: Settings, Apps, Health Platform, tap its title 10 times.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_explained">Pauses a workout with GPS when you stand still for 8 seconds, and goes on when you move, with a buzz each time. A pause you tap stays until you tap again. After you tap Resume, it waits until you move before it can pause again.</string>
@@ -368,6 +379,8 @@
     <string name="detected_walk">Looks like a walk</string>
     <string name="detected_run">Looks like a run</string>
     <string name="detected_body">%1$d min, %2$s. Record it?</string>
+    <string name="detected_swim">Looks like a swim</string>
+    <string name="detected_swim_body">%1$d min of strokes. Record it?</string>
     <string name="detected_ride">Looks like a ride</string>
     <string name="detected_ride_body">%1$d min at about %2$d bpm. Record it?</string>
     <string name="detected_start">Record</string>
@@ -392,10 +405,10 @@
     <string name="phone_settings_hr_source">Heart rate source</string>
     <string name="phone_settings_hrv_source">HRV source at night</string>
     <string name="phone_settings_skin">Skin temperature at night</string>
-    <string name="phone_settings_spo2">SpO2 hourly at night</string>
+    <string name="phone_settings_spo2">SpO2 every 5 minutes at night</string>
     <string name="phone_settings_allow_on_watch">Allow it on the watch: open OpenWatch there and switch it on once.</string>
     <string name="phone_settings_skin_explained">Measures the skin temperature at your wrist while you sleep, once a minute. Uses little battery. The phone shows the change once three nights are recorded.</string>
-    <string name="phone_settings_spo2_explained">Measures blood oxygen at most once an hour while you sleep, with about 15 seconds of red light. Uses a little battery; skipped when your arm moves.</string>
+    <string name="phone_settings_spo2_explained">Measures blood oxygen every five minutes while you sleep and your arm is still, about 10 seconds of red light each, never during an HRV reading. Uses some battery.</string>
     <string name="phone_settings_goals_explained">Daily goals the watch draws its rings against. Apps connected to OpenWatch with the settings capability share them, both ways; a goal left empty shows no ring.</string>
     <string name="phone_settings_goal_steps">Step goal</string>
     <string name="phone_settings_goal_active_kcal">Active energy goal (kcal)</string>

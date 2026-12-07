@@ -6,6 +6,7 @@
     <string name="connected_apps_session_heart_rate">Tallennus: syke välitetään laitteesta %1$s</string>
     <string name="connected_apps_session_heart_rate_steps">Tallennus: syke ja askeleet välitetään laitteesta %1$s</string>
     <string name="connected_apps_session_keeping">Tallennus: %1$s pidetään lähettämässä</string>
+    <string name="connected_apps_session_workout">Tallennus: %1$s tallentaa harjoitusta</string>
     <string name="connected_apps_session_waiting">Tallennus: odotetaan lukemaa laitteesta %1$s</string>
     <string name="connected_apps_intro">Nämä sovellukset pyysivät lupaa käyttää OpenWatchia. Kukin näkee vain sen, minkä sallit tässä, eikä mikään poistu puhelimesta.</string>
     <string name="connected_apps_empty">Yksikään sovellus ei ole vielä pyytänyt. OpenVitals yhdistää, kun molemmat sovellukset on asennettu.</string>
@@ -20,7 +21,11 @@
     <string name="connected_apps_block">Estä</string>
     <string name="connected_apps_forget">Unohda</string>
     <string name="connected_apps_unblock">Poista esto</string>
+    <string name="connected_apps_capability_devices">Nähdä kellosi ja vaakasi, niiden akun ja viimeisimmän synkronoinnin, milloin ja minkä tyyppisiä terveystietoja OpenWatch kirjoitti (esimerkiksi paino klo 07.12, ei koskaan arvoa), ja käynnistää synkronointi</string>
     <string name="connected_apps_capability_profile">Jakaa kehoprofiilisi (syntymävuosi, sukupuoli, pituus, paino) OpenWatchin kanssa, molempiin suuntiin</string>
     <string name="connected_apps_capability_recording">Pitää kellosi lähettämässä, kun se tallentaa harjoitusta</string>
     <string name="connected_apps_capability_live">Vastaanottaa kellosi sykkeen ja askeleet tallennuksen aikana</string>
+    <string name="connected_apps_capability_settings">Jakaa päivittäiset tavoitteesi (askeleet, aktiivinen energia, vesi) OpenWatchin kanssa molempiin suuntiin sekä asettaa yksiköt, jotka OpenWatch näyttää, ja juomakoot, joita Garmin-kello tarjoaa</string>
+    <string name="connected_apps_capability_elevation">Antaa korkeusruutunsa OpenWatchille, joka säilyttää niistä kopion ja korjaa niiden avulla Garmin-kellon tallentamien aktiviteettien korkeuden</string>
+    <string name="connected_apps_capability_dynamics">Lukea juoksujesi dynamiikkaa, jonka kello laskee liikeantureistaan (kadenssi, arvioitu maakontakti, isku, käden heilahdus)</string>
 </resources>

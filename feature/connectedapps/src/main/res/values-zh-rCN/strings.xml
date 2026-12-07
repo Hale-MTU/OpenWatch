@@ -6,6 +6,7 @@
     <string name="connected_apps_session_heart_rate">记录中：正在传送 %1$s 的心率</string>
     <string name="connected_apps_session_heart_rate_steps">记录中：正在传送 %1$s 的心率和步数</string>
     <string name="connected_apps_session_keeping">记录中：保持 %1$s 持续传输</string>
+    <string name="connected_apps_session_workout">记录中：%1$s 正在记录锻炼</string>
     <string name="connected_apps_session_waiting">记录中：正在等待 %1$s 的读数</string>
     <string name="connected_apps_intro">这些应用请求使用 OpenWatch。每个应用只能看到你在这里允许的内容，任何数据都不会离开手机。</string>
     <string name="connected_apps_empty">还没有应用提出请求。两个应用都安装后，OpenVitals 会自动连接。</string>
@@ -20,7 +21,11 @@
     <string name="connected_apps_block">阻止</string>
     <string name="connected_apps_forget">忘记</string>
     <string name="connected_apps_unblock">取消阻止</string>
+    <string name="connected_apps_capability_devices">查看你的手表和体重秤、它们的电量和上次同步时间、OpenWatch 在何时写入了哪些类型的健康数据（例如 07:12 的一条体重，但绝不包括数值），并开始同步</string>
     <string name="connected_apps_capability_profile">与 OpenWatch 双向共享身体档案（出生年份、性别、身高、体重）</string>
     <string name="connected_apps_capability_recording">在它记录活动时保持手表持续传输</string>
     <string name="connected_apps_capability_live">在它记录时接收手表的心率和步数</string>
+    <string name="connected_apps_capability_settings">与 OpenWatch 双向共享每日目标（步数、活动能量、饮水），并设置 OpenWatch 显示的单位以及 Garmin 手表提供的饮品容量</string>
+    <string name="connected_apps_capability_elevation">将其海拔瓦片交给 OpenWatch，OpenWatch 会保留一份副本，并用它们校正 Garmin 手表所记录活动的海拔</string>
+    <string name="connected_apps_capability_dynamics">读取手表根据其运动传感器计算出的跑步动态（步频、估算的触地时间、冲击、摆臂）</string>
 </resources>

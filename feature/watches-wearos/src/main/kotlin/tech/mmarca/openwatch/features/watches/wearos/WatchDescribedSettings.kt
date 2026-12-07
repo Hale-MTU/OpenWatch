@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import tech.mmarca.openwatch.core.ui.R as UiR
 import tech.mmarca.openwatch.ui.components.InfoButton
@@ -60,11 +62,15 @@ internal fun WatchDescribedSettings(settings: List<WearLinkSettings.Setting>, bu
 @Composable
 private fun AreaRow(area: String, inArea: List<WearLinkSettings.Setting>, expanded: Boolean, onClick: () -> Unit) {
     val switches = inArea.mapNotNull { setting -> (setting.control as? Control.Switch)?.let { setting.value == it.on } }
+    // A screen reader says what a tap does and whether the area is open; the row's text names it.
+    val action = stringResource(if (expanded) R.string.watch_settings_area_collapse else R.string.watch_settings_area_expand)
+    val state = stringResource(if (expanded) R.string.watch_settings_area_expanded else R.string.watch_settings_area_collapsed)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = area, onClick = onClick)
+            .clickable(onClickLabel = action, onClick = onClick)
+            .semantics { stateDescription = state }
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
     ) {
         Column(modifier = Modifier.weight(1f)) {

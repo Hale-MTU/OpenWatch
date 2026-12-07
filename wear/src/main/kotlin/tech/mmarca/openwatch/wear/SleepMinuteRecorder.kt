@@ -148,7 +148,31 @@ internal class SleepMinuteRecorder(
         if (!plan.sleepMinutes) return stop()
         if (!start()) return
         val wanted = plan.platformMotion
+        motionWanted = wanted
         handler?.post { useMotion(wanted) }
+    }
+
+    /** What the plan last asked of the vendor's collector; for [resetMotionFallBack]. */
+    @Volatile
+    private var motionWanted = false
+
+    /**
+     * Guards the switch to the vendor's collector against a [stop] on another thread: [motionRun] moves with
+     * every stop, so a collector that started for a run already over is stopped again, not kept.
+     */
+    private val motionLock = Any()
+    private var motionRun = 0
+
+    /**
+     * Tries the vendor's collector again after it failed: the watch is worn again, as the heart rate's own
+     * fall-back is ([HeartRateRecorder.resetFallBack]); its failure was likely the wrist's absence.
+     */
+    fun resetMotionFallBack() {
+        handler?.post {
+            if (!motionFailed) return@post
+            motionFailed = false
+            useMotion(motionWanted)
+        }
     }
 
     /** Whether the minutes read the vendor's collector now, not the movement sensors; for the debug snapshots. */
@@ -164,9 +188,18 @@ internal class SleepMinuteRecorder(
     @Volatile
     private var heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
 
+    /** The vendor collector's minutes of movement, for the activity detection. Handler thread. */
+    private val movement = MovementMinutes()
+
     private val motionSink = object : MotionSource.Sink {
         override fun onAcceleration(epochMillis: Long, xG: Double, yG: Double, zG: Double) =
             aggregator.onAcceleration(epochMillis, xG, yG, zG)
+
+        override fun onRawAcceleration(epochMillis: Long, xG: Double, yG: Double, zG: Double) {
+            // Readings the collector already hands over: telling the minute costs no wake-up of its own.
+            val closed = movement.add(epochMillis, xG, yG, zG) ?: return
+            store.put(WearMetrics.MOVEMENT, closed)
+        }
 
         override fun onBatch() {
             // The collector's batch is the wake-up: the heart rate's batch is asked for in it, so a minute does not
@@ -198,12 +231,19 @@ internal class SleepMinuteRecorder(
         if ((source != null) == motionFromPlatform) return
         // Posted before a stop, run after it: that run is over, and the next one asks for itself.
         val workerHandler = handler?.takeIf { it.looper == Looper.myLooper() } ?: return
+        // A minute of movement is the collector's alone: one it began before a switch is not finished.
+        movement.reset()
+        val run = synchronized(motionLock) { motionRun }
         if (source != null) {
             wakeSync?.leave(this)
             port.unregister(this)
             clearPairs()
             if (source.start(workerHandler, motionSink)) {
-                motionFromPlatform = true
+                val current = synchronized(motionLock) {
+                    // A stop came while it started: that run's collector goes too.
+                    (run == motionRun).also { if (it) motionFromPlatform = true else source.stop() }
+                }
+                if (!current) return
                 debug.event("Motion", "platform")
                 applyHold()
                 return
@@ -348,8 +388,11 @@ internal class SleepMinuteRecorder(
         runCatching { context.unregisterReceiver(receiver) }
         // Here, not on the old thread: a start right after this one subscribes again, and must find the motion stopped
         // and these as a fresh run has them.
-        if (motionFromPlatform) motion?.stop()
-        motionFromPlatform = false
+        synchronized(motionLock) {
+            motionRun++
+            if (motionFromPlatform) motion?.stop()
+            motionFromPlatform = false
+        }
         motionFailed = false
         heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
         handler?.post {
@@ -583,6 +626,8 @@ internal class SleepMinuteRecorder(
                     steps = stepsInMinute(row.epochMillis),
                     worn = !notWorn,
                     daytime = isDaytime(row.epochMillis),
+                    // A sparse minute's few spans say little about the angle.
+                    angleChange = row.zAngleDelta.takeUnless { row.hasFlag(WearLinkProtocol.FLAG_SPARSE) },
                 ),
             )
         }
@@ -616,6 +661,7 @@ internal class SleepMinuteRecorder(
         if (now - lastPrunedAt > PRUNE_EVERY_MILLIS) {
             lastPrunedAt = now
             store.prune(WearMetrics.SLEEP_MINUTES, now)
+            store.prune(WearMetrics.MOVEMENT, now)
         }
     }
 

@@ -35,4 +35,24 @@
     <string name="settings_unit_metric">Metrické</string>
     <string name="settings_unit_imperial">Imperiální</string>
     <string name="settings_unit_follow_system_body">Aktuálně %1$s, podle nastavení měrné soustavy ve vašem zařízení.</string>
+    <string name="settings_units_decided_by">Nastaveno v %1$s; OpenWatch se tím řídí, dokud tato aplikace sdílí svá nastavení.</string>
+    <string name="settings_elevation_title">Nadmořská výška z výškových dlaždic</string>
+    <string name="settings_elevation_info">Barometr hodinek kolísá s počasím. Kde výškové dlaždice pokrývají celou trasu, převezme aktivita z hodinek Garmin nadmořské výšky z nich a její stoupání se spočítá znovu. OpenWatch žádné dlaždice neimportuje: OpenVitals sdílí ty, které jsou v něm naimportované, dokud má zapnutou korekci nadmořské výšky (Nastavení, Aktivity, Korekce nadmořské výšky), a OpenWatch si uchovává jejich kopii, dokud je OpenVitals smí sdílet (Připojené aplikace).</string>
+    <string name="settings_elevation_none">Žádné dlaždice. Naimportujte je v OpenVitals a nechte tam zapnutou korekci nadmořské výšky.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d dlaždice z %2$s</item>
+        <item quantity="few">%1$d dlaždice z %2$s</item>
+        <item quantity="many">%1$d dlaždice z %2$s</item>
+        <item quantity="other">%1$d dlaždic z %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d dlaždice</item>
+        <item quantity="few">%1$d dlaždice</item>
+        <item quantity="many">%1$d dlaždice</item>
+        <item quantity="other">%1$d dlaždic</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">Oprávnění</string>
+    <string name="settings_section_you">O vás</string>
+    <string name="settings_section_access">Aplikace a přístup</string>
+    <string name="settings_section_about">O aplikaci</string>
 </resources>

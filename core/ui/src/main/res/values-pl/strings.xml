@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="action_cancel">Anuluj</string>
+    <string name="action_ok">OK</string>
+    <string name="setting_info">Informacje: %1$s</string>
     <string name="action_save">Zapisz</string>
     <string name="action_grant">Przyznaj</string>
     <string name="action_grant_permission">Udziel pozwolenia</string>

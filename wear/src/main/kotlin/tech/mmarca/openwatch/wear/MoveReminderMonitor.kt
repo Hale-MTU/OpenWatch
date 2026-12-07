@@ -10,7 +10,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -18,8 +17,9 @@ import kotlinx.coroutines.launch
 /**
  * Reminds the wearer to move after sitting ([MoveReminder]): a notification, which vibrates as the
  * watch's notifications do and which Do Not Disturb and bedtime mode silence. It looks each time the
- * sleep minute recorder writes its minutes, at most once a minute, on the IO dispatcher: it runs no
- * timer and wakes nothing. Not while sleep is held, nor while a workout runs; off with the
+ * sleep minute recorder writes its minutes, at most once a minute of wall time, on the IO dispatcher:
+ * it runs no timer and wakes nothing. Not while sleep is held, nor while a workout runs, and the
+ * sitting is counted again from the end of either (a night or a ride is no sitting); off with the
  * `move_reminder` setting. Notification id 6, channel `move_reminder`. One per process, held by
  * `WearGraph`; the service starts and stops it.
  */
@@ -34,9 +34,16 @@ internal class MoveReminderMonitor(
 ) {
     private var scope: CoroutineScope? = null
 
-    /** The last reminder's time; a restart may remind once more, never more than that. IO dispatcher. */
+    /**
+     * The last reminder's time, or the last time sleep was held or a workout ran: the sitting counts from
+     * after it. A restart may remind once more, never more than that. IO dispatcher.
+     */
     @Volatile
     private var lastReminded = 0L
+
+    /** When the last look was, on the wall clock: a coroutine's delay stops while the processor sleeps. */
+    @Volatile
+    private var lastCheck = 0L
 
     /** Looks at each write of the minutes. Main thread. */
     fun start() {
@@ -45,8 +52,10 @@ internal class MoveReminderMonitor(
         scope = looking
         looking.launch {
             store.updates(WearMetrics.SLEEP_MINUTES).drop(1).conflate().collect {
+                val now = clock()
+                if (now - lastCheck < CHECK_MILLIS) return@collect
+                lastCheck = now
                 check()
-                delay(CHECK_MILLIS)
             }
         }
     }
@@ -57,9 +66,14 @@ internal class MoveReminderMonitor(
     }
 
     internal fun check() {
-        if (!settings().moveReminder || sleepHolding() || workoutRunning()) return
+        if (!settings().moveReminder) return
         val now = clock()
-        val from = now - (MoveReminder.SITTING_MINUTES + 2) * 60_000L
+        if (sleepHolding() || workoutRunning()) {
+            lastReminded = now
+            return
+        }
+        // The window ends a minute before a row up to FRESH_MILLIS old.
+        val from = now - (MoveReminder.SITTING_MINUTES + 1) * 60_000L - MoveReminder.FRESH_MILLIS
         val minutes = store.since(WearMetrics.SLEEP_MINUTES, from, ROWS)
         val steps = store.since(WearMetrics.STEPS, from, ROWS)
         if (!MoveReminder.due(minutes, steps, now, lastReminded)) return

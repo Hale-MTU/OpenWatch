@@ -38,6 +38,9 @@ object WearLinkDynamics {
     private const val MAX_STEPS = 400
     private const val MAX_CADENCE10 = 3_000
     private const val MAX_PERCENT10 = 1_000
+
+    /** |a − b| over their mean reaches 200 % when one side is zero. */
+    private const val MAX_ASYMMETRY10 = 2_000
     private const val MAX_MILLIS10 = 10_000
     private const val MAX_IMPACT100 = 5_000
     private const val MAX_DEGREES10 = 1_800
@@ -47,7 +50,10 @@ object WearLinkDynamics {
             "${swing10.or()} ${tilt10.or()} ${impactAsymmetry10.or()} ${contactAsymmetry10.or()}"
     }
 
-    /** Null unless [line] is a well-formed `RD` line whose figures a running wrist can have. */
+    /**
+     * Null unless [line] is a well-formed `RD` line whose cadence, steps and impact a running wrist can
+     * have. An estimate out of its range is left unknown: the minute's other figures still hold.
+     */
     fun parse(line: String): WearLinkDynamicsMinute? {
         val f = line.trim().split(' ').filter { it.isNotEmpty() }
         if (f.size < FIELDS || f[0] != WORD) return null
@@ -55,9 +61,9 @@ object WearLinkDynamics {
         val workout = f[2].toLongOrNull()?.takeIf { it in 1..at } ?: return null
         val optional = listOf(
             6 to (0..MAX_MILLIS10), 7 to (-MAX_MILLIS10..MAX_MILLIS10), 9 to (0..MAX_DEGREES10),
-            10 to (-MAX_DEGREES10..MAX_DEGREES10), 11 to (0..MAX_PERCENT10), 12 to (0..MAX_PERCENT10),
+            10 to (-MAX_DEGREES10..MAX_DEGREES10), 11 to (0..MAX_ASYMMETRY10), 12 to (0..MAX_ASYMMETRY10),
         ).associate { (i, range) ->
-            if (f[i] == NO_VALUE) i to null else i to (f[i].toIntOrNull()?.takeIf { it in range } ?: return null)
+            if (f[i] == NO_VALUE) i to null else i to (f[i].toIntOrNull() ?: return null).takeIf { it in range }
         }
         return WearLinkDynamicsMinute(
             epochMillis = at,

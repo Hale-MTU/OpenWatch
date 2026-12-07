@@ -35,4 +35,20 @@
     <string name="settings_unit_metric">Metrinen</string>
     <string name="settings_unit_imperial">Brittiläinen</string>
     <string name="settings_unit_follow_system_body">Tällä hetkellä %1$s, laitteesi mittajärjestelmäasetuksen mukaan.</string>
+    <string name="settings_units_decided_by">Asetettu sovelluksessa %1$s, jota OpenWatch seuraa niin kauan kuin se jakaa asetuksensa.</string>
+    <string name="settings_elevation_title">Korkeus korkeusruuduista</string>
+    <string name="settings_elevation_info">Kellon ilmanpainemittarin lukema ryömii sään mukana. Kun korkeusruudut kattavat koko reitin, Garmin-kellon aktiviteetti saa korkeutensa niistä ja sen nousu lasketaan uudelleen. OpenWatch ei tuo ruutuja: OpenVitals jakaa siihen tuodut ruudut, kun sen korkeuskorjaus on päällä (Asetukset, Aktiviteetit, Korkeuskorjaus), ja OpenWatch säilyttää niistä kopion niin kauan kuin OpenVitals saa jakaa ne (Yhdistetyt sovellukset).</string>
+    <string name="settings_elevation_none">Ei ruutuja. Tuo ne OpenVitalsiin ja pidä sen korkeuskorjaus päällä.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d ruutu sovelluksesta %2$s</item>
+        <item quantity="other">%1$d ruutua sovelluksesta %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d ruutu</item>
+        <item quantity="other">%1$d ruutua</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">Käyttöoikeudet</string>
+    <string name="settings_section_you">Sinä</string>
+    <string name="settings_section_access">Sovellukset ja käyttöoikeudet</string>
+    <string name="settings_section_about">Tietoja</string>
 </resources>

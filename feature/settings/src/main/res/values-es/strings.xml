@@ -35,4 +35,22 @@
     <string name="settings_unit_metric">Métrico</string>
     <string name="settings_unit_imperial">Imperial</string>
     <string name="settings_unit_follow_system_body">Actualmente %1$s, según el ajuste de sistema de medida de tu dispositivo.</string>
+    <string name="settings_units_decided_by">Se eligen en %1$s, a la que OpenWatch sigue mientras comparte sus ajustes.</string>
+    <string name="settings_elevation_title">Altitud de las teselas de elevación</string>
+    <string name="settings_elevation_info">El barómetro de un reloj se desvía cuando cambia el tiempo. Donde las teselas de elevación cubren una ruta entera, una actividad de un reloj Garmin toma de ellas sus altitudes y su subida se calcula de nuevo. OpenWatch no importa teselas: OpenVitals comparte las importadas allí mientras su corrección de altitud está activada (Ajustes, Actividades, Corrección de elevación), y OpenWatch guarda una copia mientras OpenVitals pueda compartirlas (Apps conectadas).</string>
+    <string name="settings_elevation_none">Sin teselas. Impórtalas en OpenVitals y deja activada su corrección de altitud.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d tesela de %2$s</item>
+        <item quantity="many">%1$d teselas de %2$s</item>
+        <item quantity="other">%1$d teselas de %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d tesela</item>
+        <item quantity="many">%1$d teselas</item>
+        <item quantity="other">%1$d teselas</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">Permisos</string>
+    <string name="settings_section_you">Tú</string>
+    <string name="settings_section_access">Apps y acceso</string>
+    <string name="settings_section_about">Acerca de</string>
 </resources>

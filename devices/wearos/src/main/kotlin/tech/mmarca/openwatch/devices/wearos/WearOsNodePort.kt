@@ -103,8 +103,8 @@ data class WearOsWorkout(
     val segments: List<WearOsSegment> = emptyList(),
 )
 
-/** A stretch the watch's sport analysis found: [segmentType] is Health Connect's segment, [repetitions] its strokes or steps. */
-data class WearOsSegment(val start: Instant, val end: Instant, val segmentType: Int, val repetitions: Int)
+/** A stretch the watch's sport analysis found: [segmentType] is Health Connect's segment, [repetitions] its strokes or steps, null when not counted. */
+data class WearOsSegment(val start: Instant, val end: Instant, val segmentType: Int, val repetitions: Int?)
 
 /** One page of a workout pull. [hasMore] means the watch cut the reply at its limit. */
 data class WearOsWorkoutPage(

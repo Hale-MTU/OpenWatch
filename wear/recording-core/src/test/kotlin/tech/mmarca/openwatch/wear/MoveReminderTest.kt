@@ -33,10 +33,11 @@ class MoveReminderTest {
         zAngleDelta10 = 0,
     )
 
-    private fun sitting(count: Int = MoveReminder.SITTING_MINUTES) = (0 until count).map { minute(it) }
+    /** [count] minutes of sitting, and the row of the minute after them, which the window waits for. */
+    private fun sitting(count: Int = MoveReminder.SITTING_MINUTES) = (0..count).map { minute(it) }
 
-    /** Just after the [count]th minute closed. */
-    private fun nowAfter(count: Int) = start + count * 60_000L + 5_000L
+    /** Just after the minute after the [count]th was stored, some 90 s after it began. */
+    private fun nowAfter(count: Int) = start + count * 60_000L + 90_000L
 
     private fun steps(index: Int, steps: Int) = WearLinkProtocol.StepMinute(start + index * 60_000L, steps)
 
@@ -62,16 +63,25 @@ class MoveReminderTest {
     }
 
     @Test
-    fun `one reminder per fifty minutes of sitting`() {
-        val reminded = nowAfter(50)
-        assertFalse(MoveReminder.due(sitting(51), emptyList(), nowAfter(51), reminded, zone))
-        assertTrue(MoveReminder.due(sitting(100), emptyList(), nowAfter(100), reminded, zone))
+    fun `nothing is known when the newest row is old`() {
+        assertFalse(MoveReminder.due(sitting(), emptyList(), nowAfter(50) + MoveReminder.FRESH_MILLIS, 0, zone))
     }
 
     @Test
-    fun `not in the evening or at night`() {
+    fun `one reminder per fifty minutes of sitting`() {
+        val reminded = nowAfter(50)
+        assertFalse(MoveReminder.due(sitting(51), emptyList(), nowAfter(51), reminded, zone))
+        assertTrue(MoveReminder.due(sitting(101), emptyList(), nowAfter(101), reminded, zone))
+    }
+
+    @Test
+    fun `not in the evening or at night, nor for a run that began before the day did`() {
         val evening = LocalDateTime.of(2026, 12, 7, 21, 0).toEpochSecond(zone) * 1000
-        val rows = (0 until 50).map { minute(it).copy(epochMillis = evening + it * 60_000L) }
-        assertFalse(MoveReminder.due(rows, emptyList(), evening + 50 * 60_000L + 5_000L, 0, zone))
+        val rows = (0..50).map { minute(it).copy(epochMillis = evening + it * 60_000L) }
+        assertFalse(MoveReminder.due(rows, emptyList(), evening + 50 * 60_000L + 90_000L, 0, zone))
+        // Asleep from 7:30 without a hold: the minutes before 8:00 are no sitting by day.
+        val morning = LocalDateTime.of(2026, 12, 7, 7, 30).toEpochSecond(zone) * 1000
+        val waking = (0..50).map { minute(it).copy(epochMillis = morning + it * 60_000L) }
+        assertFalse(MoveReminder.due(waking, emptyList(), morning + 50 * 60_000L + 90_000L, 0, zone))
     }
 }
