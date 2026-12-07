@@ -25,12 +25,14 @@ import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -191,23 +193,25 @@ fun RecordingScreen(
  * A swim ([lockAtStart]) starts locked, as water reaches the screen with the first stroke.
  */
 @Composable
-internal fun WorkoutButtonsEffect(screenState: RecordingScreenState, lockAtStart: Boolean = false) {
+internal fun WorkoutButtonsEffect(screenState: RecordingScreenState, lockAtStartOf: Long? = null) {
     val buttons = LocalWorkoutButtons.current
     val scope = rememberCoroutineScope()
-    DisposableEffect(buttons, screenState) {
-        if (lockAtStart) buttons.locked = true
+    // The screen state changes as the fields do; the lock a wearer set must outlive that.
+    val current by rememberUpdatedState(screenState)
+    LaunchedEffect(buttons, lockAtStartOf) { lockAtStartOf?.let(buttons::lockAtStart) }
+    DisposableEffect(buttons) {
         buttons.listener = { press ->
             when (press) {
                 ButtonPresses.Press.SHORT -> scope.launch {
-                    val pager = screenState.pagerState
+                    val pager = current.pagerState
                     pager.animateScrollToPage((pager.currentPage + 1) % pager.pageCount)
                 }
-                ButtonPresses.Press.LONG -> buttons.locked = !buttons.locked
+                ButtonPresses.Press.LONG -> buttons.lock(!buttons.locked)
             }
         }
         onDispose {
             buttons.listener = null
-            buttons.locked = false
+            buttons.lock(false)
         }
     }
 }
@@ -411,9 +415,12 @@ private fun ControlsPage(state: RecordingUiState, onTogglePause: () -> Unit, onS
             }
         }
         val buttons = LocalWorkoutButtons.current
-        val lockLabel = stringResource(R.string.workout_water_lock)
-        FilledTonalIconButton(onClick = { buttons.locked = true }, modifier = Modifier.padding(top = 8.dp).size(40.dp)) {
-            Icon(Icons.Outlined.WaterDrop, contentDescription = lockLabel)
+        // Only where a button can unlock it again.
+        if (buttons.hasButton) {
+            val lockLabel = stringResource(R.string.workout_water_lock)
+            FilledTonalIconButton(onClick = { buttons.lock(true) }, modifier = Modifier.padding(top = 8.dp).size(40.dp)) {
+                Icon(Icons.Outlined.WaterDrop, contentDescription = lockLabel)
+            }
         }
     }
 }

@@ -6,6 +6,7 @@
     <string name="connected_apps_session_heart_rate">Запись: передаётся пульс с %1$s</string>
     <string name="connected_apps_session_heart_rate_steps">Запись: передаются пульс и шаги с %1$s</string>
     <string name="connected_apps_session_keeping">Запись: %1$s продолжает передачу</string>
+    <string name="connected_apps_session_workout">Запись: %1$s записывает тренировку</string>
     <string name="connected_apps_session_waiting">Запись: ожидание показаний с %1$s</string>
     <string name="connected_apps_intro">Эти приложения запросили доступ к OpenWatch. Каждое видит только то, что вы разрешите здесь, и ничто не покидает телефон.</string>
     <string name="connected_apps_empty">Пока ни одно приложение не запросило доступ. OpenVitals подключится, когда оба приложения будут установлены.</string>
@@ -20,7 +21,11 @@
     <string name="connected_apps_block">Заблокировать</string>
     <string name="connected_apps_forget">Забыть</string>
     <string name="connected_apps_unblock">Разблокировать</string>
+    <string name="connected_apps_capability_devices">Видеть ваши часы и весы, их заряд и последнюю синхронизацию, когда и какие виды данных о здоровье записал OpenWatch (например, вес в 07:12, но никогда не значение), и запускать синхронизацию</string>
     <string name="connected_apps_capability_profile">Обмениваться профилем тела (год рождения, пол, рост, вес) с OpenWatch в обе стороны</string>
     <string name="connected_apps_capability_recording">Поддерживать передачу с часов, пока оно записывает активность</string>
     <string name="connected_apps_capability_live">Получать пульс и шаги с часов во время записи</string>
+    <string name="connected_apps_capability_settings">Обмениваться дневными целями (шаги, активная энергия, вода) с OpenWatch в обе стороны и задавать единицы измерения, которые показывает OpenWatch, и объёмы напитков, которые предлагают часы Garmin</string>
+    <string name="connected_apps_capability_elevation">Передавать OpenWatch свои тайлы высот: OpenWatch хранит их копию и корректирует по ним высоту в активностях, записанных часами Garmin</string>
+    <string name="connected_apps_capability_dynamics">Читать динамику ваших пробежек, которую часы вычисляют по своим датчикам движения (каденс, оценка контакта с землёй, удар, мах руки)</string>
 </resources>

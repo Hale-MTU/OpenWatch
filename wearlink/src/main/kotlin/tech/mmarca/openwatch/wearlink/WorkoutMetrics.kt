@@ -8,6 +8,9 @@ import tech.mmarca.healthcalculations.insights.CardioLoadTimeWindow
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryQuality
 import tech.mmarca.healthcalculations.insights.HeartRateZones
 import tech.mmarca.healthcalculations.insights.WorkoutEnergyResult
+import tech.mmarca.healthcalculations.insights.RunAnalysis
+import tech.mmarca.healthcalculations.insights.RunAnalyzer
+import tech.mmarca.healthcalculations.insights.StepsInMinute
 import tech.mmarca.healthcalculations.insights.buildActivitySplits
 import tech.mmarca.healthcalculations.insights.calculateHeartRateRecovery
 import tech.mmarca.healthcalculations.insights.estimateRouteVo2Max
@@ -58,6 +61,8 @@ object WorkoutMetrics {
         val vo2Max: Double?,
         /** The heart rate's recovery after the stop ([recovery]); null when it was not measured. */
         val recovery: Recovery? = null,
+        /** Cadence, stride, grade-adjusted pace, estimated power and the halves of a run with a route; null otherwise. */
+        val run: RunAnalysis? = null,
     )
 
     /**
@@ -83,6 +88,8 @@ object WorkoutMetrics {
         zones: HeartRateZones.Basis?,
         profile: BodyProfile,
         day: LocalDate,
+        /** The watch's step minutes over the workout: a run's cadence and stride rest on them. */
+        steps: List<StepsInMinute> = emptyList(),
     ): Summary {
         val windows = activeWindows(workout)
         val samples = samples(beats, workout)
@@ -100,6 +107,7 @@ object WorkoutMetrics {
             activeKcal = estimate?.activeKcal,
             totalKcal = estimate?.totalKcal,
             splits = splits(workout),
+            run = runAnalysis(workout, samples, steps, profile),
             paceSecondsPerKm = if (distance != null && distance > 0 && activeSeconds > 0) activeSeconds / (distance / METRES_PER_KM) else null,
             vo2Max = if (resting != null && max != null) {
                 estimateRouteVo2Max(workout.exerciseType, routePoints(workout), samples, windows, resting, max)
@@ -107,6 +115,21 @@ object WorkoutMetrics {
                 null
             },
         )
+    }
+
+    /**
+     * The run's analysis, from the route's splits with the heart rate and the step minutes; null without a route or
+     * splits, and for a sport not on foot: its power is a runner's cost of transport, and a ride's cadence no stride.
+     */
+    private fun runAnalysis(workout: WearLinkWorkout, samples: List<HeartRateSample>, steps: List<StepsInMinute>, profile: BodyProfile): RunAnalysis? {
+        val sport = WorkoutSport.fromExerciseType(workout.exerciseType)
+        if (sport !in ON_FOOT) return null
+        if (workout.route.size < 2) return null
+        val splits = buildActivitySplits(exerciseData(workout), routePoints(workout), emptyList(), samples, METRES_PER_KM)
+        // The power rests on Minetti's cost of running, which a walk's or a hike's gait does not follow
+        // (its own curve lies about half as high on the flat): the analyzer gives none without a weight.
+        val weightKg = profile.weightKg.takeIf { sport == WorkoutSport.RUNNING }
+        return RunAnalyzer.analyze(splits, steps, weightKg)
     }
 
     /** The session less its pauses: the time every figure counts. */
@@ -236,6 +259,10 @@ object WorkoutMetrics {
         CardioLoadTimeWindow(Instant.ofEpochMilli(fromMillis), Instant.ofEpochMilli(toMillis))
 
     private const val METRES_PER_KM = 1000.0
+
+    /** The sports a run analysis is for: [RunAnalysis]'s power and stride are a walker's or a runner's. */
+    private val ON_FOOT = setOf(WorkoutSport.WALKING, WorkoutSport.RUNNING, WorkoutSport.HIKING)
+
     private const val MINUTE_MILLIS = 60_000.0
     private const val MILLIS_PER_SECOND = 1_000L
     private const val E7 = 1e7

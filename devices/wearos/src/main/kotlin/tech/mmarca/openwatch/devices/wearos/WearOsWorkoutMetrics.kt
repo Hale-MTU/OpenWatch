@@ -12,6 +12,7 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.insights.CardioMachine
+import tech.mmarca.healthcalculations.insights.RunAnalysis
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryQuality
 import tech.mmarca.healthcalculations.insights.MachineMinute
 import tech.mmarca.healthcalculations.insights.MachineSummary
@@ -96,7 +97,7 @@ internal object WearOsWorkoutMetrics {
         return buildList {
             add("${lengths.size} lengths")
             workout.distanceMetres?.takeIf { it > 0 }?.let { add("$it m") }
-            add("${swim.strokes} strokes")
+            swim.strokes?.let { add("$it strokes") }
             swim.meanSwolf?.let { add("SWOLF ${it.roundToInt()}") }
             swim.mainStyle?.let { add("mostly ${it.name.lowercase()}") }
         }.joinToString(", ")
@@ -110,7 +111,7 @@ internal object WearOsWorkoutMetrics {
     fun machineNote(workout: WearOsWorkout): String? {
         val machine = CardioMachine.ofExerciseType(workout.exerciseType) ?: return null
         val minutes = WearOsWorkoutImport.analysedSegments(workout).map {
-            MachineMinute(seconds(workout.start, it.start), seconds(workout.start, it.end), 0.0, it.repetitions)
+            MachineMinute(seconds(workout.start, it.start), seconds(workout.start, it.end), 0.0, it.repetitions ?: 0)
         }
         val summary = MachineSummary(machine, minutes).takeIf { minutes.isNotEmpty() } ?: return null
         val unit = if (machine == CardioMachine.ROWING_MACHINE) "strokes" else "steps"
@@ -127,7 +128,7 @@ internal object WearOsWorkoutMetrics {
     fun strengthNote(workout: WearOsWorkout): String? {
         if (workout.exerciseType !in StrengthAnalysis.EXERCISE_TYPES) return null
         val sets = WearOsWorkoutImport.analysedSegments(workout).map {
-            StrengthSet(seconds(workout.start, it.start), seconds(workout.start, it.end), it.repetitions)
+            StrengthSet(seconds(workout.start, it.start), seconds(workout.start, it.end), it.repetitions ?: 0)
         }
         val summary = StrengthSummary(sets).takeIf { sets.isNotEmpty() } ?: return null
         return "${sets.size} sets, ${summary.repetitions} reps (" + sets.joinToString("/") { it.repetitions.toString() } + ")"
@@ -156,8 +157,27 @@ internal object WearOsWorkoutMetrics {
             if (summary.averageBpm != null && summary.maxBpm != null) add("Heart rate avg ${summary.averageBpm}, max ${summary.maxBpm} bpm")
             if (summary.zoneSeconds.any { it > 0 }) add("Zones (min) " + summary.zoneSeconds.joinToString("/") { (it / SECONDS_PER_MINUTE).toString() })
             summary.trimp?.let { add("TRIMP ${it.roundToInt()}") }
+            summary.run?.let { addAll(runNotes(it)) }
             recoveryNote(summary.recovery)?.let(::add)
         }
+
+    /** The run's figures that read as plain text: cadence, stride, estimated power, the best kilometre, the halves, the decoupling. */
+    private fun runNotes(run: RunAnalysis): List<String> = buildList {
+        run.averageCadenceStepsPerMinute?.let { add("Cadence ${it.roundToInt()} spm") }
+        run.averageStrideLengthMeters?.let { add("Stride ${"%.2f".format(java.util.Locale.ROOT, it)} m") }
+        run.averagePowerWatts?.let { add("Power ${it.roundToInt()} W (estimated from pace, grade and weight)") }
+        run.bestSplitIndex?.let { index -> run.splits.firstOrNull { it.index == index }?.paceSecondsPerKilometer?.let { add("Best km $index at ${pace(it)}/km") } }
+        run.secondHalfPaceDeltaSecondsPerKilometer?.let {
+            val seconds = kotlin.math.abs(it).roundToInt()
+            add(if (seconds == 0) "Second half at the same pace" else "Second half ${if (it < 0) "faster" else "slower"} by $seconds s/km")
+        }
+        run.aerobicDecouplingPercent?.let { add("Decoupling ${"%.1f".format(java.util.Locale.ROOT, it)}%") }
+    }
+
+    private fun pace(secondsPerKm: Double): String {
+        val total = secondsPerKm.roundToInt()
+        return "${total / 60}:${(total % 60).toString().padStart(2, '0')}"
+    }
 
     private fun recoveryNote(recovery: WorkoutMetrics.Recovery?): String? {
         val one = recovery?.oneMinuteBpm ?: return null

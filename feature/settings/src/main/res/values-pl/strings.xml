@@ -35,4 +35,24 @@
     <string name="settings_unit_metric">Metryczne</string>
     <string name="settings_unit_imperial">Imperialne</string>
     <string name="settings_unit_follow_system_body">Obecnie %1$s, z ustawienia systemu miar urządzenia.</string>
+    <string name="settings_units_decided_by">Ustawione w %1$s; OpenWatch się do tego stosuje, dopóki ta aplikacja udostępnia swoje ustawienia.</string>
+    <string name="settings_elevation_title">Wysokość z kafelków wysokościowych</string>
+    <string name="settings_elevation_info">Wskazania barometru zegarka zmieniają się z pogodą. Tam, gdzie kafelki wysokościowe pokrywają całą trasę, aktywność z zegarka Garmin bierze z nich wysokości, a jej przewyższenie jest liczone od nowa. OpenWatch nie importuje kafelków: OpenVitals udostępnia te zaimportowane u siebie, dopóki ma włączoną korektę wysokości (Ustawienia, Aktywności, Korekta wysokości), a OpenWatch przechowuje ich kopię, dopóki OpenVitals ma zgodę na ich udostępnianie (Połączone aplikacje).</string>
+    <string name="settings_elevation_none">Brak kafelków. Zaimportuj je w OpenVitals i pozostaw tam włączoną korektę wysokości.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d kafelek z %2$s</item>
+        <item quantity="few">%1$d kafelki z %2$s</item>
+        <item quantity="many">%1$d kafelków z %2$s</item>
+        <item quantity="other">%1$d kafelka z %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d kafelek</item>
+        <item quantity="few">%1$d kafelki</item>
+        <item quantity="many">%1$d kafelków</item>
+        <item quantity="other">%1$d kafelka</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">Uprawnienia</string>
+    <string name="settings_section_you">O Tobie</string>
+    <string name="settings_section_access">Aplikacje i dostęp</string>
+    <string name="settings_section_about">O aplikacji</string>
 </resources>

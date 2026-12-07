@@ -22,8 +22,27 @@
     <string name="watch_settings_not_read">השעון שומר את ההגדרות האלה בעצמו. קרא אותן כדי לשנות אותן כאן.</string>
     <string name="watch_settings_unreachable">השעון לא הגיב. האם הוא קרוב ואפליקציית OpenWatch בו פועלת?</string>
     <string name="watch_settings_read">קריאה מהשעון</string>
+    <string name="watch_hardware_title">דוח החומרה של השעון</string>
+    <string name="watch_hardware_body">ממה השעון הזה בנוי: הדגם שלו, החיישנים שלו ואיך OpenWatch מאזין להם. בלי קריאות, ובלי שום דבר שמציין את שמך או את שם השעון. כדאי לשלוח אותו עם דיווח כששעון מקליט בצורה גרועה.</string>
+    <string name="watch_hardware_read">קריאה מהשעון</string>
+    <string name="watch_hardware_unavailable">אפליקציית השעון ישנה מכדי למסור את המידע הזה. יש לעדכן את OpenWatch בשעון.</string>
+    <string name="watch_hardware_unreachable">השעון לא הגיב. יש להשאיר אותו קרוב ולנסות שוב.</string>
+    <string name="watch_hardware_copy">העתקה</string>
+    <string name="watch_hardware_share">שיתוף</string>
+    <string name="watch_hardware_close">סגירה</string>
     <string name="settings_watch_wearos_notifications_switch">הצגת התראות הטלפון</string>
     <string name="settings_watch_wearos_notifications_switch_body">התראות הטלפון מופיעות גם בשעון הזה. בחירת האפליקציות ששולחות אותן נעשית למטה, לכל השעונים.</string>
     <string name="settings_watch_wearos_notifications_held_back">הטלפון לא שולח כרגע התראות לאף שעון. אפשר להפעיל אותן למטה.</string>
     <string name="settings_watch_wearos_notifications_twice">אפליקציית Galaxy Wearable או Pixel Watch מותקנת: ייתכן שהשעון יציג כל התראה פעמיים. אפשר לכבות את ההתראות עבורו באפליקציה הזו.</string>
+    <string name="watch_settings_update_watch">כדי לשנות כאן את ההגדרות של השעון, יש לעדכן את OpenWatch בשעון.</string>
+    <string name="watch_settings_area_on">%1$d מתוך %2$d מופעלות</string>
+    <string name="watch_settings_area_expand">פתיחה</string>
+    <string name="watch_settings_area_collapse">סגירה</string>
+    <string name="watch_settings_area_expanded">פתיחה</string>
+    <string name="watch_settings_area_collapsed">סגור</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d הגדרה</item>
+        <item quantity="two">%d הגדרות</item>
+        <item quantity="other">%d הגדרות</item>
+    </plurals>
 </resources>

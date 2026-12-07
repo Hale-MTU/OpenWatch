@@ -4,6 +4,7 @@
     <string name="link_streaming_heart_rate">正在向 %1$s 传送心率</string>
     <string name="link_streaming_heart_rate_steps">正在向 %1$s 传送心率和步数</string>
     <string name="link_streaming_keeping">正在为 %1$s 保持手表持续传输</string>
+    <string name="link_recording_workout">你的手表正在为 %1$s 记录锻炼</string>
     <string name="link_streaming_waiting">正在为 %1$s 等待手表</string>
     <string name="link_streaming_from">来自 %1$s</string>
     <string name="link_streaming_waiting_for">正在等待 %1$s 的读数</string>

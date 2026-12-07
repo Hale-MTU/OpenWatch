@@ -33,6 +33,17 @@ class SegmentFileTest {
         assertTrue(swim.lengths.all { it.repetitions in 15..22 })
     }
 
+    @Test fun `a length in a pause or after the end is no length of the workout, nor of its distance`() {
+        val lines = stretch(t0, 30, true) + stretch(t0 + 30_000, 10, false) + stretch(t0 + 40_000, 30, true) +
+            stretch(t0 + 70_000, 10, false) + stretch(t0 + 80_000, 30, true)
+
+        // Paused over the second length, ended before the third: the file ran on through both.
+        val swim = SegmentFile.swim(lines.asSequence(), 25, workout = t0..t0 + 75_000, pauses = listOf(t0 + 35_000..t0 + 72_000))
+
+        assertEquals(1, swim.lengths.size)
+        assertEquals(25, swim.distanceMetres)
+    }
+
     @Test fun `a file with no accelerometer reading is no swim`() {
         val swim = SegmentFile.swim(sequenceOf("${t0},g,0.1,0.1,0.1"), poolLengthMetres = 25)
         assertTrue(swim.lengths.isEmpty())

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="action_cancel">取消</string>
+    <string name="action_ok">确定</string>
+    <string name="setting_info">关于 %1$s</string>
     <string name="action_save">保存</string>
     <string name="action_grant">授予</string>
     <string name="action_grant_permission">授予权限</string>

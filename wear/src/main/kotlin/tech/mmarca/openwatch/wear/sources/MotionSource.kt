@@ -19,6 +19,9 @@ internal interface MotionSource {
         /** One reading in g, at the accelerometer's 6.25 Hz the minute features are tuned at. */
         fun onAcceleration(epochMillis: Long, xG: Double, yG: Double, zG: Double)
 
+        /** One reading in g at the source's own 25 Hz, before it is averaged down; for the movement's rhythm. */
+        fun onRawAcceleration(epochMillis: Long, xG: Double, yG: Double, zG: Double) {}
+
         /** A batch was handed over: the processor is awake for it, and its readings are all in. */
         fun onBatch()
 

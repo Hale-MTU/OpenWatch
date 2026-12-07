@@ -40,6 +40,12 @@ internal class HeartRateRecorder(
     private val onContact: (epochMillis: Long, contact: Boolean) -> Unit = { _, _ -> },
     /** A batch of the source in use arrived and woke the processor ([HeartRateSource.Sink.onBatch]). */
     private val onWake: () -> Unit = {},
+    /**
+     * Whether the watch is on its charger now. A chosen source that stays silent there is not
+     * broken: the platform reads no pulse off the wrist (the off-body sensor may still say worn on a
+     * charger), so its silence there is waited out instead of falling back to the sensor.
+     */
+    private val onCharger: () -> Boolean = { false },
 ) : Recorder, HeartRateSource.Sink {
 
     private var thread: HandlerThread? = null
@@ -190,6 +196,15 @@ internal class HeartRateRecorder(
     override fun onFailed(why: String) {
         if (source == MeasurementSource.RAW_SENSOR || thread == null) return
         val keep = interval
+        val chosen = alternatives[source]
+        if (why == HeartRateSource.Sink.SILENT && chosen != null && onCharger()) {
+            // Silent on the charger: started again, which waits for its first point anew, until it is worn.
+            debug.event("HeartRate", "silent_on_charger")
+            val id = source
+            stop()
+            startAlternative(keep, id, chosen)
+            return
+        }
         Log.w(TAG, "The chosen source failed, falling back to the sensor")
         debug.event("HeartRate", "fallback", "why" to why)
         alternativeFailed = true

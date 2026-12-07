@@ -70,6 +70,17 @@
     <string name="tile_steps_caption">Schritte auf dieser Uhr</string>
     <string name="tile_steps_no_sensor">kein Schrittzähler</string>
     <string name="tile_floors_label">Etagen</string>
+    <string name="tile_skin_label">Hauttemperatur</string>
+    <string name="tile_skin_description">Hauttemperatur der letzten Nacht im Vergleich zu deinem eigenen Ausgangswert</string>
+    <string name="tile_skin_caption">zu deinem Ausgangswert</string>
+    <string name="tile_skin_spoken">%1$s gegenüber deinem Ausgangswert letzte Nacht</string>
+    <string name="tile_skin_no_night">Letzte Nacht kein Messwert</string>
+    <string name="tile_skin_week">letzte 7 Nächte</string>
+    <plurals name="tile_skin_building">
+        <item quantity="one">Noch %d Nacht bis zu deinem Ausgangswert</item>
+        <item quantity="other">Noch %d Nächte bis zu deinem Ausgangswert</item>
+    </plurals>
+    <string name="complication_skin_title">Haut</string>
     <string name="tile_floors_description">Die Etagen, die du seit Mitternacht gestiegen bist, und wann</string>
     <string name="tile_floors_caption">Etagen heute</string>
     <string name="tile_floors_climbed">%1$s m gestiegen</string>
@@ -334,13 +345,16 @@
     <string name="recovery_one_minute">Erholung nach 1 min</string>
     <string name="recovery_two_minutes">Erholung nach 2 min</string>
     <string name="settings_recording">Aufzeichnung</string>
+    <string name="settings_hardware">Diese Uhr</string>
+    <string name="settings_hardware_description">Sensoren und wie sie Werte melden</string>
+    <string name="hardware_note">Woraus diese Uhr besteht und wie OpenWatch sie ausliest. Keine Messwerte. Um diese Angaben mit einem Fehlerbericht zu senden, öffne diese Uhr in OpenWatch auf dem Telefon.</string>
     <string name="settings_recording_description">Stromsparen, Schlaf, Quellen</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Misst den Puls den ganzen Tag alle 10 Sekunden: eine vollständige Tageskurve, und die Uhr merkt, wenn du einschläfst. Braucht tagsüber am meisten Akku.</string>
     <string name="settings_sleep_hold_explained">Während du schläfst, zeichnet die Uhr jede Minute auf. Wake Lock: hält die Uhr die ganze Nacht wach, am zuverlässigsten, etwa 4 Prozent Akku pro Stunde. Gebündeltes Aufwecken: lässt sie zwischen den Pulsmessungen ruhen, soll weniger brauchen; braucht den Puls vom Sensor.</string>
     <string name="settings_heart_rate_source_explained">Sensor: der eigene Puls der Uhr, sofort gelesen. Samsung: der Puls der Samsung-Plattform, der bei ausgeschaltetem Display bis zu 10 Minuten später ankommt. Trainings nutzen immer den Sensor.</string>
     <string name="settings_hrv_source_explained">Herzfrequenzvariabilität in der Nacht. Sensor: aus dem rohen Pulssignal berechnet. Samsung: aus den Schlag-zu-Schlag-Daten der Plattform, die derzeit viele Schläge verlieren, daher bekommen weniger Nächte einen Wert. Samsung-PPG: das grüne Lichtsignal der Plattform, hier ausgewertet wie das rohe; es braucht Zugriff auf zusätzliche Gesundheitsdaten.</string>
     <string name="settings_skin_explained">Misst während des Schlafs einmal pro Minute die Hauttemperatur am Handgelenk. Braucht wenig Akku. Das Handy zeigt die Veränderung, sobald drei Nächte aufgezeichnet sind.</string>
-    <string name="settings_spo2_explained">Misst während des Schlafs höchstens einmal pro Stunde den Blutsauerstoff, mit etwa 15 Sekunden rotem Licht. Braucht etwas Akku; entfällt, wenn sich der Arm bewegt.</string>
+    <string name="settings_spo2_explained">Misst während des Schlafs alle fünf Minuten den Blutsauerstoff, solange der Arm ruht, mit jeweils etwa 10 Sekunden rotem Licht, nie während einer HRV-Messung. Braucht etwas Akku.</string>
     <string name="settings_samsung_not_permitted">Die Health Platform hat OpenWatch abgelehnt, daher werden SpO2 und Hauttemperatur nicht aufgezeichnet. Ihren Entwicklermodus einschalten: Einstellungen, Apps, Health Platform, 10-mal auf den Titel tippen.</string>
     <string name="measure_value_placeholder">-- %1$s</string>
     <string name="settings_auto_pause_explained">Pausiert ein Training mit GPS, wenn du 8 Sekunden stillstehst, und läuft weiter, sobald du dich bewegst, jeweils mit Vibration. Eine angetippte Pause bleibt, bis du wieder tippst. Nach einem Tipp auf Weiter wartet sie, bis du dich bewegst, bevor sie wieder pausieren kann.</string>
@@ -352,6 +366,8 @@
     <string name="detected_walk">Sieht nach einem Spaziergang aus</string>
     <string name="detected_run">Sieht nach einem Lauf aus</string>
     <string name="detected_body">%1$d min, %2$s. Aufzeichnen?</string>
+    <string name="detected_swim">Sieht nach Schwimmen aus</string>
+    <string name="detected_swim_body">%1$d min Armzüge. Aufzeichnen?</string>
     <string name="detected_ride">Sieht nach einer Radfahrt aus</string>
     <string name="detected_ride_body">%1$d min bei etwa %2$d Schlägen pro Minute. Aufzeichnen?</string>
     <string name="detected_start">Aufzeichnen</string>
@@ -376,10 +392,10 @@
     <string name="phone_settings_synced">Gebündeltes Aufwecken im Schlaf</string>
     <string name="phone_settings_synced_body">Lässt die Uhr zwischen den Pulsmessungen ruhen, während sie deinen Schlaf aufzeichnet, statt die ganze Nacht wach zu bleiben (etwa 4 Prozent Akku pro Stunde). Soll weniger brauchen; funktioniert nur mit dem Puls vom Sensor, nicht von der Samsung-Plattform.</string>
     <string name="phone_settings_skin">Hauttemperatur in der Nacht</string>
-    <string name="phone_settings_spo2">SpO2 stündlich in der Nacht</string>
+    <string name="phone_settings_spo2">SpO2 alle 5 Minuten in der Nacht</string>
     <string name="phone_settings_allow_on_watch">Erlaube es auf der Uhr: Öffne dort OpenWatch und schalte es einmal ein.</string>
     <string name="phone_settings_skin_explained">Misst während des Schlafs einmal pro Minute die Hauttemperatur am Handgelenk. Braucht wenig Akku. Das Handy zeigt die Veränderung, sobald drei Nächte aufgezeichnet sind.</string>
-    <string name="phone_settings_spo2_explained">Misst während des Schlafs höchstens einmal pro Stunde den Blutsauerstoff, mit etwa 15 Sekunden rotem Licht. Braucht etwas Akku; entfällt, wenn sich der Arm bewegt.</string>
+    <string name="phone_settings_spo2_explained">Misst während des Schlafs alle fünf Minuten den Blutsauerstoff, solange der Arm ruht, mit jeweils etwa 10 Sekunden rotem Licht, nie während einer HRV-Messung. Braucht etwas Akku.</string>
     <string name="phone_settings_goals_explained">Tagesziele, an denen die Uhr ihre Ringe misst. Apps, die mit der Einstellungs-Berechtigung mit OpenWatch verbunden sind, teilen sie in beide Richtungen; ein leeres Ziel zeigt keinen Ring.</string>
     <string name="phone_settings_goal_steps">Schrittziel</string>
     <string name="phone_settings_goal_active_kcal">Ziel aktive Energie (kcal)</string>

@@ -6,6 +6,7 @@
     <string name="connected_apps_session_heart_rate">Salvestamine: pulssi saadetakse seadmest %1$s</string>
     <string name="connected_apps_session_heart_rate_steps">Salvestamine: pulssi ja samme saadetakse seadmest %1$s</string>
     <string name="connected_apps_session_keeping">Salvestamine: %1$s jätkab saatmist</string>
+    <string name="connected_apps_session_workout">Salvestamine: %1$s salvestab treeningut</string>
     <string name="connected_apps_session_waiting">Salvestamine: ootan näitu seadmest %1$s</string>
     <string name="connected_apps_intro">Need rakendused küsisid OpenWatchi kasutamist. Igaüks näeb ainult seda, mida siin lubad, ja miski ei lahku telefonist.</string>
     <string name="connected_apps_empty">Ükski rakendus pole veel küsinud. OpenVitals ühendub, kui mõlemad rakendused on paigaldatud.</string>
@@ -20,7 +21,11 @@
     <string name="connected_apps_block">Blokeeri</string>
     <string name="connected_apps_forget">Unusta</string>
     <string name="connected_apps_unblock">Tühista blokeering</string>
+    <string name="connected_apps_capability_devices">Näha sinu kelli ja kaalu, nende akutaset ja viimast sünkroonimist, millal ja milliseid terviseandmete liike OpenWatch kirjutas (näiteks kehakaal kell 07:12, mitte kunagi väärtust), ning alustada sünkroonimist</string>
     <string name="connected_apps_capability_profile">Jagada sinu kehaprofiili (sünniaasta, sugu, pikkus, kehakaal) OpenWatchiga, mõlemas suunas</string>
     <string name="connected_apps_capability_recording">Hoida kella saatmas, kuni see salvestab tegevust</string>
     <string name="connected_apps_capability_live">Saada salvestamise ajal sinu kella pulssi ja samme</string>
+    <string name="connected_apps_capability_settings">Jagada sinu päevaeesmärke (sammud, aktiivne energia, vesi) OpenWatchiga mõlemas suunas ning määrata, milliseid ühikuid OpenWatch näitab ja milliseid joogikoguseid Garmini kell pakub</string>
+    <string name="connected_apps_capability_elevation">Anda oma kõrguspaanid OpenWatchile, mis hoiab neist koopiat ja korrigeerib nende abil Garmini kellaga salvestatud treeningute kõrgust</string>
+    <string name="connected_apps_capability_dynamics">Lugeda sinu jooksude dünaamikat, mille kell oma liikumisanduritest arvutab (sammusagedus, hinnanguline maapinnakontakt, põrutus, käe õõtsumine)</string>
 </resources>

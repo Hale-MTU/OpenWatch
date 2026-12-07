@@ -181,6 +181,14 @@ class WearAppService : Service(), WearGraph.Host {
     override fun onWornChanged(wanted: Boolean) {
         if (!isForeground || wanted == heartRateWanted) return
         heartRateWanted = wanted
+        // A chosen source that went silent off the wrist or on the charger is tried again once the watch is worn:
+        // its silence was the wrist's absence, and the sensor standing in for it may read worse (on a Galaxy
+        // Watch7 a night's pulse at double its rate).
+        if (wanted) {
+            graph.heartRate.resetFallBack()
+            graph.nightHrv.resetFallBack()
+            graph.sleepMinutes.resetMotionFallBack()
+        }
         reconcileRecorders()
     }
 

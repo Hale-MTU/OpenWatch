@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="action_cancel">Tühista</string>
+    <string name="action_ok">OK</string>
+    <string name="setting_info">Teave: %1$s</string>
     <string name="action_save">Salvesta</string>
     <string name="action_grant">Anna luba</string>
     <string name="action_grant_permission">Anna luba</string>

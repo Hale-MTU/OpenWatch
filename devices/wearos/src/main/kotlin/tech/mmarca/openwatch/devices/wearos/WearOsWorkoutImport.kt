@@ -103,7 +103,8 @@ object WearOsWorkoutImport {
         val found = analysedSegments(workout).filter { segment -> pauses.none { it.start < segment.end && segment.start < it.endInclusive } }
         return (
             pauses.map { ExerciseSegment(it.start, it.endInclusive, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE) } +
-                found.map { ExerciseSegment(it.start, it.end, it.segmentType, repetitions = it.repetitions) }
+                // Health Connect's repetitions have no "unknown": an uncounted segment keeps its default 0.
+                found.map { ExerciseSegment(it.start, it.end, it.segmentType, repetitions = it.repetitions ?: 0) }
             ).sortedBy { it.startTime }
     }
 
@@ -119,9 +120,12 @@ object WearOsWorkoutImport {
             in StrengthAnalysis.EXERCISE_TYPES -> setOf(StrengthAnalysis.SEGMENT_TYPE)
             else -> CardioMachine.ofExerciseType(workout.exerciseType)?.let { setOf(it.segmentType) } ?: return emptyList()
         }
+        // Outside a pause too, so the segments, the laps and the notes count the same stretches.
+        val pauses = mergedPauses(workout)
         val kept = ArrayList<WearOsSegment>()
         for (segment in workout.segments.sortedBy { it.start }) {
             if (segment.segmentType !in allowed || segment.start < workout.start || segment.end > workout.end || segment.end <= segment.start) continue
+            if (pauses.any { it.start < segment.end && segment.start < it.endInclusive }) continue
             if (kept.isNotEmpty() && segment.start < kept.last().end) continue
             kept += segment
         }

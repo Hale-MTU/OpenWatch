@@ -7,9 +7,14 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 /**
  * Whether the wearer has sat long enough to be reminded to move: the last [SITTING_MINUTES] closed
  * minutes each have a minute row of the watch ([WearLinkProtocol.SleepMinute]) that was worn and off
- * the charger, and fewer than [ACTIVE_STEPS] steps; the newest of them lies by day
- * ([DAY_START_HOUR] to [DAY_END_HOUR], local time); and no reminder fell inside them, so a wearer who
- * stays seated is reminded again only after as long once more. A minute without its row is not
+ * the charger, and fewer than [ACTIVE_STEPS] steps; all of them lie by day ([DAY_START_HOUR] to
+ * [DAY_END_HOUR], local time, one day); and no reminder fell inside them, so a wearer who stays
+ * seated is reminded again only after as long once more. The caller moves the last reminder's time
+ * on while sleep is held or a workout runs, so neither counts as sitting.
+ *
+ * The window ends a minute before the newest row the watch stored, which must be under
+ * [FRESH_MILLIS] old: a minute's row is stored some 90 s after it began and its steps a moment
+ * later, so the window's minutes have both. A minute without its row is not
  * proof of sitting: the reminder waits. A few steps to the printer, under [ACTIVE_STEPS] a minute, do
  * not count as moving; a minute of walking does, and starts the count again.
  *
@@ -26,6 +31,9 @@ object MoveReminder {
 
     private const val MINUTE_MILLIS = 60_000L
 
+    /** The newest row is this recent at most: older, the watch stored nothing lately and nothing is known. */
+    const val FRESH_MILLIS = 4 * 60_000L
+
     /** True when a reminder is due at [nowMillis]; [lastRemindedMillis] is the last one's time, 0 for none. */
     fun due(
         minutes: List<WearLinkProtocol.SleepMinute>,
@@ -34,12 +42,14 @@ object MoveReminder {
         lastRemindedMillis: Long,
         zone: ZoneId = ZoneId.systemDefault(),
     ): Boolean {
-        val newest = nowMillis - Math.floorMod(nowMillis, MINUTE_MILLIS) - MINUTE_MILLIS
+        val latest = minutes.maxOfOrNull { it.epochMillis }?.takeIf { it >= nowMillis - FRESH_MILLIS } ?: return false
+        val newest = latest - MINUTE_MILLIS
         val first = newest - (SITTING_MINUTES - 1) * MINUTE_MILLIS
-        // A reminder comes while the minute after the run is open: that minute may start the next run.
+        // A reminder comes after the run's minutes: the minute it falls in may start the next run.
         if (lastRemindedMillis >= first + MINUTE_MILLIS) return false
-        val hour = Instant.ofEpochMilli(newest).atZone(zone).hour
-        if (hour !in DAY_START_HOUR until DAY_END_HOUR) return false
+        val from = Instant.ofEpochMilli(first).atZone(zone)
+        val until = Instant.ofEpochMilli(newest).atZone(zone)
+        if (from.toLocalDate() != until.toLocalDate() || from.hour < DAY_START_HOUR || until.hour >= DAY_END_HOUR) return false
         val rows = minutes.associateBy { it.epochMillis }
         val stepsBy = steps.groupBy { it.epochMillis - Math.floorMod(it.epochMillis, MINUTE_MILLIS) }
             .mapValues { (_, list) -> list.sumOf { it.steps } }

@@ -21,10 +21,30 @@
     <string name="watch_settings_not_read">Zegarek sam przechowuje te ustawienia. Odczytaj je, aby zmienić je tutaj.</string>
     <string name="watch_settings_unreachable">Zegarek nie odpowiedział. Czy jest w pobliżu i działa na nim aplikacja OpenWatch?</string>
     <string name="watch_settings_read">Odczytaj z zegarka</string>
+    <string name="watch_hardware_title">Raport o sprzęcie zegarka</string>
+    <string name="watch_hardware_body">Z czego zbudowany jest ten zegarek: jego model, czujniki i to, jak OpenWatch ich słucha. Bez odczytów i bez niczego, co zawiera Twoje imię lub nazwę zegarka. Wyślij go ze zgłoszeniem, gdy zegarek źle nagrywa.</string>
+    <string name="watch_hardware_read">Odczytaj z zegarka</string>
+    <string name="watch_hardware_unavailable">Aplikacja na zegarku jest na to zbyt stara. Zaktualizuj OpenWatch na zegarku.</string>
+    <string name="watch_hardware_unreachable">Zegarek nie odpowiedział. Trzymaj go blisko i spróbuj ponownie.</string>
+    <string name="watch_hardware_copy">Kopiuj</string>
+    <string name="watch_hardware_share">Udostępnij</string>
+    <string name="watch_hardware_close">Zamknij</string>
     <string name="settings_watch_wearos_companion_missing">Android nie powiązał tego zegarka z OpenWatch. Bez powiązania OpenWatch nie może nagrywać treningów, które inna aplikacja uruchamia na zegarku.</string>
     <string name="settings_watch_wearos_companion_link">Powiąż zegarek</string>
     <string name="settings_watch_wearos_notifications_switch">Pokazuj powiadomienia z telefonu</string>
     <string name="settings_watch_wearos_notifications_switch_body">Powiadomienia z telefonu pojawiają się też na tym zegarku. Aplikacje, które je wysyłają, wybierasz poniżej, dla wszystkich zegarków.</string>
     <string name="settings_watch_wearos_notifications_held_back">Telefon nie wysyła teraz powiadomień do żadnego zegarka. Włącz je poniżej.</string>
     <string name="settings_watch_wearos_notifications_twice">Zainstalowana jest aplikacja Galaxy Wearable lub Pixel Watch: zegarek może pokazywać każde powiadomienie dwa razy. Wyłącz dla niego powiadomienia w tamtej aplikacji.</string>
+    <string name="watch_settings_update_watch">Zaktualizuj OpenWatch na zegarku, aby zmieniać tutaj jego ustawienia.</string>
+    <string name="watch_settings_area_on">Włączone: %1$d z %2$d</string>
+    <string name="watch_settings_area_expand">Otwórz</string>
+    <string name="watch_settings_area_collapse">Zamknij</string>
+    <string name="watch_settings_area_expanded">Otwórz</string>
+    <string name="watch_settings_area_collapsed">Zamknięta</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d ustawienie</item>
+        <item quantity="few">%d ustawienia</item>
+        <item quantity="many">%d ustawień</item>
+        <item quantity="other">%d ustawienia</item>
+    </plurals>
 </resources>

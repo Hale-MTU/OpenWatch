@@ -16,7 +16,7 @@ import tech.mmarca.openwatch.wear.SensorTime
  * The raw accelerometer and gyroscope of one workout at 50 Hz, in a file of its own: a run's dynamics are worked
  * out from it once the run ends ([SportAnalysisJob]), which deletes it, unless the `record_motion` setting keeps it
  * for study. One gzip CSV a workout in `files/motion/`, `epochMillis,sensor,x,y,z` with `a` for the accelerometer
- * (m/s²) and `g` for the gyroscope (rad/s); the newest [KEEP] files stay. It never leaves the watch by itself: a
+ * (m/s²) and `g` for the gyroscope (rad/s); of the kept ones, the newest [KEEP] stay. It never leaves the watch by itself: a
  * kept one is read with adb (`run-as`). Runs on the handler it is started with.
  */
 internal class MotionLog(private val context: Context, private val debug: DebugProtocol) : SensorEventListener {
@@ -29,10 +29,14 @@ internal class MotionLog(private val context: Context, private val debug: DebugP
         private set
     private var rows = 0L
 
-    /** Starts writing `motion-[startMillis].csv.gz`; false when there is no file or no sensor to read. */
-    fun start(handler: Handler, startMillis: Long): Boolean {
+    /**
+     * Starts writing `motion-[startMillis].csv.gz`; false when there is no file or no sensor to read. Without
+     * [keepOld] the files before it go: a kept one is for study, any other is one a killed process left behind.
+     * Without [gyroscope] only the accelerometer is read (a swim's analysis needs no more).
+     */
+    fun start(handler: Handler, startMillis: Long, keepOld: Boolean, gyroscope: Boolean = true): Boolean {
         val dir = File(context.filesDir, DIR).apply { mkdirs() }
-        prune(dir)
+        prune(dir, keep = if (keepOld) KEEP - 1 else 0)
         val target = File(dir, "motion-$startMillis.csv.gz")
         val stream = try {
             // Sync-flushed now and then: a process killed mid-workout leaves a file readable up to the last flush.
@@ -45,7 +49,7 @@ internal class MotionLog(private val context: Context, private val debug: DebugP
         file = target
         stream.write("epochMillis,sensor,x,y,z\n".toByteArray())
         var any = false
-        for (type in listOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_GYROSCOPE)) {
+        for (type in listOfNotNull(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_GYROSCOPE.takeIf { gyroscope })) {
             val sensor = sensors.getDefaultSensor(type) ?: continue
             if (sensors.registerListener(this, sensor, PERIOD_MICROS, 0, handler)) {
                 debug.registered("motionLog", sensor, PERIOD_MICROS, 0)
@@ -85,8 +89,8 @@ internal class MotionLog(private val context: Context, private val debug: DebugP
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
-    private fun prune(dir: File) {
-        dir.listFiles { file -> file.name.startsWith("motion-") }?.sortedByDescending { it.name }?.drop(KEEP - 1)?.forEach { it.delete() }
+    private fun prune(dir: File, keep: Int) {
+        dir.listFiles { file -> file.name.startsWith("motion-") }?.sortedByDescending { it.name }?.drop(keep)?.forEach { it.delete() }
     }
 
     private companion object {

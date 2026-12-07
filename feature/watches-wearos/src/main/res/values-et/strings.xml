@@ -19,10 +19,28 @@
     <string name="watch_settings_not_read">Kell hoiab neid seadeid ise. Loe need, et neid siin muuta.</string>
     <string name="watch_settings_unreachable">Kell ei vastanud. Kas see on lähedal ja OpenWatchi rakendus töötab?</string>
     <string name="watch_settings_read">Loe kellast</string>
+    <string name="watch_hardware_title">Kella riistvara aruanne</string>
+    <string name="watch_hardware_body">Millest see kell koosneb: selle mudel, andurid ja kuidas OpenWatch neid kuulab. Ei sisalda näite ega midagi, mis sind või kella nimetaks. Saada see koos veateatega, kui kell salvestab halvasti.</string>
+    <string name="watch_hardware_read">Loe kellast</string>
+    <string name="watch_hardware_unavailable">Kellarakendus on liiga vana, et seda öelda. Uuenda kellas OpenWatchi.</string>
+    <string name="watch_hardware_unreachable">Kell ei vastanud. Hoia see lähedal ja proovi uuesti.</string>
+    <string name="watch_hardware_copy">Kopeeri</string>
+    <string name="watch_hardware_share">Jaga</string>
+    <string name="watch_hardware_close">Sulge</string>
     <string name="settings_watch_wearos_companion_missing">Android pole seda kella OpenWatchiga sidunud. Ilma seoseta ei saa OpenWatch salvestada treeninguid, mille mõni teine rakendus kellas käivitab.</string>
     <string name="settings_watch_wearos_companion_link">Seo kell</string>
     <string name="settings_watch_wearos_notifications_switch">Näita telefoni teavitusi</string>
     <string name="settings_watch_wearos_notifications_switch_body">Telefoni teavitused ilmuvad ka sellesse kella. Rakendused, mis neid saadavad, valitakse allpool, kõigi kellade jaoks.</string>
     <string name="settings_watch_wearos_notifications_held_back">Telefon ei saada praegu ühtegi kella teavitusi. Lülita need allpool sisse.</string>
     <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable või Pixel Watchi rakendus on paigaldatud: kell võib iga teavitust kaks korda näidata. Lülita selle teavitused selles rakenduses välja.</string>
+    <string name="watch_settings_update_watch">Uuenda kellas OpenWatchi, et selle seadeid siin muuta.</string>
+    <string name="watch_settings_area_on">%1$d/%2$d sees</string>
+    <string name="watch_settings_area_expand">Ava</string>
+    <string name="watch_settings_area_collapse">Sulge</string>
+    <string name="watch_settings_area_expanded">Ava</string>
+    <string name="watch_settings_area_collapsed">Suletud</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d säte</item>
+        <item quantity="other">%d sätet</item>
+    </plurals>
 </resources>

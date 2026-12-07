@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="action_cancel">ביטול</string>
+    <string name="action_ok">אישור</string>
+    <string name="setting_info">מידע על %1$s</string>
     <string name="action_save">שמירה</string>
     <string name="action_grant">מתן גישה</string>
     <string name="action_grant_permission">מתן הרשאה</string>

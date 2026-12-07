@@ -34,6 +34,12 @@ internal class ButtonPresses {
         return Press.LONG
     }
 
+    /** The system took the held key (a long-press shortcut): no press comes of it. */
+    fun cancel() {
+        downCode = null
+        longReported = false
+    }
+
     /** The key went up at [eventMillis]: the press it ends, if it was not reported already. */
     fun onUp(keyCode: Int, eventMillis: Long): Press? {
         if (downCode != keyCode) return null
@@ -46,7 +52,7 @@ internal class ButtonPresses {
         /** About as long as the watch's own water lock asks the button to be held. */
         const val LONG_PRESS_MILLIS = 1_500L
 
-        private val BUTTONS = setOf(
+        val BUTTONS = setOf(
             KeyEvent.KEYCODE_BACK,
             KeyEvent.KEYCODE_STEM_PRIMARY,
             KeyEvent.KEYCODE_STEM_1,

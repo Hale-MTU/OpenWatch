@@ -20,10 +20,29 @@
     <string name="watch_settings_not_read">La montre conserve ces réglages elle-même. Lisez-les pour les modifier ici.</string>
     <string name="watch_settings_unreachable">La montre n\'a pas répondu. Est-elle à proximité et son application OpenWatch est-elle lancée ?</string>
     <string name="watch_settings_read">Lire depuis la montre</string>
+    <string name="watch_hardware_title">Rapport matériel de la montre</string>
+    <string name="watch_hardware_body">De quoi cette montre est faite : son modèle, ses capteurs et la façon dont OpenWatch les écoute. Aucune mesure, et rien qui donne votre nom ou celui de la montre. Envoyez-le avec un signalement quand une montre enregistre mal.</string>
+    <string name="watch_hardware_read">Lire depuis la montre</string>
+    <string name="watch_hardware_unavailable">L\'app de la montre est trop ancienne pour le dire. Mettez à jour OpenWatch sur la montre.</string>
+    <string name="watch_hardware_unreachable">La montre n\'a pas répondu. Gardez-la à proximité et réessayez.</string>
+    <string name="watch_hardware_copy">Copier</string>
+    <string name="watch_hardware_share">Partager</string>
+    <string name="watch_hardware_close">Fermer</string>
     <string name="settings_watch_wearos_companion_missing">Android n\'a pas associé cette montre à OpenWatch. Sans cette association, OpenWatch ne peut pas enregistrer les entraînements qu\'une autre application lance sur la montre.</string>
     <string name="settings_watch_wearos_companion_link">Associer la montre</string>
     <string name="settings_watch_wearos_notifications_switch">Afficher les notifications du téléphone</string>
     <string name="settings_watch_wearos_notifications_switch_body">Les notifications du téléphone s\'affichent aussi sur cette montre. Les applications qui en envoient se choisissent ci-dessous, pour toutes les montres.</string>
     <string name="settings_watch_wearos_notifications_held_back">Le téléphone n\'envoie pour l\'instant de notifications à aucune montre. Activez-les ci-dessous.</string>
     <string name="settings_watch_wearos_notifications_twice">Galaxy Wearable ou l\'application Pixel Watch est installée : la montre risque d\'afficher chaque notification deux fois. Désactivez ses notifications dans cette application.</string>
+    <string name="watch_settings_update_watch">Mettez à jour OpenWatch sur la montre pour modifier ses réglages ici.</string>
+    <string name="watch_settings_area_on">%1$d sur %2$d activés</string>
+    <string name="watch_settings_area_expand">Ouvrir</string>
+    <string name="watch_settings_area_collapse">Fermer</string>
+    <string name="watch_settings_area_expanded">Ouvrir</string>
+    <string name="watch_settings_area_collapsed">Fermé</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d réglage</item>
+        <item quantity="many">%d réglages</item>
+        <item quantity="other">%d réglages</item>
+    </plurals>
 </resources>

@@ -21,10 +21,30 @@
     <string name="watch_settings_not_read">Hodinky si tato nastavení ukládají samy. Načtěte je, abyste je zde mohli změnit.</string>
     <string name="watch_settings_unreachable">Hodinky neodpověděly. Jsou poblíž a běží na nich aplikace OpenWatch?</string>
     <string name="watch_settings_read">Načíst z hodinek</string>
+    <string name="watch_hardware_title">Zpráva o hardwaru hodinek</string>
+    <string name="watch_hardware_body">Z čeho se tyto hodinky skládají: jejich model, snímače a jak je OpenWatch poslouchá. Žádná měření a nic, co by uvádělo vaše jméno nebo název hodinek. Pošlete ji s hlášením, když hodinky zaznamenávají špatně.</string>
+    <string name="watch_hardware_read">Načíst z hodinek</string>
+    <string name="watch_hardware_unavailable">Aplikace v hodinkách je na to příliš stará. Aktualizujte OpenWatch na hodinkách.</string>
+    <string name="watch_hardware_unreachable">Hodinky neodpověděly. Držte je poblíž a zkuste to znovu.</string>
+    <string name="watch_hardware_copy">Kopírovat</string>
+    <string name="watch_hardware_share">Sdílet</string>
+    <string name="watch_hardware_close">Zavřít</string>
     <string name="settings_watch_wearos_companion_missing">Android tyto hodinky s OpenWatch nepropojil. Bez propojení nemůže OpenWatch zaznamenávat tréninky, které na hodinkách spustí jiná aplikace.</string>
     <string name="settings_watch_wearos_companion_link">Propojit hodinky</string>
     <string name="settings_watch_wearos_notifications_switch">Zobrazovat oznámení z telefonu</string>
     <string name="settings_watch_wearos_notifications_switch_body">Oznámení z telefonu se zobrazí i na těchto hodinkách. Které aplikace je posílají, zvolíte níže, pro všechny hodinky.</string>
     <string name="settings_watch_wearos_notifications_held_back">Telefon teď neposílá oznámení na žádné hodinky. Zapněte je níže.</string>
     <string name="settings_watch_wearos_notifications_twice">Je nainstalována aplikace Galaxy Wearable nebo Pixel Watch: hodinky mohou každé oznámení zobrazit dvakrát. Vypněte pro ně oznámení v této aplikaci.</string>
+    <string name="watch_settings_update_watch">Aktualizujte OpenWatch na hodinkách, abyste zde mohli měnit jejich nastavení.</string>
+    <string name="watch_settings_area_on">Zapnuto %1$d z %2$d</string>
+    <string name="watch_settings_area_expand">Otevřít</string>
+    <string name="watch_settings_area_collapse">Zavřít</string>
+    <string name="watch_settings_area_expanded">Otevřít</string>
+    <string name="watch_settings_area_collapsed">Zavřený</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d nastavení</item>
+        <item quantity="few">%d nastavení</item>
+        <item quantity="many">%d nastavení</item>
+        <item quantity="other">%d nastavení</item>
+    </plurals>
 </resources>

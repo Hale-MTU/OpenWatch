@@ -6,6 +6,7 @@
     <string name="connected_apps_session_heart_rate">Enregistrement : fréquence cardiaque transmise depuis %1$s</string>
     <string name="connected_apps_session_heart_rate_steps">Enregistrement : fréquence cardiaque et pas transmis depuis %1$s</string>
     <string name="connected_apps_session_keeping">Enregistrement : %1$s reste en diffusion</string>
+    <string name="connected_apps_session_workout">Enregistrement : %1$s enregistre l\'entraînement</string>
     <string name="connected_apps_session_waiting">Enregistrement : en attente d\'une mesure de %1$s</string>
     <string name="connected_apps_intro">Ces applications ont demandé à utiliser OpenWatch. Chacune ne voit que ce que vous autorisez ici, et rien ne quitte le téléphone.</string>
     <string name="connected_apps_empty">Aucune application ne l\'a encore demandé. OpenVitals se connecte dès que les deux applications sont installées.</string>
@@ -20,7 +21,11 @@
     <string name="connected_apps_block">Bloquer</string>
     <string name="connected_apps_forget">Oublier</string>
     <string name="connected_apps_unblock">Débloquer</string>
+    <string name="connected_apps_capability_devices">Voir vos montres et votre balance, leur batterie et leur dernière synchronisation, quand et quels types de données de santé OpenWatch a écrits (par exemple un poids à 07:12, jamais la valeur), et lancer une synchronisation</string>
     <string name="connected_apps_capability_profile">Partager votre profil corporel (année de naissance, sexe, taille, poids) avec OpenWatch, dans les deux sens</string>
     <string name="connected_apps_capability_recording">Garder votre montre en diffusion pendant qu\'elle enregistre une activité</string>
     <string name="connected_apps_capability_live">Recevoir la fréquence cardiaque et les pas de votre montre pendant l\'enregistrement</string>
+    <string name="connected_apps_capability_settings">Partager vos objectifs quotidiens (pas, énergie active, eau) avec OpenWatch, dans les deux sens, et définir les unités qu\'affiche OpenWatch et les tailles de boisson que propose une montre Garmin</string>
+    <string name="connected_apps_capability_elevation">Confier ses tuiles d\'altitude à OpenWatch, qui en garde une copie et corrige avec elles l\'altitude des activités qu\'enregistre une montre Garmin</string>
+    <string name="connected_apps_capability_dynamics">Lire la dynamique de vos courses que la montre calcule à partir de ses capteurs de mouvement (cadence, contact au sol estimé, impact, balancement du bras)</string>
 </resources>

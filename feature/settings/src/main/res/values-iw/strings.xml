@@ -27,6 +27,30 @@
     <string name="health_data_open_body">כל סוג של נתוני בריאות, המכשיר שממנו הוא מגיע והסיבה.</string>
     <string name="settings_sleep_beside_others_title">כתיבת השינה מהשעון לצד אפליקציות אחרות</string>
     <string name="settings_sleep_beside_others_body">כותב את הלילה גם אם Samsung Health או אפליקציה אחרת כבר כתבו לילה. אז סדר העדיפויות של מקורות הנתונים ב-Health Connect קובע איזה לילה האפליקציות מציגות. כבוי: הלילה של האפליקציה האחרת גובר.</string>
+    <string name="settings_units_title">יחידות</string>
+    <string name="settings_units_body">בחירת אופן ההצגה של מרחקים, משקלים, מים וטמפרטורה.</string>
+    <string name="settings_unit_system">מערכת</string>
+    <string name="settings_unit_metric">מטרי</string>
+    <string name="settings_unit_imperial">אימפריאלי</string>
+    <string name="settings_unit_follow_system_body">כרגע %1$s, לפי הגדרת מערכת המידות במכשיר שלך.</string>
+    <string name="settings_units_decided_by">נקבע ב-%1$s, ש-OpenWatch פועל לפיו כל עוד הוא משתף את ההגדרות שלו.</string>
+    <string name="settings_elevation_title">גובה מאריחי גובה</string>
+    <string name="settings_elevation_info">הברומטר של שעון נסחף עם מזג האוויר. כשאריחי גובה מכסים מסלול שלם, פעילות משעון Garmin לוקחת מהם את הגבהים שלה, והעלייה שלה מחושבת מחדש. OpenWatch לא מייבא אריחים: OpenVitals משתף את אלה שיובאו בו כל עוד תיקון הגובה שלו מופעל (הגדרות, פעילויות, תיקון גובה), ו-OpenWatch שומר עותק כל עוד OpenVitals רשאי לשתף אותם (אפליקציות מחוברות).</string>
+    <string name="settings_elevation_none">אין אריחים. יש לייבא אותם ב-OpenVitals ולהשאיר את תיקון הגובה שלו מופעל.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d אריח מ-%2$s</item>
+        <item quantity="two">%1$d אריחים מ-%2$s</item>
+        <item quantity="other">%1$d אריחים מ-%2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d אריח</item>
+        <item quantity="two">%1$d אריחים</item>
+        <item quantity="other">%1$d אריחים</item>
+    </plurals>
     <string name="connected_apps_title">אפליקציות מחוברות</string>
     <string name="connected_apps_settings_body">אפליקציות שמשתמשות בשעונים, במשקל ובפרופיל הגוף שלך דרך OpenWatch, ומה כל אחת מהן רשאית לעשות</string>
+    <string name="settings_health_connect_permissions">הרשאות</string>
+    <string name="settings_section_you">אישי</string>
+    <string name="settings_section_access">אפליקציות וגישה</string>
+    <string name="settings_section_about">אודות</string>
 </resources>

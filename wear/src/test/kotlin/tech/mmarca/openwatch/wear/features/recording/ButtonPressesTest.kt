@@ -47,6 +47,14 @@ class ButtonPressesTest {
     }
 
     @Test
+    fun `a press the system took is no press`() {
+        val presses = ButtonPresses()
+        presses.onDown(back, 1_000, 0)
+        presses.cancel()
+        assertNull(presses.onUp(back, 1_000 + LONG_PRESS_MILLIS))
+    }
+
+    @Test
     fun `the back key and the stem keys are read, the home key is the system's`() {
         val presses = ButtonPresses()
         assertTrue(presses.reads(back))

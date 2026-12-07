@@ -35,4 +35,24 @@
     <string name="settings_unit_metric">Метрические</string>
     <string name="settings_unit_imperial">Имперские</string>
     <string name="settings_unit_follow_system_body">Сейчас: %1$s, согласно настройкам единиц измерения на устройстве.</string>
+    <string name="settings_units_decided_by">Задано в %1$s; OpenWatch следует этому, пока это приложение делится своими настройками.</string>
+    <string name="settings_elevation_title">Высота по тайлам высот</string>
+    <string name="settings_elevation_info">Показания барометра часов дрейфуют вместе с погодой. Если тайлы высот покрывают весь маршрут, активность с часов Garmin берёт высоту из них, а её набор высоты рассчитывается заново. OpenWatch сам не импортирует тайлы: OpenVitals делится импортированными в нём тайлами, пока у него включена коррекция высоты (Настройки, Активности, Коррекция высоты), а OpenWatch хранит их копию, пока OpenVitals разрешено ими делиться (Подключённые приложения).</string>
+    <string name="settings_elevation_none">Тайлов нет. Импортируйте их в OpenVitals и оставьте там включённой коррекцию высоты.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="one">%1$d тайл из %2$s</item>
+        <item quantity="few">%1$d тайла из %2$s</item>
+        <item quantity="many">%1$d тайлов из %2$s</item>
+        <item quantity="other">%1$d тайла из %2$s</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="one">%1$d тайл</item>
+        <item quantity="few">%1$d тайла</item>
+        <item quantity="many">%1$d тайлов</item>
+        <item quantity="other">%1$d тайла</item>
+    </plurals>
+    <string name="settings_health_connect_permissions">Разрешения</string>
+    <string name="settings_section_you">О вас</string>
+    <string name="settings_section_access">Приложения и доступ</string>
+    <string name="settings_section_about">О приложении</string>
 </resources>

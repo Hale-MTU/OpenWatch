@@ -19,7 +19,14 @@ class PhoneDaysTest {
 
         val restarted = PhoneDays(prefs)
         assertEquals(mapOf(20_400L to DaySummary(20_400, sleepMinutes = 410, restingBpm = 55)), restarted.days.value)
-        assertEquals("PUT_DAY 20400 410 - - - - 55 - -", prefs.getString(PhoneDays.key(20_400), null))
+        assertEquals("PUT_DAY 20400 410 - - - - 55 - - - -", prefs.getString(PhoneDays.key(20_400), null))
+    }
+
+    @Test
+    fun `a day stored before the skin fields still loads, without a skin variation`() {
+        val prefs = FakeSharedPreferences()
+        prefs.edit { putString(PhoneDays.key(20_400), "PUT_DAY 20400 410 - - - - 55 - -") }
+        assertEquals(mapOf(20_400L to DaySummary(20_400, sleepMinutes = 410, restingBpm = 55)), PhoneDays(prefs).days.value)
     }
 
     @Test

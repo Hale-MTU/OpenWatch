@@ -21,10 +21,30 @@
     <string name="watch_settings_not_read">Часы хранят эти настройки сами. Прочитайте их, чтобы изменить здесь.</string>
     <string name="watch_settings_unreachable">Часы не ответили. Они рядом и приложение OpenWatch на них запущено?</string>
     <string name="watch_settings_read">Прочитать с часов</string>
+    <string name="watch_hardware_title">Отчёт об оборудовании часов</string>
+    <string name="watch_hardware_body">Из чего состоят эти часы: модель, датчики и то, как OpenWatch их слушает. Никаких измерений и ничего, что содержит ваше имя или имя часов. Отправьте его вместе с сообщением о проблеме, если часы плохо записывают.</string>
+    <string name="watch_hardware_read">Прочитать с часов</string>
+    <string name="watch_hardware_unavailable">Приложение на часах слишком старое для этого. Обновите OpenWatch на часах.</string>
+    <string name="watch_hardware_unreachable">Часы не ответили. Держите их рядом и попробуйте снова.</string>
+    <string name="watch_hardware_copy">Копировать</string>
+    <string name="watch_hardware_share">Поделиться</string>
+    <string name="watch_hardware_close">Закрыть</string>
     <string name="settings_watch_wearos_companion_missing">Android не связал эти часы с OpenWatch. Без этой связи OpenWatch не может записывать тренировки, которые другое приложение запускает на часах.</string>
     <string name="settings_watch_wearos_companion_link">Связать часы</string>
     <string name="settings_watch_wearos_notifications_switch">Показывать уведомления телефона</string>
     <string name="settings_watch_wearos_notifications_switch_body">Уведомления телефона появляются и на этих часах. Приложения, которые их отправляют, выбираются ниже, для всех часов.</string>
     <string name="settings_watch_wearos_notifications_held_back">Сейчас телефон не отправляет уведомления ни на одни часы. Включите их ниже.</string>
     <string name="settings_watch_wearos_notifications_twice">Установлено приложение Galaxy Wearable или Pixel Watch: часы могут показывать каждое уведомление дважды. Отключите для них уведомления в этом приложении.</string>
+    <string name="watch_settings_update_watch">Обновите OpenWatch на часах, чтобы менять их настройки здесь.</string>
+    <string name="watch_settings_area_on">Включено %1$d из %2$d</string>
+    <string name="watch_settings_area_expand">Открыть</string>
+    <string name="watch_settings_area_collapse">Закрыть</string>
+    <string name="watch_settings_area_expanded">Открыть</string>
+    <string name="watch_settings_area_collapsed">Закрыта</string>
+    <plurals name="watch_settings_area_count">
+        <item quantity="one">%d настройка</item>
+        <item quantity="few">%d настройки</item>
+        <item quantity="many">%d настроек</item>
+        <item quantity="other">%d настройки</item>
+    </plurals>
 </resources>

@@ -4,6 +4,7 @@
     <string name="link_streaming_heart_rate">Invio della frequenza cardiaca a %1$s</string>
     <string name="link_streaming_heart_rate_steps">Invio di frequenza cardiaca e passi a %1$s</string>
     <string name="link_streaming_keeping">L\'orologio resta in trasmissione per %1$s</string>
+    <string name="link_recording_workout">L\'orologio registra un allenamento per %1$s</string>
     <string name="link_streaming_waiting">In attesa dell\'orologio, per %1$s</string>
     <string name="link_streaming_from">Da %1$s</string>
     <string name="link_streaming_waiting_for">In attesa di una lettura da %1$s</string>
