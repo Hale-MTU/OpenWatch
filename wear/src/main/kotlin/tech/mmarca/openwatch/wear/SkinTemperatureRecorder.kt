@@ -56,7 +56,9 @@ internal class SkinTemperatureRecorder(
     internal val holdWindows = SkinHoldWindows()
 
     /**
-     * A sleep hold started or ended, at [atMillis]. Any thread. Recording all day, a start that
+     * A sleep hold started or ended, at [atMillis]. Any thread. Every change is kept in
+     * [holdWindows], all-day or not, so a switch to all-day during a hold routes the rest of it to
+     * the night, and one off during a hold still sees it end. Recording all day, a start that
      * gives [quietRunStart] (one [SleepHold] made at night, after a quiet run it judged asleep)
      * reaches back to it: the minutes already written to the day series since move to the night
      * series, in one transaction, on the recorder's thread so no write of those minutes runs
@@ -65,10 +67,9 @@ internal class SkinTemperatureRecorder(
      * or on a night with no sleep session). Recording only in holds, there is nothing to move.
      */
     fun onHoldChange(holding: Boolean, atMillis: Long, quietRunStart: Long? = null) {
-        if (!allDay) return
-        val from = if (holding) minOf(quietRunStart ?: atMillis, atMillis) else atMillis
+        val from = if (holding && allDay) minOf(quietRunStart ?: atMillis, atMillis) else atMillis
         holdWindows.onHoldChange(holding, from)
-        if (!holding || from == atMillis) return
+        if (from == atMillis) return
         val move = Runnable { moveToNight(from, atMillis) }
         if (session?.handler?.post(move) != true) move.run()
     }
@@ -85,6 +86,9 @@ internal class SkinTemperatureRecorder(
         get() = thread != null
 
     override fun apply(plan: RecorderPlan.Plan) {
+        // A stop first, so its flush routes the open minutes as they were recorded: by day to the
+        // day series, not to the night because the same plan switched all-day off.
+        if (!plan.skinTemperature) stop()
         allDay = plan.skinAllDay
         setEnabled(plan.skinTemperature)
     }
@@ -114,12 +118,13 @@ internal class SkinTemperatureRecorder(
     override fun stop() {
         val worker = thread ?: return
         val ending = session
+        val endingAllDay = allDay
         source.stop()
         ending?.let { wakeSync?.removeWakeListener(it.onWake) }
         // The open minute is written before the thread ends: quitSafely runs what is posted first.
         ending?.handler?.let { handler ->
             handler.removeCallbacks(ending.tick)
-            handler.post { write(ending.buffer.flush(now())) }
+            handler.post { write(ending.buffer.flush(now()), endingAllDay) }
         }
         worker.quitSafely()
         thread = null
@@ -168,8 +173,8 @@ internal class SkinTemperatureRecorder(
         }
     }
 
-    /** Each closed minute once, into the series its own time belongs to. */
-    private fun write(rows: List<WearLinkProtocol.SkinMinute>) {
+    /** Each closed minute once, into the series its own time belongs to, recording [allDay] or not. */
+    private fun write(rows: List<WearLinkProtocol.SkinMinute>, allDay: Boolean = this.allDay) {
         if (rows.isEmpty()) return
         debug.count("skin.rows", rows.size.toLong())
         val now = now()

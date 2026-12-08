@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import tech.mmarca.openwatch.wear.sources.SpotSource
+import tech.mmarca.openwatch.wearlink.HeartRateInterval
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol.SkinMinute
 
 /**
@@ -97,5 +98,40 @@ class SkinTemperatureReachBackTest {
         assertEquals(40, times(WearMetrics.SKIN_TEMPERATURE_DAY).size)
     }
 
+    @Test
+    fun `all-day switched on during a hold sends the rest of the hold to the night`() {
+        val skin = recorder(allDay = false)
+        skin.onHoldChange(holding = true, atMillis = holdAt, quietRunStart = quietRunStart)
+        skin.apply(skinPlan(allDay = true))
+        assertEquals(WearMetrics.SKIN_TEMPERATURE, SkinTemperatureRecorder.metricFor(holdAt + 30 * minute, allDay = true, holdsOf(skin)))
+    }
+
+    @Test
+    fun `a hold that ends while all-day is off is closed, and the next one opens`() {
+        val skin = recorder(allDay = true)
+        skin.onHoldChange(holding = true, atMillis = holdAt)
+        skin.apply(skinPlan(allDay = false))
+        skin.onHoldChange(holding = false, atMillis = holdAt + 60 * minute)
+        skin.apply(skinPlan(allDay = true))
+        assertEquals(WearMetrics.SKIN_TEMPERATURE_DAY, SkinTemperatureRecorder.metricFor(holdAt + 120 * minute, allDay = true, holdsOf(skin)))
+
+        skin.onHoldChange(holding = true, atMillis = holdAt + 600 * minute)
+        assertEquals(WearMetrics.SKIN_TEMPERATURE, SkinTemperatureRecorder.metricFor(holdAt + 601 * minute, allDay = true, holdsOf(skin)))
+    }
+
     private fun holdsOf(recorder: SkinTemperatureRecorder): SkinHoldWindows = recorder.holdWindows
 }
+
+/** A plan with skin recording on and all-day as given; the rest doesn't matter to the skin recorder. */
+internal fun skinPlan(allDay: Boolean, skin: Boolean = true) = RecorderPlan.Plan(
+    heartRate = HeartRateInterval.EVERY_10_SECONDS,
+    heartRateSource = MeasurementSource.RAW_SENSOR,
+    heartRateLive = false,
+    steps = true,
+    sleepMinutes = true,
+    ascent = true,
+    nightHrv = false,
+    skinTemperature = skin,
+    skinAllDay = allDay,
+    spo2 = false,
+)
