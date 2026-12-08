@@ -31,7 +31,7 @@
     <string name="health_data_read_background">アプリを閉じた状態でスケジュールどおりに実行される同期は、この権限がないと他のアプリの体重やワークアウトを参照できません。</string>
     <string name="health_data_watch_heart_rate">ウォッチの心拍センサー。心拍数、夜間の心拍変動、睡眠推定に使います。</string>
     <string name="health_data_watch_background">ウォッチの画面がオフでも記録を続けるため。</string>
-    <string name="health_data_watch_skin">Samsung ウォッチまたは Pixel Watch のみ。夜間の皮膚温度をオンにした場合に限ります。</string>
+    <string name="health_data_watch_skin">Samsung ウォッチまたは Pixel Watch のみ。夜間の皮膚温度をオンにした場合に限ります。Pixel Watch では、終日の皮膚温度もオンにすると日中も使います。</string>
     <string name="health_data_note_wearos_breathing_logged">夜間は、設定で「ウォッチからの呼吸数」をオンにしている場合のみ。ウォッチで記録した呼吸数も含みます。</string>
     <string name="health_data_note_wearos_spo2_measured">夜間は Samsung ウォッチで、そのウォッチの「夜間の SpO2（1 時間ごと）」をオンにしている場合のみ。ウォッチで記録または測定した血中酸素も含みます。</string>
     <string name="health_data_note_wearos_vo2">ウォッチでルート付きで記録したウォーキングやランニングからの推定値。体のプロフィールに安静時心拍数がある場合。</string>
