@@ -16,14 +16,17 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * ([WearGraph] chooses). A watch with neither has no skin temperature.
  *
  * Runs while the wearer switched it on ([WearSettings.skinTemperature]): while
- * sleep is held, and for a source that runs [allDay]
- * ([tech.mmarca.openwatch.wear.sources.SkinSource.allDay]) whenever the watch
- * is worn. A minute a hold covered goes to the synced night series
- * [WearMetrics.SKIN_TEMPERATURE]; an all-day source's other minutes to the
- * watch-only [WearMetrics.SKIN_TEMPERATURE_DAY], so only nights reach the
- * phone. When a hold starts, an all-day source's last [REACH_BACK_MILLIS] move
- * into the night: the hold starts only after a quiet run ([SleepHold]), and
- * the phone cuts the night to the sleep session anyway. In the bench test on a Galaxy Watch7 the
+ * sleep is held, and [allDay] whenever the watch is worn: where the source can
+ * ([tech.mmarca.openwatch.wear.sources.SkinSource.allDay]) and the wearer
+ * switched that on too ([WatchPreferences.skinAllDay]). A minute a hold
+ * covered goes to the synced night series [WearMetrics.SKIN_TEMPERATURE]; the
+ * other minutes recorded all day to the watch-only
+ * [WearMetrics.SKIN_TEMPERATURE_DAY], so only nights reach the phone. A hold
+ * that [SleepHold] started at night reaches back over the quiet run it waited
+ * for, the minutes it judged asleep, and moves them into the night
+ * ([onHoldChange]); no other hold reaches back, so no minute the watch saw
+ * awake reaches the phone, whether or not the phone can cut the night to a
+ * sleep session. In the bench test on a Galaxy Watch7 the
  * tracker delivered nothing; the debug protocol counts what arrives
  * (`samsung.points.SKIN_TEMPERATURE_CONTINUOUS`, `skin.*`).
  */
@@ -31,8 +34,8 @@ internal class SkinTemperatureRecorder(
     private val store: MetricStore,
     private val source: SpotSource<SkinReading>,
     private val debug: DebugProtocol,
-    /** The source runs all day on the wrist, not only in a sleep hold: its minutes are routed by the holds. */
-    private val allDay: Boolean = false,
+    /** Whether it records all day on the wrist until the plan says otherwise ([RecorderPlan.Plan.skinAllDay]). */
+    allDay: Boolean = false,
     /** Above zero for an on-change source: how long its silence repeats the last value ([SkinMinuteBuffer]). */
     private val holdLastMillis: Long = 0L,
     /** The heart rate's wake-ups, at which the held minutes are written while the watch sleeps. */
@@ -43,6 +46,9 @@ internal class SkinTemperatureRecorder(
 
     private var thread: HandlerThread? = null
 
+    /** Recording all day on the wrist, not only in a sleep hold: its minutes are routed by the holds. As the plan last said. */
+    @Volatile private var allDay: Boolean = allDay
+
     /** The running recording: its own buffer, so a stop's flush never meets the next start's points. */
     @Volatile private var session: Session? = null
 
@@ -50,26 +56,26 @@ internal class SkinTemperatureRecorder(
     internal val holdWindows = SkinHoldWindows()
 
     /**
-     * A sleep hold started or ended, at [atMillis]. Any thread. For an all-day source a start
-     * reaches back [REACH_BACK_MILLIS]: the minutes already written to the day series in that
-     * time move to the night series, on the recorder's thread so no write of those minutes
-     * runs between. A night-only source records only inside the hold, so there is nothing to move.
+     * A sleep hold started or ended, at [atMillis]. Any thread. Recording all day, a start that
+     * gives [quietRunStart] (one [SleepHold] made at night, after a quiet run it judged asleep)
+     * reaches back to it: the minutes already written to the day series since move to the night
+     * series, in one transaction, on the recorder's thread so no write of those minutes runs
+     * between. Any other start, bedtime mode's or one by day, reaches back to nothing: its minutes
+     * before the hold may be awake, and the phone cannot always cut them (without the sleep grant,
+     * or on a night with no sleep session). Recording only in holds, there is nothing to move.
      */
-    fun onHoldChange(holding: Boolean, atMillis: Long) {
+    fun onHoldChange(holding: Boolean, atMillis: Long, quietRunStart: Long? = null) {
         if (!allDay) return
-        val from = if (holding) atMillis - REACH_BACK_MILLIS else atMillis
+        val from = if (holding) minOf(quietRunStart ?: atMillis, atMillis) else atMillis
         holdWindows.onHoldChange(holding, from)
-        if (!holding) return
+        if (!holding || from == atMillis) return
         val move = Runnable { moveToNight(from, atMillis) }
         if (session?.handler?.post(move) != true) move.run()
     }
 
     private fun moveToNight(fromMillis: Long, untilMillis: Long) {
-        val rows = store.since(WearMetrics.SKIN_TEMPERATURE_DAY, fromMillis - 1, MOVE_LIMIT, untilMillis)
-        if (rows.isEmpty()) return
-        store.putAll(WearMetrics.SKIN_TEMPERATURE, rows)
-        store.deleteRange(WearMetrics.SKIN_TEMPERATURE_DAY, rows.first().epochMillis, rows.last().epochMillis)
-        debug.count("skin.reachBack", rows.size.toLong())
+        val moved = store.move(WearMetrics.SKIN_TEMPERATURE_DAY, WearMetrics.SKIN_TEMPERATURE, fromMillis, untilMillis)
+        if (moved == null) debug.event("Skin", "reach_back_failed") else if (moved > 0) debug.count("skin.reachBack", moved.toLong())
     }
 
     val isAvailable: Boolean
@@ -78,7 +84,10 @@ internal class SkinTemperatureRecorder(
     override val isRunning: Boolean
         get() = thread != null
 
-    override fun apply(plan: RecorderPlan.Plan) = setEnabled(plan.skinTemperature)
+    override fun apply(plan: RecorderPlan.Plan) {
+        allDay = plan.skinAllDay
+        setEnabled(plan.skinTemperature)
+    }
 
     /** Starts or stops the recorder. Main thread. */
     fun setEnabled(enabled: Boolean) {
@@ -178,17 +187,6 @@ internal class SkinTemperatureRecorder(
         private const val TICK_MILLIS = MINUTE_MILLIS
 
         /**
-         * How far a hold's start reaches back for an all-day source. A hold starts after a quiet
-         * run of [SleepHold.Config.quietMinutes] (by day [SleepHold.Config.quietMinutesByDay]),
-         * and sleep began somewhere in it; this covers both with room. Minutes before sleep that
-         * it brings in are cut by the phone, which clips a night to its sleep session.
-         */
-        internal const val REACH_BACK_MILLIS = 30 * MINUTE_MILLIS
-
-        /** More minutes than [REACH_BACK_MILLIS] holds. */
-        private const val MOVE_LIMIT = 60
-
-        /**
          * What a minute with no ambient at all stamps into the row. The wire
          * line demands an ambient value in range, and the raw Pixel skin
          * channel is skin-only; the placeholder is for the round-trip check
@@ -201,7 +199,7 @@ internal class SkinTemperatureRecorder(
 
         /**
          * Where the minute starting at [minuteStart] goes: the synced night series when a sleep
-         * hold covered it, or always for a source that does not run [allDay]; the watch-only day
+         * hold covered it, or always when not recording [allDay]; the watch-only day
          * series otherwise.
          * By the minute's own time, not the batch's: points wait in the sensor's FIFO and a batch
          * can land after the hold started or ended.

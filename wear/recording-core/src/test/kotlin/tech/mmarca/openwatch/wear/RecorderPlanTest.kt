@@ -78,11 +78,15 @@ class RecorderPlanTest {
     }
 
     @Test
-    fun `an all-day skin source records whenever the watch is worn`() {
-        val allDay = day.copy(skinAllDay = true)
+    fun `skin temperature records whenever the watch is worn only where the source can and the wearer chose it`() {
+        val allDay = day.copy(skinAllDay = true, settings = settings.copy(skinAllDay = true))
         assertTrue(RecorderPlan.decide(allDay).skinTemperature)
+        assertTrue(RecorderPlan.decide(allDay).skinAllDay)
+        assertFalse("not chosen: only asleep", RecorderPlan.decide(day.copy(skinAllDay = true)).skinTemperature)
+        assertFalse("chosen, but the source cannot", RecorderPlan.decide(day.copy(settings = settings.copy(skinAllDay = true))).skinTemperature)
+        assertFalse("no all day without the skin switch", RecorderPlan.decide(allDay.copy(settings = settings.copy(skinAllDay = true, skinTemperature = false))).skinAllDay)
         assertFalse("off the wrist it rests", RecorderPlan.decide(allDay.copy(worn = false)).skinTemperature)
-        assertFalse("the setting still rules", RecorderPlan.decide(allDay.copy(settings = settings.copy(skinTemperature = false))).skinTemperature)
+        assertFalse("the setting still rules", RecorderPlan.decide(allDay.copy(settings = settings.copy(skinTemperature = false, skinAllDay = true))).skinTemperature)
         assertFalse("and the grant", RecorderPlan.decide(allDay.copy(skinTemperatureGranted = false)).skinTemperature)
     }
 

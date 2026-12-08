@@ -146,9 +146,9 @@ object WearMetrics {
         decode = WearLinkProtocol::parseSkinMinute,
         timeOf = { it.epochMillis },
         onSameTime = WearMetric.OnSameTime.REPLACE,
-        // A week, as the "Skin temp now" card charts it: a shorter keep would leave the older
-        // bars with only their held night minutes, a different average from the all-day ones.
-        retentionMillis = WearMetric.WEEK_MILLIS + 24L * 60 * 60 * 1000,
+        // A week, as PRIVACY.md promises and the "Skin temp now" card charts it: its seven bars,
+        // today and the six days before, all start within the last seven days.
+        retentionMillis = WearMetric.WEEK_MILLIS,
     )
 
     /** One SpO2 spot measurement at night from the Samsung platform; see `Spo2Recorder`. Final once taken. */

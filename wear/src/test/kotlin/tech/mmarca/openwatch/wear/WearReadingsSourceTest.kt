@@ -346,7 +346,7 @@ class WearReadingsSourceTest {
         store.putAll(WearMetrics.SKIN_TEMPERATURE, listOf(SkinMinute(at("06:00:00"), 3300, 2300)))
         store.putAll(WearMetrics.SKIN_TEMPERATURE_DAY, listOf(SkinMinute(at("10:25:00"), 3400, 2300)))
 
-        val state = source.load().getValue(MetricTile.SKIN_TEMPERATURE_NOW)
+        val state = WearReadingsSource(store, Clock.fixed(now, ZoneOffset.UTC), skinAllDay = { true }).load().getValue(MetricTile.SKIN_TEMPERATURE_NOW)
 
         assertEquals(34.0, state.current!!, 1e-9)
         assertEquals(listOf(33.0, 34.0), state.today)
@@ -356,7 +356,8 @@ class WearReadingsSourceTest {
     fun `a watch that records skin temperature only at night has no skin temperature now card`() {
         store.putAll(WearMetrics.SKIN_TEMPERATURE, listOf(SkinMinute(at("06:00:00"), 3300, 2300)))
 
-        val metrics = WearReadingsSource(store, Clock.fixed(now, ZoneOffset.UTC), skinAllDay = false).load()
+        // As every caller that does not say: a Samsung watch, or the all-day switch off.
+        val metrics = source.load()
 
         assertFalse(MetricTile.SKIN_TEMPERATURE_NOW in metrics)
     }

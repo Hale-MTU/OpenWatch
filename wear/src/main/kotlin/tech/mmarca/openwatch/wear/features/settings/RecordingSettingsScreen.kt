@@ -80,6 +80,8 @@ internal class RecordingSettingsActions(
     /** Switches skin temperature on or off; on asks for its grant first. */
     val onSkinTemperature: (Boolean) -> Unit,
     val onSpo2AtNight: (Boolean) -> Unit,
+    /** Skin temperature all day as well as asleep, where the source can; it follows the skin switch's grant. */
+    val onSkinAllDay: (Boolean) -> Unit = {},
     val onAutoPause: (Boolean) -> Unit = {},
     val onAutoDetect: (Boolean) -> Unit = {},
     val onNightHrv: (Boolean) -> Unit = {},
@@ -139,6 +141,7 @@ internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (Record
             onSpo2AtNight = { on ->
                 if (on && !WearPermissions.hasOxygenSaturation(context)) askSpo2.launch(WearPermissions.oxygenSaturation) else viewModel.setSpo2AtNight(on)
             },
+            onSkinAllDay = viewModel::setSkinAllDay,
             onAutoPause = viewModel::setAutoPause,
             onAutoDetect = viewModel::setAutoDetect,
             onNightHrv = viewModel::setNightHrv,
@@ -242,7 +245,11 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
             RecordingPage.SLEEP -> {
                 add(Toggle(R.string.settings_toggle_synced_wake, R.string.settings_sleep_hold_explained, settings.syncedSleepHold, Icons.Outlined.Bedtime, actions.onSyncedSleepHold))
                 add(Toggle(R.string.settings_toggle_night_hrv, R.string.settings_night_hrv_explained, settings.nightHrv, Icons.Outlined.MonitorHeart, actions.onNightHrv))
-                if (state.skin) add(Toggle(R.string.settings_toggle_skin, skinExplanation(state.skinAllDay), settings.skinTemperature, Icons.Outlined.Thermostat, actions.onSkinTemperature))
+                if (state.skin) add(Toggle(R.string.settings_toggle_skin, R.string.settings_skin_explained, settings.skinTemperature, Icons.Outlined.Thermostat, actions.onSkinTemperature))
+                // All day follows the skin switch, where the source can.
+                if (state.skin && state.skinAllDay && settings.skinTemperature) {
+                    add(Toggle(R.string.settings_toggle_skin_all_day, R.string.settings_skin_all_day_explained, settings.skinAllDay, Icons.Outlined.WbSunny, actions.onSkinAllDay))
+                }
                 if (state.spo2) add(Toggle(R.string.settings_toggle_spo2, R.string.settings_spo2_explained, settings.spo2AtNight, Icons.Outlined.Bloodtype, actions.onSpo2AtNight))
             }
             RecordingPage.WORKOUTS -> {
@@ -316,11 +323,6 @@ private fun TransformingLazyColumnScope.pageItems(
     toggles(page, settings, state, actions).forEach { toggle(spec, it, showInfo) }
     if (page == RecordingPage.WORKOUTS) poolLength(spec, settings.poolLengthMetres, showInfo, actions.onPoolLength)
 }
-
-/** An all-day skin source records whenever the watch is worn; another only while you sleep. */
-@StringRes
-internal fun skinExplanation(allDay: Boolean): Int =
-    if (allDay) R.string.settings_skin_explained_all_day else R.string.settings_skin_explained
 
 /** The pool a swim is in: a tap steps to the next length, a long press opens what it does. */
 private fun TransformingLazyColumnScope.poolLength(spec: TransformationSpec, metres: Int, showInfo: (Int, Int) -> Unit, onChoose: (Int) -> Unit) {

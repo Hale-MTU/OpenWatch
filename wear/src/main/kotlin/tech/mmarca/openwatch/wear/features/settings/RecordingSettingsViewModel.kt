@@ -35,7 +35,7 @@ internal interface RecordingSettingsPort {
     /** Whether the watch has a source of the night's skin temperature: a sensor of its own or a vendor's platform. Blocks. */
     fun skin(): Boolean
 
-    /** Whether that source is a sensor of the watch itself, which records all day on the wrist, not only asleep. Blocks. */
+    /** Whether that source can record all day on the wrist, not only asleep: the all-day switch is offered. Blocks. */
     fun skinAllDay(): Boolean = false
 
     /** Whether the watch has a source of the night's SpO2. Blocks. */
@@ -136,6 +136,9 @@ internal class RecordingSettingsViewModel(
 
     /** Skin temperature at night; switching on needs the grant the screen asked for. */
     fun setSkinTemperature(on: Boolean) = change { it.copy(skinTemperature = on) }
+
+    /** Skin temperature all day as well as asleep; it rests on the skin switch and its grant. */
+    fun setSkinAllDay(on: Boolean) = change { it.copy(skinAllDay = on) }
 
     /** SpO2 at night; switching on needs the grant the screen asked for. */
     fun setSpo2AtNight(on: Boolean) = change { it.copy(spo2AtNight = on) }

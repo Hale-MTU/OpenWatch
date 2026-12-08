@@ -27,7 +27,7 @@ internal object PhoneSettings {
         sweatLossListed: Boolean,
         platformMotionAvailable: Boolean,
         rawMotionAvailable: Boolean,
-        /** The skin source records all day on the wrist, not only asleep: the setting says so. */
+        /** The skin source can record all day on the wrist, not only asleep: the all-day setting is offered. */
         skinAllDay: Boolean = false,
     ): List<Setting> {
         val held = WearPreferenceCodec.encode(preferences, abilities)
@@ -65,15 +65,22 @@ internal object PhoneSettings {
                     ?.let { add(it.copy(info = text(R.string.settings_hrv_source_explained) + "\n\n" + note)) }
             }
             if (skinAvailable) {
-                val allDay = skinAllDay
                 add(
                     setting(
-                        recording, Preferences.SKIN_TEMPERATURE,
-                        if (allDay) R.string.phone_settings_skin_all_day else R.string.phone_settings_skin, onOff,
-                        info = text(if (allDay) R.string.phone_settings_skin_all_day_explained else R.string.phone_settings_skin_explained),
+                        recording, Preferences.SKIN_TEMPERATURE, R.string.phone_settings_skin, onOff,
+                        info = text(R.string.phone_settings_skin_explained),
                         note = grantNote(Preferences.SKIN_TEMPERATURE, Preferences.SKIN_GRANTED),
                     ),
                 )
+                // As on the watch: all day follows the skin switch, where the source can.
+                if (skinAllDay && on(Preferences.SKIN_TEMPERATURE)) {
+                    add(
+                        setting(
+                            recording, Preferences.SKIN_ALL_DAY, R.string.phone_settings_skin_all_day, onOff,
+                            info = text(R.string.phone_settings_skin_all_day_explained),
+                        ),
+                    )
+                }
             }
             if (spo2Available) {
                 add(

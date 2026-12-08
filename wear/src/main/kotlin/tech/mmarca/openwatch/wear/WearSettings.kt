@@ -54,6 +54,7 @@ internal object WearSettings {
     private const val CHOICE_SYNCED = "synced"
     private const val CHOICE_LOCK = "lock"
     private const val KEY_SKIN_TEMPERATURE = "skin_temperature"
+    private const val KEY_SKIN_ALL_DAY = "skin_all_day"
     private const val KEY_SPO2 = "spo2_at_night"
     private const val KEY_MAX_HEART_RATE = "max_heart_rate"
     private const val KEY_RESTING_HEART_RATE = "resting_heart_rate"
@@ -183,6 +184,7 @@ internal object WearSettings {
         hrvSource = hrvSource(context),
         syncedSleepHold = syncedSleepHold(context),
         skinTemperature = skinTemperature(context),
+        skinAllDay = prefs(context).getBoolean(KEY_SKIN_ALL_DAY, false),
         spo2AtNight = spo2AtNight(context),
         maxHeartRate = maxHeartRate(context),
         restingHeartRate = restingHeartRate(context),
@@ -237,6 +239,7 @@ internal object WearSettings {
             .putInt(KEY_POOL_LENGTH, preferences.poolLengthMetres)
             .putBoolean(KEY_AUTO_START, preferences.autoStartWorkout)
             .putBoolean(KEY_SWEAT_LOSS, preferences.sweatLoss)
+            .putBoolean(KEY_SKIN_ALL_DAY, preferences.skinAllDay)
             .putBoolean(KEY_PLATFORM_MOTION, preferences.platformMotion)
             .putBoolean(KEY_MOVE_REMINDER, preferences.moveReminder)
             .putInt(KEY_GOAL_STEPS, preferences.stepGoal ?: 0)

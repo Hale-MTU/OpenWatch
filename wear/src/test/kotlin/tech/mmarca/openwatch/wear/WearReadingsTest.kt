@@ -614,6 +614,14 @@ class WearReadingsTest {
     }
 
     @Test
+    fun `just after midnight skin temperature now is yesterday's last minute while it is fresh`() {
+        val justAfter = Instant.parse("2026-11-02T00:01:00Z")
+        val yesterday = day(today.minusDays(1), skin = listOf(SkinMinute(at(today.minusDays(1), 23, 59), 3300, 2300)))
+        val state = WearReadings.metrics(week(day(today), mapOf(1 to yesterday)), justAfter, zone).getValue(MetricTile.SKIN_TEMPERATURE_NOW)
+        assertEquals(33.0, state.current!!, 1e-9)
+    }
+
+    @Test
     fun `skin temperature now stays on the dashboard with the week when today has no minute yet`() {
         val yesterday = day(today.minusDays(1), skin = listOf(SkinMinute(at(today.minusDays(1), 20, 0), 3300, 2300)))
         val state = WearReadings.metrics(week(day(today), mapOf(1 to yesterday)), now, zone).getValue(MetricTile.SKIN_TEMPERATURE_NOW)

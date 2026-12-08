@@ -300,7 +300,8 @@ internal object WearReadings {
                 )
             }
             if (days.any { it.skinStats != null }) {
-                val latest = today.latestSkin
+                // The newest minute of any day, as the heart rate's: just after midnight, yesterday's last one is still "now".
+                val latest = days.lastNotNullOfOrNull { it.latestSkin }
                 put(
                     MetricTile.SKIN_TEMPERATURE_NOW,
                     MetricUiState(
