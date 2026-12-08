@@ -463,5 +463,6 @@ private fun WearLinkWorkout.toPortWorkout() = WearOsWorkout(
         )
     },
     sweatLossMl = sweatLossMl,
+    goal = goal,
     lengths = lengths.map { WearOsSwimLength(Instant.ofEpochMilli(it.startMillis), Instant.ofEpochMilli(it.endMillis), it.segmentType, it.strokes) },
 )
