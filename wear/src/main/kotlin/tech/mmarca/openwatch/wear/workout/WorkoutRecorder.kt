@@ -17,6 +17,8 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.sqrt
 import tech.mmarca.openwatch.wearlink.WorkoutSport
+import tech.mmarca.healthcalculations.insights.WorkoutEnergyResult
+import tech.mmarca.healthcalculations.insights.estimateWorkoutEnergy
 import tech.mmarca.openwatch.wear.AscentMinuteCounter
 import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.MetricStore
@@ -93,6 +95,33 @@ class WorkoutRecorder internal constructor(
     private var ascent: AscentMinuteCounter? = null
     private var lastCheckpointAt = 0L
     private var motionLog: MotionLog? = null
+    private var goalWatch: GoalWatch? = null
+    private var zoneGuard: ZoneGuard? = null
+    private var goal: WorkoutGoal = WorkoutGoal.Open
+
+    /** Energy above rest so far, by health-calculations' one estimate; null without a body weight in the settings. */
+    private fun activeKcalOf(snapshot: WorkoutSnapshot): Double? {
+        val sport = tracker?.sport ?: return null
+        val result = estimateWorkoutEnergy(
+            exerciseType = sport.exerciseType,
+            durationMinutes = snapshot.activeSeconds / 60.0,
+            meanHeartRateBpm = snapshot.averageHeartRateBpm?.toDouble(),
+            profile = settings().bodyProfile(),
+            today = java.time.LocalDate.now(),
+            distanceMeters = snapshot.distanceMetres?.toDouble(),
+        )
+        return (result as? WorkoutEnergyResult.Estimate)?.activeKcal
+    }
+    private var intervalGoal: WorkoutGoal.Interval? = null
+    private var lastPhase: WorkoutGoal.Interval.Phase? = null
+
+    private fun zoneGuardFor(goal: WorkoutGoal.Zone, prefs: WatchPreferences): ZoneGuard? {
+        val basis = prefs.zoneBasis() ?: return null
+        val bounds = basis.boundsBpm
+        val lower = bounds.getOrNull(goal.zone - 1) ?: return null
+        val upper = bounds.getOrNull(goal.zone)?.minus(1) ?: basis.maxBpm
+        return ZoneGuard(lower, upper)
+    }
 
     @Volatile
     var isActive: Boolean = false
@@ -116,7 +145,7 @@ class WorkoutRecorder internal constructor(
      * in the past begins it then, at most [MAX_CREDIT_MILLIS] back: a walk or run the watch saw.
      * False if one is already running.
      */
-    fun start(sport: WorkoutSport, useGps: Boolean, startMillis: Long? = null): Boolean {
+    fun start(sport: WorkoutSport, useGps: Boolean, startMillis: Long? = null, goal: WorkoutGoal = WorkoutGoal.Open): Boolean {
         if (isActive) return false
         // A new workout ends a recovery still running: its two minutes are no longer a rest.
         cancelRecovery()
@@ -128,8 +157,14 @@ class WorkoutRecorder internal constructor(
         handler = h
         val now = System.currentTimeMillis()
         val begin = startMillis?.coerceIn(now - MAX_CREDIT_MILLIS, now) ?: now
-        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = settings().autoPause)
+        val prefs = settings()
+        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause)
         tracker = t
+        goalWatch = GoalWatch(goal)
+        this.goal = goal
+        lastPhase = null
+        intervalGoal = goal as? WorkoutGoal.Interval
+        zoneGuard = (goal as? WorkoutGoal.Zone)?.let { zoneGuardFor(it, prefs) }
         ascent = AscentMinuteCounter(null)
         wakeLock = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
@@ -143,7 +178,7 @@ class WorkoutRecorder internal constructor(
         // After the registration, which may replace the tracker, and before its first reading: the counter's steps go on top.
         if (begin < now - CREDIT_AFTER_MILLIS) h.post { tracker?.let { creditEarlier(it, now) } }
         h.post(tick)
-        state.update { WorkoutUiState(sport = sport, running = true, snapshot = t.snapshot(now), gps = usesGps, startMillis = begin) }
+        state.update { WorkoutUiState(sport = sport, running = true, snapshot = t.snapshot(now), gps = usesGps, startMillis = begin, goal = goal) }
         onActiveChange()
         return true
     }
@@ -276,7 +311,31 @@ class WorkoutRecorder internal constructor(
                 debug.event("Workout", if (paused) "auto_pause" else "auto_resume")
                 Haptics.play(context, if (paused) HapticCue.PULSE else HapticCue.DOUBLE_PULSE)
             }
-            val snapshot = publish(t, now)
+            val published = publish(t, now)
+            val snapshot = if (goal is WorkoutGoal.Calories) {
+                val kcal = activeKcalOf(published)
+                state.update { it.copy(activeKcal = kcal) }
+                published.copy(activeKcal = kcal)
+            } else {
+                published
+            }
+            if (goalWatch?.reachedAt(snapshot) == true) {
+                state.update { it.copy(goalReached = true) }
+                Haptics.play(context, HapticCue.GOAL_REACHED)
+            }
+            intervalGoal?.let { goal ->
+                val phase = goal.phaseAt(snapshot.activeSeconds)
+                val before = lastPhase
+                if (!phase.done && (before == null || before.work != phase.work)) {
+                    Haptics.play(context, if (phase.work) HapticCue.INTERVAL_WORK else HapticCue.INTERVAL_REST)
+                }
+                lastPhase = phase
+            }
+            when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused })) {
+                ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
+                ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+                null -> Unit
+            }
             sweatLoss.onTick(now, snapshot.steps, snapshot.paused)
             if (now - wakeLockRenewedAt >= WAKE_LOCK_RENEW_MILLIS) {
                 wakeLockRenewedAt = now
@@ -335,7 +394,8 @@ class WorkoutRecorder internal constructor(
         val end = endMillis?.coerceIn(t.startMillis, now) ?: now
         // As of the stop: the screen chose it from a snapshot of a second ago.
         val rest = t.restRecovery(end).takeIf { atStop == RecoveryAtStop.FROM_REST }
-        val workout = t.finish(end)
+        val reached = goalWatch?.reached == true
+        val workout = t.finish(end).copy(goal = goal.takeIf { it != WorkoutGoal.Open }?.let { it.id + if (reached) "!" else "" })
         sweatLoss.expect(workout.startMillis)
         // Held from the phone before it is stored, as the sweat loss is: its lengths come with the analysis.
         val swimAnalysed = t.sport == WorkoutSport.SWIMMING_POOL && motionLog != null && settings().runningDynamics
