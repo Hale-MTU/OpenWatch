@@ -284,11 +284,11 @@ class WearOsWorkoutMetricsTest {
         ascentMetres = null,
         pauses = emptyList(),
         route = emptyList(),
-        lengths = listOf(
-            WearOsSwimLength(start.plusSeconds(10), start.plusSeconds(40), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 16),
-            WearOsSwimLength(start.plusSeconds(45), start.plusSeconds(75), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 18),
-            WearOsSwimLength(start.plusSeconds(90), start.plusSeconds(120), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 17),
-            WearOsSwimLength(start.plusSeconds(200), start.plusSeconds(240), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE, 12),
+        segments = listOf(
+            WearOsSegment(start.plusSeconds(10), start.plusSeconds(40), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 16),
+            WearOsSegment(start.plusSeconds(45), start.plusSeconds(75), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 18),
+            WearOsSegment(start.plusSeconds(90), start.plusSeconds(120), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 17),
+            WearOsSegment(start.plusSeconds(200), start.plusSeconds(240), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE, 12),
         ),
     )
 
@@ -305,5 +305,22 @@ class WearOsWorkoutMetricsTest {
     fun `a pool swim's note names its lengths, strokes, SWOLF and main stroke`() {
         assertEquals("4 lengths, 100 m, 63 strokes, SWOLF 48, mostly freestyle", WearOsWorkoutMetrics.swimNote(swim()))
         assertNull(WearOsWorkoutMetrics.swimNote(workout))
+    }
+
+    private fun rowing() = swim().copy(
+        exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE,
+        distanceMetres = null,
+        segments = listOf(
+            WearOsSegment(start, start.plusSeconds(60), ExerciseSegment.EXERCISE_SEGMENT_TYPE_ROWING_MACHINE, 24),
+            WearOsSegment(start.plusSeconds(60), start.plusSeconds(120), ExerciseSegment.EXERCISE_SEGMENT_TYPE_ROWING_MACHINE, 26),
+            WearOsSegment(start.plusSeconds(120), start.plusSeconds(180), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 20),
+        ),
+    )
+
+    @Test
+    fun `a rowing machine's note counts its strokes and their rate, and has no laps`() {
+        assertEquals("50 strokes, 25 strokes/min", WearOsWorkoutMetrics.machineNote(rowing()))
+        assertNull(WearOsWorkoutMetrics.machineNote(swim()))
+        assertTrue(WearOsWorkoutMetrics.laps(rowing(), null).isEmpty())
     }
 }
