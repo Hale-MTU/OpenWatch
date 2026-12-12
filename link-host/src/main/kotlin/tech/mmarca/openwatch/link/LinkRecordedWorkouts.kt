@@ -79,7 +79,8 @@ class LinkRecordedWorkouts internal constructor(
                 exerciseType: Int,
                 background: Boolean,
                 known: RecordedWorkoutPhase?,
-            ): RecordedWorkoutState? = ports.firstOrNull { it.canRecord(device) }?.control(device, command, sessionId, exerciseType, background, known)
+                goal: String?,
+            ): RecordedWorkoutState? = ports.firstOrNull { it.canRecord(device) }?.control(device, command, sessionId, exerciseType, background, known, goal)
         },
         // A client that went away while it was told cannot be told otherwise.
         publish = { state, owner -> runCatching { host.get().publishRecordingState(state, owner) } },
@@ -88,8 +89,8 @@ class LinkRecordedWorkouts internal constructor(
         kept = Kept.InPreferences(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)),
     )
 
-    /** A recorded workout as it is kept over a restart: whose it is, on which device, of which sport. */
-    internal data class Session(val owner: String, val deviceId: String, val exerciseType: Int)
+    /** A recorded workout as it is kept over a restart: whose it is, on which device, of which sport, with which goal. */
+    internal data class Session(val owner: String, val deviceId: String, val exerciseType: Int, val goal: String? = null)
 
     /** The recorded workouts held now, by session id, where a restart of the process finds them. */
     internal interface Kept {
@@ -116,17 +117,22 @@ class LinkRecordedWorkouts internal constructor(
             }
         }
 
-        /** One entry a session: `<exerciseType>` `<owner>` `<deviceId>`, a line each; a package name holds no line break. */
+        /**
+         * One entry a session: `<exerciseType>` `<owner>` `<deviceId>` and, for a workout with one, `<goal>`, a line
+         * each; a package name, a device id and a goal hold no line break.
+         */
         class InPreferences(private val prefs: SharedPreferences) : Kept {
             override fun all(): Map<String, Session> = prefs.all.mapNotNull { (key, value) ->
-                val fields = (value as? String)?.split('\n', limit = FIELDS) ?: return@mapNotNull null
+                val fields = (value as? String)?.split('\n', limit = FIELDS + 1) ?: return@mapNotNull null
                 val type = fields.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
-                if (fields.size != FIELDS) return@mapNotNull null
-                key to Session(owner = fields[1], deviceId = fields[2], exerciseType = type)
+                if (fields.size !in FIELDS..FIELDS + 1) return@mapNotNull null
+                val goal = fields.getOrNull(FIELDS)?.takeIf(OpenLinkRecordingRequest::isGoal)
+                key to Session(owner = fields[1], deviceId = fields[2], exerciseType = type, goal = goal)
             }.toMap()
 
-            override fun put(sessionId: String, session: Session) =
-                prefs.edit { putString(sessionId, "${session.exerciseType}\n${session.owner}\n${session.deviceId}") }
+            override fun put(sessionId: String, session: Session) = prefs.edit {
+                putString(sessionId, listOfNotNull(session.exerciseType, session.owner, session.deviceId, session.goal).joinToString("\n"))
+            }
 
             override fun remove(sessionId: String) = prefs.edit { remove(sessionId) }
 
@@ -150,10 +156,11 @@ class LinkRecordedWorkouts internal constructor(
             exerciseType: Int,
             background: Boolean,
             known: RecordedWorkoutPhase? = null,
+            goal: String? = null,
         ): RecordedWorkoutState?
     }
 
-    private class Workout(val owner: String, val device: BleSensorDevice, val exerciseType: Int) {
+    private class Workout(val owner: String, val device: BleSensorDevice, val exerciseType: Int, val goal: String? = null) {
         val lock = Mutex()
         var poll: Job? = null
         var last: RecordedWorkoutPhase? = null
@@ -191,7 +198,7 @@ class LinkRecordedWorkouts internal constructor(
             kept.remove(sessionId)
             return null
         }
-        val workout = Workout(session.owner, device, session.exerciseType)
+        val workout = Workout(session.owner, device, session.exerciseType, session.goal)
         workouts[sessionId] = workout
         showActive(sessionId, device)
         workout.poll = scope.launch { poll(sessionId, workout) }
@@ -212,9 +219,9 @@ class LinkRecordedWorkouts internal constructor(
         val held = held(sessionId)
         // Another app's session is not taken over; the same app starting again is a repeat.
         if (held != null && held.owner != owner) return publish(failed(sessionId, deviceId, OpenLinkRecordingState.REASON_BUSY), owner)
-        val workout = held ?: Workout(owner, device, request.exerciseType).also {
+        val workout = held ?: Workout(owner, device, request.exerciseType, request.goal).also {
             workouts[sessionId] = it
-            kept.put(sessionId, Session(owner, device.id, request.exerciseType))
+            kept.put(sessionId, Session(owner, device.id, request.exerciseType, request.goal))
         }
         showActive(sessionId, workout.device)
         command(sessionId, workout, RecordedWorkoutCommand.START)
@@ -250,6 +257,7 @@ class LinkRecordedWorkouts internal constructor(
         workout.device, command, sessionId, workout.exerciseType,
         background = command == RecordedWorkoutCommand.STATE || command == RecordedWorkoutCommand.WATCH,
         known = known,
+        goal = workout.goal.takeIf { command == RecordedWorkoutCommand.START },
     )
 
     /** Tells the owner what the watch said; a workout that is over is let go and synced. */

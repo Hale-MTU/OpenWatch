@@ -20,6 +20,12 @@ data class WorkoutUiState(
     val startMillis: Long? = null,
     /** The heart rate recovery after the stop, while it is measured and after; null when none was asked for. */
     val recovery: RecoveryState? = null,
+    /** What the wearer set out to do; [WorkoutGoal.Open] for none. */
+    val goal: WorkoutGoal = WorkoutGoal.Open,
+    /** True from the moment the goal was reached. */
+    val goalReached: Boolean = false,
+    /** Energy above rest so far for a calorie goal, kcal; null for any other. */
+    val activeKcal: Double? = null,
 )
 
 /**
