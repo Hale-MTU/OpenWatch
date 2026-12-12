@@ -411,7 +411,7 @@
     <string name="phone_settings_area_display">显示</string>
     <string name="phone_settings_auto_pause">自动暂停</string>
     <string name="phone_settings_auto_detect">检测锻炼</string>
-    <string name="settings_running_dynamics_explained">开启：跑步或泳池游泳时，手表每秒读取 50 次加速度计和陀螺仪。跑步后，它会逐分钟计算步频、步伐规律性、触地估算值、手腕处的冲击和手臂摆动；游泳后，计算趟数、划水次数、划水频率和泳姿（自由泳、蛙泳、仰泳、蝶泳），并结合泳池长度计算距离。原始读数随后会被删除；只有结果会传到手机。锻炼期间耗电略多。</string>
+    <string name="settings_running_dynamics_explained">开启：跑步、泳池游泳、划船机、椭圆机或踏步机训练或力量训练时，手表每秒读取 50 次加速度计和陀螺仪。跑步后，它会逐分钟计算步频、步伐规律性、触地估算值、手腕处的冲击和手臂摆动；游泳后，计算趟数、划水次数、划水频率和泳姿（自由泳、蛙泳、仰泳、蝶泳），并结合泳池长度计算距离；器械训练后，逐分钟计算划桨次数或步数；力量训练后，计算组数和每组的次数。原始读数随后会被删除；只有结果会传到手机。锻炼期间耗电略多。</string>
     <string name="settings_record_motion_explained">用于开发。开启：锻炼还会把原始加速度计和陀螺仪读数（每秒 50 次）保存在手表上的文件中（最近十次锻炼），并且更耗电。任何数据都不会自行离开手表。</string>
     <string name="phone_settings_night_hrv">夜间 HRV</string>
     <string name="phone_settings_platform_motion">来自手表平台的动作数据</string>
