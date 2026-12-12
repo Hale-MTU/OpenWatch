@@ -1184,6 +1184,57 @@ class WearOsWatchSyncServiceTest {
     }
 
     @Test
+    fun `with the switch off our nap gives way and another watch's nap stays`() = runTest {
+        sleepBesideOthers = false
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        holdSleepSessions("samsung_sleep_1", "wearos_nap_1", "wearos_nap_1@ab12cd34")
+
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        coVerify { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, listOf("wearos_nap_1")) }
+        coVerify(exactly = 0) {
+            importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, match { "wearos_nap_1@ab12cd34" in it })
+        }
+    }
+
+    @Test
+    fun `with the switch off a background sync blind to other apps writes no session, and the rest syncs`() = runTest {
+        // It would see only ours, and put back the estimate a foreground sync removed for Sleep as Android's night (#153).
+        sleepBesideOthers = false
+        coEvery { healthConnect.readsOtherAppsDataNow() } returns false
+        val minutes = nightMinutes() + napDayMinutes()
+
+        val result = syncNight(minutes)
+
+        assertEquals(synced(), result)
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        assertTrue(asked.any { it.first == WearLinkProtocol.CAP_HRV })
+        assertEquals(minutes.maxOf { it.time }, cursors.sleepCursor(WATCH.id))
+    }
+
+    @Test
+    fun `with the switch on a background sync blind to other apps still writes the night`() = runTest {
+        coEvery { healthConnect.readsOtherAppsDataNow() } returns false
+
+        syncNight()
+
+        assertEquals(1, insertedOf<SleepSessionRecord>().size)
+    }
+
+    @Test
+    fun `a failed delete of our superseded night is logged and the sync goes on`() = runTest {
+        sleepBesideOthers = false
+        holdSleepSessions("sleep_as_android_1", "wearos_sleep_est_2026-10-08")
+        coEvery { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, any()) } throws IllegalStateException("busy")
+
+        val result = syncNight()
+
+        assertEquals(synced(), result)
+        assertTrue(asked.any { it.first == WearLinkProtocol.CAP_HRV })
+    }
+
+    @Test
     fun `an earlier estimate of the same nap with another onset is deleted`() = runTest {
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)

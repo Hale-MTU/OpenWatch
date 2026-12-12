@@ -186,6 +186,8 @@ class WearOsWatchSyncService(
 
     private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone)
 
+    private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
+
     private val runDynamics = WearOsRunDynamicsSync(runDynamicsRepository, cursors)
 
     private val days = WearOsDaySync(healthConnect, nodePort, clock, zone) { cursors.skinNightMedians(it) }
@@ -504,6 +506,9 @@ class WearOsWatchSyncService(
     /**
      * False when no bonded watch matches. Without the grant to write sleep the nights and naps
      * are not written and the card is told; their resting heart rate still is ([WearOsSleepSessionWrites]).
+     * With the switch off, a sync that cannot read other apps' data now (in the background without
+     * that grant) writes no session: it would see only ours, and put back an estimate an earlier
+     * sync removed for another app's night.
      */
     private suspend fun pullSleep(device: BleSensorDevice, progress: WearOsSyncProgress): Boolean {
         val cursor = cursors.sleepCursor(device.id)
@@ -513,11 +518,11 @@ class WearOsWatchSyncService(
 
         var nights = 0
         val granted = healthConnect.grantedPermissions()
-        val restingHeartRate = RestingHeartRateAccess(
-            withheld = RESTING_HEART_RATE_PERMISSIONS - granted,
-            seesOtherApps = healthConnect.readsOtherAppsDataNow(),
-        )
+        val seesOtherApps = healthConnect.readsOtherAppsDataNow()
+        val restingHeartRate = RestingHeartRateAccess(withheld = RESTING_HEART_RATE_PERMISSIONS - granted, seesOtherApps = seesOtherApps)
         val sessions = WearOsSleepSessionWrites(granted = SLEEP_WRITE_PERMISSION in granted)
+        val blind = !writeSleepBesideOthers() && !seesOtherApps
+        if (blind) WearOsLog.log("sleep: sessions not written, other apps' sessions are not readable in the background")
         for ((night, offset) in WearOsSleepImport.touchedNights(minutes, cursor)) {
             val (from, to) = sleepNightWindow(night, offset)
             val estimated = WearOsSleepImport.night(minutes, night, offset)
@@ -534,20 +539,20 @@ class WearOsWatchSyncService(
             }
             // Before the session check: a vendor that owns the session may not own the resting heart rate.
             writeRestingHeartRate(minutes, estimated, night, offset, restingHeartRate, progress)
-            if (!sessions.allowed) continue
+            if (!sessions.allowed || blind) continue
             val held = if (writeSleepBesideOthers()) null else sleepHoldings(from, to)
             if (held?.foreign == true) {
                 WearOsLog.log("$night: Health Connect already holds a session from elsewhere, skipping")
                 // Ours, written by a sync before the other app saved its night, gives way to it (#152).
                 if (held.own) {
                     val ours = WearOsSleepImport.clientRecordId(night, progress.salt)
-                    sessions.write("$night") { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, listOf(ours)) }
+                    sessions.write("$night") { estimates.byIds(listOf(ours)) }
                 }
                 continue
             }
             if (sessions.write("$night") { writeReplacing(record) }) nights++
         }
-        val naps = writeNaps(minutes, cursor, progress.salt, sessions)
+        val naps = if (blind) 0 else writeNaps(minutes, cursor, progress.salt, sessions)
         if (!sessions.allowed) {
             progress.withheld(HealthSeries.RECORDS, setOf(SLEEP_WRITE_PERMISSION))
             WearOsLog.log("sleep: sessions not written, Health Connect permission missing")
@@ -576,37 +581,17 @@ class WearOsWatchSyncService(
             val record = WearOsSleepImport.napRecord(nap, offset, version = clock().toEpochMilli(), salt = salt) ?: continue
             if (!writeSleepBesideOthers() && hasForeignRecord(SleepSessionRecord::class, nap.onset, nap.end, WearOsSleepImport::isOwnRecordId)) {
                 WearOsLog.log("nap: Health Connect already holds a session from elsewhere, skipping")
-                sessions.write("nap") { removeOtherNapEstimates(nap.onset, nap.end, keepId = null, salt) }
+                sessions.write("nap") { estimates.otherNaps(nap.onset, nap.end, keepId = null, salt) }
                 continue
             }
             val wrote = sessions.write("nap") {
-                removeOtherNapEstimates(nap.onset, nap.end, keepId = WearOsSleepImport.napClientRecordId(nap, salt), salt)
+                estimates.otherNaps(nap.onset, nap.end, keepId = WearOsSleepImport.napClientRecordId(nap, salt), salt)
                 writeReplacing(record)
             }
             if (wrote) written++
         }
         return written
     }
-
-    /** Deletes this watch's nap sessions in the window other than [keepId]; another watch's stay. A failed read leaves them. */
-    private suspend fun removeOtherNapEstimates(from: Instant, to: Instant, keepId: String?, salt: String) {
-        val stale = ArrayList<String>()
-        try {
-            healthConnect.forEachSyncRecordPage(SleepSessionRecord::class, from, to) { page ->
-                for (record in page) {
-                    val id = record.metadata.clientRecordId
-                    if (id != null && id != keepId && WearOsSleepImport.isOwnNapId(id, salt)) stale += id
-                }
-            }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            WearOsLog.log("nap: could not read earlier estimates: $error")
-            return
-        }
-        importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, stale)
-    }
-
 
     /**
      * The workouts the wearer recorded on the watch, written as sessions with
