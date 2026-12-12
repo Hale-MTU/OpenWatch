@@ -218,7 +218,8 @@ class WearOsWatchSyncServiceTest {
     private var weight: Double? = 70.0
 
     init {
-        coEvery { healthConnect.grantedPermissions() } returns setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_READ, RESTING_HR_WRITE)
+        coEvery { healthConnect.grantedPermissions() } returns
+            setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_READ, RESTING_HR_WRITE, SLEEP_WRITE)
         coEvery { healthConnect.readsOtherAppsDataNow() } returns true
         coEvery { healthConnect.readDayTotals(any(), any()) } returns emptyMap()
         coEvery { importRepository.insertImportedRecords(any()) } answers {
@@ -646,7 +647,7 @@ class WearOsWatchSyncServiceTest {
 
     @Test
     fun `without the grant to write steps, the steps stay on the watch and sleep still syncs`() = runTest {
-        coEvery { healthConnect.grantedPermissions() } returns setOf(RESTING_HR_READ, RESTING_HR_WRITE)
+        coEvery { healthConnect.grantedPermissions() } returns setOf(RESTING_HR_READ, RESTING_HR_WRITE, SLEEP_WRITE)
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         watchSteps += WearOsStepMinute(t0, 40)
         sleepPages += WearOsSleepMinutePage(nightMinutes(), hasMore = false)
@@ -1021,6 +1022,39 @@ class WearOsWatchSyncServiceTest {
     }
 
     @Test
+    fun `without the grant to write sleep the night stays out and its resting heart rate and the rest still sync`() = runTest {
+        coEvery { healthConnect.grantedPermissions() } returns
+            setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_READ, RESTING_HR_WRITE)
+        val minutes = nightMinutes()
+
+        val result = syncNight(minutes)
+
+        assertEquals(
+            synced(skipped = setOf(SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(SLEEP_WRITE)))),
+            result,
+        )
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        assertEquals("wearos_rhr_est_2026-10-08", insertedOf<RestingHeartRateRecord>().single().metadata.clientRecordId)
+        // The night's HRV comes after sleep; a refused sleep write used to end the sync before it (OpenWatch#152).
+        assertTrue(asked.any { it.first == WearLinkProtocol.CAP_HRV })
+        assertEquals(minutes.last().time, cursors.sleepCursor(WATCH.id))
+    }
+
+    @Test
+    fun `a sleep write refused after the grant check is the same as a missing grant`() = runTest {
+        refused = { it is SleepSessionRecord }
+
+        val result = syncNight()
+
+        assertEquals(
+            synced(skipped = setOf(SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(SLEEP_WRITE)))),
+            result,
+        )
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        assertTrue(asked.any { it.first == WearLinkProtocol.CAP_HRV })
+    }
+
+    @Test
     fun `the next sleep pull restarts at the night's window so the night is re-estimated whole`() = runTest {
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         cursors.setSleepCursor(WATCH.id, Instant.parse("2026-10-08T01:00:00Z"))
@@ -1223,7 +1257,8 @@ class WearOsWatchSyncServiceTest {
 
     @Test
     fun `without the grants for resting heart rate none is written and the card is told`() = runTest {
-        coEvery { healthConnect.grantedPermissions() } returns setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_WRITE)
+        coEvery { healthConnect.grantedPermissions() } returns
+            setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_WRITE, SLEEP_WRITE)
 
         val result = syncNight()
 
@@ -1592,6 +1627,7 @@ class WearOsWatchSyncServiceTest {
         val RESTING_HR_READ = HealthPermission.getReadPermission(RestingHeartRateRecord::class)
         val RESTING_HR_WRITE = HealthPermission.getWritePermission(RestingHeartRateRecord::class)
         val STEPS_WRITE = HealthPermission.getWritePermission(StepsRecord::class)
+        val SLEEP_WRITE = HealthPermission.getWritePermission(SleepSessionRecord::class)
         val CALORIES_WRITE = HealthPermission.getWritePermission(ActiveCaloriesBurnedRecord::class)
         val EXERCISE_READ = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
         val WEIGHT_READ = HealthPermission.getReadPermission(androidx.health.connect.client.records.WeightRecord::class)
