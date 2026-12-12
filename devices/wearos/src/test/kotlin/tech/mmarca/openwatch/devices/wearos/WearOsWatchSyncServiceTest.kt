@@ -1134,6 +1134,55 @@ class WearOsWatchSyncServiceTest {
         assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
     }
 
+    /** The sleep sessions Health Connect holds in any window read, by `clientRecordId`. */
+    private fun holdSleepSessions(vararg clientIds: String) {
+        val held = clientIds.map { id ->
+            mockk<SleepSessionRecord> { every { metadata } returns Metadata.manualEntry(clientRecordId = id) }
+        }
+        coEvery { healthConnect.forEachSyncRecordPage(SleepSessionRecord::class, any(), any(), any()) } coAnswers {
+            arg<suspend (List<androidx.health.connect.client.records.Record>) -> Unit>(3).invoke(held)
+        }
+    }
+
+    @Test
+    fun `with the switch off our night gives way once another app has saved its own`() = runTest {
+        // An overnight sync wrote ours; Sleep as Android saved the night in the morning (OpenWatch#152).
+        sleepBesideOthers = false
+        holdSleepSessions("sleep_as_android_1", "wearos_sleep_est_2026-10-08")
+
+        val result = syncNight()
+
+        assertEquals(synced(), result)
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        coVerify { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, listOf("wearos_sleep_est_2026-10-08")) }
+    }
+
+    @Test
+    fun `with the switch off another app's night with none of ours deletes nothing`() = runTest {
+        sleepBesideOthers = false
+        holdSleepSessions("sleep_as_android_1")
+
+        syncNight()
+
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        coVerify(exactly = 0) {
+            importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, match { it.isNotEmpty() })
+        }
+    }
+
+    @Test
+    fun `with the switch off our nap gives way to another app's session`() = runTest {
+        sleepBesideOthers = false
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        holdSleepSessions("samsung_sleep_1", "wearos_nap_1")
+
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        coVerify { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, listOf("wearos_nap_1")) }
+    }
+
     @Test
     fun `an earlier estimate of the same nap with another onset is deleted`() = runTest {
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
