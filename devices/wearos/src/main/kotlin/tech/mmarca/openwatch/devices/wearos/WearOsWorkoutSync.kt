@@ -79,8 +79,10 @@ internal class WearOsWorkoutSync(
         val notes = WearOsWorkoutMetrics.notes(
             summary,
             workout.sweatLossMl,
-            listOfNotNull(WearOsWorkoutMetrics.goalNote(workout.goal), WearOsWorkoutMetrics.swimNote(workout))
-                .takeIf { it.isNotEmpty() }?.joinToString(". "),
+            listOfNotNull(
+                WearOsWorkoutMetrics.goalNote(workout.goal),
+                WearOsWorkoutMetrics.swimNote(workout) ?: WearOsWorkoutMetrics.machineNote(workout),
+            ).takeIf { it.isNotEmpty() }?.joinToString(". "),
         )
         if (summary == null) return WearOsWorkoutImport.records(workout, zone(), salt, laps = WearOsWorkoutMetrics.laps(workout, null), notes = notes)
         val session = WearOsWorkoutImport.records(workout, zone(), salt, laps = WearOsWorkoutMetrics.laps(workout, summary), notes = notes)

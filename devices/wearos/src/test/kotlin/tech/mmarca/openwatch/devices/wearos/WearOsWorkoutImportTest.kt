@@ -15,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.insights.CardioMachine
 import tech.mmarca.healthcalculations.insights.WorkoutEnergyMethod
 import tech.mmarca.healthcalculations.insights.WorkoutEnergyResult
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
@@ -164,11 +165,11 @@ class WearOsWorkoutImportTest {
         ascentMetres = null,
         pauses = listOf(start.plusSeconds(100)..start.plusSeconds(160)),
         route = emptyList(),
-        lengths = listOf(
-            WearOsSwimLength(start.plusSeconds(10), start.plusSeconds(40), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 16),
-            WearOsSwimLength(start.plusSeconds(45), start.plusSeconds(75), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 18),
-            WearOsSwimLength(start.plusSeconds(90), start.plusSeconds(120), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 17),
-            WearOsSwimLength(start.plusSeconds(200), start.plusSeconds(240), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE, 12),
+        segments = listOf(
+            WearOsSegment(start.plusSeconds(10), start.plusSeconds(40), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 16),
+            WearOsSegment(start.plusSeconds(45), start.plusSeconds(75), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 18),
+            WearOsSegment(start.plusSeconds(90), start.plusSeconds(120), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 17),
+            WearOsSegment(start.plusSeconds(200), start.plusSeconds(240), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE, 12),
         ),
     )
 
@@ -189,6 +190,45 @@ class WearOsWorkoutImportTest {
 
     @Test
     fun `lengths of another sport are not a swim's`() {
-        assertTrue(WearOsWorkoutImport.swimLengths(swim().copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING)).isEmpty())
+        assertTrue(WearOsWorkoutImport.analysedSegments(swim().copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING)).isEmpty())
+    }
+
+    private fun rowing() = swim().copy(
+        exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE,
+        distanceMetres = null,
+        segments = listOf(
+            WearOsSegment(start, start.plusSeconds(60), ExerciseSegment.EXERCISE_SEGMENT_TYPE_ROWING_MACHINE, 24),
+            WearOsSegment(start.plusSeconds(60), start.plusSeconds(120), ExerciseSegment.EXERCISE_SEGMENT_TYPE_ROWING_MACHINE, 26),
+            WearOsSegment(start.plusSeconds(120), start.plusSeconds(180), ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE, 20),
+        ),
+    )
+
+    @Test
+    fun `a rowing machine's minutes are its own segments with their strokes, and no swim's stroke`() {
+        val session = WearOsWorkoutImport.records(rowing().copy(pauses = emptyList()), zone).filterIsInstance<ExerciseSessionRecord>().single()
+
+        assertEquals(
+            listOf(ExerciseSegment.EXERCISE_SEGMENT_TYPE_ROWING_MACHINE to 24, ExerciseSegment.EXERCISE_SEGMENT_TYPE_ROWING_MACHINE to 26),
+            session.segments.map { it.segmentType to it.repetitions },
+        )
+    }
+
+    @Test
+    fun `every machine's minutes are a segment Health Connect takes in its session`() {
+        // The record refuses a segment its session type does not allow, and the whole workout with it.
+        for (machine in CardioMachine.entries) {
+            val workout = swim().copy(
+                exerciseType = machine.exerciseType,
+                distanceMetres = null,
+                pauses = emptyList(),
+                segments = listOf(
+                    WearOsSegment(start, start.plusSeconds(60), machine.segmentType, 90),
+                    WearOsSegment(start.plusSeconds(60), start.plusSeconds(120), machine.segmentType, 92),
+                ),
+            )
+            val session = WearOsWorkoutImport.records(workout, zone).filterIsInstance<ExerciseSessionRecord>().single()
+
+            assertEquals("$machine", listOf(machine.segmentType to 90, machine.segmentType to 92), session.segments.map { it.segmentType to it.repetitions })
+        }
     }
 }
