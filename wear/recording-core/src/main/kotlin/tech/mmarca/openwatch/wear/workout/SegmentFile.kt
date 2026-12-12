@@ -4,6 +4,7 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import tech.mmarca.healthcalculations.insights.CardioMachine
 import tech.mmarca.healthcalculations.insights.MachineAnalysis
+import tech.mmarca.healthcalculations.insights.StrengthAnalysis
 import tech.mmarca.healthcalculations.insights.SwimAnalysis
 import tech.mmarca.healthcalculations.insights.SwimSummary
 import tech.mmarca.healthcalculations.signal.MovementRhythm
@@ -13,7 +14,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkWorkoutLines
 /**
  * What the sport analysis finds in the motion file `MotionLog` wrote (`epochMillis,sensor,x,y,z`,
  * `a` for the accelerometer in m/s²): a pool swim's lengths ([swim]), a cardio machine's minutes
- * ([machine]). health-calculations reads the accelerometer at [MovementRhythm.HZ] in g, so each
+ * ([machine]), a strength workout's sets ([strength]). health-calculations reads the accelerometer at [MovementRhythm.HZ] in g, so each
  * slot of that rate takes the mean of the readings in it, and a slot the sensor left empty the one
  * before: a still wrist, which is what a gap looks like to the analysis anyway. At 25 readings a
  * second an hour is 90 000 of each axis; the file is read for [MAX_HOURS] at most, so a workout
@@ -64,6 +65,17 @@ object SegmentFile {
     private fun counted(count: Int?): Int? = count?.takeIf { it <= WearLinkWorkoutLines.MAX_REPETITIONS }
 
     private fun millis(seconds: Double): Long = (seconds * 1000).roundToLong()
+
+    /** A strength workout's sets inside [workout], each with its repetitions. */
+    fun strength(lines: Sequence<String>, workout: LongRange = Long.MIN_VALUE..Long.MAX_VALUE, pauses: List<LongRange> = emptyList()): List<WearLinkWorkout.Segment> {
+        val slots = read(lines)
+        val origin = slots.origin ?: return emptyList()
+        return StrengthAnalysis.analyse(slots.x(), slots.y(), slots.z()).sets.mapNotNull {
+            val from = origin + millis(it.startSeconds)
+            val to = origin + millis(it.endSeconds)
+            WearLinkWorkout.Segment(from, to, StrengthAnalysis.SEGMENT_TYPE, counted(it.repetitions)).takeIf { inside(from, to, workout, pauses) }
+        }
+    }
 
     private fun read(lines: Sequence<String>): Slots {
         val slots = Slots()

@@ -16,6 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.healthcalculations.insights.CardioMachine
+import tech.mmarca.healthcalculations.insights.StrengthAnalysis
 import tech.mmarca.healthcalculations.insights.WorkoutEnergyMethod
 import tech.mmarca.healthcalculations.insights.WorkoutEnergyResult
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
@@ -229,6 +230,25 @@ class WearOsWorkoutImportTest {
             val session = WearOsWorkoutImport.records(workout, zone).filterIsInstance<ExerciseSessionRecord>().single()
 
             assertEquals("$machine", listOf(machine.segmentType to 90, machine.segmentType to 92), session.segments.map { it.segmentType to it.repetitions })
+        }
+    }
+
+    @Test
+    fun `a strength workout's sets are weightlifting segments with their repetitions`() {
+        // Strength training and weightlifting both: Health Connect takes the segment in either session.
+        for (type in StrengthAnalysis.EXERCISE_TYPES) {
+            val strength = swim().copy(
+                exerciseType = type,
+                distanceMetres = null,
+                pauses = emptyList(),
+                segments = listOf(
+                    WearOsSegment(start, start.plusSeconds(40), ExerciseSegment.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING, 12),
+                    WearOsSegment(start.plusSeconds(90), start.plusSeconds(130), ExerciseSegment.EXERCISE_SEGMENT_TYPE_ROWING_MACHINE, 20),
+                ),
+            )
+            val session = WearOsWorkoutImport.records(strength, zone).filterIsInstance<ExerciseSessionRecord>().single()
+
+            assertEquals("$type", listOf(ExerciseSegment.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING to 12), session.segments.map { it.segmentType to it.repetitions })
         }
     }
 }
