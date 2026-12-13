@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.devices.xiaomi
+package tech.mmarca.openwatch.core.crypto
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertNull
@@ -18,6 +18,14 @@ class AesCcmTest {
         assertArrayEquals(
             ByteArray(23) { (0x08 + it).toByte() },
             AesCcm.decrypt(key, nonce, header, ciphertext, tag),
+        )
+    }
+
+    @Test
+    fun `the published vector's plaintext seals to its ciphertext and tag`() {
+        assertArrayEquals(
+            ciphertext + tag,
+            AesCcm.encrypt(key, nonce, header, ByteArray(23) { (0x08 + it).toByte() }, tagSize = 8),
         )
     }
 
@@ -51,5 +59,7 @@ class AesCcmTest {
         assertNull(AesCcm.decrypt(key, nonce, header, ciphertext, tag.copyOf(7)))
         assertNull(AesCcm.decrypt(key, ByteArray(6), header, ciphertext, tag))
         assertNull(AesCcm.decrypt(key, ByteArray(14), header, ciphertext, tag))
+        assertNull(AesCcm.encrypt(key, nonce, header, ciphertext, tagSize = 0))
+        assertNull(AesCcm.encrypt(key, ByteArray(6), header, ciphertext, tagSize = 8))
     }
 }

@@ -43,7 +43,8 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   data is the app's (`core/presentation/LocaleUnitSystemProvider`). `:core:model` also holds the
   plain values the device protocols read from the platform sources (`WeatherSnapshot`,
   `NotificationMsg`), `runSuspendCatching`, the injected `DispatcherProvider` and the
-  `@ApplicationScope` qualifier. Its test fixture is `MainDispatcherRule`, which every screen's
+  `@ApplicationScope` qualifier, and the two AES modes Android does not ship, which the device
+  protocols seal and open their frames with (`core/crypto`: `AesCcm`, `AesCmac`). Its test fixture is `MainDispatcherRule`, which every screen's
   state holder tests run under.
 - `core/devices-api` (`:core:devices-api`) — the device contracts in `devices/core`, pure
   Kotlin: `DeviceFamily` and `DeviceFamilies`, `DeviceFeature`, live readings, the classifiers,
@@ -107,7 +108,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   transport, the session, file sync, the uploads and the FIT wellness decoder. Its test
   fixtures hold the FIT test bytes the app's import tests use.
 - `devices/xiaomi/protocol` (`:devices:xiaomi:protocol`) — the S400 scale's codec, the same
-  way: MiBeacon v5 framing, AES-CCM under the bind key, the weigh-in object, the scan filters.
+  way: MiBeacon v5 framing, decryption under the bind key, the weigh-in object, the scan filters.
 - `devices/ble-standard` (`:devices:ble-standard`, package `devices/blestandard`) — the devices
   of the Bluetooth standard health profiles as one family, `BLE_STANDARD`: a heart rate strap,
   a blood pressure monitor, a weight scale and a glucose meter.

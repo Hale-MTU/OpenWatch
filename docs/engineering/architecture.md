@@ -197,7 +197,7 @@ Its platform half is the module `:devices:xiaomi` (`devices/xiaomi`, an Android 
 
 | Layer | Files |
 |---|---|
-| Decoding, transport-free | `AesCcm` (RFC 3610 on the AES block cipher: Android ships no CCM), `S400Beacon` (header rules, nonce, the weigh-in object, the scan-filter bytes), `XiaomiDevices` (`isXiaomiScale`): the module `:devices:xiaomi:protocol` (`devices/xiaomi/protocol`), plain Kotlin with `explicitApi()`, linted as in the app. The scan filter type, `devices/core/ServiceDataFilter`, is `:core:model`'s, since the companion pairing builds its dialog's filters from it too |
+| Decoding, transport-free | `S400Beacon` (header rules, nonce, the weigh-in object, the scan-filter bytes), `XiaomiDevices` (`isXiaomiScale`): the module `:devices:xiaomi:protocol` (`devices/xiaomi/protocol`), plain Kotlin with `explicitApi()`, linted as in the app. The cipher is `:core:model`'s `core/crypto/AesCcm` (RFC 3610 on the AES block cipher: Android ships no CCM). The scan filter type, `devices/core/ServiceDataFilter`, is `:core:model`'s, since the companion pairing builds its dialog's filters from it too |
 | Health Connect mapping | `S400WeighInImport` (record kinds, ids, record time) |
 | Listening | `ScaleScanRadio` (the S400's filters and `PendingIntent` on `devices/core/ble/BleScanner`'s background scan; `devices/core/pairing/CompanionDevicePairing` builds the dialog's filters), `ScaleScanReceiver`, `XiaomiScaleListener` (also the `CompanionPresenceObserver`), `ScaleListeningService` and its `ScaleForeground` port, `ScaleListenerWorker`, `ScaleLog` |
 | Pipeline | `ScaleWeighInIngest` (decode, fold into Room, write), `ScaleWeighInWriter` (Room to Health Connect, retries, delete) |

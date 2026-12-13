@@ -1,16 +1,36 @@
-package tech.mmarca.openwatch.devices.xiaomi
+package tech.mmarca.openwatch.core.crypto
 
 import javax.crypto.Cipher
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * AES-CCM decryption (RFC 3610), the mode a MiBeacon frame is sealed with.
- * Android ships no CCM cipher, so this builds it from the AES block cipher:
- * counter mode for the payload, CBC-MAC for the tag.
+ * AES-CCM (RFC 3610), the mode a MiBeacon frame and an Omron session frame are sealed with.
+ * Android ships no CCM cipher, so this builds it from the AES block cipher: counter mode for
+ * the payload, CBC-MAC for the tag.
  */
-internal object AesCcm {
+object AesCcm {
 
     private const val BLOCK = 16
+
+    /**
+     * [plaintext] sealed: its ciphertext followed by a tag of [tagSize] bytes. Null when the
+     * sizes are not ones CCM defines (a nonce of 7 to 13 bytes, an even tag of 4 to 16).
+     */
+    fun encrypt(
+        key: ByteArray,
+        nonce: ByteArray,
+        associatedData: ByteArray,
+        plaintext: ByteArray,
+        tagSize: Int,
+    ): ByteArray? {
+        if (!sizesDefined(nonce.size, tagSize)) return null
+        val aes = blockCipher(key)
+        val lengthBytes = BLOCK - 1 - nonce.size
+        val mac = mac(aes, nonce, lengthBytes, associatedData, plaintext, tagSize)
+        val tagMask = aes.doFinal(counterBlock(nonce, lengthBytes, 0))
+        val tag = ByteArray(tagSize) { (mac[it].toInt() xor tagMask[it].toInt()).toByte() }
+        return counterMode(aes, nonce, lengthBytes, plaintext) + tag
+    }
 
     /**
      * The plaintext, or null when [tag] does not authenticate it, or when the sizes are not
@@ -24,30 +44,49 @@ internal object AesCcm {
         ciphertext: ByteArray,
         tag: ByteArray,
     ): ByteArray? {
-        if (nonce.size !in 7..13 || tag.size !in 4..16 || tag.size % 2 != 0) return null
+        if (!sizesDefined(nonce.size, tag.size)) return null
         val aes = blockCipher(key)
         // The length field takes what the nonce leaves of a block, after the flags byte.
         val lengthBytes = BLOCK - 1 - nonce.size
-
-        val plaintext = ByteArray(ciphertext.size)
-        for (offset in ciphertext.indices step BLOCK) {
-            val keystream = aes.doFinal(counterBlock(nonce, lengthBytes, offset / BLOCK + 1))
-            for (i in offset until minOf(offset + BLOCK, ciphertext.size)) {
-                plaintext[i] = (ciphertext[i].toInt() xor keystream[i - offset].toInt()).toByte()
-            }
-        }
-
-        var mac = aes.doFinal(firstBlock(nonce, lengthBytes, associatedData, plaintext.size, tag.size))
-        for (block in (lengthPrefixed(associatedData) + padded(plaintext)).asIterable().chunked(BLOCK)) {
-            mac = aes.doFinal(ByteArray(BLOCK) { (mac[it].toInt() xor block[it].toInt()).toByte() })
-        }
-
+        val plaintext = counterMode(aes, nonce, lengthBytes, ciphertext)
+        val mac = mac(aes, nonce, lengthBytes, associatedData, plaintext, tag.size)
         val tagMask = aes.doFinal(counterBlock(nonce, lengthBytes, 0))
         var difference = 0
         for (i in tag.indices) {
             difference = difference or (mac[i].toInt() xor tagMask[i].toInt() xor tag[i].toInt())
         }
         return plaintext.takeIf { difference == 0 }
+    }
+
+    private fun sizesDefined(nonceSize: Int, tagSize: Int): Boolean =
+        nonceSize in 7..13 && tagSize in 4..16 && tagSize % 2 == 0
+
+    /** [input] under the counter-mode keystream, from counter 1: the same pass seals and opens. */
+    private fun counterMode(aes: Cipher, nonce: ByteArray, lengthBytes: Int, input: ByteArray): ByteArray {
+        val output = ByteArray(input.size)
+        for (offset in input.indices step BLOCK) {
+            val keystream = aes.doFinal(counterBlock(nonce, lengthBytes, offset / BLOCK + 1))
+            for (i in offset until minOf(offset + BLOCK, input.size)) {
+                output[i] = (input[i].toInt() xor keystream[i - offset].toInt()).toByte()
+            }
+        }
+        return output
+    }
+
+    /** The CBC-MAC over the first block, the associated data and [plaintext], before the tag mask. */
+    private fun mac(
+        aes: Cipher,
+        nonce: ByteArray,
+        lengthBytes: Int,
+        associatedData: ByteArray,
+        plaintext: ByteArray,
+        tagSize: Int,
+    ): ByteArray {
+        var mac = aes.doFinal(firstBlock(nonce, lengthBytes, associatedData, plaintext.size, tagSize))
+        for (block in (lengthPrefixed(associatedData) + padded(plaintext)).asIterable().chunked(BLOCK)) {
+            mac = aes.doFinal(ByteArray(BLOCK) { (mac[it].toInt() xor block[it].toInt()).toByte() })
+        }
+        return mac
     }
 
     // CCM is built on the bare block cipher: ECB here is the primitive, not the mode of the message.
