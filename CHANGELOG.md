@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.8.1 - 2026-12-13
+
+### English
+
+- **Fixes:** on a Wear OS watch, a setting changed on the watch or from the phone, such as the heart rate or HRV source, the step goal or the units, shows at once again. Since 0.5.0 it was saved and used for recording, but a while after the app started the watch kept showing the old value on its screens, its tile and the step goal complication until the app restarted.
+
+### Espanol
+
+- **Correcciones:** en un reloj Wear OS, un ajuste cambiado en el reloj o desde el telefono, como la fuente del pulso o de la VFC, el objetivo de pasos o las unidades, vuelve a verse al momento. Desde la 0.5.0 se guardaba y se usaba al registrar, pero un rato despues de abrir la app el reloj seguia mostrando el valor anterior hasta reiniciar la app.
+
+### Deutsch
+
+- **Korrekturen:** auf einer Wear-OS-Uhr ist eine Einstellung, die auf der Uhr oder vom Telefon aus geaendert wird, etwa die Quelle fuer Puls oder HRV, das Schrittziel oder die Einheiten, wieder sofort zu sehen. Seit 0.5.0 wurde sie gespeichert und beim Aufzeichnen genutzt, aber eine Weile nach dem Start der App zeigte die Uhr den alten Wert, bis die App neu startete.
+
+### Italiano
+
+- **Correzioni:** su un orologio Wear OS, un'impostazione cambiata sull'orologio o dal telefono, come la fonte del battito o dell'HRV, l'obiettivo di passi o le unita, si vede di nuovo subito. Dalla 0.5.0 veniva salvata e usata per la registrazione, ma poco dopo l'avvio dell'app l'orologio mostrava il valore precedente fino al riavvio dell'app.
+
+### Eesti
+
+- **Parandused:** Wear OS-i kellal on kellal voi telefonist muudetud seade, nagu pulsi voi HRV allikas, sammueesmark voi uhikud, jalle kohe naha. Alates versioonist 0.5.0 see salvestati ja seda kasutati salvestamisel, kuid moni aeg parast rakenduse kaivitamist naitas kell vana vaartust, kuni rakendus uuesti kaivitati.
+
+### Portugues
+
+- **Correcoes:** num relogio Wear OS, uma definicao alterada no relogio ou a partir do telefone, como a fonte da pulsacao ou da VFC, o objetivo de passos ou as unidades, volta a ver-se de imediato. Desde a 0.5.0 era guardada e usada no registo, mas pouco depois de abrir a app o relogio continuava a mostrar o valor anterior ate reiniciar a app.
+
 ## 0.8.0 - 2026-12-13
 
 ### English
