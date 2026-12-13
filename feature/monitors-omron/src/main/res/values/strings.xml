@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">Sync reads the readings the monitor took since the last one and writes each to Health Connect, with its pulse. The monitor keeps thirty; sync before it fills.</string>
+    <string name="omron_sync_now">Sync monitor</string>
+    <string name="omron_syncing">Syncing monitor…</string>
+    <string name="omron_readings_section">Last readings</string>
+    <string name="omron_readings_empty">No readings in the monitor\'s memory yet.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">Time unknown</string>
+    <string name="omron_reading_before_pairing">From before the monitor was added: not written to Health Connect.</string>
+    <string name="omron_reading_undated">The monitor did not know the time: not written to Health Connect.</string>
+    <string name="omron_flag_irregular_pulse">Irregular pulse</string>
+    <string name="omron_flag_body_movement">Moved during the measurement</string>
+    <string name="omron_flag_cuff_loose">Cuff too loose</string>
+</resources>

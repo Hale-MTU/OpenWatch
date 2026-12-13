@@ -78,7 +78,7 @@ class HiltGraphTest {
         // that binds none gets the generic device screen and panel (the standard devices).
         assertThat(screens.mapValues { it.value::class.simpleName }).containsExactly("XIAOMI", "XiaomiScaleScreen")
         assertThat(panels.mapValues { it.value::class.simpleName })
-            .containsExactly("GARMIN", "GarminDevicePanel", "WEAROS", "WearOsDevicePanel")
+            .containsExactly("GARMIN", "GarminDevicePanel", "WEAROS", "WearOsDevicePanel", "OMRON", "OmronMonitorPanel")
         assertThat(onboardings.mapValues { it.value::class.simpleName })
             .containsExactly("GARMIN", "GarminWatchOnboarding", "WEAROS", "WearOsWatchOnboarding")
         // Order is the rule here: the first classifier that claims a device wins.

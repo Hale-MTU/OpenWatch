@@ -141,6 +141,7 @@ dependency change, regenerate the module's lockfile and commit it:
   :feature:watches-garmin:dependencies \
   :feature:scales-xiaomi:dependencies \
   :feature:watches-wearos:dependencies \
+  :feature:monitors-omron:dependencies \
   :feature:device:dependencies \
   :feature:home:dependencies \
   :feature:settings:dependencies \

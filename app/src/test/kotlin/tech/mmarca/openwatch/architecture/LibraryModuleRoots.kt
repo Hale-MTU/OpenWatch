@@ -30,6 +30,7 @@ internal val LibraryModuleRoots: Map<String, String> = listOf(
     "feature/watches-garmin",
     "feature/scales-xiaomi",
     "feature/watches-wearos",
+    "feature/monitors-omron",
     "feature/device",
     "feature/home",
     "feature/settings",
