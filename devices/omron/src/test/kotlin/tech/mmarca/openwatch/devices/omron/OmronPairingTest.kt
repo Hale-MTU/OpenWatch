@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.omron
 
 import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -28,7 +29,7 @@ class OmronPairingTest {
     private val radio = FakeOmronRadio()
     private val pairing = FakeWatchPairing()
     private val now = LocalDateTime.of(2026, 12, 13, 21, 45, 7)
-    private val family = OmronDeviceFamily(registry, state, store, radio, pairing) { now }
+    private val family = OmronDeviceFamily(registry, state, store, radio, pairing, { now }, { ZoneId.of("Europe/Madrid") })
     private val model = OmronModel.HEM_7188T1
 
     private fun scanned(
@@ -85,6 +86,9 @@ class OmronPairingTest {
         assertTrue(store.isBaselined(cuff.id))
         // The numbers wrapped: 1 came after 0xFFFF.
         assertEquals(1, store.lastNumber(cuff.id))
+        // And it is kept as found, newest first, none of it to import.
+        assertEquals(listOf(1, 0xFFFF, 0xFFFE), store.readings(cuff.id).map { it.record?.number })
+        assertTrue(store.readings(cuff.id).all { it.state == OmronReading.State.BEFORE_PAIRING })
     }
 
     @Test

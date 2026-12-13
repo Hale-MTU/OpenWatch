@@ -6,8 +6,8 @@ The implementation guide for anyone, agent or person, working in this repository
 
 OpenWatch is the devices half of OpenVitals: the Wear OS watch app (`:wear`), the
 phone-to-watch link (`:wearlink`), and a phone app (`:app`) that pairs Garmin and Wear OS
-watches, a Xiaomi S400 scale and devices of the Bluetooth standard health profiles (a heart
-rate strap), writes what they record to Health Connect, and manages them. OpenVitals is the dashboard. The two share no code at run time; this repository's
+watches, a Xiaomi S400 scale, Omron blood pressure monitors and devices of the Bluetooth
+standard health profiles (a heart rate strap), writes what they record to Health Connect, and manages them. OpenVitals is the dashboard. The two share no code at run time; this repository's
 device code was copied from OpenVitals 2.16.0 and adapted at a few seams
 (`docs/engineering/architecture.md` lists them).
 
@@ -119,8 +119,11 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `devices/omron` (`:devices:omron`) — the Omron blood pressure monitors of the secure session
   as one family, `OMRON`: its pairing for the app's add flow (the session's own key exchange,
   while the monitor says it is in pairing mode; no Android bond, no association), its link over
-  `GattLink` (`OmronRadio`), and what it keeps per monitor in the device's state (`OmronStore`:
-  the session key, sealed, and the number of the last reading taken); `OmronModule` binds it.
+  `GattLink` (`OmronRadio`), its sync (`OmronSyncService`: the memory read whole, the clock set
+  when it is off, the readings taken since the last one handed to the `MeasurementSink`), the
+  Health Connect mapping of a reading, and what it keeps per monitor in the device's state
+  (`OmronStore`: the session key, sealed, the number of the last reading taken, and the memory
+  as last read, each reading with its flags and what became of it); `OmronModule` binds it.
 - `devices/omron/protocol` (`:devices:omron:protocol`, package `devices/omron`) — the Omron
   blood pressure monitors' protocol, pure Kotlin with `explicitApi()`: the advertisement's
   status, the secure session (the ECDH pairing and the key it leaves, the AES-CCM frames), the

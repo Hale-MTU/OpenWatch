@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.omron
 
 import java.time.LocalDateTime
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -40,7 +41,7 @@ object OmronFamily {
  * `-P-`, which its advertisement says. The pairing is the session's own: a key agreed over the
  * link, which the monitor keeps once the session set its clock and closed, and which the phone
  * keeps sealed. There is no Android bond to make and no association: the monitor is read when
- * a sync dials it.
+ * a sync dials it ([OmronSyncService]).
  */
 @Singleton
 class OmronDeviceFamily(
@@ -50,6 +51,7 @@ class OmronDeviceFamily(
     private val radio: OmronRadio,
     private val pairingPort: WatchPairingPort,
     private val now: () -> LocalDateTime,
+    private val zone: () -> ZoneId,
 ) : DeviceFamily, DevicePairing {
 
     @Inject
@@ -59,7 +61,7 @@ class OmronDeviceFamily(
         store: OmronStore,
         radio: OmronRadio,
         pairingPort: WatchPairingPort,
-    ) : this(registry, state, store, radio, pairingPort, LocalDateTime::now)
+    ) : this(registry, state, store, radio, pairingPort, LocalDateTime::now, ZoneId::systemDefault)
 
     private val log = DeviceLog("Omron")
 
@@ -67,7 +69,7 @@ class OmronDeviceFamily(
 
     override fun owns(device: BleSensorDevice): Boolean = device.integration == OmronFamily.INTEGRATION
 
-    override fun features(device: BleSensorDevice): Set<DeviceFeature> = emptySet()
+    override fun features(device: BleSensorDevice): Set<DeviceFeature> = setOf(DeviceFeature.SYNC)
 
     override val pairing: DevicePairing = this
 
@@ -90,11 +92,12 @@ class OmronDeviceFamily(
             radio.withTransport(device.address, RadioLeaseOwner.SYNC) { transport -> pairOver(transport, model) }
         } catch (error: CancellationException) {
             throw error
-        } catch (_: OmronRefusedException) {
+        } catch (refused: OmronRefusedException) {
             // It left its pairing mode before the request reached it.
+            log.log("pairing refused, code ${refused.code}")
             return DevicePairingResult.Failed(PairingFailure.NOT_IN_PAIRING_MODE)
         } catch (error: Exception) {
-            log.log("pairing ended: ${error::class.simpleName}")
+            log.log("pairing ended: ${error::class.simpleName} (${(error as? OmronProtocolException)?.message ?: "link"})")
             return DevicePairingResult.Failed(PairingFailure.UNREACHABLE)
         }
         val row = registry.addDevice(
@@ -108,7 +111,7 @@ class OmronDeviceFamily(
         store.putModel(row.id, model)
         store.putKey(row.id, paired.key)
         // What the monitor held when it was paired is not this app's to import: only what comes after.
-        paired.slots?.let { slots -> store.baseline(row.id, slots.mapNotNull(OmronRecord::parse)) }
+        paired.slots?.let { slots -> keepAsFound(row.id, slots) }
         log.log("paired, ${paired.slots?.size ?: 0} slot(s) seen")
         return DevicePairingResult.Paired(row.id)
     }
@@ -136,6 +139,24 @@ class OmronDeviceFamily(
     }
 
     private class Paired(val key: ByteArray, val slots: List<ByteArray>?)
+
+    /** The memory as the pairing found it: every reading from before, dated by its own stamp where it has one. */
+    private fun keepAsFound(deviceId: String, slots: List<ByteArray>) {
+        val zone = zone()
+        val readAt = now().atZone(zone).toInstant()
+        val readings = slots.mapNotNull { slot ->
+            val record = OmronRecord.parse(slot) ?: return@mapNotNull null
+            val at = OmronReading.takenAt(record.time, monitorNow = null, phoneNow = readAt, zone = zone)
+            OmronReading(
+                OmronReading.State.BEFORE_PAIRING,
+                at?.toEpochMilli(),
+                zone.rules.getOffset(at ?: readAt).totalSeconds,
+                slot.toHexString(),
+            )
+        }
+        store.putReadings(deviceId, readings)
+        store.baseline(deviceId, readings.mapNotNull { it.record })
+    }
 
     /** The row is gone already: its key and what else was kept, and a bond, had Android made one. Records in Health Connect stay. */
     override suspend fun forget(device: BleSensorDevice, deleteHistory: Boolean) {

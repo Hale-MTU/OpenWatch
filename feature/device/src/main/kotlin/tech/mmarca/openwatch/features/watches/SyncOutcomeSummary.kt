@@ -140,4 +140,5 @@ private val SyncTally.plural: Int
         SyncTally.HEART_RATE_SAMPLES -> R.plurals.settings_watch_wearos_synced_samples
         SyncTally.STEP_MINUTES -> R.plurals.settings_watch_wearos_synced_step_minutes
         SyncTally.SLEEP_NIGHTS -> R.plurals.settings_watch_wearos_synced_nights
+        SyncTally.READINGS -> R.plurals.sync_written_readings
     }

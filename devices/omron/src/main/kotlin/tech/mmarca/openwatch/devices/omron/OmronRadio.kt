@@ -63,7 +63,7 @@ class GattOmronRadio @Inject constructor(
                 if (mtu < MIN_MTU) throw GattLinkException("the link is too narrow for a session")
                 val services = gatt.discoverServices()
                 val service = services.firstOrNull { it.uuid == SERVICE } ?: throw GattLinkException("not an Omron monitor")
-                val link = Link(gatt, service, control, data)
+                val link = Link(gatt, service, control, data, log)
                 // As the vendor's app opens a session: the revisions read, the three channels on, a pause.
                 services.firstOrNull { it.uuid == DEVICE_INFORMATION }?.let { information ->
                     for (revision in REVISIONS) information.getCharacteristic(revision)?.let { gatt.read(it) }
@@ -95,6 +95,7 @@ class GattOmronRadio @Inject constructor(
         private val service: BluetoothGattService,
         private val control: Channel<ByteArray>,
         private val data: Channel<ByteArray>,
+        private val log: DeviceLog,
     ) : OmronTransport {
 
         // Android writes a characteristic that also takes commands without a response unless told.
@@ -104,15 +105,25 @@ class GattOmronRadio @Inject constructor(
         fun require(uuid: UUID): BluetoothGattCharacteristic =
             service.getCharacteristic(uuid) ?: throw GattLinkException("the monitor has no such characteristic")
 
+        // The steps of a session, by the kind and size of each frame: a handshake frame's first two
+        // bytes name its step, and a data frame is sealed, so nothing a reading holds is logged.
         override suspend fun control(frame: ByteArray, accept: (ByteArray) -> Boolean): ByteArray {
             gatt.write(controlWrite, frame)
-            return withTimeoutOrNull(REPLY_MILLIS) { awaited(control, accept) } ?: throw GattLinkException("the monitor did not answer")
+            val answer = withTimeoutOrNull(REPLY_MILLIS) { awaited(control, accept) }
+            log.log("control ${kind(frame)} (${frame.size}) -> ${answer?.let { "${kind(it)} (${it.size})" } ?: "no answer"}")
+            return answer ?: throw GattLinkException("the monitor did not answer")
         }
 
         override suspend fun data(frame: ByteArray, accept: (ByteArray) -> Boolean): Boolean {
             gatt.write(dataWrite, frame)
-            return withTimeoutOrNull(REPLY_MILLIS) { awaited(data, accept) } != null
+            val answered = withTimeoutOrNull(REPLY_MILLIS) { awaited(data, accept) } != null
+            log.log("data (${frame.size}) -> ${if (answered) "answered" else "no answer"}")
+            return answered
         }
+
+        /** A handshake frame's first two bytes, which name its step; a sealed frame is only that. */
+        private fun kind(frame: ByteArray): String =
+            if (frame.firstOrNull() == OmronSecureSession.DATA) "sealed" else frame.copyOf(minOf(2, frame.size)).toHexString()
 
         /** The first value of [channel] that [accept] takes; it fails when the link drops. */
         private suspend fun awaited(channel: Channel<ByteArray>, accept: (ByteArray) -> Boolean): ByteArray {

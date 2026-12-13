@@ -57,9 +57,9 @@ class HiltGraphTest {
 
     @Test
     fun `every integration contributes its sync port and its presence observer`() {
-        // Garmin and Wear OS sync; the scale and the Garmin bridge watch for presence.
+        // Garmin, Wear OS and the Omron monitors sync; the scale and the Garmin bridge watch for presence.
         assertThat(syncPorts.map { it::class.simpleName })
-            .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService")
+            .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService", "OmronSyncService")
         assertThat(presenceObservers.map { it::class.simpleName })
             .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector")
         // Each family that mirrors the phone's notifications, as its own module binds it into the

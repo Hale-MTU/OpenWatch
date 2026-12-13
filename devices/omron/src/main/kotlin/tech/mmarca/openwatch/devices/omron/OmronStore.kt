@@ -8,7 +8,7 @@ import tech.mmarca.openwatch.wearlink.SecretSeal
 /**
  * What the family keeps for a monitor, in the device's own state, so it goes with the device
  * when the device is removed: the session key its pairing left (sealed), its model, the number
- * of the last reading taken, and its memory as last read. The keys are stored: do not rename
+ * of the last reading taken, and its memory as last read, each reading with what became of it. The keys are stored: do not rename
  * them.
  */
 @Singleton
@@ -59,7 +59,33 @@ class OmronStore @Inject constructor(
     fun newest(records: List<OmronRecord>): OmronRecord? =
         records.firstOrNull { candidate -> records.none { OmronRecord.isAfter(it.number, candidate.number) } }
 
+    /** The monitor's memory as last read, the newest reading first. */
+    fun readings(deviceId: String): List<OmronReading> =
+        state.keys(deviceId).filter { it.startsWith(KEY_READING) }
+            .mapNotNull { key -> state.get(deviceId, key)?.let(OmronReading::decode) }
+            .sortedWith(NEWEST_FIRST)
+
+    /** Keeps [readings] as the monitor's memory, in place of what was kept: what the monitor dropped is dropped here. */
+    fun putReadings(deviceId: String, readings: List<OmronReading>) {
+        val kept = readings.mapNotNull { reading -> reading.record?.let { KEY_READING + it.number to reading.encode() } }.toMap()
+        state.keys(deviceId).filter { it.startsWith(KEY_READING) && it !in kept }.forEach { state.put(deviceId, it, null) }
+        kept.forEach { (key, value) -> state.put(deviceId, key, value) }
+    }
+
     private companion object {
+        const val KEY_READING = "omron.reading."
+
+        /** By time where both have one; a reading without is placed by its number. */
+        val NEWEST_FIRST = Comparator<OmronReading> { a, b ->
+            val first = a.record
+            val second = b.record
+            when {
+                first == null || second == null -> 0
+                OmronRecord.isAfter(first.number, second.number) -> -1
+                OmronRecord.isAfter(second.number, first.number) -> 1
+                else -> 0
+            }
+        }
         const val KEY_SESSION_KEY = "omron.key"
         const val KEY_MODEL = "omron.model"
         const val KEY_LAST_NUMBER = "omron.last_number"

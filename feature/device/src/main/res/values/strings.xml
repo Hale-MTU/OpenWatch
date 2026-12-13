@@ -53,6 +53,10 @@
     <string name="sync_failed_unreachable">The device did not answer. Keep it close, with Bluetooth on, and try again.</string>
     <string name="sync_failed_rate_limited">Health Connect asked OpenWatch to slow down. What arrived was saved; the next sync goes on from there.</string>
     <string name="sync_failed_not_saved">Some records could not be saved to Health Connect. The next sync tries them again.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">%1$d reading synced</item>
+        <item quantity="other">%1$d readings synced</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d file synced</item>
         <item quantity="other">%1$d files synced</item>
