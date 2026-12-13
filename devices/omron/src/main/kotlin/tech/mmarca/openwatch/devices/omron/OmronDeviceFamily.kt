@@ -1,0 +1,145 @@
+package tech.mmarca.openwatch.devices.omron
+
+import java.time.LocalDateTime
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import tech.mmarca.openwatch.core.performance.runSuspendCatching
+import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
+import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
+import tech.mmarca.openwatch.devices.core.DeviceFamily
+import tech.mmarca.openwatch.devices.core.DeviceFeature
+import tech.mmarca.openwatch.devices.core.DeviceLog
+import tech.mmarca.openwatch.devices.core.DevicePairing
+import tech.mmarca.openwatch.devices.core.DevicePairingResult
+import tech.mmarca.openwatch.devices.core.PairingFailure
+import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
+import tech.mmarca.openwatch.devices.core.pairing.WatchPairingPort
+import tech.mmarca.openwatch.domain.model.BleDeviceKind
+import tech.mmarca.openwatch.domain.model.BleDiscoveredDevice
+import tech.mmarca.openwatch.domain.model.BleSensorDevice
+import tech.mmarca.openwatch.domain.model.DeviceIntegration
+
+/** The family's names. Its id, its kind and its record ids are stored (the registry, Health Connect): do not rename them. */
+object OmronFamily {
+
+    /** The family's persisted name: its devices' `integration`, its key in the `DeviceFamily` map. */
+    const val FAMILY_ID = "OMRON"
+
+    val INTEGRATION = DeviceIntegration(FAMILY_ID)
+
+    /** The kind a monitor is registered as: the name the standard profiles' family gives its own. */
+    val BLOOD_PRESSURE_MONITOR = BleDeviceKind("BLOOD_PRESSURE_MONITOR")
+}
+
+/**
+ * The Omron blood pressure monitors that speak the secure session, as one family: the X2+
+ * Connect and the M2+ Connect. They pair through the app's add flow.
+ *
+ * A monitor is found by Omron's service and by its name; it is paired while its display blinks
+ * `-P-`, which its advertisement says. The pairing is the session's own: a key agreed over the
+ * link, which the monitor keeps once the session set its clock and closed, and which the phone
+ * keeps sealed. There is no Android bond to make and no association: the monitor is read when
+ * a sync dials it.
+ */
+@Singleton
+class OmronDeviceFamily(
+    private val registry: DeviceRegistry,
+    private val state: DeviceStateRepository,
+    private val store: OmronStore,
+    private val radio: OmronRadio,
+    private val pairingPort: WatchPairingPort,
+    private val now: () -> LocalDateTime,
+) : DeviceFamily, DevicePairing {
+
+    @Inject
+    constructor(
+        registry: DeviceRegistry,
+        state: DeviceStateRepository,
+        store: OmronStore,
+        radio: OmronRadio,
+        pairingPort: WatchPairingPort,
+    ) : this(registry, state, store, radio, pairingPort, LocalDateTime::now)
+
+    private val log = DeviceLog("Omron")
+
+    override val id: String = OmronFamily.FAMILY_ID
+
+    override fun owns(device: BleSensorDevice): Boolean = device.integration == OmronFamily.INTEGRATION
+
+    override fun features(device: BleSensorDevice): Set<DeviceFeature> = emptySet()
+
+    override val pairing: DevicePairing = this
+
+    override val scanServiceUuids: Set<String> = setOf(OmronGatt.SERVICE)
+
+    /** A monitor of a model this version reads, saying so under Omron's own company id. */
+    override fun claim(device: BleDiscoveredDevice): BleDeviceKind? =
+        OmronFamily.BLOOD_PRESSURE_MONITOR.takeIf {
+            OmronModel.named(device.name) != null && OmronGatt.COMPANY_ID in device.manufacturerData
+        }
+
+    override suspend fun pair(device: BleDiscoveredDevice, displayName: String): DevicePairingResult {
+        val model = OmronModel.named(device.name) ?: return DevicePairingResult.Failed(PairingFailure.UNREACHABLE)
+        val advertised = device.manufacturerData[OmronGatt.COMPANY_ID]?.let { hex -> runCatching { hex.hexToByteArray() }.getOrNull() }
+        // Outside its pairing mode the monitor answers a pairing with a refusal; no need to dial for it.
+        if (OmronAdvertisement.parse(advertised)?.pairingMode != true) {
+            return DevicePairingResult.Failed(PairingFailure.NOT_IN_PAIRING_MODE)
+        }
+        val paired = try {
+            radio.withTransport(device.address, RadioLeaseOwner.SYNC) { transport -> pairOver(transport, model) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: OmronRefusedException) {
+            // It left its pairing mode before the request reached it.
+            return DevicePairingResult.Failed(PairingFailure.NOT_IN_PAIRING_MODE)
+        } catch (error: Exception) {
+            log.log("pairing ended: ${error::class.simpleName}")
+            return DevicePairingResult.Failed(PairingFailure.UNREACHABLE)
+        }
+        val row = registry.addDevice(
+            displayName = displayName,
+            address = device.address,
+            bluetoothName = device.name,
+            capabilities = emptySet(),
+            kind = OmronFamily.BLOOD_PRESSURE_MONITOR,
+            integration = OmronFamily.INTEGRATION,
+        )
+        store.putModel(row.id, model)
+        store.putKey(row.id, paired.key)
+        // What the monitor held when it was paired is not this app's to import: only what comes after.
+        paired.slots?.let { slots -> store.baseline(row.id, slots.mapNotNull(OmronRecord::parse)) }
+        log.log("paired, ${paired.slots?.size ?: 0} slot(s) seen")
+        return DevicePairingResult.Paired(row.id)
+    }
+
+    /**
+     * The pairing session: the key agreed, the settings mirrored and the clock set, the memory
+     * looked at, and the close, which the monitor must accept for the key to stand.
+     */
+    private suspend fun pairOver(transport: OmronTransport, model: OmronModel): Paired {
+        val session = OmronSession(transport, model)
+        val key = session.pair()
+        session.openMemory()
+        val slots = try {
+            session.register(now())
+            // A refused read here costs the first sync its baseline, not the pairing.
+            runSuspendCatching { session.slots() }.getOrNull()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            runSuspendCatching { session.closeMemory(failed = true) }
+            throw error
+        }
+        if (!session.closeMemory()) throw OmronProtocolException("the monitor did not keep the pairing")
+        return Paired(key, slots)
+    }
+
+    private class Paired(val key: ByteArray, val slots: List<ByteArray>?)
+
+    /** The row is gone already: its key and what else was kept, and a bond, had Android made one. Records in Health Connect stay. */
+    override suspend fun forget(device: BleSensorDevice, deleteHistory: Boolean) {
+        state.forget(device.id)
+        runSuspendCatching { pairingPort.removeBond(device.address) }
+    }
+}

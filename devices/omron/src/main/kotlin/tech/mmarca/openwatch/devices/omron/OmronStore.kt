@@ -1,0 +1,68 @@
+package tech.mmarca.openwatch.devices.omron
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
+import tech.mmarca.openwatch.wearlink.SecretSeal
+
+/**
+ * What the family keeps for a monitor, in the device's own state, so it goes with the device
+ * when the device is removed: the session key its pairing left (sealed), its model, the number
+ * of the last reading taken, and its memory as last read. The keys are stored: do not rename
+ * them.
+ */
+@Singleton
+class OmronStore @Inject constructor(
+    private val state: DeviceStateRepository,
+    private val seal: SecretSeal,
+) {
+
+    /** The key a pairing left, or null when none is kept or the one kept can no longer be opened. */
+    fun key(deviceId: String): ByteArray? {
+        val stored = state.get(deviceId, KEY_SESSION_KEY) ?: return null
+        val hex = seal.open(stored) ?: return null
+        return runCatching { hex.hexToByteArray() }.getOrNull()?.takeIf { it.size == OmronSecureSession.KEY_SIZE }
+    }
+
+    /** Keeps [key], sealed where the platform gives a key to seal with. */
+    fun putKey(deviceId: String, key: ByteArray) {
+        val hex = key.toHexString()
+        state.put(deviceId, KEY_SESSION_KEY, seal.seal(hex) ?: hex)
+    }
+
+    fun model(deviceId: String): OmronModel? = OmronModel.of(state.get(deviceId, KEY_MODEL))
+
+    fun putModel(deviceId: String, model: OmronModel) = state.put(deviceId, KEY_MODEL, model.id)
+
+    /**
+     * The number of the newest reading the family has taken from the monitor, or seen there
+     * when it was paired: a reading is new when its number is after this one. Null before any
+     * was seen.
+     */
+    fun lastNumber(deviceId: String): Int? = state.get(deviceId, KEY_LAST_NUMBER)?.toIntOrNull()
+
+    fun putLastNumber(deviceId: String, number: Int) = state.put(deviceId, KEY_LAST_NUMBER, number.toString())
+
+    /** Whether the monitor's memory was looked at since it was paired, so what was in it then is known. */
+    fun isBaselined(deviceId: String): Boolean = state.get(deviceId, KEY_BASELINED) != null
+
+    /**
+     * Takes [records], the monitor's memory as it is, as seen: the newest of them is the last
+     * number, and what comes after it is new.
+     */
+    fun baseline(deviceId: String, records: List<OmronRecord>) {
+        newest(records)?.let { putLastNumber(deviceId, it.number) }
+        state.put(deviceId, KEY_BASELINED, "1")
+    }
+
+    /** The reading no other of [records] was taken after; the numbers wrap, so not simply the highest. */
+    fun newest(records: List<OmronRecord>): OmronRecord? =
+        records.firstOrNull { candidate -> records.none { OmronRecord.isAfter(it.number, candidate.number) } }
+
+    private companion object {
+        const val KEY_SESSION_KEY = "omron.key"
+        const val KEY_MODEL = "omron.model"
+        const val KEY_LAST_NUMBER = "omron.last_number"
+        const val KEY_BASELINED = "omron.baselined"
+    }
+}

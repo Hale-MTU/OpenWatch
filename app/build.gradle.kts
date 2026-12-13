@@ -173,6 +173,8 @@ dependencies {
     implementation(project(":devices:xiaomi"))
     // The devices of the Bluetooth standard health profiles, which bind themselves (BleStandardModule).
     implementation(project(":devices:ble-standard"))
+    // The Omron blood pressure monitors, which bind themselves (OmronModule); the protocol comes with them.
+    implementation(project(":devices:omron"))
     implementation(project(":wearlink"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
@@ -283,6 +285,8 @@ tasks.withType<Test>().configureEach {
         ":devices:xiaomi:protocol:test",
         ":devices:ble-standard:testCiUnitTest",
         ":devices:ble-standard:protocol:test",
+        ":devices:omron:testCiUnitTest",
+        ":devices:omron:protocol:test",
         ":link-host:testCiUnitTest",
         ":feature:watches-garmin:testCiUnitTest",
         ":feature:scales-xiaomi:testCiUnitTest",
@@ -315,6 +319,8 @@ tasks.withType<Test>().configureEach {
         "scannedXiaomiProtocolMain" to "devices/xiaomi/protocol/src/main",
         "scannedBleStandardMain" to "devices/ble-standard/src/main",
         "scannedBleStandardProtocolMain" to "devices/ble-standard/protocol/src/main",
+        "scannedOmronMain" to "devices/omron/src/main",
+        "scannedOmronProtocolMain" to "devices/omron/protocol/src/main",
         "scannedLinkHostMain" to "link-host/src/main",
         "scannedFeatureWatchesGarminMain" to "feature/watches-garmin/src/main",
         "scannedFeatureScalesXiaomiMain" to "feature/scales-xiaomi/src/main",
@@ -336,6 +342,7 @@ tasks.withType<Test>().configureEach {
         "scannedWearOsBuild" to "devices/wearos/build.gradle.kts",
         "scannedXiaomiBuild" to "devices/xiaomi/build.gradle.kts",
         "scannedBleStandardBuild" to "devices/ble-standard/build.gradle.kts",
+        "scannedOmronBuild" to "devices/omron/build.gradle.kts",
         // ...and which device modules a screen module depends on.
         "scannedFeatureHealthconnectBuild" to "feature/healthconnect/build.gradle.kts",
         "scannedFeatureConnectedappsBuild" to "feature/connectedapps/build.gradle.kts",

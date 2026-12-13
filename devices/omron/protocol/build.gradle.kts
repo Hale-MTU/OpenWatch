@@ -8,6 +8,8 @@ plugins {
     id("openwatch.jvm.library")
     // The same Android lint rules as the other protocol modules (build-logic/).
     id("com.android.lint")
+    // The simulated monitor, which :devices:omron's tests pair and sync with too.
+    `java-test-fixtures`
 }
 
 // Every family's bytes live in a module named `protocol`; the family in the group keeps the
@@ -29,6 +31,8 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
     // AES-CCM and AES-CMAC, which Android does not ship.
     implementation(project(":core:model"))
+
+    testFixturesImplementation(project(":core:model"))
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)

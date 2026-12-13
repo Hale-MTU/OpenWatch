@@ -16,30 +16,30 @@ import tech.mmarca.openwatch.core.crypto.AesCmac
  * written from the same description as the session, so it holds the session to itself and to
  * the layouts, not to a real monitor: that is the hardware check's part.
  */
-internal class FakeMonitor(
+public class FakeMonitor(
     private val model: OmronModel = OmronModel.HEM_7188T1,
-    var pairingMode: Boolean = true,
+    public var pairingMode: Boolean = true,
 ) : OmronTransport {
 
-    val memory = ByteArray(0x0400)
+    public val memory: ByteArray = ByteArray(0x0400)
 
     /** The key the monitor keeps once a pairing session closed accepted; null before one did. */
-    var keptKey: ByteArray? = null
+    public var keptKey: ByteArray? = null
 
     /** Every memory command the session sent, opened: its type bytes and address, for a test to read. */
-    val commands = mutableListOf<ByteArray>()
+    public val commands: MutableList<ByteArray> = mutableListOf()
 
     /** How many more data frames go unanswered, as on a link that drops a notification. */
-    var dropAnswers = 0
+    public var dropAnswers: Int = 0
 
     /** How many more times the system authentication answers "pending" before "done". */
-    var pendingAuthentications = 0
+    public var pendingAuthentications: Int = 0
 
     /** A read at this address is refused with this code. */
-    var refuseReadAt: Int? = null
+    public var refuseReadAt: Int? = null
 
     /** The close is answered with this code. */
-    var closeCode = 0
+    public var closeCode: Int = 0
 
     private val entropy = OmronEntropy.System
     private var pendingKey: ByteArray? = null
@@ -67,7 +67,7 @@ internal class FakeMonitor(
     }
 
     /** Stores [record] in slot [index]. */
-    fun store(index: Int, record: ByteArray) {
+    public fun store(index: Int, record: ByteArray) {
         record.copyInto(memory, model.recordsAddress + index * model.recordSize)
     }
 
@@ -206,7 +206,7 @@ internal class FakeMonitor(
         ) ?: error("the session's frame does not open")
     }
 
-    fun seal(plain: ByteArray): ByteArray {
+    public fun seal(plain: ByteArray): ByteArray {
         sent++
         val counter = ByteArray(4) { (sent ushr (8 * it)).toByte() }
         return byteArrayOf(OmronSecureSession.DATA) + counter +
@@ -216,5 +216,36 @@ internal class FakeMonitor(
     private companion object {
         val REFUSAL = byteArrayOf(0xFF.toByte(), 0x26)
         val PROTOCOL_SALT = "6c888391aaf5a53860370bdb5a6083be".hexToByteArray()
+    }
+}
+
+/** A slot as the monitor stores a reading taken on 2026-12-13 at 21:45:07, unless told otherwise. */
+public fun slot(
+    systolic: Int = 120,
+    diastolic: Int = 80,
+    pulse: Int = 60,
+    number: Int = 1,
+    year: Int = 2026,
+    month: Int = 12,
+    day: Int = 13,
+    hour: Int = 21,
+    minute: Int = 45,
+    irregular: Boolean = false,
+    movement: Boolean = false,
+    loose: Boolean = false,
+): ByteArray {
+    val date = hour or (day shl 5) or (month shl 10) or ((if (irregular) 1 else 0) shl 14) or ((if (movement) 1 else 0) shl 15)
+    val clock = 7 or (minute shl 6) or ((if (loose) 1 else 0) shl 12)
+    return ByteArray(16).also {
+        it[0] = (systolic - 25).toByte()
+        it[1] = diastolic.toByte()
+        it[2] = pulse.toByte()
+        it[3] = (year - 2000).toByte()
+        it[4] = date.toByte()
+        it[5] = (date ushr 8).toByte()
+        it[6] = clock.toByte()
+        it[7] = (clock ushr 8).toByte()
+        it[10] = number.toByte()
+        it[11] = (number ushr 8).toByte()
     }
 }

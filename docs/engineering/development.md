@@ -137,7 +137,7 @@ dependency change, regenerate the module's lockfile and commit it:
   :devices:xiaomi:dependencies \
   :devices:garmin:protocol:dependencies :devices:xiaomi:protocol:dependencies \
   :devices:ble-standard:dependencies :devices:ble-standard:protocol:dependencies :link-host:dependencies \
-  :devices:omron:protocol:dependencies \
+  :devices:omron:dependencies :devices:omron:protocol:dependencies \
   :feature:watches-garmin:dependencies \
   :feature:scales-xiaomi:dependencies \
   :feature:watches-wearos:dependencies \

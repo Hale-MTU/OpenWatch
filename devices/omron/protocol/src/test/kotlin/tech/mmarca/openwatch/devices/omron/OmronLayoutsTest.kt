@@ -143,31 +143,3 @@ class OmronLayoutsTest {
         assertEquals(0x01C4, OmronMemoryPackets.address(OmronMemoryPackets.read(0x01C4, 8)))
     }
 }
-
-/** A slot as the monitor stores a reading taken on 2026-12-13 at 21:45:07, unless told otherwise. */
-internal fun slot(
-    systolic: Int = 120,
-    diastolic: Int = 80,
-    pulse: Int = 60,
-    number: Int = 1,
-    month: Int = 12,
-    day: Int = 13,
-    irregular: Boolean = false,
-    movement: Boolean = false,
-    loose: Boolean = false,
-): ByteArray {
-    val date = 21 or (day shl 5) or (month shl 10) or ((if (irregular) 1 else 0) shl 14) or ((if (movement) 1 else 0) shl 15)
-    val clock = 7 or (45 shl 6) or ((if (loose) 1 else 0) shl 12)
-    return ByteArray(16).also {
-        it[0] = (systolic - 25).toByte()
-        it[1] = diastolic.toByte()
-        it[2] = pulse.toByte()
-        it[3] = 26
-        it[4] = date.toByte()
-        it[5] = (date ushr 8).toByte()
-        it[6] = clock.toByte()
-        it[7] = (clock ushr 8).toByte()
-        it[10] = number.toByte()
-        it[11] = (number ushr 8).toByte()
-    }
-}

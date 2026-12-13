@@ -116,6 +116,11 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   Connect mapping of what it pushes through the `MeasurementSink`; `BleStandardModule` binds it.
   Its bytes are `:devices:ble-standard:protocol`, pure Kotlin: the measurement characteristics
   as the specifications lay them out, and the payloads it keeps a measurement in.
+- `devices/omron` (`:devices:omron`) — the Omron blood pressure monitors of the secure session
+  as one family, `OMRON`: its pairing for the app's add flow (the session's own key exchange,
+  while the monitor says it is in pairing mode; no Android bond, no association), its link over
+  `GattLink` (`OmronRadio`), and what it keeps per monitor in the device's state (`OmronStore`:
+  the session key, sealed, and the number of the last reading taken); `OmronModule` binds it.
 - `devices/omron/protocol` (`:devices:omron:protocol`, package `devices/omron`) — the Omron
   blood pressure monitors' protocol, pure Kotlin with `explicitApi()`: the advertisement's
   status, the secure session (the ECDH pairing and the key it leaves, the AES-CCM frames), the

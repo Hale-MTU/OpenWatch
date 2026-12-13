@@ -72,6 +72,7 @@ class HiltGraphTest {
                 "WEAROS", "WearOsFamily",
                 "XIAOMI", "XiaomiScaleFamily",
                 "BLE_STANDARD", "StandardDeviceFamily",
+                "OMRON", "OmronDeviceFamily",
             )
         // Each family's screens, by its persisted name, as its feature module binds them: a family
         // that binds none gets the generic device screen and panel (the standard devices).
