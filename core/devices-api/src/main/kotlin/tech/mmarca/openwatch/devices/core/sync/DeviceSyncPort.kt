@@ -53,6 +53,12 @@ enum class SkipReason {
 
     /** A series measured against the wearer's own baseline, which the first nights are still forming. */
     NO_BASELINE,
+
+    /**
+     * What the device sent for it could not be read. The integration keeps it and tries it
+     * again at each sync, so a version of the app that reads it writes it then.
+     */
+    UNREADABLE,
 }
 
 /** A series a run left out, why, and the grants that would let the next run write it. */

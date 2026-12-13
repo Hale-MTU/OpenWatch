@@ -97,9 +97,14 @@ class GarminWatchSyncService @Inject constructor(
     ) {
         rebuildScope.launch {
             try {
-                downloadImport.import(device.id, files)
+                // Nobody waits on this run: a workout that did not land stays pending, and the
+                // next sync's import of the saved files says what became of it.
+                val result = downloadImport.import(device.id, files)
                 bleDeviceRepository.markSynced(device.id, Instant.now())
-                GarminLog.log("[GARMIN-COMPANION] imported ${files.size} filtered file(s)")
+                GarminLog.log(
+                    "[GARMIN-COMPANION] imported ${files.size} filtered file(s), " +
+                        "${result.retry.size} workout(s) left for the next sync",
+                )
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -121,10 +126,11 @@ class GarminWatchSyncService @Inject constructor(
         listenAfter: Duration,
         onProgress: ((DeviceSyncProgress) -> Unit)?,
     ): DeviceSyncResult {
-        // Files a run saved but never imported: a crash, or an import that threw. The watch
-        // has archived them, so this is their only way in. Before the pull, so their keys are
-        // recorded before the listing is filtered and they are not fetched twice.
-        val pendingWithheld = try {
+        // Files a run saved but never imported: a crash, an import that threw, a workout that did
+        // not land, the held link's batch. The watch has archived them, so this is their only way
+        // in. Before the pull, so their keys are recorded before the listing is filtered and they
+        // are not fetched twice.
+        val pending = try {
             importPendingFiles(device)
         } catch (error: CancellationException) {
             throw error
@@ -164,10 +170,13 @@ class GarminWatchSyncService @Inject constructor(
             }
         }
 
+        // What became of the saved files is said with the rest: a workout that keeps failing
+        // must not pass for synced.
+        activities = pending + activities
         // Drinks the hydration widget logged that still wait for Health Connect: a grant given
         // since lets them in, and one still missing is named with the rest.
         val hydrationWithheld = hydration.retryPending(device).withheld
-        val done = outcome(downloaded.size, activities, pendingWithheld + hydrationWithheld)
+        val done = outcome(downloaded.size, activities, hydrationWithheld)
         val incompleteReason = pull.incompleteReason
         if (incompleteReason != null) {
             // The reason is the link's own account, for the log; the screen says "part-way".
@@ -183,17 +192,19 @@ class GarminWatchSyncService @Inject constructor(
 
     /**
      * What a run wrote and left out, said the way every integration says it. A workout waiting
-     * for a grant stays pending on the phone, so the next sync after the grant writes it.
+     * for a grant, or one the app could not read, stays pending on the phone, so the next sync
+     * after the grant, or the first one after an update that reads it, writes it.
      */
-    private fun outcome(files: Int, activities: GarminActivityImportResult, pendingWithheld: Set<String>) =
+    private fun outcome(files: Int, activities: GarminActivityImportResult, otherWithheld: Set<String>) =
         DeviceSyncResult.Succeeded(
             written = mapOf(SyncTally.FILES to files),
             skipped = buildSet {
-                val wellness = pendingWithheld + activities.wellnessWithheldPermissions
+                val wellness = otherWithheld + activities.wellnessWithheldPermissions
                 if (wellness.isNotEmpty()) add(SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, wellness))
                 if (activities.missingPermission.isNotEmpty()) {
                     add(SkippedSeries(HealthSeries.WORKOUTS, SkipReason.PERMISSION, activities.missingWritePermissions))
                 }
+                if (activities.unreadable.isNotEmpty()) add(SkippedSeries(HealthSeries.WORKOUTS, SkipReason.UNREADABLE))
                 if (activities.withoutCaloriesForWantOfWeight > 0) {
                     add(SkippedSeries(HealthSeries.WORKOUT_ENERGY, SkipReason.NO_BODY_WEIGHT))
                 }
@@ -251,14 +262,14 @@ class GarminWatchSyncService @Inject constructor(
 
 
     /**
-     * Imports what [GarminFileStore.pending] holds for [device]; returns the write permissions
-     * whose records were left out. Throws when the write path is down.
+     * Imports what [GarminFileStore.pending] holds for [device] and returns what became of it,
+     * for the run's outcome. Throws when the write path is down.
      */
-    private suspend fun importPendingFiles(device: BleSensorDevice): Set<String> {
+    private suspend fun importPendingFiles(device: BleSensorDevice): GarminActivityImportResult {
         val pending = fileStore.pending(device.id)
-        if (pending.isEmpty()) return emptySet()
+        if (pending.isEmpty()) return GarminActivityImportResult()
         GarminLog.log("[GARMIN-SYNC] importing ${pending.size} file(s) an earlier run saved but never imported")
-        return downloadImport.import(device.id, pending).wellnessWithheldPermissions
+        return downloadImport.import(device.id, pending)
     }
 
     /** The cause as a type: a missing grant or a paused sync is not a link that failed. */

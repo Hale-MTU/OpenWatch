@@ -35,17 +35,18 @@ class SyncOutcomeLinesTest {
     }
 
     @Test
-    fun `a Garmin run names its wellness grants by label and says why a workout has no calories`() {
+    fun `a Garmin run names its wellness grants by label and says why workouts are missing or have no calories`() {
         val lines = DeviceSyncResult.Succeeded(
             written = mapOf(SyncTally.FILES to 3),
             skipped = setOf(
+                SkippedSeries(HealthSeries.WORKOUTS, SkipReason.UNREADABLE),
                 SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(WriteSleep)),
                 SkippedSeries(HealthSeries.WORKOUT_ENERGY, SkipReason.NO_BODY_WEIGHT),
             ),
         ).lines()
 
         assertEquals(listOf(SyncTally.FILES to 3), lines.written)
-        assertEquals(listOf(R.string.settings_watch_garmin_needs_weight), lines.notes)
+        assertEquals(listOf(R.string.settings_watch_garmin_needs_weight, R.string.sync_workouts_unreadable), lines.notes)
         assertEquals(emptyList<Int>(), lines.grantSentences)
         assertEquals(setOf(WriteSleep), lines.unnamedPermissions)
         assertEquals(setOf(WriteSleep), lines.grants)

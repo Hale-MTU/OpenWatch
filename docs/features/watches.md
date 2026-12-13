@@ -201,7 +201,7 @@ A Garmin Edge bike computer is recognized as a bike computer rather than a watch
 
 Tapping a paired Garmin watch opens its device screen, which has a Sync action. The watches list itself shows each watch's last sync time.
 
-The watch hands over the files it recorded since last time and OpenWatch imports them. Each file is saved on the phone before the watch is told it may archive it, and a file is only marked as synced once its import succeeded, so a run that fails partway re-fetches rather than skipping data that never landed. A watch that lists nothing on the first try is asked a second way, so a slow watch is not written off.
+The watch hands over the files it recorded since last time and OpenWatch imports them. Each file is saved on the phone before the watch is told it may archive it, and a file is only marked as synced once its import succeeded. A workout that did not reach Health Connect (a permission missing, Health Connect refusing it, or a file OpenWatch could not read) is imported again from the phone's copy at each sync, and the sync says why it is missing. The copies are kept for 30 days. A watch that lists nothing on the first try is asked a second way, so a slow watch is not written off.
 
 The device screen shows whether the watch has ever been synced and when it last was. If the link drops mid-sync, whatever arrived is still imported, but the run is reported as interrupted so a later sync retries the unfinished work.
 

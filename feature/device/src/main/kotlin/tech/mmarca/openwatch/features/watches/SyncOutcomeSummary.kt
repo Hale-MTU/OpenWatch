@@ -128,6 +128,10 @@ private fun SkippedSeries.sentence(): Int? = when (reason) {
         HealthSeries.SKIN_TEMPERATURE -> R.string.settings_watch_wearos_skin_baseline_forming
         else -> null
     }
+    SkipReason.UNREADABLE -> when (series) {
+        HealthSeries.WORKOUTS -> R.string.sync_workouts_unreadable
+        else -> null
+    }
 }
 
 private val SyncTally.plural: Int

@@ -296,6 +296,41 @@ class GarminWatchSyncServiceTest {
     }
 
     @Test
+    fun `a saved workout the app could not read is said beside what the pull left out`() = runTest {
+        val saved = file(9)
+        fileStore.save(saved, now = Instant.parse("2026-07-22T10:00:00Z"), deviceId = WATCH.id)
+        pullResult = GarminPullResult(files = listOf(file(1)))
+        coEvery { downloadImport.import(WATCH.id, match { it.single().entry.fileIndex == 9 }) } returns
+            GarminActivityImportResult(unreadable = listOf(saved))
+        coEvery { downloadImport.import(WATCH.id, match { it.single().entry.fileIndex == 1 }) } returns
+            GarminActivityImportResult(missingPermission = listOf(file(1)), missingWritePermissions = setOf(WriteExercise))
+
+        val result = service().sync(WATCH, SyncTrigger.BACKGROUND, null) as DeviceSyncResult.Succeeded
+
+        assertEquals(
+            setOf(
+                SkippedSeries(HealthSeries.WORKOUTS, SkipReason.UNREADABLE),
+                SkippedSeries(HealthSeries.WORKOUTS, SkipReason.PERMISSION, setOf(WriteExercise)),
+            ),
+            result.skipped,
+        )
+    }
+
+    @Test
+    fun `a saved workout Health Connect still refuses fails the sync though the pull brings nothing`() = runTest {
+        val saved = file(9)
+        fileStore.save(saved, now = Instant.parse("2026-07-22T10:00:00Z"), deviceId = WATCH.id)
+        coEvery { downloadImport.import(any(), any()) } returns GarminActivityImportResult(failedWrites = listOf(saved))
+
+        val result = service().sync(WATCH, SyncTrigger.BACKGROUND, null)
+
+        assertEquals(
+            DeviceSyncResult.Failed(SyncFailure.NotSaved, partial = DeviceSyncResult.Succeeded(written = mapOf(SyncTally.FILES to 0))),
+            result,
+        )
+    }
+
+    @Test
     fun `a pending import that fails stops the sync before the radio opens`() = runTest {
         fileStore.save(file(9), now = Instant.parse("2026-07-22T10:00:00Z"), deviceId = WATCH.id)
         coEvery { downloadImport.import(any(), any()) } throws IllegalStateException("Health Connect is down")
