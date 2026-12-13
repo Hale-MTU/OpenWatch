@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import androidx.annotation.Keep
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -290,6 +291,10 @@ internal class WearSettingsState(private val context: Context) {
     val state: StateFlow<WatchPreferences> = flow.asStateFlow()
 
     // SharedPreferences keeps its listeners weakly: this field holds this one. Called on the main thread.
+    // R8 drops a field that only the constructor reads, and with it went the listener at the first
+    // garbage collection: a release build's settings stopped following writes, so a tap on a setting
+    // saved it and the screen still showed the old one (0.8.0). @Keep holds the field in every build.
+    @field:Keep
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> flow.value = WearSettings.read(context) }
 
     init {
