@@ -116,6 +116,12 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   Connect mapping of what it pushes through the `MeasurementSink`; `BleStandardModule` binds it.
   Its bytes are `:devices:ble-standard:protocol`, pure Kotlin: the measurement characteristics
   as the specifications lay them out, and the payloads it keeps a measurement in.
+- `devices/omron/protocol` (`:devices:omron:protocol`, package `devices/omron`) — the Omron
+  blood pressure monitors' protocol, pure Kotlin with `explicitApi()`: the advertisement's
+  status, the secure session (the ECDH pairing and the key it leaves, the AES-CCM frames), the
+  memory protocol those frames carry, a session from the token to the close over a transport
+  port, the stored reading, the clock record and the model catalog (one entry: HEM-7188T1,
+  the X2+ Connect and M2+ Connect). Ported from hass-omron (MIT, the module's `NOTICE`).
 - `link-host` (`:link-host`, package `link`) — the OpenLink host: the exported
   `OpenWatchLinkService` (in its manifest), the capabilities, the first-party list, the
   streaming notification and the elevation tiles OpenVitals hands over (`LinkElevationTiles`,
