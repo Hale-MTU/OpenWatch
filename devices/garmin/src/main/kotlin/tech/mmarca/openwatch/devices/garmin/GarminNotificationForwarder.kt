@@ -5,6 +5,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -79,10 +81,11 @@ class RegistryGarminRadioLease(private val leases: RadioLeaseRegistry) : GarminR
  * over it. A Garmin watch expects a continuously connected phone.
  *
  * [coalesceWindow] lets a burst share one connect, bounded by [maxCoalesceWait].
- * [reconnectBackoff] doubles up to [maxReconnectBackoff]. A failed lease renewal
- * means someone asked for the radio: the link drops and returns after [yieldRetryDelay].
- * A link that fails a send is broken: what it could not carry waits for the next one,
- * dialled after [brokenLinkRedial]. [scope] must dispatch sequentially.
+ * [reconnectBackoff] doubles up to [maxReconnectBackoff]; a notification that arrives
+ * meanwhile dials at once, though not sooner than [reconnectBackoff] after a failure.
+ * A failed lease renewal means someone asked for the radio: the link drops and returns after
+ * [yieldRetryDelay]. A link that fails a send is broken: what it could not carry waits for the
+ * next one, dialled after [brokenLinkRedial]. [scope] must dispatch sequentially.
  */
 class GarminNotificationForwarder(
     private val scope: CoroutineScope,
@@ -124,6 +127,8 @@ class GarminNotificationForwarder(
     private val busyRetry: Duration = 10.seconds,
     /** How soon a link that failed a send is dialled again. Once; a second break waits the backoff. */
     private val brokenLinkRedial: Duration = 2.seconds,
+    /** The clock the reconnect waits are measured on. A test passes its scheduler's. */
+    private val timeSource: TimeSource = TimeSource.Monotonic,
     private val renewInterval: Duration = GarminRadioLease.renewInterval,
     /** Called when the forwarder has given up: no link, nothing queued, no reconnect pending. */
     private val onIdle: (() -> Unit)? = null,
@@ -149,6 +154,12 @@ class GarminNotificationForwarder(
 
     /** Grows while the watch cannot be reached, or its links keep breaking. Reset when a link opens. */
     private var backoff: Duration = Duration.ZERO
+
+    /** When [retryJob] fires, while it is a reconnect a notification may bring forward. */
+    private var hastenableRetryDue: TimeMark? = null
+
+    /** When the last dial gave up, or the last link broke under a send. */
+    private var lastFailure: TimeMark? = null
 
     /** A link broke under a send and nothing has got through since. The next break waits the backoff. */
     private var brokeBeforeSending = false
@@ -208,7 +219,11 @@ class GarminNotificationForwarder(
             drain()
             return
         }
-        if (connecting || retryJob != null) return
+        if (connecting) return
+        if (retryJob != null) {
+            if (item is Pending.Post) hastenReconnect()
+            return
+        }
 
         coalesceJob?.cancel()
         coalesceJob = scope.launch {
@@ -302,6 +317,7 @@ class GarminNotificationForwarder(
             throw error
         } catch (error: Exception) {
             GarminLog.log("[GARMIN-NOTIFY] could not open a link: $error")
+            lastFailure = timeSource.markNow()
             lease.release(address, GarminRadioOwners.NOTIFICATIONS)
             // The queue is kept: the watch is momentarily away, not gone.
             connecting = false
@@ -353,6 +369,7 @@ class GarminNotificationForwarder(
 
     private fun scheduleRetry() {
         retryJob?.cancel()
+        hastenableRetryDue = null
         retryJob = scope.launch {
             delay(busyRetry)
             retryJob = null
@@ -360,17 +377,36 @@ class GarminNotificationForwarder(
         }
     }
 
-    /** Re-establishes the link after [after], or after a growing backoff. */
-    private fun scheduleReconnect(after: Duration? = null) {
+    /**
+     * Re-establishes the link after [after], or after a growing backoff. Only a backoff is
+     * [hastenable]: a yield or a quick redial is not the watch being away.
+     */
+    private fun scheduleReconnect(after: Duration? = null, hastenable: Boolean = after == null) {
         if (disposed) return
         retryJob?.cancel()
         val delayFor = after ?: nextBackoff()
         GarminLog.log("[GARMIN-NOTIFY] reconnecting in ${delayFor.inWholeSeconds}s")
+        hastenableRetryDue = if (hastenable) timeSource.markNow() + delayFor else null
         retryJob = scope.launch {
             delay(delayFor)
             retryJob = null
+            hastenableRetryDue = null
             reopen()
         }
+    }
+
+    /**
+     * Brings a backoff forward for a notification: the watch may well be back, and a ringing
+     * call cannot wait minutes. Not sooner than [reconnectBackoff] after a dial that failed or a
+     * link that broke, so a watch that is still away, or still failing, is not dialled back to back.
+     */
+    private fun hastenReconnect() {
+        val due = hastenableRetryDue ?: return
+        val earliest = lastFailure?.plus(reconnectBackoff)
+        val wait = if (earliest == null) Duration.ZERO else maxOf(Duration.ZERO, -earliest.elapsedNow())
+        if (wait >= -due.elapsedNow()) return
+        GarminLog.log("[GARMIN-NOTIFY] a notification is waiting; reconnecting sooner")
+        scheduleReconnect(after = wait, hastenable = true)
     }
 
     private fun nextBackoff(): Duration {
@@ -414,6 +450,7 @@ class GarminNotificationForwarder(
             // it was lost, and the link stayed up, so every later one was lost the same way.
             GarminLog.log("[GARMIN-NOTIFY] the link could not carry a notification; reconnecting: $error")
             queue.add(0, item)
+            lastFailure = timeSource.markNow()
             val redial = if (brokeBeforeSending) null else brokenLinkRedial
             brokeBeforeSending = true
             closeLink(reconnect = true, after = redial)
@@ -477,6 +514,7 @@ class GarminNotificationForwarder(
             coalesceDeadlineJob?.cancel()
             retryJob?.cancel()
             retryJob = null
+            hastenableRetryDue = null
             cancelUnlessSelf(renewJob)
             queue.clear()
             closeLink()

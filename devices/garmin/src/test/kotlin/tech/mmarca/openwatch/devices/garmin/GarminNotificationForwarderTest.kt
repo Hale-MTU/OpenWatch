@@ -157,6 +157,7 @@ class GarminNotificationForwarderTest {
             },
             onIdle = onIdle,
             maxSyncHold = maxSyncHold,
+            timeSource = testScheduler.timeSource,
         )
         return Fixture(forwarder, links, lease)
     }
@@ -367,6 +368,50 @@ class GarminNotificationForwarderTest {
                 links.single().pushed.single().id,
             )
         }
+
+    @Test
+    fun `a notification during a long backoff dials at once`() = runTest {
+        // A watch that was away for ten minutes is retried every few minutes. A call that rings
+        // just after it came back must not wait for the next try.
+        var away = true
+        val links = mutableListOf<FakeLink>()
+        val f = build(openOverride = {
+            if (away) throw IllegalStateException("out of range")
+            FakeLink().also { links.add(it) }
+        })
+        f.forwarder.ensureLink()
+        elapse(10 * 60 * 1_000)
+        assertTrue(links.isEmpty())
+
+        away = false
+        f.forwarder.post(notification(1))
+        runCurrent()
+        elapse(1_000)
+
+        assertEquals(1L, links.single().pushed.single().id)
+    }
+
+    @Test
+    fun `a notification right after a failed dial waits out the first step`() = runTest {
+        var away = true
+        val links = mutableListOf<FakeLink>()
+        val f = build(openOverride = {
+            if (away) throw IllegalStateException("out of range")
+            FakeLink().also { links.add(it) }
+        })
+        // Dials fail at 0, 15 and 45 s; the next is due at 105 s.
+        f.forwarder.ensureLink()
+        elapse(46_000)
+
+        away = false
+        f.forwarder.post(notification(1))
+        runCurrent()
+        elapse(10_000)
+        assertTrue("not straight after the dial that failed", links.isEmpty())
+
+        elapse(5_000)
+        assertEquals("but well before the backoff", 1L, links.single().pushed.single().id)
+    }
 
     // A broken link.
 
