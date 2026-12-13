@@ -387,7 +387,7 @@ A watch that does not recognise the posting app asks the phone what it is called
 
 ### The Link
 
-While forwarding is on, the link to a Garmin watch is held open for as long as the watch is in range, which is how Garmin watches expect a phone to behave. If the watch goes out of range the link is re-established with a backoff, and anything that arrived while it was away is delivered when it returns.
+While forwarding is on, the link to a Garmin watch is held open for as long as the watch is in range, which is how Garmin watches expect a phone to behave. If the watch goes out of range the link is re-established with a backoff, and anything that arrived while it was away is delivered when it returns. Turning the phone's Bluetooth off ends the link at once, and it is dialled again when Bluetooth is back.
 
 ### Notifications On A Wear OS Watch
 
