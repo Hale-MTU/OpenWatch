@@ -81,7 +81,8 @@ class RegistryGarminRadioLease(private val leases: RadioLeaseRegistry) : GarminR
  * [coalesceWindow] lets a burst share one connect, bounded by [maxCoalesceWait].
  * [reconnectBackoff] doubles up to [maxReconnectBackoff]. A failed lease renewal
  * means someone asked for the radio: the link drops and returns after [yieldRetryDelay].
- * [scope] must dispatch sequentially.
+ * A link that fails a send is broken: what it could not carry waits for the next one,
+ * dialled after [brokenLinkRedial]. [scope] must dispatch sequentially.
  */
 class GarminNotificationForwarder(
     private val scope: CoroutineScope,
@@ -121,6 +122,8 @@ class GarminNotificationForwarder(
     private val maxSyncHold: Duration = 2.minutes,
     /** How long to wait before retrying when the radio is held by something else. */
     private val busyRetry: Duration = 10.seconds,
+    /** How soon a link that failed a send is dialled again. Once; a second break waits the backoff. */
+    private val brokenLinkRedial: Duration = 2.seconds,
     private val renewInterval: Duration = GarminRadioLease.renewInterval,
     /** Called when the forwarder has given up: no link, nothing queued, no reconnect pending. */
     private val onIdle: (() -> Unit)? = null,
@@ -144,8 +147,11 @@ class GarminNotificationForwarder(
     private var connecting = false
     private var disposed = false
 
-    /** Grows while the watch cannot be reached. Reset when a link opens. */
+    /** Grows while the watch cannot be reached, or its links keep breaking. Reset when a link opens. */
     private var backoff: Duration = Duration.ZERO
+
+    /** A link broke under a send and nothing has got through since. The next break waits the backoff. */
+    private var brokeBeforeSending = false
 
     /** Whether a link is currently open. Diagnostic and test-facing. */
     val isLinkOpen: Boolean get() = link?.isOpen == true
@@ -278,9 +284,12 @@ class GarminNotificationForwarder(
                 return
             }
             link = opened
-            backoff = Duration.ZERO
+            // A link that opens only to break under its first send has not proved the watch back.
+            if (!brokeBeforeSending) backoff = Duration.ZERO
             goneJob = scope.launch {
                 opened.onGone.first()
+                // A newer link may have replaced this one before its teardown ran.
+                if (link !== opened) return@launch
                 // Say what was observed, not what it was assumed to mean.
                 GarminLog.log(
                     "[GARMIN-NOTIFY] the transport reported a disconnect; will reconnect",
@@ -391,13 +400,24 @@ class GarminNotificationForwarder(
         val current = link
         if (current == null || !current.isOpen) return
         while (queue.isNotEmpty()) {
-            when (val item = queue.removeAt(0)) {
-                Pending.KeepAlive -> continue
-                is Pending.Post -> runSuspendCatching { current.push(item.notification) }
-                    .onFailure { GarminLog.log("[GARMIN-NOTIFY] failed to announce: $it") }
-                is Pending.Withdraw -> runSuspendCatching { current.withdraw(item.id) }
-                    .onFailure { GarminLog.log("[GARMIN-NOTIFY] failed to announce: $it") }
+            val item = queue.removeAt(0)
+            val sent = runSuspendCatching {
+                when (item) {
+                    Pending.KeepAlive -> return@runSuspendCatching
+                    is Pending.Post -> current.push(item.notification)
+                    is Pending.Withdraw -> current.withdraw(item.id)
+                }
+                brokeBeforeSending = false
             }
+            val error = sent.exceptionOrNull() ?: continue
+            // A send that fails is a broken link, not a bad notification. Logged and dropped,
+            // it was lost, and the link stayed up, so every later one was lost the same way.
+            GarminLog.log("[GARMIN-NOTIFY] the link could not carry a notification; reconnecting: $error")
+            queue.add(0, item)
+            val redial = if (brokeBeforeSending) null else brokenLinkRedial
+            brokeBeforeSending = true
+            closeLink(reconnect = true, after = redial)
+            return
         }
     }
 

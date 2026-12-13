@@ -31,6 +31,9 @@ class GarminNotificationForwarderTest {
         var closed = false
         var synchronizing = false
 
+        /** A link the watch went deaf on: every send fails, as one into a closed GFDI channel does. */
+        var failSends = false
+
         private val gone = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
 
         /** A real handler, because the forwarder reads `handler.held` on close. Its `send` goes nowhere. */
@@ -50,6 +53,7 @@ class GarminNotificationForwarderTest {
         }
 
         override suspend fun push(notification: GarminNotification) {
+            if (failSends) throw IllegalStateException("GFDI channel not open")
             pushed.add(notification)
             // Routed through the real handler, so `handler.held` reflects what is still waiting.
             handler.post(notification)
@@ -130,6 +134,8 @@ class GarminNotificationForwarderTest {
         openOverride: (suspend () -> GarminNotificationLink)? = null,
         onIdle: (() -> Unit)? = null,
         maxSyncHold: Duration = 2.minutes,
+        /** How many links, from the first, fail every send. */
+        brokenLinks: Int = 0,
     ): Fixture {
         val links = mutableListOf<FakeLink>()
         val forwarder = GarminNotificationForwarder(
@@ -143,7 +149,10 @@ class GarminNotificationForwarderTest {
                 if (openOverride != null) {
                     openOverride()
                 } else {
-                    FakeLink().also { links.add(it) }
+                    FakeLink().also {
+                        it.failSends = links.size < brokenLinks
+                        links.add(it)
+                    }
                 }
             },
             onIdle = onIdle,
@@ -358,6 +367,37 @@ class GarminNotificationForwarderTest {
                 links.single().pushed.single().id,
             )
         }
+
+    // A broken link.
+
+    @Test
+    fun `a notification the link failed to send goes over the next link`() = runTest {
+        // Logged and dropped, it was lost, and the link stayed up to lose the next one too.
+        val f = build(brokenLinks = 1)
+        f.forwarder.post(notification(1))
+        runCurrent()
+        elapse(2_000)
+        assertTrue("a link that cannot send is given up", f.links.single().closed)
+
+        elapse(3_000)
+
+        assertEquals(2, f.links.size)
+        assertEquals(1L, f.links.last().pushed.single().id)
+        assertTrue(f.forwarder.isLinkOpen)
+    }
+
+    @Test
+    fun `links that keep breaking are dialled on a growing backoff, not in a loop`() = runTest {
+        val f = build(brokenLinks = Int.MAX_VALUE)
+        f.forwarder.post(notification(1))
+        runCurrent()
+        elapse(10 * 60 * 1_000)
+
+        // A redial a few seconds after every break would be hundreds of links in ten minutes,
+        // and a backoff reset by every link that opened about forty.
+        assertTrue("${f.links.size} links", f.links.size < 10)
+        assertTrue("but it keeps trying (${f.links.size} links)", f.links.size > 3)
+    }
 
     // The radio lease.
 
