@@ -23,15 +23,17 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   estimated sleep session per night, naps as their own sessions and the night's resting heart
   rate. At night the watch also measures heart rate variability and, when you switch it on,
   the breathing rate; on a Samsung watch, SpO2 and skin temperature too, and skin temperature
-  on a Pixel Watch. Workouts recorded on
+  on a Pixel Watch, where it can also be measured all day. Workouts recorded on
   the watch, with GPS, heart rate, distance and climb, reach Health Connect with their route
   and an estimate of their active calories. The watch app opens on today's dashboard, where
   each figure opens its own day, week and last night; a quick log for water, weight, blood
   pressure and other values entered on the wrist; spot measurements of heart rate, HRV, air
   pressure and, on a Samsung watch, blood oxygen, an ECG and a body composition; and workouts with heart rate zones,
-  auto-pause, a recovery measurement and a summary that matches what the phone writes. A
-  run's dynamics (cadence, estimated ground contact, impact, arm swing) and a pool swim's
-  lengths and strokes are worked out on the watch from its motion sensors, a water lock keeps
+  a goal set before the start (a time, a distance, a pace, energy, intervals or a heart rate
+  zone), auto-pause, a recovery measurement and a summary that matches what the phone writes. A
+  run's dynamics (cadence, estimated ground contact, impact, arm swing), a pool swim's lengths
+  and strokes, the strokes on a rowing machine, an elliptical or a stepper, and a strength
+  workout's sets and repetitions are worked out on the watch from its motion sensors, a water lock keeps
   wet glass from changing a workout, a detected walk, run or ride can start and end by itself,
   and a reminder to move comes after fifty minutes of sitting. It
   offers six tiles and four watch face complications, shows the sleep, energy and distance
