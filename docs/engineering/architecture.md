@@ -23,10 +23,10 @@ OpenWatch seams noted.
   and `ScreenError`, `core/permissions`); `:core:data` what the phone keeps (the Room database, the registry,
   the per-device state, the preferences; [below](#module-coredata)); `:devices:core` the
   platform half every device family shares ([below](#module-devicescore)); `:devices:garmin`,
-  `:devices:wearos`, `:devices:xiaomi` and `:devices:ble-standard` are the families' platform halves, device modules that bind
-  themselves ([`devices/garmin`](#devicesgarmin), [`devices/wearos`](#deviceswearos), [`devices/xiaomi`](#devicesxiaomi), [`devices/blestandard`](#devicesblestandard)); `:devices:garmin:protocol`,
-  `:devices:xiaomi:protocol` and `:devices:ble-standard:protocol` are the Garmin protocol, the S400 codec and the standard profiles' bytes, pure Kotlin
-  ([`devices/garmin`](#devicesgarmin), [`devices/xiaomi`](#devicesxiaomi), [`devices/blestandard`](#devicesblestandard)); `:link-host` is the OpenLink host ([below](#openlink-host-link-composite-build-openlink)); `:wear` is the Wear OS watch app
+  `:devices:wearos`, `:devices:xiaomi`, `:devices:ble-standard` and `:devices:omron` are the families' platform halves, device modules that bind
+  themselves ([`devices/garmin`](#devicesgarmin), [`devices/wearos`](#deviceswearos), [`devices/xiaomi`](#devicesxiaomi), [`devices/blestandard`](#devicesblestandard), [`devices/omron`](#devicesomron)); `:devices:garmin:protocol`,
+  `:devices:xiaomi:protocol`, `:devices:ble-standard:protocol` and `:devices:omron:protocol` are the Garmin protocol, the S400 codec, the standard profiles' bytes and the Omron monitors' protocol, pure Kotlin
+  ([`devices/garmin`](#devicesgarmin), [`devices/xiaomi`](#devicesxiaomi), [`devices/blestandard`](#devicesblestandard), [`devices/omron`](#devicesomron)); `:link-host` is the OpenLink host ([below](#openlink-host-link-composite-build-openlink)); `:wear` is the Wear OS watch app
   with its own CI gate; `:wearlink` is the pure-Kotlin link both apps depend on. Package names
   are the same across `:app` and the modules under `core/`, `devices/` and `feature/`. The health calculations, shared with OpenVitals,
   come from the `health-calculations/` submodule, a composite build (below).
@@ -63,7 +63,7 @@ OpenWatch seams noted.
 | `activityimport/` | FIT activity files into `ActivityWriteRequest`s; in `:devices:core`. |
 | `data/local`, `data/repository` | Room, the repositories and the SharedPreferences stores, in `:core:data`; the app keeps what joins a family's own contract to them (the Garmin and scale tables over their DAOs, the Garmin and Wear OS preferences over `OpenWatchPreferences`). `BleDeviceRepository` is the device registry: the `devices` table read once into memory, every read answered from there (the first waits for the load) and every change written behind it in order on the registry's own thread; the JSON in `ble_sensor_devices` it replaced is imported once and left in place. It gives a family's first device the empty id salt and each later one its own. A row of a family this version does not bind (`RegisteredFamilies`), from a newer build, stays in the table unread, never taken for another family's device; a kind is any name a family gave. |
 | `comaps/` | The CoMaps guidance feed a Garmin watch relays; in `:devices:core` ([below](#module-devicescore)). |
-| `sensors/ble/` | In `:devices:core`: the BLE discovery scan the add-a-device flows use, for the services they name, with every advertised service of a device kept for the families that pair by a standard profile. |
+| `sensors/ble/` | In `:devices:core`: the BLE discovery scan the add-a-device flows use, for the services they name, with every advertised service of a device kept for the families that pair by a standard profile, and its manufacturer data, the latest per company, for a family that reads a device's state there (an Omron monitor in pairing mode). |
 | `core/` | `ScreenError`, `UnitFormatter`, the OS permissions service, `RuntimePermissions` (which grant a Bluetooth scan or connection takes on each Android release), all four in `:core:ui`; the dispatcher provider (`:core:model`'s) and the foreground gate (`:devices:core`'s), which the app and the device modules share; `core/security`, the Keystore key the app seals its secrets under. |
 | `navigation/`, `ui/` (`ui/` in `:core:ui`) | The routes, `@Serializable` types in `navigation/Routes.kt` whose properties are the arguments, read back in each ViewModel with `toRoute`; from 840 dp of width (a tablet, an unfolded phone, a large phone on its side) `AppNavigation` keeps Home's list beside what it opens, one device or page at a time; the app bar state, the theme and the shared components every screen uses instead of its own copy: `SwitchRow` / `SwitchCard` (the whole row is one toggle, so TalkBack reads the title with the state), `SectionHeader` (a heading), `DeviceListRow`, `RenameDialog`, `ConfirmRemoveDialog`, `ScreenErrorContent`, and `rememberRuntimePermissionRequester`, the one way a screen asks for runtime grants (Health Connect's go through `rememberHealthConnectPermissionLauncher`), and `ObscuredTouchGuard`, the activity's filter of touches made through another app's window, which Connected apps turns on. What two feature screens share, and only that, sits in `:core:ui` in the package it came from: the notification-access disclosure and `WatchNotificationsGateway` (`features/watches`), a Health Connect permission's label (`features/healthconnect`), the relative time (`features/connectedapps`). A screen never names the app: what only the app knows comes in through the navigation's callbacks (the health data activity) or Hilt (`@AppVersionName`). |
 
@@ -84,7 +84,7 @@ Where the copied code met an OpenVitals class that did not come along, it meets 
 
 ## Device Layer
 
-`devices/` is a layer, not a feature. It owns everything that talks to a physical device over Bluetooth and exposes ports that features consume. It has no Compose code and no navigation. The user-facing screens are the screen modules: the generic ones in `:feature:device`, a family's own in `:feature:watches-garmin`, `:feature:watches-wearos` and `:feature:scales-xiaomi` ([Phone modules](#phone-modules)).
+`devices/` is a layer, not a feature. It owns everything that talks to a physical device over Bluetooth and exposes ports that features consume. It has no Compose code and no navigation. The user-facing screens are the screen modules: the generic ones in `:feature:device`, a family's own in `:feature:watches-garmin`, `:feature:watches-wearos`, `:feature:scales-xiaomi` and `:feature:monitors-omron` ([Phone modules](#phone-modules)).
 
 ### `devices/core`
 
@@ -239,6 +239,46 @@ Its bytes are the module `:devices:ble-standard:protocol` (`devices/ble-standard
 
 The RR intervals a measurement carries are read and tested, and written nowhere: Health Connect has no beat-to-beat record, and a variability figure from them would be a health calculation, which belongs in health-calculations. Health Connect refuses a systolic pressure over 200 mmHg and a diastolic one over 180, and a glucose level over 50 mmol/L: such a reading gives no record and is dropped. A meter whose memory was cleared starts its sequence numbers again, and is asked from the last one it gave, so its new records come only once it passes that number. Android tells an app a companion device appeared from Android 12 on; before it, a pushed device is read only at pairing. The family's tests run each profile end to end over a fake radio (`FakeProfileRadio`) into the real `DeviceMeasurementSink` and `FakeHealthRecordStore`; nothing of it has run against a strap, a cuff, a scale or a meter.
 
+### `devices/omron`
+
+The Omron blood pressure monitors that speak Omron's "secure session", as one family, `OMRON`: the X2+ Connect and the M2+ Connect (HEM-7188T1). Such a monitor has no standard Blood Pressure Service: its GATT table holds Device Information and Omron's member service `0xFE4A`, and its readings are read out of its memory over an application-level encrypted session. The protocol is ported from [hass-omron](https://github.com/eigger/hass-omron) (MIT; the protocol module's `NOTICE`), and what is said here of the monitor's behaviour was seen on an X2+ Connect with a Pixel 6 Pro (2026-12).
+
+What the monitor does, which the code follows:
+
+- It advertises all the time, display off included, on a random static address: `0xFE4A` and manufacturer data under Omron's company id `0x020E`, whose second byte says whether it is in pairing mode (bit 3, `-P-` on its display) and whether its clock was never set (bit 2).
+- It pairs on a plain link and asks Android for no bond. On a link the phone secured (a bond made in Android's Bluetooth settings, or one made on the link) it answers the pairing request with its refusal, `ff 26`. So adding a monitor removes such a bond first, and no bond is ever asked for.
+- It keeps one host: a pairing replaces the last.
+- It refuses a read that reaches into a slot of its memory it never wrote.
+
+Trust: the session key. A pairing agrees it over ECDH (P-256) while the monitor is in pairing mode; every later session proves it both ways before a byte of memory moves, so a device that borrows the monitor's address learns nothing and can feed nothing. The key is kept sealed (`SecretSeal`) in the device's own state. Logs hold a frame's kind and size, never what a reading holds.
+
+Its bytes are the module `:devices:omron:protocol` (`devices/omron/protocol`, plain Kotlin with `explicitApi()`, in the package `devices/omron`):
+
+| File | What it holds |
+|---|---|
+| `OmronGatt`, `OmronModel` | The service and its characteristics (control, data write, data notify, notice), and a model's memory map: where its readings are, the settings block the clock is read from and the mirror a host writes to. One entry, `HEM_7188T1`: thirty slots of sixteen bytes at `0x01C4` |
+| `OmronAdvertisement` | The status in the manufacturer data: registered users, a clock never set, pairing mode |
+| `OmronSecureSession` | The session's cryptography without its transport: the pairing request and answer (`70 01` / `f0 81`: a salt, a challenge and a public key each way), the key both sides keep (AES-CMAC under the protocol's salt, then over both challenges and salts), the start (`70 05` / `f0 85`), the session key of both salts, the proof both ways (`70 06` / `f0 86`), and the data frames (`c0`, a counter that only grows, AES-CCM with an 8-byte tag). The random bytes and the key pair are injected |
+| `OmronMemoryPackets` | The memory protocol the sealed frames carry: open, close, read a block, write a block, each with its XOR checksum, and the answers (`OmronReply`): a block, a read refused, a write or open acknowledged, the session ended |
+| `OmronSession` | One session over an `OmronTransport` (the control channel, the data channel): the token, `pair` or `resume`, the monitor's own authentication asked until it is done, then the memory: `register` (the index mirrored, the clock set: what makes a pairing stay), `slots` (blocks while the monitor gives them, then a slot at a time to the first it refuses), `clock` and `setClock` |
+| `OmronRecord`, `OmronClock` | A stored reading (pressures, pulse, the wall-clock stamp, its number, and the flags for an irregular pulse, movement and a loose cuff) and the clock record (a flag, the time, a checksum) |
+
+Its platform half is the module `:devices:omron` (`devices/omron`, an Android library), which depends on `:devices:core` and its protocol and on no other family, and declares no manifest component:
+
+| File | What it holds |
+|---|---|
+| `OmronRadio` | The port a session's link is opened through, and `GattOmronRadio` over `GattLink` under the radio lease: the dial to a random address, an MTU wide enough for the 89-byte handshake frames, the revisions read and the three channels switched on as the vendor's app does, then the transport |
+| `OmronStore` | What is kept per monitor in `device_state`: the key (sealed), the model, when it was paired, the number of the last reading taken, and the memory as last read (`omron.reading.<number>`, at most thirty, each an `OmronReading`) |
+| `OmronDeviceFamily` | The family and its `DevicePairing`: a monitor is claimed by its name and Omron's manufacturer data, refused undialled while it does not say it is pairing, and paired by one session (the key, the registration, a look at the memory, the close the monitor must accept before the key is kept). Its feature is `SYNC` |
+| `OmronSyncService` | The family's `DeviceSyncPort`: resume, read the memory, set the clock when it holds none or is off by more than a minute, close, and hand what is new to the `MeasurementSink`. New is a number after the last one taken; in a memory that could not be read at the pairing, a time after the pairing. A monitor that keeps another key, or a key the phone can no longer open, asks to be paired again |
+| `OmronReading` | A reading as kept and as handed to the sink (`1|<state>|<millis>|<offset>|<slot hex>`), and when it was taken: counted back from the monitor's own clock at the sync, so a clock that drifted or was not moved with the clocks still dates it right; the stamp read as the phone's wall clock where the monitor's clock cannot say; none for a reading with no stamp or from the future, which is kept and written nowhere |
+| `OmronMeasurementRecords` | The family's `MeasurementRecords`: a `BloodPressureRecord` and the pulse as a `HeartRateRecord`, ids `omron_bp_<number>_<stamp>` salted by the device |
+| `OmronModule` | Binds the family and its mapping by `OMRON`, the sync port, and the radio |
+
+Its screens are `:feature:monitors-omron`: the panel in the device screen, with the sync card and the monitor's last readings, each with its flags (which Health Connect has no place for) and why it was not written when it was not.
+
+The tests run a session, a pairing and a sync against a monitor simulated from the protocol's description (`FakeMonitor`, a test fixture of the protocol module) into the real `DeviceMeasurementSink`. They hold the port to itself and to the layouts; that the bytes are a monitor's was checked on the one X2+ Connect above, and on no M2+ Connect. Not built: a sync that starts when a reading is taken (the advertisement's sixth byte counted up with each reading on that monitor), and anything the vendor's app may set on a monitor besides its clock.
+
 ### `devices/notifications`
 
 In `:devices:core`, with `devices/media` (`PhoneMediaSource` and the media sessions it reads through the listener's component), `devices/weather` (the generic-weather broadcast, its receiver and `WeatherStore`) and `comaps`: the phone's sources a watch relays, vendor-neutral, so a second family relays them without reaching into Garmin. The listener and the weather receiver are declared in that module's manifest under their names, and `Diagnostics` reads its build config's `OPENWATCH_DIAGNOSTICS`, set as the app's is. That the filter's category numbers follow Garmin's enum is the app's `NotificationCategoryParityTest`, the one place both are visible.
@@ -247,7 +287,7 @@ In `:devices:core`, with `devices/media` (`PhoneMediaSource` and the media sessi
 
 ### Hilt wiring
 
-A device family that is a Gradle module of its own binds itself (the owner's decision 4, 2026-11, which reversed the rule that only `di/DevicesModule.kt` bound the layer): its Hilt module, `@InstallIn(SingletonComponent::class)` and in the family's package, binds its family into the `DeviceFamily` map under its persisted name (`@StringKey`, which `DeviceFamilies` checks against the family's id), its sync port and presence observer `@IntoSet`, its ports and stores, and its startup actors. Hilt and KSP run in the module, so the app's graph installs the module from its classes; the app names the module in its build file and nowhere else. `:devices:garmin`'s is `GarminModule`, `:devices:wearos`'s `WearOsModule`, `:devices:xiaomi`'s `XiaomiScaleModule`, `:devices:ble-standard`'s `BleStandardModule`.
+A device family that is a Gradle module of its own binds itself (the owner's decision 4, 2026-11, which reversed the rule that only `di/DevicesModule.kt` bound the layer): its Hilt module, `@InstallIn(SingletonComponent::class)` and in the family's package, binds its family into the `DeviceFamily` map under its persisted name (`@StringKey`, which `DeviceFamilies` checks against the family's id), its sync port and presence observer `@IntoSet`, its ports and stores, and its startup actors. Hilt and KSP run in the module, so the app's graph installs the module from its classes; the app names the module in its build file and nowhere else. `:devices:garmin`'s is `GarminModule`, `:devices:wearos`'s `WearOsModule`, `:devices:xiaomi`'s `XiaomiScaleModule`, `:devices:ble-standard`'s `BleStandardModule`, `:devices:omron`'s `OmronModule`.
 
 `di/DevicesModule.kt` binds what every family shares and the families still in the app: `BleWatchPairing` to `WatchPairingPort`, `DeviceMeasurementSink` to `MeasurementSink` with the families' `MeasurementRecords` map (`@Multibinds`, so none is needed) and its startup actor, `RegisteredFamilies` (the families' persisted names, from the map's keys through providers, which the registry reads its rows against), `AndroidSyncWakeLock`, the composite `DeviceSyncPort` over the set, the classifiers in their order, the schedule's startup actor, and the auto-sync interval store (every watch's interval is kept in the Garmin store, under its old key). The app's `RepositoryModule` binds the contracts the device modules take to the app's implementations: `DeviceRegistry`, `DeviceStateRepository`, `BodyProfileRepository`, `ActivityRepository`, `GarminWellnessRepository`, `GarminSleepMinuteRepository`, `GarminActivityPreferences`, `ScaleWeighInRepository`, `WearOsSyncPreferences`. Everything else is constructor injection. Only `:app` and the device modules declare Hilt modules: not the app's `devices/` packages, not `:devices:core`, a contract or a protocol module. A device module depends on no other device module, no feature and not on the app. `DevicesLayeringTest` holds the three (and that each device module binds its family), and `HiltGraphTest` that every family, sync port, presence observer and classifier is in the built graph.
 
@@ -273,6 +313,7 @@ Who depends on whom (`api` where a module's signatures carry the other's types):
 :feature:watches-garmin    -> :feature:device, :devices:garmin, :core:ui, :core:data
 :feature:watches-wearos    -> :feature:device, :devices:wearos, :core:ui, :core:data
 :feature:scales-xiaomi     -> :feature:device, :devices:xiaomi, :core:ui, :core:data
+:feature:monitors-omron    -> :feature:device, :devices:omron, :core:ui, :core:data
 :link-host                 -> openlink:host (api), :core:data (api), :devices:core, :core:ui
 :core:data                 -> :core:health (api), :core:devices-api (api), :core:model (api)
 :core:ui                   -> :core:health, :core:model (api), Compose (api)
