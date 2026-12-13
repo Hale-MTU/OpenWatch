@@ -69,9 +69,9 @@ class OmronPairingTest {
         assertArrayEquals(radio.monitor.keptKey, store.key(cuff.id))
         assertTrue(state.values.getValue(cuff.id).getValue("omron.key").startsWith("v1:"))
         assertEquals(model, store.model(cuff.id))
-        // Its clock was set, and no Android bond or association was asked for.
+        // Its clock was set. A bond made elsewhere was dropped, and none was asked for: the monitor wants a plain link.
         assertEquals(now, OmronClock.time(radio.monitor.memory.copyOfRange(model.settingsAddress + model.clockOffset, 0x4C)))
-        assertTrue(pairing.calls.isEmpty())
+        assertEquals(listOf("removeBond:$ADDRESS"), pairing.calls)
     }
 
     @Test
@@ -101,8 +101,20 @@ class OmronPairingTest {
     }
 
     @Test
-    fun `a read the monitor refuses at pairing costs the baseline, not the pairing`() = runTest {
-        radio.monitor.refuseReadAt = model.recordsAddress
+    fun `a monitor never used is paired with nothing before it`() = runTest {
+        radio.monitor.writtenSlots = 0
+
+        family.pair(scanned(), "Cuff")
+
+        val cuff = registry.devices.single()
+        assertTrue(store.isBaselined(cuff.id))
+        assertNull(store.lastNumber(cuff.id))
+        assertTrue(store.readings(cuff.id).isEmpty())
+    }
+
+    @Test
+    fun `a memory that cannot be read at pairing costs the baseline, not the pairing`() = runTest {
+        radio.monitor.endSessionOnReadAt = model.recordsAddress
 
         val result = family.pair(scanned(), "Cuff")
 
@@ -179,7 +191,7 @@ class OmronPairingTest {
         family.forget(cuff, deleteHistory = false)
 
         assertTrue(state.keys(cuff.id).isEmpty())
-        assertEquals(listOf("removeBond:$ADDRESS"), pairing.calls)
+        assertEquals(listOf("removeBond:$ADDRESS", "removeBond:$ADDRESS"), pairing.calls)
     }
 
     private companion object {

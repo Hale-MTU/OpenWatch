@@ -128,6 +128,17 @@ class OmronSyncTest {
     }
 
     @Test
+    fun `a monitor that has taken one reading gives that one, and the first sync after an empty pairing writes it`() = runTest {
+        monitor.writtenSlots = 0
+        val cuff = paired()
+        monitor.store(0, slot(number = 1, day = 14, hour = 7, minute = 30))
+        monitor.writtenSlots = 1
+
+        assertEquals(DeviceSyncResult.Succeeded(written = mapOf(SyncTally.READINGS to 1)), sync.sync(cuff))
+        assertTrue(records.stored.containsKey("omron_bp_1_20261214073007"))
+    }
+
+    @Test
     fun `a reading is new by its number the nearer way round`() = runTest {
         monitor.store(0, slot(number = 0xFFFF))
         val cuff = paired()
@@ -252,31 +263,39 @@ class OmronSyncTest {
     }
 
     @Test
-    fun `a monitor out of reach is unreachable, and a read it refuses an interrupted sync`() = runTest {
+    fun `a monitor out of reach is unreachable, and one that ends the session an interrupted sync`() = runTest {
         val cuff = paired()
 
         radio.failure = GattLinkException("Could not connect")
         assertEquals(DeviceSyncResult.Failed(SyncFailure.Unreachable), sync.sync(cuff))
 
         radio.failure = null
-        monitor.refuseReadAt = model.recordsAddress
+        monitor.endSessionOnReadAt = model.recordsAddress
         assertEquals(DeviceSyncResult.Failed(SyncFailure.Interrupted), sync.sync(cuff))
     }
 
     @Test
-    fun `a memory never looked at since the pairing is taken as found at the first sync`() = runTest {
-        monitor.refuseReadAt = model.recordsAddress
+    fun `in a memory the monitor would not show at the pairing, what is new is what was taken since`() = runTest {
+        // From the afternoon before the pairing (21:45), and with no date at all.
+        monitor.store(0, slot(number = 4, day = 13, hour = 16, minute = 10))
+        monitor.store(1, slot(number = 5, month = 0, day = 0))
+        monitor.endSessionOnReadAt = model.recordsAddress
         val cuff = paired()
-        monitor.refuseReadAt = null
-        monitor.store(0, slot(number = 5, day = 14, hour = 7, minute = 30))
+        monitor.endSessionOnReadAt = null
+        monitor.store(2, slot(number = 6, day = 14, hour = 7, minute = 30))
 
         sync.sync(cuff)
-        assertTrue(records.stored.isEmpty())
-        assertEquals(OmronReading.State.BEFORE_PAIRING, store.readings(cuff.id).single().state)
 
-        monitor.store(1, slot(number = 6, day = 14, hour = 7, minute = 45))
+        assertEquals(setOf("omron_bp_6_20261214073007", "omron_bp_6_20261214073007_pulse"), records.stored.keys)
+        assertEquals(
+            listOf(OmronReading.State.TAKEN, OmronReading.State.BEFORE_PAIRING, OmronReading.State.BEFORE_PAIRING),
+            store.readings(cuff.id).map { it.state },
+        )
+        // From here on the numbers tell.
+        assertTrue(store.isBaselined(cuff.id))
+        monitor.store(3, slot(number = 7, day = 14, hour = 7, minute = 45))
         sync.sync(cuff)
-        assertTrue(records.stored.containsKey("omron_bp_6_20261214074507"))
+        assertTrue(records.stored.containsKey("omron_bp_7_20261214074507"))
     }
 
     @Test

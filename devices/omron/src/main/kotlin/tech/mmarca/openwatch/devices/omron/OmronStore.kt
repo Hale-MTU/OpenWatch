@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.devices.omron
 
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
@@ -42,6 +43,11 @@ class OmronStore @Inject constructor(
     fun lastNumber(deviceId: String): Int? = state.get(deviceId, KEY_LAST_NUMBER)?.toIntOrNull()
 
     fun putLastNumber(deviceId: String, number: Int) = state.put(deviceId, KEY_LAST_NUMBER, number.toString())
+
+    /** When the monitor was last paired; null for one paired before this was kept. */
+    fun pairedAt(deviceId: String): Instant? = state.get(deviceId, KEY_PAIRED_AT)?.toLongOrNull()?.let(Instant::ofEpochMilli)
+
+    fun putPairedAt(deviceId: String, at: Instant) = state.put(deviceId, KEY_PAIRED_AT, at.toEpochMilli().toString())
 
     /** Whether the monitor's memory was looked at since it was paired, so what was in it then is known. */
     fun isBaselined(deviceId: String): Boolean = state.get(deviceId, KEY_BASELINED) != null
@@ -90,5 +96,6 @@ class OmronStore @Inject constructor(
         const val KEY_MODEL = "omron.model"
         const val KEY_LAST_NUMBER = "omron.last_number"
         const val KEY_BASELINED = "omron.baselined"
+        const val KEY_PAIRED_AT = "omron.paired_at"
     }
 }

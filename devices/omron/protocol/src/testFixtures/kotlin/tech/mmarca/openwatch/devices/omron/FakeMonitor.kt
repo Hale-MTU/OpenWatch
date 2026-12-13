@@ -35,8 +35,17 @@ public class FakeMonitor(
     /** How many more times the system authentication answers "pending" before "done". */
     public var pendingAuthentications: Int = 0
 
-    /** A read at this address is refused with this code. */
+    /** A read at this address is refused. */
     public var refuseReadAt: Int? = null
+
+    /**
+     * How many slots the monitor has written, when its memory is not full: a read that reaches
+     * past them is refused, as a real monitor does. Null for a memory that serves every slot.
+     */
+    public var writtenSlots: Int? = null
+
+    /** A read at this address ends the session instead of being answered. */
+    public var endSessionOnReadAt: Int? = null
 
     /** The close is answered with this code. */
     public var closeCode: Int = 0
@@ -152,7 +161,9 @@ public class FakeMonitor(
         val address = (u(3) shl 8) or u(4)
         return when ((u(1) shl 8) or u(2)) {
             0x0000 -> framed(0x80, 0x00, 0, ByteArray(16) + byteArrayOf(0x00))
-            0x0100 -> if (address == refuseReadAt) {
+            0x0100 -> if (address == endSessionOnReadAt) {
+                framedRaw(byteArrayOf(0x08, 0x8F.toByte(), 0x00, 0x00, 0x00, 0x00, 0x03, 0x00))
+            } else if (address == refuseReadAt || reachesUnwritten(address, u(5))) {
                 framedRaw(byteArrayOf(0x08, 0x81.toByte(), 0x00, plain[3], plain[4], plain[5], 0x04, 0x00))
             } else {
                 framed(0x81, 0x00, address, memory.copyOfRange(address, address + u(5)), dataLength = u(5))
@@ -173,6 +184,12 @@ public class FakeMonitor(
                 framedRaw(byteArrayOf(0x08, 0x8F.toByte(), 0x00, 0x00, 0x00, 0x00, closeCode.toByte(), 0x00))
             }
         }
+    }
+
+    private fun reachesUnwritten(address: Int, size: Int): Boolean {
+        val written = writtenSlots ?: return false
+        val records = model.recordsAddress until model.recordsAddress + model.recordCount * model.recordSize
+        return address in records && address + size > model.recordsAddress + written * model.recordSize
     }
 
     private fun framed(type: Int, subtype: Int, address: Int, payload: ByteArray, dataLength: Int = 0): ByteArray {

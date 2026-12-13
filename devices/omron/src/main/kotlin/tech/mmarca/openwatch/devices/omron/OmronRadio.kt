@@ -26,6 +26,10 @@ interface OmronRadio {
      * Dials [address] holding its radio lease as [owner], makes the link ready for a session
      * (what [OmronTransport] asks of whoever opens it), runs [body] on it, and closes it
      * however [body] ends.
+     *
+     * The link is left as it comes up: no bond is asked for. A monitor takes its pairing on a
+     * plain link and refuses it on one the phone secured (seen on an X2+ Connect, with a bond
+     * made beforehand and with one made on the link).
      */
     suspend fun <T> withTransport(address: String, owner: String, body: suspend (OmronTransport) -> T): T
 }
@@ -56,7 +60,7 @@ class GattOmronRadio @Inject constructor(
                 },
             )
             try {
-                // A monitor is not bonded, and its address is a random one.
+                // A monitor is not bonded, and its address is a random one, which Android must be told.
                 gatt.dial(gatt.peripheral(randomAddress = true))
                 // A handshake frame is 89 bytes and comes as one notification.
                 val mtu = gatt.requestMtu(DESIRED_MTU)

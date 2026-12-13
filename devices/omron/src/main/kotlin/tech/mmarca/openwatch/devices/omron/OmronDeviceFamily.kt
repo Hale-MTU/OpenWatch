@@ -5,6 +5,7 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
@@ -40,8 +41,9 @@ object OmronFamily {
  * A monitor is found by Omron's service and by its name; it is paired while its display blinks
  * `-P-`, which its advertisement says. The pairing is the session's own: a key agreed over the
  * link, which the monitor keeps once the session set its clock and closed, and which the phone
- * keeps sealed. There is no Android bond to make and no association: the monitor is read when
- * a sync dials it ([OmronSyncService]).
+ * keeps sealed. There is no Android bond and no association: the monitor wants a plain link,
+ * so a bond someone made in Android's settings is removed before it is dialled, and it is
+ * read when a sync dials it ([OmronSyncService]).
  */
 @Singleton
 class OmronDeviceFamily(
@@ -88,6 +90,10 @@ class OmronDeviceFamily(
         if (OmronAdvertisement.parse(advertised)?.pairingMode != true) {
             return DevicePairingResult.Failed(PairingFailure.NOT_IN_PAIRING_MODE)
         }
+        // A bond made in Android's own Bluetooth settings has Android secure the link as it comes
+        // up, and the monitor then refuses the pairing. It is dropped: the monitor wants none.
+        pairingPort.removeBond(device.address)
+        delay(BOND_REMOVAL_MILLIS)
         val paired = try {
             radio.withTransport(device.address, RadioLeaseOwner.SYNC) { transport -> pairOver(transport, model) }
         } catch (error: CancellationException) {
@@ -110,6 +116,7 @@ class OmronDeviceFamily(
         )
         store.putModel(row.id, model)
         store.putKey(row.id, paired.key)
+        store.putPairedAt(row.id, now().atZone(zone()).toInstant())
         // What the monitor held when it was paired is not this app's to import: only what comes after.
         paired.slots?.let { slots -> keepAsFound(row.id, slots) }
         log.log("paired, ${paired.slots?.size ?: 0} slot(s) seen")
@@ -126,8 +133,11 @@ class OmronDeviceFamily(
         session.openMemory()
         val slots = try {
             session.register(now())
-            // A refused read here costs the first sync its baseline, not the pairing.
-            runSuspendCatching { session.slots() }.getOrNull()
+            // A monitor may keep its readings to itself in the session that pairs it. That costs
+            // the pairing nothing: the first sync then tells what is new by when it was taken.
+            runSuspendCatching { session.slots() }
+                .onFailure { log.log("memory not read while pairing (${(it as? OmronProtocolException)?.message ?: "link"})") }
+                .getOrNull()
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -139,6 +149,11 @@ class OmronDeviceFamily(
     }
 
     private class Paired(val key: ByteArray, val slots: List<ByteArray>?)
+
+    private companion object {
+        /** What Android takes to let a bond go before the next dial. */
+        const val BOND_REMOVAL_MILLIS = 1_000L
+    }
 
     /** The memory as the pairing found it: every reading from before, dated by its own stamp where it has one. */
     private fun keepAsFound(deviceId: String, slots: List<ByteArray>) {

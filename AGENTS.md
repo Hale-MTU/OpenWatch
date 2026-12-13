@@ -119,7 +119,8 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   as the specifications lay them out, and the payloads it keeps a measurement in.
 - `devices/omron` (`:devices:omron`) — the Omron blood pressure monitors of the secure session
   as one family, `OMRON`: its pairing for the app's add flow (the session's own key exchange,
-  while the monitor says it is in pairing mode; no Android bond, no association), its link over
+  while the monitor says it is in pairing mode; no association, and no Android bond: the monitor
+  refuses its pairing on a link the phone secured, so one made elsewhere is removed first), its link over
   `GattLink` (`OmronRadio`), its sync (`OmronSyncService`: the memory read whole, the clock set
   when it is off, the readings taken since the last one handed to the `MeasurementSink`), the
   Health Connect mapping of a reading, and what it keeps per monitor in the device's state

@@ -138,16 +138,39 @@ class OmronSessionTest {
     }
 
     @Test
-    fun `a refused read fails the read`() = runTest {
+    fun `a memory not yet full is read up to the first slot the monitor never wrote`() = runTest {
+        val key = pairAndRegister()
+        for (index in 0 until 9) monitor.store(index, slot(number = index + 1))
+        val session = OmronSession(monitor, model)
+        session.resume(key)
+        session.openMemory()
+
+        // Nine slots: two whole blocks of three and a half, a third the monitor refuses, then slot by slot.
+        monitor.writtenSlots = 9
+        assertEquals((1..9).toList(), session.slots().map { OmronRecord.parse(it)?.number })
+
+        monitor.writtenSlots = 1
+        assertEquals(listOf(1), session.slots().map { OmronRecord.parse(it)?.number })
+
+        // A monitor never used gives no slots, and the session goes on.
+        monitor.writtenSlots = 0
+        assertTrue(session.slots().isEmpty())
+        assertTrue(session.closeMemory())
+    }
+
+    @Test
+    fun `a refused read of the settings fails, and a monitor that ends the session fails the readings`() = runTest {
         val key = pairAndRegister()
         val session = OmronSession(monitor, model)
         session.resume(key)
         session.openMemory()
-        monitor.refuseReadAt = model.recordsAddress
 
+        monitor.refuseReadAt = model.settingsAddress + model.clockOffset
+        assertTrue(runCatching { session.clock() }.exceptionOrNull() is OmronReadRefusedException)
+
+        monitor.endSessionOnReadAt = model.recordsAddress
         val failure = runCatching { session.slots() }.exceptionOrNull()
-
-        assertTrue(failure is OmronProtocolException)
+        assertTrue(failure is OmronProtocolException && failure !is OmronReadRefusedException)
     }
 
     @Test

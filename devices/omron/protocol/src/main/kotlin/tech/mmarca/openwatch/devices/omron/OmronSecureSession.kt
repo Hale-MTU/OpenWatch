@@ -23,6 +23,9 @@ public open class OmronProtocolException(message: String) : Exception(message)
  */
 public class OmronRefusedException(public val code: Int) : OmronProtocolException("the monitor refused the session")
 
+/** The monitor would not serve a read, and said why with a [code]: the address holds nothing yet. The session goes on. */
+public class OmronReadRefusedException(public val code: Int) : OmronProtocolException("the monitor refused a read")
+
 /** Where the session's random bytes and its key pair come from: the system's, or a test's. */
 public interface OmronEntropy {
     public fun bytes(count: Int): ByteArray

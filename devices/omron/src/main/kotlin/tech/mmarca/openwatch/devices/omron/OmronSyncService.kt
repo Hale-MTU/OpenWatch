@@ -132,7 +132,7 @@ class OmronSyncService(
 
     /** Hands the readings taken since the last one to the sink, then keeps the memory and moves the last number on. */
     private suspend fun keep(device: BleSensorDevice, memory: Memory): DeviceSyncResult {
-        val readings = classified(device.id, memory)
+        val readings = classified(device, memory)
         val known = store.readings(device.id).mapNotNullTo(mutableSetOf()) { it.slotHex }
         val fresh = readings.filter { it.state == OmronReading.State.TAKEN && it.slotHex !in known }
         val outcome = sink.accept(
@@ -159,20 +159,27 @@ class OmronSyncService(
     /**
      * Each reading of the memory with what becomes of it. One already kept stays as it was
      * kept. Of the others, those numbered after the last one taken are new, and dated from the
-     * monitor's clock; the rest were there before the monitor was paired, as everything is in
-     * a memory never looked at since.
+     * monitor's clock; the rest were there before the monitor was paired. In a memory never
+     * looked at since the pairing (the monitor would not show it then) there is no last one,
+     * and a reading is new when it was taken after the pairing, which set the monitor's clock.
      */
-    private fun classified(deviceId: String, memory: Memory): List<OmronReading> {
+    private fun classified(device: BleSensorDevice, memory: Memory): List<OmronReading> {
+        val deviceId = device.id
         val kept = store.readings(deviceId).associateBy { it.slotHex }
         val baselined = store.isBaselined(deviceId)
         val last = store.lastNumber(deviceId)
+        val pairedAt = store.pairedAt(deviceId) ?: device.addedAt
         val zone = zone()
         return memory.slots.mapNotNull { slot ->
             val record = OmronRecord.parse(slot) ?: return@mapNotNull null
             val hex = slot.toHexString()
             kept[hex] ?: run {
-                val isNew = baselined && (last == null || OmronRecord.isAfter(record.number, last))
                 val at = OmronReading.takenAt(record.time, memory.monitorNow, memory.readAt, zone)
+                val isNew = if (baselined) {
+                    last == null || OmronRecord.isAfter(record.number, last)
+                } else {
+                    at != null && !at.isBefore(pairedAt)
+                }
                 val state = when {
                     !isNew -> OmronReading.State.BEFORE_PAIRING
                     at == null -> OmronReading.State.UNDATED

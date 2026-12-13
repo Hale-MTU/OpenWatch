@@ -119,19 +119,17 @@ public class OmronSession(
     /** [size] bytes from [address], in as many reads as the model's block size asks. */
     public suspend fun read(address: Int, size: Int): ByteArray {
         var data = ByteArray(0)
-        while (data.size < size) {
-            val at = address + data.size
-            val chunk = minOf(size - data.size, model.blockSize)
-            when (val reply = command(OmronMemoryPackets.read(at, chunk))) {
-                is OmronReply.Block -> {
-                    if (reply.data.size != chunk) throw OmronProtocolException("a read came back short")
-                    data += reply.data
-                }
-                else -> throw OmronProtocolException("the monitor refused a read")
-            }
-        }
+        while (data.size < size) data += readBlock(address + data.size, minOf(size - data.size, model.blockSize))
         return data
     }
+
+    /** One read of [size] bytes, a block at most. The monitor may refuse it ([OmronReadRefusedException]); the session goes on. */
+    private suspend fun readBlock(address: Int, size: Int): ByteArray =
+        when (val reply = command(OmronMemoryPackets.read(address, size))) {
+            is OmronReply.Block -> reply.data.takeIf { it.size == size } ?: throw OmronProtocolException("a read came back short")
+            is OmronReply.ReadRefused -> throw OmronReadRefusedException(reply.code)
+            else -> throw OmronProtocolException("the monitor answered a read with something else")
+        }
 
     /** Writes [data] at [address] in one block. */
     public suspend fun write(address: Int, data: ByteArray) {
@@ -154,10 +152,30 @@ public class OmronSession(
         write(model.mirrorAddress + model.clockOffset, stamped)
     }
 
-    /** Every slot of the monitor's memory, as it is, in the memory's order. */
+    /**
+     * The slots of the monitor's memory, as they are, in the memory's order, up to the first
+     * the monitor will not serve. It refuses a read that reaches into a slot it never wrote, so
+     * a memory not yet full is read in blocks while it gives them, then a slot at a time to the
+     * first refusal: fewer slots than the memory has, none at all from a monitor never used.
+     */
     public suspend fun slots(): List<ByteArray> {
-        val all = read(model.recordsAddress, model.recordCount * model.recordSize)
-        return List(model.recordCount) { all.copyOfRange(it * model.recordSize, (it + 1) * model.recordSize) }
+        val size = model.recordSize
+        val total = model.recordCount * size
+        var data = ByteArray(0)
+        try {
+            while (data.size < total) data += readBlock(model.recordsAddress + data.size, minOf(total - data.size, model.blockSize))
+        } catch (_: OmronReadRefusedException) {
+            // What the last whole block left of a slot is read again with its slot.
+            data = data.copyOf(data.size / size * size)
+            while (data.size < total) {
+                data += try {
+                    readBlock(model.recordsAddress + data.size, size)
+                } catch (_: OmronReadRefusedException) {
+                    break
+                }
+            }
+        }
+        return List(data.size / size) { data.copyOfRange(it * size, (it + 1) * size) }
     }
 
     /** The clock record as the monitor holds it now ([OmronClock.time] reads it). */
