@@ -95,6 +95,7 @@
     <string name="devices_pair_refused">Pairing was not completed. Accept Android\'s pairing request to finish.</string>
     <string name="devices_pair_unreachable">Could not reach the device. Wake it up and keep it close, then try again.</string>
     <string name="devices_pair_not_associated">Allow OpenWatch in Android\'s dialog: it is how the phone hears the device when it has a reading.</string>
+    <string name="devices_pair_not_pairing_mode">The device is not in pairing mode. Hold its Bluetooth button until it shows that it is pairing (an Omron monitor blinks -P-), then pair while it does.</string>
     <string name="devices_last_reading">Last reading %1$s</string>
     <string name="devices_no_reading">No reading yet</string>
     <string name="device_live_section">Live</string>
