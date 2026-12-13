@@ -56,6 +56,7 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">Non hai nada novo no reloxo</string>
     <string name="settings_watch_garmin_needs_weight">Calorías de adestramento sen estimar: engade o teu peso en Perfil corporal ou rexístrao en Health Connect.</string>
+    <string name="sync_workouts_unreadable">Adestramentos sen escribir: a app non puido ler o ficheiro do reloxo. O teléfono gárdao 30 días e volve intentalo en cada sincronización.</string>
     <string name="settings_watch_wearos_needs_weight">Calorías ao camiñar sen estimar: engade o teu peso en Perfil corporal ou rexístrao en Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Calorías ao camiñar sen estimar: engade o teu peso en Perfil corporal ou permite que OpenWatch lea o teu peso en Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">Pasos sen escribir: permite que OpenWatch escriba pasos en Health Connect e volve sincronizar.</string>

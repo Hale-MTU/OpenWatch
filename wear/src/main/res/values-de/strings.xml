@@ -274,6 +274,7 @@
     <string name="summary_duration">Dauer</string>
     <string name="summary_average_heart_rate">Ø Herzfrequenz</string>
     <string name="metric_skin_temperature">Hauttemperatur</string>
+    <string name="metric_skin_temperature_now">Hauttemperatur jetzt</string>
     <string name="metric_respiratory_rate">Atemfrequenz</string>
     <string name="unit_celsius">°C</string>
     <string name="unit_fahrenheit">°F</string>
@@ -374,6 +375,7 @@
     <string name="settings_sleep_hold_explained">Während du schläfst, zeichnet die Uhr jede Minute auf. Wake Lock: hält die Uhr die ganze Nacht wach, am zuverlässigsten, etwa 4 Prozent Akku pro Stunde. Gebündeltes Aufwecken: lässt sie zwischen den Pulsmessungen ruhen, soll weniger brauchen; braucht den Puls vom Sensor.</string>
     <string name="settings_heart_rate_source_explained">Sensor: der eigene Puls der Uhr, sofort gelesen. Samsung: der Puls der Samsung-Plattform, der bei ausgeschaltetem Display bis zu 10 Minuten später ankommt. Trainings nutzen immer den Sensor.</string>
     <string name="settings_hrv_source_explained">Herzfrequenzvariabilität in der Nacht. Sensor: aus dem rohen Pulssignal berechnet. Samsung: aus den Schlag-zu-Schlag-Daten der Plattform, die derzeit viele Schläge verlieren, daher bekommen weniger Nächte einen Wert. Samsung-PPG: das grüne Lichtsignal der Plattform, hier ausgewertet wie das rohe; es braucht Zugriff auf zusätzliche Gesundheitsdaten.</string>
+    <string name="settings_skin_all_day_explained">Misst sie auch, während du wach bist und die Uhr trägst, für die Kachel „Hauttemperatur jetzt“. Diese Messwerte bleiben auf der Uhr: Nur die Nächte gehen ans Handy und in Health Connect. Braucht wenig Akku.</string>
     <string name="settings_skin_explained">Misst während des Schlafs einmal pro Minute die Hauttemperatur am Handgelenk. Braucht wenig Akku. Das Handy zeigt die Veränderung, sobald drei Nächte aufgezeichnet sind.</string>
     <string name="settings_spo2_explained">Misst während des Schlafs alle fünf Minuten den Blutsauerstoff, solange der Arm ruht, mit jeweils etwa 10 Sekunden rotem Licht, nie während einer HRV-Messung. Braucht etwas Akku.</string>
     <string name="settings_samsung_not_permitted">Die Health Platform hat OpenWatch abgelehnt, daher werden SpO2 und Hauttemperatur nicht aufgezeichnet. Ihren Entwicklermodus einschalten: Einstellungen, Apps, Health Platform, 10-mal auf den Titel tippen.</string>
@@ -413,8 +415,10 @@
     <string name="phone_settings_synced">Gebündeltes Aufwecken im Schlaf</string>
     <string name="phone_settings_synced_body">Lässt die Uhr zwischen den Pulsmessungen ruhen, während sie deinen Schlaf aufzeichnet, statt die ganze Nacht wach zu bleiben (etwa 4 Prozent Akku pro Stunde). Soll weniger brauchen; funktioniert nur mit dem Puls vom Sensor, nicht von der Samsung-Plattform.</string>
     <string name="phone_settings_skin">Hauttemperatur in der Nacht</string>
+    <string name="phone_settings_skin_all_day">Hauttemperatur den ganzen Tag</string>
     <string name="phone_settings_spo2">SpO2 alle 5 Minuten in der Nacht</string>
     <string name="phone_settings_allow_on_watch">Erlaube es auf der Uhr: Öffne dort OpenWatch und schalte es einmal ein.</string>
+    <string name="phone_settings_skin_all_day_explained">Misst die Hauttemperatur auch, während du wach bist und die Uhr trägst, für die Uhr-Kachel „Hauttemperatur jetzt“. Diese Messwerte bleiben auf der Uhr: Nur die Nächte gehen ans Handy und in Health Connect. Braucht wenig Akku.</string>
     <string name="phone_settings_skin_explained">Misst während des Schlafs einmal pro Minute die Hauttemperatur am Handgelenk. Braucht wenig Akku. Das Handy zeigt die Veränderung, sobald drei Nächte aufgezeichnet sind.</string>
     <string name="phone_settings_spo2_explained">Misst während des Schlafs alle fünf Minuten den Blutsauerstoff, solange der Arm ruht, mit jeweils etwa 10 Sekunden rotem Licht, nie während einer HRV-Messung. Braucht etwas Akku.</string>
     <string name="phone_settings_goals_explained">Tagesziele, an denen die Uhr ihre Ringe misst. Apps, die mit der Einstellungs-Berechtigung mit OpenWatch verbunden sind, teilen sie in beide Richtungen; ein leeres Ziel zeigt keinen Ring.</string>
@@ -445,6 +449,7 @@
     <string name="settings_toggle_auto_detect">Workouts erkennen</string>
     <string name="settings_toggle_auto_start">Selbst starten</string>
     <string name="settings_toggle_skin">Hauttemperatur</string>
+    <string name="settings_toggle_skin_all_day">Hauttemperatur ganztags</string>
     <string name="settings_toggle_spo2">SpO2 in der Nacht</string>
     <string name="settings_toggle_sweat">Schweißverlust</string>
     <string name="move_reminder_channel">Bewegungserinnerung</string>

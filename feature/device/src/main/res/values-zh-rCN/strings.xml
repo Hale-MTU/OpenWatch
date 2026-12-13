@@ -55,6 +55,7 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">手表上没有新数据</string>
     <string name="settings_watch_garmin_needs_weight">未估算锻炼卡路里：请在身体档案中添加体重，或在 Health Connect 中记录体重。</string>
+    <string name="sync_workouts_unreadable">未写入锻炼：应用无法读取手表的文件。手机会将其保留 30 天，并在每次同步时重试。</string>
     <string name="settings_watch_wearos_needs_weight">未估算步行卡路里：请在身体档案中添加体重，或在 Health Connect 中记录体重。</string>
     <string name="settings_watch_wearos_needs_weight_read">未估算步行卡路里：请在身体档案中添加体重，或允许 OpenWatch 读取 Health Connect 中的体重。</string>
     <string name="settings_watch_wearos_needs_steps_write">未写入步数：请允许 OpenWatch 向 Health Connect 写入步数，然后重新同步。</string>

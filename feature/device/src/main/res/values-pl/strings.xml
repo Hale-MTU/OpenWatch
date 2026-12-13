@@ -60,6 +60,7 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">Brak nowych danych na zegarku</string>
     <string name="settings_watch_garmin_needs_weight">Nie oszacowano kalorii z treningu: dodaj swoją wagę w Profilu ciała lub zapisz ją w Health Connect.</string>
+    <string name="sync_workouts_unreadable">Nie zapisano treningów: aplikacja nie mogła odczytać pliku z zegarka. Telefon przechowuje go przez 30 dni i ponawia próbę przy każdej synchronizacji.</string>
     <string name="settings_watch_wearos_needs_weight">Nie oszacowano kalorii z chodzenia: dodaj swoją wagę w Profilu ciała lub zapisz ją w Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Nie oszacowano kalorii z chodzenia: dodaj swoją wagę w Profilu ciała lub zezwól OpenWatch na odczyt wagi w Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">Nie zapisano kroków: zezwól OpenWatch na zapisywanie kroków w Health Connect, a następnie zsynchronizuj ponownie.</string>

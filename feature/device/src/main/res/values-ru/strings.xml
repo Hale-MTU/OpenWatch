@@ -58,6 +58,7 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">На часах нет ничего нового</string>
     <string name="settings_watch_garmin_needs_weight">Калории тренировки не оценены: укажите вес в профиле тела или запишите его в Health Connect.</string>
+    <string name="sync_workouts_unreadable">Тренировки не записаны: приложению не удалось прочитать файл с часов. Телефон хранит его 30 дней и пробует снова при каждой синхронизации.</string>
     <string name="settings_watch_wearos_needs_weight">Калории при ходьбе не оценены: укажите вес в профиле тела или запишите его в Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Калории при ходьбе не оценены: укажите вес в профиле тела или разрешите OpenWatch читать ваш вес в Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">Шаги не записаны: разрешите OpenWatch записывать шаги в Health Connect, затем синхронизируйте снова.</string>

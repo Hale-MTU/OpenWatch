@@ -58,6 +58,7 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">Kellossa ei ole mitään uutta</string>
     <string name="settings_watch_garmin_needs_weight">Treenikaloreita ei arvioitu: lisää painosi Kehoprofiiliin tai kirjaa se Health Connectiin.</string>
+    <string name="sync_workouts_unreadable">Treenejä ei kirjoitettu: sovellus ei pystynyt lukemaan kellon tiedostoa. Puhelin säilyttää sen 30 päivää ja yrittää uudelleen jokaisessa synkronoinnissa.</string>
     <string name="settings_watch_wearos_needs_weight">Kävelykaloreita ei arvioitu: lisää painosi Kehoprofiiliin tai kirjaa se Health Connectiin.</string>
     <string name="settings_watch_wearos_needs_weight_read">Kävelykaloreita ei arvioitu: lisää painosi Kehoprofiiliin tai salli OpenWatchin lukea painosi Health Connectista.</string>
     <string name="settings_watch_wearos_needs_steps_write">Askeleita ei kirjoitettu: salli OpenWatchin kirjoittaa askeleet Health Connectiin ja synkronoi uudelleen.</string>
