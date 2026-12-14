@@ -36,8 +36,8 @@
     <string name="settings_watch_point_failed_busy">השעון עסוק. נסה שוב בעוד רגע.</string>
     <string name="settings_watch_section_device">מכשיר</string>
     <string name="settings_watch_enabled">מופעל</string>
-    <string name="settings_watch_rename">שינוי שם השעון</string>
-    <string name="settings_watch_remove">הסרת השעון</string>
+    <string name="settings_watch_rename">שינוי שם המכשיר</string>
+    <string name="settings_watch_remove">הסרת המכשיר</string>
     <string name="settings_device_remove_confirm_title">להסיר את %1$s?</string>
     <string name="settings_watch_remove_confirm_body">ההתאמה לשעון תבוטל ו-OpenWatch ישכח אילו קבצים כבר הועתקו ממנו, כך שהתאמה עתידית תתחיל מההתחלה. נתונים שכבר נשמרו ב-Health Connect יישמרו.</string>
     <string name="settings_watch_remove_delete_history">למחוק גם את היסטוריית הלחץ, ה-Body Battery והציונים שנמצאת רק בטלפון הזה</string>

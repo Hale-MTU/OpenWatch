@@ -36,8 +36,8 @@
     <string name="settings_watch_point_failed_busy">الساعة مشغولة. أعد المحاولة بعد لحظات.</string>
     <string name="settings_watch_section_device">الجهاز</string>
     <string name="settings_watch_enabled">مفعّل</string>
-    <string name="settings_watch_rename">إعادة تسمية الساعة</string>
-    <string name="settings_watch_remove">إزالة الساعة</string>
+    <string name="settings_watch_rename">إعادة تسمية الجهاز</string>
+    <string name="settings_watch_remove">إزالة الجهاز</string>
     <string name="settings_device_remove_confirm_title">هل تريد إزالة %1$s؟</string>
     <string name="settings_watch_remove_confirm_body">سيُلغي OpenWatch إقران الساعة وينسى الملفات التي نسخها منها، لتبدأ أي عملية إقران لاحقة من جديد. تبقى البيانات المحفوظة في Health Connect.</string>
     <string name="settings_watch_remove_delete_history">احذف أيضًا سجل الإجهاد و Body Battery والدرجات الذي لا يحتفظ به سوى هذا الهاتف</string>

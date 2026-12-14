@@ -25,6 +25,9 @@ enum class SyncTally {
 
     /** Nights of sleep estimated. */
     SLEEP_NIGHTS,
+
+    /** Readings a device took one at a time and kept, such as a blood pressure monitor's. */
+    READINGS,
 }
 
 /** A series a run can leave out, each with a sentence of its own on the screen. */

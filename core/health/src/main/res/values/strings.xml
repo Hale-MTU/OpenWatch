@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Written from a Garmin watch</string>
     <string name="health_data_section_wearos">Written from a Wear OS watch</string>
     <string name="health_data_section_scale">Written from the scale</string>
+    <string name="health_data_section_omron">Written from an Omron blood pressure monitor</string>
+    <string name="health_data_note_omron_blood_pressure">Each reading taken since the monitor was added, when you sync it.</string>
+    <string name="health_data_note_omron_heart_rate">The pulse the monitor measured with each reading.</string>
     <string name="health_data_section_standard">Written from a device on a standard Bluetooth profile</string>
     <string name="health_data_note_standard_heart_rate">From a heart rate strap, while its screen is open or an app you allowed records with it: one record per minute.</string>
     <string name="health_data_note_standard_blood_pressure">From a blood pressure monitor, each reading it hands over when it wakes, with the pulse it measured written as a heart rate.</string>

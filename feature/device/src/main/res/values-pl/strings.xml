@@ -35,8 +35,8 @@
     <string name="settings_watch_point_failed_busy">Zegarek jest zajęty. Spróbuj ponownie za chwilę.</string>
     <string name="settings_watch_section_device">Urządzenie</string>
     <string name="settings_watch_enabled">Włączony</string>
-    <string name="settings_watch_rename">Zmień nazwę zegarka</string>
-    <string name="settings_watch_remove">Usuń zegarek</string>
+    <string name="settings_watch_rename">Zmień nazwę urządzenia</string>
+    <string name="settings_watch_remove">Usuń urządzenie</string>
     <string name="settings_device_remove_confirm_title">Usunąć %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch rozparuje zegarek i zapomni, które pliki już skopiował, więc przyszłe parowanie zacznie od zera. Dane już zapisane w Health Connect zostają.</string>
     <string name="settings_watch_remove_delete_history">Usuń też historię stresu, Body Battery i wyników, którą ma tylko ten telefon</string>

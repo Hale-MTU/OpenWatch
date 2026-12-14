@@ -246,13 +246,23 @@ class GattLink(
             .onFailure { log("could not watch the adapter: ${it.javaClass.simpleName}") }
     }
 
-    /** The peripheral at the link's address. Fails while Bluetooth is off or for an address that is not one. */
-    fun peripheral(): BluetoothDevice {
+    /**
+     * The peripheral at the link's address. Fails while Bluetooth is off or for an address that
+     * is not one. [randomAddress] says the address is a random one, for a peripheral that is
+     * neither bonded nor freshly scanned: Android takes an address it knows nothing of for a
+     * public one, and such a dial never lands. Before Android 13 there is no way to say it.
+     */
+    fun peripheral(randomAddress: Boolean = false): BluetoothDevice {
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val adapter = manager.adapter
         if (adapter == null || !adapter.isEnabled) throw failure("Bluetooth is unavailable")
-        return runCatching { adapter.getRemoteDevice(address) }.getOrNull()
-            ?: throw failure("Invalid device address")
+        return runCatching {
+            if (randomAddress && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                adapter.getRemoteLeDevice(address, BluetoothDevice.ADDRESS_TYPE_RANDOM)
+            } else {
+                adapter.getRemoteDevice(address)
+            }
+        }.getOrNull() ?: throw failure("Invalid device address")
     }
 
     /**

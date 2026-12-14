@@ -1,6 +1,6 @@
 # OpenWatch Privacy Policy
 
-Last updated: December 7, 2026
+Last updated: December 14, 2026
 
 OpenWatch is a local-first Android app that pairs a Garmin or Wear OS watch, a Xiaomi body composition scale and devices that use Bluetooth's standard health profiles, such as a heart rate strap, with your phone and writes what they record to Health Connect.
 
@@ -30,6 +30,7 @@ OpenWatch uses Bluetooth to reach the devices you add in the app, and nothing el
 - A Wear OS watch running the OpenWatch watch app, over Bluetooth. The first time a phone connects, the watch asks you to allow or block it; an allowed phone's token is kept on the watch, and no other phone is answered.
 - A heart rate strap that uses Bluetooth's standard Heart Rate profile, after you add it in the app. OpenWatch connects to it only while its screen in the app is open, or while an app you allowed records with it, and reads its heart rate and its battery level. It asks for no pairing and keeps no link otherwise.
 - A blood pressure monitor, a glucose meter or a weight scale that uses Bluetooth's standard Blood Pressure, Glucose or Weight Scale profile, after you add it in the app. It is paired with your phone, and Android's companion device pairing tells the app when it wakes after a measurement; OpenWatch then connects, takes the readings it hands over (from a glucose meter, the ones it stored since the last time) and disconnects. When the device names a user, only the readings of the first user it named are kept: on a device several people share, the others' readings are left out.
+- An Omron X2+ Connect or M2+ Connect blood pressure monitor, over Omron's own Bluetooth protocol, after you add it in the app while its display blinks `-P-`. The monitor and the phone agree a key then, which the monitor keeps as its one registered app and the phone keeps encrypted; a sync connects with it, reads the monitor's memory (thirty readings at most), sets the monitor's clock from the phone's when it is off, and disconnects. Between syncs the phone listens for the monitor's own Bluetooth broadcast, which carries a count of its readings and no reading: when the count moves, a sync follows, with the app closed too. Android is asked for no pairing and no association; a pairing with the monitor made in Android's own Bluetooth settings is removed when you add it, because the monitor refuses the app otherwise.
 - A Xiaomi Body Composition Scale S400 or S400 Pro. The scale broadcasts each weigh-in; OpenWatch decodes the broadcast with the key you take from your Xiaomi account and type into the app. The key is stored in the app's private preferences and is used for nothing else.
 
 The app asks for Bluetooth and, on Android 11 and older, the location permission, because Android requires them to scan for and connect to Bluetooth devices. On those older versions, where the phone app holds that permission, a Garmin watch that asks for the phone's position is given the last one Android already has; OpenWatch requests no position fix of its own. It keeps no location history.
@@ -42,6 +43,7 @@ What a paired device recorded, when you sync it or when a sync runs on a schedul
 - From a Wear OS watch: heart rate, steps (with their cadence and an estimate of the calories walking cost), floors and elevation gained recorded on the watch, an estimated sleep session per night, the night's resting heart rate and, where the watch can measure it, heart rate variability, and workouts recorded on the watch with their route, distance, calories, kilometre laps and heart rate figures, and for a walk or run with a route an estimated VO2 max. Unless you switch it off, the breathing rate at night; if you switch them on, skin temperature at night on a Samsung watch or a Pixel Watch, and blood oxygen at night on a Samsung watch. Skin temperature is written as the difference from your own usual night. What you log on the watch by hand (water, weight, blood pressure, body fat, blood oxygen, breathing rate, body temperature, blood glucose, height, a breathing session) and what you measure on it on the spot (heart rate, heart rate variability, and on a Samsung watch blood oxygen and a body composition, as its body fat, lean body mass and body water) are written as entries.
 - From a heart rate strap: the heart rate it measured while OpenWatch was connected to it, one record per minute.
 - From a blood pressure monitor: each reading's systolic and diastolic pressure, and the pulse it measured as a heart rate. From a glucose meter: each blood glucose reading, with where the sample came from and how it stood to a meal when the meter says so; a check with control solution is not written. From a weight scale on the standard profile: each weight.
+- From an Omron blood pressure monitor: each reading taken since you added the monitor, as its systolic and diastolic pressure and the pulse it measured as a heart rate. What the monitor held before you added it is written only if you ask for it on the monitor's screen, and a reading its clock could not date is never written. What the monitor flags on a reading (an irregular pulse, movement during the measurement, a loose cuff) has no place in a Health Connect record and stays in OpenWatch.
 - From the scale: weight and heart rate as the scale measured them, and the body fat, lean mass and body water the app estimates from the scale's measurement and your body profile.
 
 Each record names OpenWatch as its source. Records OpenWatch wrote can be deleted from Health Connect's own settings at any time. Records written by other apps are never changed.
@@ -135,6 +137,13 @@ The complete list, by Health Connect permission. The app shows the same list und
 | `WRITE_BLOOD_GLUCOSE` | From a glucose meter, the readings it stored, handed over when it wakes. A check with control solution is not written. |
 | `WRITE_WEIGHT` | From a scale on the standard Weight Scale profile, each weigh-in it hands over when it wakes. |
 
+**Written from an Omron blood pressure monitor**
+
+| Permission | When, or what for |
+| --- | --- |
+| `WRITE_BLOOD_PRESSURE` | Each reading taken since the monitor was added, when you sync it. |
+| `WRITE_HEART_RATE` | The pulse the monitor measured with each reading. |
+
 **Read from Health Connect**
 
 | Permission | When, or what for |
@@ -191,11 +200,12 @@ Health Connect is the source of truth for every record it has a type for. OpenWa
 - The running dynamics your Wear OS watch worked out after a run (cadence, step-time variability, estimated ground contact and flight time, wrist impact, arm swing and carriage, left/right balance), a row per minute; Health Connect has no record type for them. They go with the watch when you remove it.
 - Sync cursors and file watermarks, so a sync fetches only what is new.
 - Readings a device handed over that Health Connect has not taken yet (a permission missing, sync paused), kept until they are written or you remove the device.
+- An Omron monitor's memory as last read, thirty readings at most, each with what the monitor flagged on it and whether it was written; and the key the monitor and the phone agreed. They go with the monitor when you remove it.
 - The drinks a Garmin watch's hydration widget logged in the last fortnight, by day, so the widget can show the day's total; they go with the watch when you remove it.
 
 The Wear OS watch app keeps a week of sensor readings and a month of recorded workouts in its own private storage on the watch, whether or not the phone has collected them, and deletes them after that. With Running dynamics on (the default), a run or treadmill workout also records the watch's accelerometer and gyroscope to a file on the watch; when the workout ends, the watch works out the run's dynamics from it, keeps those a month, and deletes the file. The raw motion never leaves the watch.
 
-OpenWatch opts out of Android's cloud backup. When you move to a new phone, Android can copy the app's data across; from version 0.4.1 the scale's key, the Wear OS link tokens and the list of apps you allowed stay behind, so the new phone asks for them again. From the same version the scale's key and the link tokens are kept encrypted, on the phone and on the watch, under a key held by the device's Android Keystore. The watch app keeps all its data on the watch. The phone app's manifest removes inherited Android network permissions, including `INTERNET`.
+OpenWatch opts out of Android's cloud backup. When you move to a new phone, Android can copy the app's data across; from version 0.4.1 the scale's key, the Wear OS link tokens and the list of apps you allowed stay behind, so the new phone asks for them again. From the same version the scale's key and the link tokens are kept encrypted, on the phone and on the watch, under a key held by the device's Android Keystore; an Omron monitor's key is kept the same way, so on a new phone the monitor is added again. The watch app keeps all its data on the watch. The phone app's manifest removes inherited Android network permissions, including `INTERNET`.
 
 ## Diagnostics
 

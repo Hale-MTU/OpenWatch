@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">Kell on hõivatud. Proovi hetke pärast uuesti.</string>
     <string name="settings_watch_section_device">Seade</string>
     <string name="settings_watch_enabled">Sisse lülitatud</string>
-    <string name="settings_watch_rename">Nimeta kell ümber</string>
-    <string name="settings_watch_remove">Eemalda kell</string>
+    <string name="settings_watch_rename">Nimeta seade ümber</string>
+    <string name="settings_watch_remove">Eemalda seade</string>
     <string name="settings_device_remove_confirm_title">Kas eemaldada %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch katkestab kellaga sidumise ja unustab, millised failid on juba kopeeritud, nii et tulevane sidumine algab puhtalt lehelt. Health Connecti juba salvestatud andmed jäävad alles.</string>
     <string name="settings_bike_live_sensor_section">Reaalajas andur</string>

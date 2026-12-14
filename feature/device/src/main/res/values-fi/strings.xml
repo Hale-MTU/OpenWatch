@@ -35,8 +35,8 @@
     <string name="settings_watch_point_failed_busy">Kello on varattu. Yritä hetken kuluttua uudelleen.</string>
     <string name="settings_watch_section_device">Laite</string>
     <string name="settings_watch_enabled">Käytössä</string>
-    <string name="settings_watch_rename">Nimeä kello uudelleen</string>
-    <string name="settings_watch_remove">Poista kello</string>
+    <string name="settings_watch_rename">Nimeä laite uudelleen</string>
+    <string name="settings_watch_remove">Poista laite</string>
     <string name="settings_device_remove_confirm_title">Poistetaanko %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch purkaa kellon pariliitoksen ja unohtaa, mitkä tiedostot se on jo kopioinut, joten tuleva pariliitos alkaa alusta. Health Connectiin jo tallennetut tiedot säilyvät.</string>
     <string name="settings_watch_remove_delete_history">Poista myös stressi-, Body Battery- ja pistehistoria, joka on vain tässä puhelimessa</string>

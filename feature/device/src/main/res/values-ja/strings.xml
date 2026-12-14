@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">ウォッチが処理中です。少し待ってからもう一度お試しください。</string>
     <string name="settings_watch_section_device">デバイス</string>
     <string name="settings_watch_enabled">有効</string>
-    <string name="settings_watch_rename">ウォッチの名前を変更</string>
-    <string name="settings_watch_remove">ウォッチを削除</string>
+    <string name="settings_watch_rename">デバイスの名前を変更</string>
+    <string name="settings_watch_remove">デバイスを削除</string>
     <string name="settings_device_remove_confirm_title">%1$s を削除しますか？</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch はウォッチのペアリングを解除し、コピー済みファイルの記録を忘れるため、次回のペアリングは最初からになります。Health Connect に保存済みのデータは保持されます。</string>
     <string name="settings_bike_live_sensor_section">ライブセンサー</string>

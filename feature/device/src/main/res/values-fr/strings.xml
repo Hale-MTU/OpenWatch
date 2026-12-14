@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">La montre est occupée. Réessayez dans un instant.</string>
     <string name="settings_watch_section_device">Appareil</string>
     <string name="settings_watch_enabled">Activée</string>
-    <string name="settings_watch_rename">Renommer la montre</string>
-    <string name="settings_watch_remove">Supprimer la montre</string>
+    <string name="settings_watch_rename">Renommer l\'appareil</string>
+    <string name="settings_watch_remove">Supprimer l\'appareil</string>
     <string name="settings_device_remove_confirm_title">Supprimer %1$s ?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch va dissocier la montre et oublier les fichiers déjà copiés, afin qu\'un futur appairage reparte de zéro. Les données déjà enregistrées dans Santé Connect sont conservées.</string>
     <string name="settings_bike_live_sensor_section">Capteur en direct</string>
