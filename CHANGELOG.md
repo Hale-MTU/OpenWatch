@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.9.0 - 2026-12-14
+
+### English
+
+- **Omron X2+ Connect and M2+ Connect blood pressure monitors:** add one from Home, Other devices, Add, with -P- blinking on its display. Each reading taken since then reaches Health Connect with its pulse soon after you take it, with the app closed too; the monitor's screen shows its last readings with what it flagged (an irregular pulse, movement, a loose cuff) and can save the dated readings from before. Pairing and a sync checked on an X2+ Connect.
+- **Garmin sync details:** a card at the end of the watch's screen lists what the last syncs did, step by step, with no readings, dates or names, to copy into a report when a sync leaves something out.
+- **A Garmin sync waits for the watch's announcement:** a sync started on the phone waits six seconds for the watch to announce a workout recorded away from the phone, and lists its files again when it does. The likely cause, not a confirmed one, of such workouts not arriving from a Fenix 6X.
+- **A file a Garmin watch did not hand over** is said by the sync ("Some files not received") instead of passing unseen; it stays on the watch for the next sync.
+- **Fixes:** the device screen says "Remove device" and "Rename device" for a scale or a monitor too; a long measurement text on a Wear OS watch scrolls clear of its button; the new screens are translated into every language (not yet reviewed).
+
+### Espanol
+
+- **Tensiometros Omron X2+ Connect y M2+ Connect:** anade uno desde la pantalla de inicio, con -P- parpadeando en su pantalla. Cada lectura tomada desde entonces llega a Health Connect con su pulso poco despues de tomarla, tambien con la app cerrada; la pantalla del tensiometro muestra sus ultimas lecturas con lo que marco (pulso irregular, movimiento, manguito flojo) y puede guardar las lecturas anteriores que tengan fecha. Emparejamiento y sincronizacion comprobados en un X2+ Connect.
+- **Detalles de sincronizacion de Garmin:** una tarjeta al final de la pantalla del reloj enumera, paso a paso, lo que hicieron las ultimas sincronizaciones, sin lecturas, fechas ni nombres, para copiarlo en un informe cuando una sincronizacion se deje algo.
+- **Una sincronizacion de Garmin espera el anuncio del reloj:** la sincronizacion iniciada en el telefono espera seis segundos a que el reloj anuncie un entrenamiento grabado lejos del telefono y vuelve a pedir la lista de archivos cuando lo hace. Es la causa probable, no confirmada, de que esos entrenamientos no llegaran desde un Fenix 6X.
+- **Un archivo que un reloj Garmin no entrego** lo indica la sincronizacion ("Algunos archivos no se recibieron") en lugar de pasar inadvertido; sigue en el reloj para la siguiente.
+- **Correcciones:** la pantalla del dispositivo dice "Quitar dispositivo" y "Renombrar dispositivo" tambien para una bascula o un tensiometro; un texto largo de una medicion en un reloj Wear OS se desplaza hasta quedar libre de su boton; las pantallas nuevas estan traducidas a todos los idiomas (aun sin revisar).
+
+### Deutsch
+
+- **Omron-Blutdruckmessgeraete X2+ Connect und M2+ Connect:** fuege eines ueber den Startbildschirm hinzu, waehrend -P- auf seinem Display blinkt. Jede Messung seitdem gelangt mit ihrem Puls kurz nach dem Messen zu Health Connect, auch bei geschlossener App; der Bildschirm des Messgeraets zeigt seine letzten Messungen mit dem, was es markiert hat (unregelmaessiger Puls, Bewegung, lockere Manschette), und kann die datierten Messungen von davor speichern. Kopplung und Synchronisierung an einem X2+ Connect geprueft.
+- **Garmin-Synchronisierungsdetails:** eine Karte am Ende des Uhrenbildschirms listet Schritt fuer Schritt, was die letzten Synchronisierungen getan haben, ohne Messwerte, Datumsangaben oder Namen, zum Kopieren in einen Bericht, wenn eine Synchronisierung etwas auslaesst.
+- **Eine Garmin-Synchronisierung wartet auf die Ankuendigung der Uhr:** eine am Telefon gestartete Synchronisierung wartet sechs Sekunden darauf, dass die Uhr ein fern vom Telefon aufgezeichnetes Training ankuendigt, und fragt die Dateiliste dann erneut ab. Die wahrscheinliche, nicht bestaetigte Ursache dafuer, dass solche Trainings von einer Fenix 6X nicht ankamen.
+- **Eine Datei, die eine Garmin-Uhr nicht uebergeben hat,** nennt die Synchronisierung ("Einige Dateien nicht erhalten"), statt sie zu uebergehen; sie bleibt fuer die naechste auf der Uhr.
+- **Korrekturen:** der Geraetebildschirm sagt "Geraet entfernen" und "Geraet umbenennen", auch fuer eine Waage oder ein Messgeraet; ein langer Messtext auf einer Wear-OS-Uhr scrollt ueber seine Taste hinaus; die neuen Bildschirme sind in jede Sprache uebersetzt (noch nicht geprueft).
+
+### Italiano
+
+- **Misuratori di pressione Omron X2+ Connect e M2+ Connect:** aggiungine uno dalla schermata iniziale, con -P- che lampeggia sul suo display. Ogni lettura effettuata da allora arriva a Health Connect con il suo battito poco dopo averla effettuata, anche con l'app chiusa; la schermata del misuratore mostra le ultime letture con cio che ha segnalato (battito irregolare, movimento, bracciale allentato) e puo salvare le letture precedenti che hanno una data. Associazione e sincronizzazione verificate su un X2+ Connect.
+- **Dettagli della sincronizzazione Garmin:** una scheda in fondo alla schermata dell'orologio elenca passo per passo cosa hanno fatto le ultime sincronizzazioni, senza letture, date o nomi, da copiare in una segnalazione quando una sincronizzazione tralascia qualcosa.
+- **Una sincronizzazione Garmin attende l'annuncio dell'orologio:** la sincronizzazione avviata dal telefono attende sei secondi che l'orologio annunci un allenamento registrato lontano dal telefono e, quando lo fa, richiede di nuovo l'elenco dei file. E la causa probabile, non confermata, degli allenamenti che non arrivavano da un Fenix 6X.
+- **Un file che un orologio Garmin non ha consegnato** viene segnalato dalla sincronizzazione ("Alcuni file non ricevuti") invece di passare inosservato; resta sull'orologio per la prossima.
+- **Correzioni:** la schermata del dispositivo dice "Rimuovi dispositivo" e "Rinomina dispositivo" anche per una bilancia o un misuratore; un testo lungo di una misurazione su un orologio Wear OS scorre oltre il suo pulsante; le nuove schermate sono tradotte in ogni lingua (non ancora revisionate).
+
+### Eesti
+
+- **Omroni vererohumootjad X2+ Connect ja M2+ Connect:** lisa mootja avakuvalt, kui selle ekraanil vilgub -P-. Iga parast seda voetud nait jouab koos pulsiga Health Connecti varsti parast mootmist, ka suletud rakendusega; mootja kuva naitab viimaseid naite koos sellega, mida mootja margistas (ebaregulaarne pulss, liikumine, lodev mansett), ja saab salvestada varasemad kuupaevaga naidud. Sidumine ja sunkroonimine on kontrollitud X2+ Connectiga.
+- **Garmini sunkroonimise uksikasjad:** kaart kella kuva lopus loetleb samm-sammult, mida viimased sunkroonimised tegid, ilma naitude, kuupaevade ja nimedeta, et need veateatesse kopeerida, kui sunkroonimine midagi valja jatab.
+- **Garmini sunkroonimine ootab kella teadet:** telefonist kaivitatud sunkroonimine ootab kuus sekundit, et kell teataks telefonist eemal salvestatud treeningust, ja kusib siis faililoendit uuesti. See on toenaoline, kuid kinnitamata pohjus, miks sellised treeningud Fenix 6X-ist kohale ei joudnud.
+- **Faili, mida Garmini kell ule ei andnud,** nimetab sunkroonimine ("Monda faili ei saadud katte"), selle asemel et see markamatult mooda lasta; fail jaab kella jargmiseks korraks.
+- **Parandused:** seadme kuva utleb "Eemalda seade" ja "Nimeta seade umber" ka kaalu voi mootja puhul; Wear OS-i kellal saab pika mootmisteksti nupu tagant valja kerida; uued kuvad on tolgitud koigisse keeltesse (veel ule vaatamata).
+
+### Portugues
+
+- **Medidores de tensao arterial Omron X2+ Connect e M2+ Connect:** adicione um a partir do ecra inicial, com -P- a piscar no visor do medidor. Cada leitura feita desde entao chega ao Health Connect com a pulsacao pouco depois de a fazer, mesmo com a app fechada; o ecra do medidor mostra as ultimas leituras com o que ele assinalou (pulsacao irregular, movimento, bracadeira larga) e pode guardar as leituras anteriores que tenham data. Emparelhamento e sincronizacao verificados num X2+ Connect.
+- **Detalhes da sincronizacao Garmin:** um cartao no fim do ecra do relogio lista, passo a passo, o que as ultimas sincronizacoes fizeram, sem leituras, datas ou nomes, para copiar para um relatorio quando uma sincronizacao deixar algo de fora.
+- **Uma sincronizacao Garmin espera pelo anuncio do relogio:** a sincronizacao iniciada no telefone espera seis segundos que o relogio anuncie um treino gravado longe do telefone e volta a pedir a lista de ficheiros quando o faz. E a causa provavel, nao confirmada, de esses treinos nao chegarem de um Fenix 6X.
+- **Um ficheiro que um relogio Garmin nao entregou** e indicado pela sincronizacao ("Alguns ficheiros nao foram recebidos") em vez de passar despercebido; fica no relogio para a proxima.
+- **Correcoes:** o ecra do dispositivo diz "Remover dispositivo" e "Mudar o nome do dispositivo" tambem para uma balanca ou um medidor; um texto longo de uma medicao num relogio Wear OS desliza para fora do botao; os novos ecras estao traduzidos em todos os idiomas (ainda por rever).
+
 ## 0.8.1 - 2026-12-13
 
 ### English
