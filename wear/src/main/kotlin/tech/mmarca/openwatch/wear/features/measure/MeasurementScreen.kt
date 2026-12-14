@@ -15,6 +15,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,6 +53,7 @@ import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.ScreenScaffoldDefaults
 import androidx.wear.compose.material3.Text
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +74,7 @@ import tech.mmarca.openwatch.wear.wearGraph
 import tech.mmarca.openwatch.wear.WearPermissions
 import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wear.ui.ambient.AmbientAware
+import tech.mmarca.openwatch.wear.ui.components.CentredRows
 import tech.mmarca.openwatch.wear.ui.components.MetricValueRow
 import tech.mmarca.openwatch.wear.ui.components.formatCount
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
@@ -218,11 +221,7 @@ fun MeasurementScreen(
 private fun AmbientMeasurement(measurement: Measurement) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     ScreenScaffold { contentPadding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-        ) {
+        CentredRows(contentPadding, modifier = Modifier.padding(horizontal = 16.dp), spacing = 4.dp) {
             Text(stringResource(measurement.label), style = MaterialTheme.typography.bodySmall, color = dim, textAlign = TextAlign.Center)
             Text(
                 text = stringResource(R.string.measure_value_placeholder, stringResource(measurement.liveUnit)),
@@ -251,18 +250,7 @@ private fun MeasurementBody(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                // A result with its rows and notes is taller than a round screen, and so is a refusal with its
-                // reason and its button, or a long instruction in another language: all of them scroll, clear
-                // of the time above. A running measurement is short and stays centred inside its ring.
-                .then(if (state !is MeasureUiState.Running) Modifier.verticalScroll(rememberScrollState()).padding(top = 28.dp) else Modifier)
-                .padding(horizontal = 24.dp)
-                .padding(bottom = if (state is MeasureUiState.Running) 0.dp else bottomClearance + 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        val rows: @Composable ColumnScope.() -> Unit = {
             when (state) {
                 MeasureUiState.Ready -> {
                     Icon(measurement.icon, null, tint = measurement.accentColor, modifier = Modifier.size(28.dp))
@@ -329,6 +317,26 @@ private fun MeasurementBody(
                     }
                 }
             }
+        }
+        if (state is MeasureUiState.Running) {
+            // A running measurement stays centred inside its ring while its rows fit; a hint that takes
+            // four lines at a large font scrolls, clear of the time.
+            CentredRows(ScreenScaffoldDefaults.contentPadding, modifier = Modifier.padding(horizontal = 24.dp), spacing = 4.dp, content = rows)
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // A result with its rows and notes is taller than a round screen, and so is a refusal with its
+                    // reason and its button, or a long instruction in another language: all of them scroll, clear
+                    // of the time above.
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 28.dp)
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = bottomClearance + 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                content = rows,
+            )
         }
     }
 }
