@@ -68,6 +68,18 @@ class OmronLayoutsTest {
     }
 
     @Test
+    fun `a reading taken while the monitor's clock was not set has no time`() {
+        // As an X2+ Connect stamped them: 2024-01-01 00:00, and 63 for the second.
+        val unset = slot(number = 1, year = 2024, month = 1, day = 1, hour = 0, minute = 0).also { it[6] = (it[6].toInt() or 0x3F).toByte() }
+
+        val record = OmronRecord.parse(unset)
+
+        assertNull(record?.time)
+        assertEquals(1, record?.number)
+        assertEquals(120, record?.systolicMmHg)
+    }
+
+    @Test
     fun `a stored reading gives its pressures, pulse, time, number and flags`() {
         val record = OmronRecord.parse(slot(systolic = 128, diastolic = 82, pulse = 64, number = 0x0102, irregular = true, loose = true))
 

@@ -34,7 +34,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `feature/home` (`:feature:home`) — Home's frame: a slot for each family's section, which the app's `features/home/HomeRoute` fills, Health Connect's and Settings' rows, and the empty side of the list-detail layout.
 - `feature/device` (`:feature:device`) — the screens every device family shares, which name none: the device route and the device screen with the generic panel, Home's watch list with the add-a-watch flow and its "Other devices" section with the app's own add flow, a sync's summary, the phone's notifications on the watch (the apps that send, which every watch's panel opens), and the contributions a family's screens plug in through (`features/device/DeviceContributions.kt`). Its test fixture is `routeHandle()`, a route's SavedStateHandle for a ViewModel test.
 - `feature/watches-wearos` (`:feature:watches-wearos`) — the Wear OS watch's screens: its panel in the device screen and its pairing in the add-a-watch flow, bound under the family's name (`WearOsFeatureModule`). It depends on `:devices:wearos` and `:feature:device`.
-- `feature/monitors-omron` (`:feature:monitors-omron`) — the Omron blood pressure monitors' screens: their panel in the device screen (the sync, the monitor's last readings with what it flagged on each and why one was not written, and the switch for the sync a reading starts), bound under the family's name (`OmronFeatureModule`). It depends on `:devices:omron` and `:feature:device`.
+- `feature/monitors-omron` (`:feature:monitors-omron`) — the Omron blood pressure monitors' screens: their panel in the device screen (the sync, the monitor's last readings with what it flagged on each and why one was not written, the import of the readings from before it was added, and the switch for the sync a reading starts), bound under the family's name (`OmronFeatureModule`). It depends on `:devices:omron` and `:feature:device`.
 - `feature/scales-xiaomi` (`:feature:scales-xiaomi`) — the S400 scale's screens: Home's scale section with its add flow, and the scale's own destination, bound under the family's name (`XiaomiScaleFeatureModule`). It depends on `:devices:xiaomi` and `:feature:device`.
 - `feature/watches-garmin` (`:feature:watches-garmin`) — the Garmin watches' screens: their panel in the device screen and their pairing in the add-a-watch flow, bound under the family's name (`GarminFeatureModule`), and the screens the panel opens (the data, the alarms, the settings tree, the point), whose routes it declares; the notifications' apps are `:feature:device`'s. It depends on `:devices:garmin` and `:feature:device`.
 - `core/model` (`:core:model`) and `core/fit` (`:core:fit`) — pure Kotlin on the JDK, with
@@ -125,11 +125,12 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   when it is off, the readings taken since the last one handed to the `MeasurementSink`), the
   watch that has a reading the monitor takes start that sync (`OmronReadingWatch`: a
   `PendingIntent` scan on the count in the monitor's advertisement, its receiver in the module's
-  manifest, the worker that sets the scan up again), the Health Connect mapping of a reading,
-  and what it keeps per monitor in the device's state (`OmronStore`: the session key, sealed,
-  the number of the last reading taken, the advertisement's count as accounted for, and the
-  memory as last read, each reading with its flags and what became of it); `OmronModule` binds
-  it.
+  manifest, the worker that sets the scan up again), the import of what a monitor held before
+  it was added, when asked for (`OmronEarlierReadings`), the Health Connect mapping of a
+  reading, and what it keeps per monitor in the device's state (`OmronStore`: the session key,
+  sealed, the number of the last reading taken, the advertisement's count as accounted for,
+  whether its readings start a sync, and the memory as last read, each reading with its flags
+  and what became of it); `OmronModule` binds it.
 - `devices/omron/protocol` (`:devices:omron:protocol`, package `devices/omron`) — the Omron
   blood pressure monitors' protocol, pure Kotlin with `explicitApi()`: the advertisement's
   status, its count of readings and the scan filters that hear it move, the secure session (the ECDH pairing and the key it leaves, the AES-CCM frames), the

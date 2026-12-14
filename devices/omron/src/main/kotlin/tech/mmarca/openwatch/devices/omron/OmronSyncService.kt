@@ -19,11 +19,7 @@ import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPhase
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncProgress
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncResult
-import tech.mmarca.openwatch.devices.core.sync.HealthSeries
-import tech.mmarca.openwatch.devices.core.sync.SkipReason
-import tech.mmarca.openwatch.devices.core.sync.SkippedSeries
 import tech.mmarca.openwatch.devices.core.sync.SyncFailure
-import tech.mmarca.openwatch.devices.core.sync.SyncTally
 import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
@@ -160,17 +156,9 @@ class OmronSyncService(
         // The next reading is listened for from here, whatever Health Connect made of these.
         watch.onRead(device.id, newestMoved = store.lastNumber(device.id) != lastBefore)
         log.log("${fresh.size} new reading(s), ${outcome.written} written")
-        val written = DeviceSyncResult.Succeeded(
-            written = mapOf(SyncTally.READINGS to outcome.written),
-            skipped = if (outcome.withheld.isEmpty()) {
-                emptySet()
-            } else {
-                setOf(SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, outcome.withheld))
-            },
-        )
-        outcome.failure?.let { return DeviceSyncResult.Failed(it, partial = written) }
-        registry.markSynced(device.id, memory.readAt)
-        return written
+        val result = outcome.asReadingsResult()
+        if (result is DeviceSyncResult.Succeeded) registry.markSynced(device.id, memory.readAt)
+        return result
     }
 
     /**

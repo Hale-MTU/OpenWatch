@@ -15,7 +15,9 @@ import java.time.LocalDateTime
  * - bytes 10-11: the reading's number, which counts up with every measurement.
  *
  * The time is the monitor's wall clock, with no zone; [time] is null where its fields are not
- * a date (a clock that was never set).
+ * a date, and where the second is 63. That is how a monitor stamps a reading it took while its
+ * clock was not set: an X2+ Connect gave both readings it took so the same stamp, 2024-01-01
+ * 00:00 and 63 seconds, which read by its other fields would be a date like any other.
  */
 public data class OmronRecord(
     val systolicMmHg: Int,
@@ -32,6 +34,9 @@ public data class OmronRecord(
         private const val EMPTY_ABOVE = 0xE1
         private const val SYSTOLIC_BIAS = 25
 
+        /** The second of a stamp that is no time: every bit of the field set. */
+        private const val NO_TIME_SECOND = 0x3F
+
         /** The reading in [slot], or null for an empty or a short one. */
         public fun parse(slot: ByteArray): OmronRecord? {
             if (slot.size < MIN_SIZE) return null
@@ -41,17 +46,21 @@ public data class OmronRecord(
             val clock = u(6) or (u(7) shl 8)
             // A slot the monitor cleared without filling it with 0xFF.
             if (u(1) == 0 && u(2) == 0 && u(3) and 0x3F == 0 && date == 0 && clock == 0) return null
-            val time = try {
-                LocalDateTime.of(
-                    2000 + (u(3) and 0x3F),
-                    (date shr 10) and 0x0F,
-                    (date shr 5) and 0x1F,
-                    date and 0x1F,
-                    minOf((clock shr 6) and 0x3F, 59),
-                    minOf(clock and 0x3F, 59),
-                )
-            } catch (_: DateTimeException) {
+            val time = if (clock and 0x3F == NO_TIME_SECOND) {
                 null
+            } else {
+                try {
+                    LocalDateTime.of(
+                        2000 + (u(3) and 0x3F),
+                        (date shr 10) and 0x0F,
+                        (date shr 5) and 0x1F,
+                        date and 0x1F,
+                        minOf((clock shr 6) and 0x3F, 59),
+                        minOf(clock and 0x3F, 59),
+                    )
+                } catch (_: DateTimeException) {
+                    null
+                }
             }
             return OmronRecord(
                 systolicMmHg = u(0) + SYSTOLIC_BIAS,

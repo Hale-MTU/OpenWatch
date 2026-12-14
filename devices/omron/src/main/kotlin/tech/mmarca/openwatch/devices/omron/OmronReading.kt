@@ -22,10 +22,10 @@ data class OmronReading(
 ) {
     /** What became of a reading. The letters are stored: do not change them. */
     enum class State(val code: Char) {
-        /** Taken since the monitor was paired and handed on to Health Connect. */
+        /** Handed on to Health Connect: taken since the monitor was paired, or from before and asked for since. */
         TAKEN('N'),
 
-        /** In the monitor's memory when it was paired: not this app's to import. */
+        /** In the monitor's memory when it was paired: not imported unless asked for ([OmronEarlierReadings]). */
         BEFORE_PAIRING('B'),
 
         /** Taken since, but at no time the monitor's clock could give: kept here, written nowhere. */
