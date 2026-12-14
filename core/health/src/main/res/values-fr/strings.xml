@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Écrit depuis une montre Garmin</string>
     <string name="health_data_section_wearos">Écrit depuis une montre Wear OS</string>
     <string name="health_data_section_scale">Écrit depuis la balance</string>
+    <string name="health_data_section_omron">Écrit depuis un tensiomètre Omron</string>
+    <string name="health_data_note_omron_blood_pressure">Chaque mesure prise depuis l\'ajout du tensiomètre, quand vous le synchronisez.</string>
+    <string name="health_data_note_omron_heart_rate">Le pouls que le tensiomètre a mesuré à chaque mesure.</string>
     <string name="health_data_section_standard">Écrit depuis un appareil sur un profil Bluetooth standard</string>
     <string name="health_data_note_standard_heart_rate">Depuis une ceinture cardio, tant que son écran est ouvert ou qu\'une application que vous avez autorisée enregistre avec elle : un enregistrement par minute.</string>
     <string name="health_data_note_standard_blood_pressure">Depuis un tensiomètre, chaque mesure qu\'il transmet à son réveil, avec le pouls mesuré écrit comme fréquence cardiaque.</string>

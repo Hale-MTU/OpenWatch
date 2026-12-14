@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Von einer Garmin-Uhr geschrieben</string>
     <string name="health_data_section_wearos">Von einer Wear-OS-Uhr geschrieben</string>
     <string name="health_data_section_scale">Von der Waage geschrieben</string>
+    <string name="health_data_section_omron">Von einem Omron-Blutdruckmessgerät geschrieben</string>
+    <string name="health_data_note_omron_blood_pressure">Jede Messung seit dem Hinzufügen des Messgeräts, wenn du es synchronisierst.</string>
+    <string name="health_data_note_omron_heart_rate">Der Puls, den das Messgerät bei jeder Messung gemessen hat.</string>
     <string name="health_data_section_standard">Von einem Gerät mit Standard-Bluetooth-Profil geschrieben</string>
     <string name="health_data_note_standard_heart_rate">Von einem Herzfrequenzgurt, solange seine Ansicht geöffnet ist oder eine App, die du erlaubt hast, damit aufzeichnet: ein Eintrag pro Minute.</string>
     <string name="health_data_note_standard_blood_pressure">Von einem Blutdruckmessgerät, jede Messung, die es beim Aufwachen übergibt, mit dem gemessenen Puls als Herzfrequenz geschrieben.</string>

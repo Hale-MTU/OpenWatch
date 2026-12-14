@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Escritos desde un reloj Garmin</string>
     <string name="health_data_section_wearos">Escritos desde un reloj Wear OS</string>
     <string name="health_data_section_scale">Escritos desde la báscula</string>
+    <string name="health_data_section_omron">Escritos desde un tensiómetro Omron</string>
+    <string name="health_data_note_omron_blood_pressure">Cada lectura tomada desde que se añadió el tensiómetro, cuando lo sincronizas.</string>
+    <string name="health_data_note_omron_heart_rate">El pulso que midió el tensiómetro con cada lectura.</string>
     <string name="health_data_section_standard">Escritos desde un dispositivo con un perfil Bluetooth estándar</string>
     <string name="health_data_note_standard_heart_rate">De una banda de frecuencia cardiaca, mientras su pantalla está abierta o una app a la que diste permiso graba con ella: un registro por minuto.</string>
     <string name="health_data_note_standard_blood_pressure">De un tensiómetro, cada lectura que entrega al despertarse, con el pulso que midió escrito como frecuencia cardiaca.</string>

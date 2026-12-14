@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Scritti da un orologio Garmin</string>
     <string name="health_data_section_wearos">Scritti da un orologio Wear OS</string>
     <string name="health_data_section_scale">Scritti dalla bilancia</string>
+    <string name="health_data_section_omron">Scritti da un misuratore di pressione Omron</string>
+    <string name="health_data_note_omron_blood_pressure">Ogni lettura effettuata da quando il misuratore è stato aggiunto, quando lo sincronizzi.</string>
+    <string name="health_data_note_omron_heart_rate">Il battito che il misuratore ha rilevato a ogni lettura.</string>
     <string name="health_data_section_standard">Scritti da un dispositivo con un profilo Bluetooth standard</string>
     <string name="health_data_note_standard_heart_rate">Da una fascia cardio, mentre la sua schermata è aperta o mentre un\'app che hai autorizzato registra con essa: un record al minuto.</string>
     <string name="health_data_note_standard_blood_pressure">Da un misuratore di pressione, ogni lettura che trasmette quando si attiva, con il battito misurato scritto come frequenza cardiaca.</string>

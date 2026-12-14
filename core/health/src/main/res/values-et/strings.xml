@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Kirjutatakse Garmini kellast</string>
     <string name="health_data_section_wearos">Kirjutatakse Wear OS kellast</string>
     <string name="health_data_section_scale">Kirjutatakse kaalust</string>
+    <string name="health_data_section_omron">Kirjutatakse Omroni vererõhumõõtjast</string>
+    <string name="health_data_note_omron_blood_pressure">Iga näit, mis on võetud pärast mõõtja lisamist, kui sa seda sünkroonid.</string>
+    <string name="health_data_note_omron_heart_rate">Pulss, mille mõõtja iga näiduga mõõtis.</string>
     <string name="health_data_section_standard">Kirjutatakse standardse Bluetoothi profiiliga seadmest</string>
     <string name="health_data_note_standard_heart_rate">Pulsivööst, kui selle ekraan on avatud või mõni sinu lubatud rakendus sellega salvestab: üks kirje minutis.</string>
     <string name="health_data_note_standard_blood_pressure">Vererõhumõõtjast: iga näit, mille see ärgates edastab; mõõdetud pulss kirjutatakse pulsikirjena.</string>

@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">从 Garmin 手表写入</string>
     <string name="health_data_section_wearos">从 Wear OS 手表写入</string>
     <string name="health_data_section_scale">从体重秤写入</string>
+    <string name="health_data_section_omron">从 Omron 血压计写入</string>
+    <string name="health_data_note_omron_blood_pressure">添加血压计之后测得的每次读数，在你同步时写入。</string>
+    <string name="health_data_note_omron_heart_rate">血压计每次测量时测得的脉搏。</string>
     <string name="health_data_section_standard">从使用标准蓝牙配置文件的设备写入</string>
     <string name="health_data_note_standard_heart_rate">来自心率带：在其页面打开时，或在你允许的应用用它记录时写入，每分钟一条记录。</string>
     <string name="health_data_note_standard_blood_pressure">来自血压计：它唤醒时传来的每次读数，测得的脉搏会作为心率写入。</string>

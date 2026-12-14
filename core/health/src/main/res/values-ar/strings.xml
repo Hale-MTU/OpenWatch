@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">يُكتب من ساعة Garmin</string>
     <string name="health_data_section_wearos">يُكتب من ساعة Wear OS</string>
     <string name="health_data_section_scale">يُكتب من الميزان</string>
+    <string name="health_data_section_omron">يُكتب من جهاز قياس ضغط الدم Omron</string>
+    <string name="health_data_note_omron_blood_pressure">كل قراءة أُخذت منذ إضافة جهاز القياس، عند مزامنته.</string>
+    <string name="health_data_note_omron_heart_rate">النبض الذي قاسه جهاز القياس مع كل قراءة.</string>
     <string name="health_data_section_standard">يُكتب من جهاز يعمل بملف Bluetooth قياسي</string>
     <string name="health_data_note_standard_heart_rate">من حزام لمعدل نبض القلب، ما دامت شاشته مفتوحة أو ما دام تطبيق سمحت له يسجّل به: سجل واحد كل دقيقة.</string>
     <string name="health_data_note_standard_blood_pressure">من جهاز قياس ضغط الدم، كل قراءة يسلّمها عند تنشيطه، مع كتابة النبض الذي قاسه كمعدل لنبض القلب.</string>
