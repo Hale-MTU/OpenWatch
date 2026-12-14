@@ -17,9 +17,38 @@ class OmronLayoutsTest {
         val idle = OmronAdvertisement.parse("08040800f10002000003".hexToByteArray())
         val pairing = OmronAdvertisement.parse("080c0800f10002000003".hexToByteArray())
 
-        assertEquals(OmronAdvertisement(registeredUsers = 0, clockInvalid = true, pairingMode = false), idle)
-        assertEquals(OmronAdvertisement(registeredUsers = 0, clockInvalid = true, pairingMode = true), pairing)
+        assertEquals(OmronAdvertisement(registeredUsers = 0, clockInvalid = true, pairingMode = false, readingCounter = 2), idle)
+        assertEquals(OmronAdvertisement(registeredUsers = 0, clockInvalid = true, pairingMode = true, readingCounter = 2), pairing)
         assertEquals(1, OmronAdvertisement.parse("09010000".hexToByteArray())?.registeredUsers)
+        // With a user registered the layout is another, and no byte of it is taken for the counter.
+        assertNull(OmronAdvertisement.parse("08010a00f10004000003000000".hexToByteArray())?.readingCounter)
+    }
+
+    @Test
+    fun `a reading taken after the last one passes the filters, and nothing else does`() {
+        val address = "D3:C7:69:F4:1B:21"
+        val filters = OmronAdvertisement.newReadingFilters(address, counter = 2)
+        fun heard(advertisement: String, from: String = address) = filters.any { it.matches(from, advertisement.hexToByteArray()) }
+
+        // As the X2+ Connect sent them: with reading 2 its newest, then with reading 4.
+        assertFalse(heard("08000a00f10002000003"))
+        assertTrue(heard("08000a00f10004000003"))
+        assertTrue(heard("08000a00f10003000003"))
+        // Another monitor's reading is not this one's.
+        assertFalse(heard("08000a00f10004000003", from = "D3:C7:69:F4:1B:22"))
+        // With a user registered the layout is another: the byte there is not known to count.
+        assertFalse(heard("08010a00f10004000003000000"))
+        // Sixteen readings on with none heard: the bits listened to are back where they were.
+        assertFalse(heard("08000a00f10012000003"))
+    }
+
+    @Test
+    fun `the filters follow the counter across the byte's end, whatever the address's case`() {
+        val filters = OmronAdvertisement.newReadingFilters("D3:C7:69:F4:1B:21", counter = 0xFF)
+        fun heard(advertisement: String) = filters.any { it.matches("d3:c7:69:f4:1b:21", advertisement.hexToByteArray()) }
+
+        assertFalse(heard("08000a00f100ff010003"))
+        assertTrue(heard("08000a00f10000020003"))
     }
 
     @Test

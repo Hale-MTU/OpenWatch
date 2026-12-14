@@ -9,8 +9,8 @@ import tech.mmarca.openwatch.wearlink.SecretSeal
 /**
  * What the family keeps for a monitor, in the device's own state, so it goes with the device
  * when the device is removed: the session key its pairing left (sealed), its model, the number
- * of the last reading taken, and its memory as last read, each reading with what became of it. The keys are stored: do not rename
- * them.
+ * of the last reading taken, its advertisement's counter as last accounted for, and its memory
+ * as last read, each reading with what became of it. The keys are stored: do not rename them.
  */
 @Singleton
 class OmronStore @Inject constructor(
@@ -25,11 +25,34 @@ class OmronStore @Inject constructor(
         return runCatching { hex.hexToByteArray() }.getOrNull()?.takeIf { it.size == OmronSecureSession.KEY_SIZE }
     }
 
-    /** Keeps [key], sealed where the platform gives a key to seal with. */
+    /** Whether a key is kept for the monitor, opened or not: what costs nothing to ask at every process start. */
+    fun holdsKey(deviceId: String): Boolean = state.get(deviceId, KEY_SESSION_KEY) != null
+
+    /** Keeps [key], sealed where the platform gives a key to seal with. A new key is one the monitor has not refused. */
     fun putKey(deviceId: String, key: ByteArray) {
         val hex = key.toHexString()
         state.put(deviceId, KEY_SESSION_KEY, seal.seal(hex) ?: hex)
+        putRefused(deviceId, false)
     }
+
+    /**
+     * Whether the monitor refused the key kept for it at its last session: it was paired with
+     * another host since, and must be paired here once more. A session it takes says otherwise.
+     */
+    fun isRefused(deviceId: String): Boolean = state.get(deviceId, KEY_REFUSED) != null
+
+    fun putRefused(deviceId: String, refused: Boolean) = state.put(deviceId, KEY_REFUSED, "1".takeIf { refused })
+
+    /**
+     * The count in the monitor's advertisement that is accounted for: the one it showed when it
+     * was paired, the one a sync was started for, or the newest reading's number once a sync
+     * found a newer one. Another count than this is a reading to fetch. For a monitor paired
+     * before this was kept, the last number taken; null when neither is known.
+     */
+    fun counter(deviceId: String): Int? =
+        (state.get(deviceId, KEY_COUNTER)?.toIntOrNull() ?: lastNumber(deviceId))?.and(COUNTER_MASK)
+
+    fun putCounter(deviceId: String, counter: Int) = state.put(deviceId, KEY_COUNTER, (counter and COUNTER_MASK).toString())
 
     fun model(deviceId: String): OmronModel? = OmronModel.of(state.get(deviceId, KEY_MODEL))
 
@@ -97,5 +120,10 @@ class OmronStore @Inject constructor(
         const val KEY_LAST_NUMBER = "omron.last_number"
         const val KEY_BASELINED = "omron.baselined"
         const val KEY_PAIRED_AT = "omron.paired_at"
+        const val KEY_REFUSED = "omron.refused"
+        const val KEY_COUNTER = "omron.counter"
+
+        /** The advertisement carries the low byte of a number. */
+        const val COUNTER_MASK = 0xFF
     }
 }

@@ -42,6 +42,7 @@ class OmronSyncService(
     private val store: OmronStore,
     private val radio: OmronRadio,
     private val sink: MeasurementSink,
+    private val watch: OmronReadingWatch,
     private val now: () -> Instant,
     private val zone: () -> ZoneId,
 ) : DeviceSyncPort {
@@ -52,7 +53,8 @@ class OmronSyncService(
         store: OmronStore,
         radio: OmronRadio,
         sink: MeasurementSink,
-    ) : this(registry, store, radio, sink, Instant::now, ZoneId::systemDefault)
+        watch: OmronReadingWatch,
+    ) : this(registry, store, radio, sink, watch, Instant::now, ZoneId::systemDefault)
 
     private val log = DeviceLog("Omron")
 
@@ -62,7 +64,15 @@ class OmronSyncService(
         device: BleSensorDevice,
         trigger: SyncTrigger,
         onProgress: ((DeviceSyncProgress) -> Unit)?,
-    ): DeviceSyncResult {
+    ): DeviceSyncResult =
+        try {
+            readAndKeep(device, onProgress)
+        } finally {
+            // Read, failed or stopped part-way: a sync its new reading started is over.
+            watch.onSyncEnded(device.id)
+        }
+
+    private suspend fun readAndKeep(device: BleSensorDevice, onProgress: ((DeviceSyncProgress) -> Unit)?): DeviceSyncResult {
         val model = store.model(device.id) ?: OmronModel.named(device.bluetoothName)
         val key = store.key(device.id)
         // No key: one sealed under a Keystore key the phone lost, or a row from a restore.
@@ -77,8 +87,10 @@ class OmronSyncService(
         } catch (_: RadioLeaseBusyException) {
             return DeviceSyncResult.Failed(SyncFailure.RadioBusy)
         } catch (refused: OmronRefusedException) {
-            // It keeps another key: it was paired again, with this phone or another.
-            log.log("session refused, code ${refused.code}")
+            // It keeps another key: it was paired again, with this phone or another. Its
+            // readings no longer start a sync that could only be refused again.
+            log.log("session refused, ${refused.code?.let { "code $it" } ?: "by ending the link"}")
+            store.putRefused(device.id, true)
             return DeviceSyncResult.Failed(PAIR_AGAIN)
         } catch (error: GattLinkException) {
             log.log("sync ended: ${error::class.simpleName} (${(error as? OmronProtocolException)?.message ?: "link"})")
@@ -140,8 +152,13 @@ class OmronSyncService(
             fresh.mapNotNull { reading -> reading.record?.let { PushedMeasurement(OmronMeasurementRecords.key(it), reading.encode()) } },
         )
         // After the sink has them: a stop between the two hands the same readings over again, under the same keys.
+        val lastBefore = store.lastNumber(device.id)
+        // It took the key. A link lost by chance on the proof reads as a refusal, and ends here.
+        if (store.isRefused(device.id)) store.putRefused(device.id, false)
         store.putReadings(device.id, readings)
         store.baseline(device.id, readings.mapNotNull { it.record })
+        // The next reading is listened for from here, whatever Health Connect made of these.
+        watch.onRead(device.id, newestMoved = store.lastNumber(device.id) != lastBefore)
         log.log("${fresh.size} new reading(s), ${outcome.written} written")
         val written = DeviceSyncResult.Succeeded(
             written = mapOf(SyncTally.READINGS to outcome.written),

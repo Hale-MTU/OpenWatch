@@ -43,7 +43,8 @@ object OmronFamily {
  * link, which the monitor keeps once the session set its clock and closed, and which the phone
  * keeps sealed. There is no Android bond and no association: the monitor wants a plain link,
  * so a bond someone made in Android's settings is removed before it is dialled, and it is
- * read when a sync dials it ([OmronSyncService]).
+ * read when a sync dials it ([OmronSyncService]), which a reading it takes starts
+ * ([OmronReadingWatch]).
  */
 @Singleton
 class OmronDeviceFamily(
@@ -52,6 +53,7 @@ class OmronDeviceFamily(
     private val store: OmronStore,
     private val radio: OmronRadio,
     private val pairingPort: WatchPairingPort,
+    private val watch: OmronReadingWatch,
     private val now: () -> LocalDateTime,
     private val zone: () -> ZoneId,
 ) : DeviceFamily, DevicePairing {
@@ -63,7 +65,8 @@ class OmronDeviceFamily(
         store: OmronStore,
         radio: OmronRadio,
         pairingPort: WatchPairingPort,
-    ) : this(registry, state, store, radio, pairingPort, LocalDateTime::now, ZoneId::systemDefault)
+        watch: OmronReadingWatch,
+    ) : this(registry, state, store, radio, pairingPort, watch, LocalDateTime::now, ZoneId::systemDefault)
 
     private val log = DeviceLog("Omron")
 
@@ -85,9 +88,11 @@ class OmronDeviceFamily(
 
     override suspend fun pair(device: BleDiscoveredDevice, displayName: String): DevicePairingResult {
         val model = OmronModel.named(device.name) ?: return DevicePairingResult.Failed(PairingFailure.UNREACHABLE)
-        val advertised = device.manufacturerData[OmronGatt.COMPANY_ID]?.let { hex -> runCatching { hex.hexToByteArray() }.getOrNull() }
+        val advertised = OmronAdvertisement.parse(
+            device.manufacturerData[OmronGatt.COMPANY_ID]?.let { hex -> runCatching { hex.hexToByteArray() }.getOrNull() },
+        )
         // Outside its pairing mode the monitor answers a pairing with a refusal; no need to dial for it.
-        if (OmronAdvertisement.parse(advertised)?.pairingMode != true) {
+        if (advertised?.pairingMode != true) {
             return DevicePairingResult.Failed(PairingFailure.NOT_IN_PAIRING_MODE)
         }
         // A bond made in Android's own Bluetooth settings has Android secure the link as it comes
@@ -100,7 +105,7 @@ class OmronDeviceFamily(
             throw error
         } catch (refused: OmronRefusedException) {
             // It left its pairing mode before the request reached it.
-            log.log("pairing refused, code ${refused.code}")
+            log.log("pairing refused, ${refused.code?.let { "code $it" } ?: "by ending the link"}")
             return DevicePairingResult.Failed(PairingFailure.NOT_IN_PAIRING_MODE)
         } catch (error: Exception) {
             log.log("pairing ended: ${error::class.simpleName} (${(error as? OmronProtocolException)?.message ?: "link"})")
@@ -119,6 +124,9 @@ class OmronDeviceFamily(
         store.putPairedAt(row.id, now().atZone(zone()).toInstant())
         // What the monitor held when it was paired is not this app's to import: only what comes after.
         paired.slots?.let { slots -> keepAsFound(row.id, slots) }
+        // The count it advertised stands for what it holds now: the next one is a reading to fetch.
+        advertised.readingCounter?.let { store.putCounter(row.id, it) }
+        watch.listen()
         log.log("paired, ${paired.slots?.size ?: 0} slot(s) seen")
         return DevicePairingResult.Paired(row.id)
     }
@@ -176,6 +184,8 @@ class OmronDeviceFamily(
     /** The row is gone already: its key and what else was kept, and a bond, had Android made one. Records in Health Connect stay. */
     override suspend fun forget(device: BleSensorDevice, deleteHistory: Boolean) {
         state.forget(device.id)
+        // Its readings are no longer listened for.
+        watch.listen()
         runSuspendCatching { pairingPort.removeBond(device.address) }
     }
 }

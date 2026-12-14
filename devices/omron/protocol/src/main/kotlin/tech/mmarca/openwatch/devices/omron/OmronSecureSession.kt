@@ -18,10 +18,12 @@ import tech.mmarca.openwatch.core.crypto.AesCmac
 public open class OmronProtocolException(message: String) : Exception(message)
 
 /**
- * The monitor refused a step of the handshake with its error frame (`ff` and a [code]): it is
- * not in pairing mode, or the key is not the one it keeps (another host paired with it since).
+ * The monitor refused a step of the handshake: it is not in pairing mode, or the key is not the
+ * one it keeps (another host paired with it since). With its error frame (`ff` and a [code]),
+ * or with no word at all ([code] null): an X2+ Connect given a proof sealed by a key it no
+ * longer keeps ends the link.
  */
-public class OmronRefusedException(public val code: Int) : OmronProtocolException("the monitor refused the session")
+public class OmronRefusedException(public val code: Int?) : OmronProtocolException("the monitor refused the session")
 
 /** The monitor would not serve a read, and said why with a [code]: the address holds nothing yet. The session goes on. */
 public class OmronReadRefusedException(public val code: Int) : OmronProtocolException("the monitor refused a read")

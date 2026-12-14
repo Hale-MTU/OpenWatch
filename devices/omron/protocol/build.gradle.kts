@@ -29,8 +29,9 @@ lint {
 dependencies {
     // The session waits between tries: a coroutine type in no signature but `suspend`.
     api(libs.kotlinx.coroutines.core)
-    // AES-CCM and AES-CMAC, which Android does not ship.
-    implementation(project(":core:model"))
+    // AES-CCM and AES-CMAC, which Android does not ship, and the scan filter the advertisement's
+    // counter is listened for with, which is in a public signature.
+    api(project(":core:model"))
 
     testFixturesImplementation(project(":core:model"))
 

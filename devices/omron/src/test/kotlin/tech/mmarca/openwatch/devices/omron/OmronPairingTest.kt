@@ -29,7 +29,8 @@ class OmronPairingTest {
     private val radio = FakeOmronRadio()
     private val pairing = FakeWatchPairing()
     private val now = LocalDateTime.of(2026, 12, 13, 21, 45, 7)
-    private val family = OmronDeviceFamily(registry, state, store, radio, pairing, { now }, { ZoneId.of("Europe/Madrid") })
+    private val watch = OmronReadingWatch(registry, store, FakeOmronReadingScan()) {}
+    private val family = OmronDeviceFamily(registry, state, store, radio, pairing, watch, { now }, { ZoneId.of("Europe/Madrid") })
     private val model = OmronModel.HEM_7188T1
 
     private fun scanned(

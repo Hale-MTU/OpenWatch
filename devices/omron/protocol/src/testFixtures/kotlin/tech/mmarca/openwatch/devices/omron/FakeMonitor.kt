@@ -142,8 +142,8 @@ public class FakeMonitor(
             frame.copyOfRange(2, frame.size - 8),
             frame.copyOfRange(frame.size - 8, frame.size),
         )
-        // A host with another key seals a proof this session key does not open.
-        if (proof == null || !proof.copyOfRange(0, 16).contentEquals(challenge)) return REFUSAL
+        // A host with another key seals a proof this session key does not open. The monitor says nothing: it ends the link.
+        if (proof == null || !proof.copyOfRange(0, 16).contentEquals(challenge)) throw FakeLinkEnded()
         proven = true
         val sealed = AesCcm.encrypt(key, ByteArray(5) + tail, ByteArray(4), hostChallenge + ByteArray(16) + entropy.bytes(4), 8)!!
         return byteArrayOf(OmronSecureSession.MONITOR, 0x86.toByte()) + sealed
@@ -235,6 +235,9 @@ public class FakeMonitor(
         val PROTOCOL_SALT = "6c888391aaf5a53860370bdb5a6083be".hexToByteArray()
     }
 }
+
+/** The simulated monitor ended the link: what a transport raises when the link goes under a session. */
+public class FakeLinkEnded : Exception("link dropped")
 
 /** A slot as the monitor stores a reading taken on 2026-12-13 at 21:45:07, unless told otherwise. */
 public fun slot(

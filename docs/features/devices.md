@@ -1,6 +1,6 @@
 # Supported devices
 
-> **Status:** Current state, 2026-12-13. Experimental.
+> **Status:** Current state, 2026-12-14. Experimental.
 > **Audience:** Users choosing or checking a device, and testers.
 > **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md).
 
@@ -71,7 +71,7 @@ OpenWatch speaks Garmin's own Bluetooth protocol and asks each watch what it can
 
 ## Omron blood pressure monitors
 
-The Omron monitors that keep their readings behind Omron's own encrypted protocol, not the standard Blood Pressure profile. OpenWatch becomes the monitor's one registered app: the Omron app stops syncing with it until you pair that again.
+The Omron monitors that keep their readings behind Omron's own encrypted protocol, not the standard Blood Pressure profile. OpenWatch becomes the monitor's one registered app: the Omron app stops syncing with it until you pair that again. It works the other way too: pair the monitor with the Omron app or another phone, and OpenWatch's next sync says to pair it again.
 
 | Monitor | Status | What was checked | Source |
 |---|---|---|---|
@@ -80,7 +80,7 @@ The Omron monitors that keep their readings behind Omron's own encrypted protoco
 
 To add one: in OpenWatch, Home, Other devices, Add; then hold the monitor's Bluetooth button until its display blinks `-P-`, pick it in the list and pair while it still blinks. Do not pair it in Android's own Bluetooth settings: the monitor then refuses the app, and OpenWatch removes such a pairing when you add the monitor.
 
-Readings reach Health Connect when you tap Sync monitor on its screen, or on the schedule you choose there. Only readings taken after you added the monitor are saved; the monitor keeps thirty, so sync before it fills. What the monitor flags on a reading (an irregular pulse, movement, a loose cuff) is shown with the monitor's last readings in OpenWatch, since Health Connect has no place for it.
+A reading reaches Health Connect soon after you take it, with the phone in range and its Bluetooth on: the monitor's own broadcast says it holds a new one, and OpenWatch connects, reads it and disconnects, with the app closed too. With the phone idle, Android may hold that sync back for a while. Sync monitor on the monitor's screen reads it at once, and the schedule you choose there is the net under both. Only readings taken after you added the monitor are saved; the monitor keeps thirty, so sync before it fills. What the monitor flags on a reading (an irregular pulse, movement, a loose cuff) is shown with the monitor's last readings in OpenWatch, since Health Connect has no place for it.
 
 ## Standard Bluetooth devices
 

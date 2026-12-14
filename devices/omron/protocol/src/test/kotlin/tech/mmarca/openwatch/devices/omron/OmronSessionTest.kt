@@ -85,12 +85,13 @@ class OmronSessionTest {
     }
 
     @Test
-    fun `a session with another key is refused`() = runTest {
+    fun `a session with another key is refused, by the monitor ending the link on its proof`() = runTest {
         pairAndRegister()
 
         val refused = runCatching { OmronSession(monitor, model).resume(ByteArray(16) { 9 }) }.exceptionOrNull()
 
-        assertTrue(refused is OmronRefusedException)
+        // No error frame, so no code: the X2+ Connect says nothing.
+        assertNull((refused as OmronRefusedException).code)
     }
 
     @Test

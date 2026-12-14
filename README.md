@@ -45,8 +45,8 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   key from your Xiaomi account. Weight and heart rate as measured; body fat, lean mass and
   body water estimated on the phone.
 - **Omron X2+ Connect and M2+ Connect blood pressure monitors**: each reading taken since the
-  monitor was added saved to Health Connect with its pulse when you sync it, read over Omron's
-  own protocol; what the monitor flags on a reading (an irregular pulse, movement, a loose
+  monitor was added saved to Health Connect with its pulse soon after you take it, read over
+  Omron's own protocol; what the monitor flags on a reading (an irregular pulse, movement, a loose
   cuff) shown with its last readings.
 - **Standard Bluetooth devices**: a heart rate strap (live heart rate, one record a minute
   while it is collected), and a weight scale, a blood pressure monitor and a glucose meter on

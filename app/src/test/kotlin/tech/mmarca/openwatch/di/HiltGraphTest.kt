@@ -95,6 +95,7 @@ class HiltGraphTest {
             "garmin navigation",
             "garmin notifications",
             "garmin pruning",
+            "omron reading watch",
             "openlink publisher",
             "pending measurements",
             "phone activity",

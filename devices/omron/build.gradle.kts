@@ -1,9 +1,9 @@
 // The Omron blood pressure monitors of the secure session, as one device family, `OMRON`. Its
 // bytes are :devices:omron:protocol's; here are the link over the shared GattLink, the pairing
-// the app's add flow runs, the key it keeps, the sync that reads the monitor's memory, and the
-// Health Connect mapping of a reading. In the app's package `devices/omron`. It binds its own
-// family (OmronModule), depends on the shared device core and on no other family, and declares
-// no manifest component.
+// the app's add flow runs, the key it keeps, the sync that reads the monitor's memory, the scan
+// that hears a new reading with its receiver (in its manifest) and its worker, and the Health
+// Connect mapping of a reading. In the app's package `devices/omron`. It binds its own family
+// (OmronModule) and depends on the shared device core and on no other family.
 plugins {
     id("openwatch.android.library")
     alias(libs.plugins.hilt.android)
@@ -31,6 +31,8 @@ dependencies {
     // SecretSeal, which seals the session key at rest.
     implementation(project(":wearlink"))
     implementation(libs.androidx.core.ktx)
+    // The work that sets the reading scan up again.
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
 

@@ -235,7 +235,8 @@ minutes is not killed; for the scale, it is what lets Android wake the app for t
 a weigh-in is on the air, and for a blood pressure monitor, a glucose meter or a standard
 scale, it is how Android tells the app the device woke with a reading, so such a device is added
 only with it. An Omron monitor is added with neither a bond nor an association: its own
-protocol pairs it, and a sync dials it. For a Garmin watch, declining is supported: the watch is bonded and
+protocol pairs it, and a sync dials it. The scan permission is what lets the phone hear the
+monitor's broadcast count a new reading, which starts that sync with the app closed. For a Garmin watch, declining is supported: the watch is bonded and
 syncs regardless. A Wear OS watch is added only with the association, because Android lets an
 app start a foreground service from the background only for an associated device. OpenWatch
 starts none for a watch today; the association keeps that open for a workout another app starts

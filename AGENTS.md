@@ -123,12 +123,16 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   refuses its pairing on a link the phone secured, so one made elsewhere is removed first), its link over
   `GattLink` (`OmronRadio`), its sync (`OmronSyncService`: the memory read whole, the clock set
   when it is off, the readings taken since the last one handed to the `MeasurementSink`), the
-  Health Connect mapping of a reading, and what it keeps per monitor in the device's state
-  (`OmronStore`: the session key, sealed, the number of the last reading taken, and the memory
-  as last read, each reading with its flags and what became of it); `OmronModule` binds it.
+  watch that has a reading the monitor takes start that sync (`OmronReadingWatch`: a
+  `PendingIntent` scan on the count in the monitor's advertisement, its receiver in the module's
+  manifest, the worker that sets the scan up again), the Health Connect mapping of a reading,
+  and what it keeps per monitor in the device's state (`OmronStore`: the session key, sealed,
+  the number of the last reading taken, the advertisement's count as accounted for, and the
+  memory as last read, each reading with its flags and what became of it); `OmronModule` binds
+  it.
 - `devices/omron/protocol` (`:devices:omron:protocol`, package `devices/omron`) — the Omron
   blood pressure monitors' protocol, pure Kotlin with `explicitApi()`: the advertisement's
-  status, the secure session (the ECDH pairing and the key it leaves, the AES-CCM frames), the
+  status, its count of readings and the scan filters that hear it move, the secure session (the ECDH pairing and the key it leaves, the AES-CCM frames), the
   memory protocol those frames carry, a session from the token to the close over a transport
   port, the stored reading, the clock record and the model catalog (one entry: HEM-7188T1,
   the X2+ Connect and M2+ Connect). Ported from hass-omron (MIT, the module's `NOTICE`).

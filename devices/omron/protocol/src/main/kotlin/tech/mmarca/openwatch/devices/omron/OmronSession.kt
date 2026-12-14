@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.omron
 
 import java.time.LocalDateTime
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 /**
@@ -52,11 +53,17 @@ public class OmronSession(
         return session.key ?: throw OmronProtocolException("the pairing left no key")
     }
 
-    /** Resumes with the [key] a pairing left. A monitor that keeps another refuses ([OmronRefusedException]). */
+    /**
+     * Resumes with the [key] a pairing left. A monitor that keeps another refuses
+     * ([OmronRefusedException]): it answers the start, which proves nothing, and ends the link
+     * on the proof (seen on an X2+ Connect paired with another host since), or leaves it
+     * unanswered. Either is taken for the refusal it is; a link lost at that very step by
+     * chance reads the same, and the next session puts it right.
+     */
     public suspend fun resume(key: ByteArray) {
         val session = OmronSecureSession(storedKey = key, entropy = entropy)
         token()
-        prove(session)
+        prove(session, keyIsOld = true)
     }
 
     /** The token: four random bytes the monitor echoes, which wakes its control channel. */
@@ -69,9 +76,20 @@ public class OmronSession(
     }
 
     /** The session key agreed and proven both ways, then the monitor's own authentication, asked until it is done. */
-    private suspend fun prove(session: OmronSecureSession) {
+    private suspend fun prove(session: OmronSecureSession, keyIsOld: Boolean = false) {
         val started = exchange(session.startRequest(), OmronSecureSession.START)
-        session.acceptChallengeResponse(exchange(session.challengeRequest(started), OmronSecureSession.CHALLENGE))
+        val proof = session.challengeRequest(started)
+        val proven = try {
+            exchange(proof, OmronSecureSession.CHALLENGE)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: OmronProtocolException) {
+            throw error
+        } catch (error: Exception) {
+            // The transport's failure: the link gone, or no answer. A key just agreed is not refused that way.
+            if (keyIsOld) throw OmronRefusedException(code = null) else throw error
+        }
+        session.acceptChallengeResponse(proven)
         repeat(AUTH_TRIES) {
             val sealed = transport.control(session.seal(AUTH_REQUEST)) { it.firstOrNull() == OmronSecureSession.DATA || it.isRefusal() }
             if (sealed.isRefusal()) throw OmronRefusedException(sealed[1].toInt() and 0xFF)

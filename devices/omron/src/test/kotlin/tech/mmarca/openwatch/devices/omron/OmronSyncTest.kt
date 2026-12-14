@@ -53,8 +53,9 @@ class OmronSyncTest {
     private var phoneNow = Instant.parse("2026-12-14T07:00:30Z")
 
     private val sink = DeviceMeasurementSink(registry, state, records, reads, mapOf(OmronFamily.FAMILY_ID to OmronMeasurementRecords())) { phoneNow }
-    private val family = OmronDeviceFamily(registry, state, store, radio, FakeWatchPairing(), { pairedAt }, { zone })
-    private val sync = OmronSyncService(registry, store, radio, sink, { phoneNow }, { zone })
+    private val watch = OmronReadingWatch(registry, store, FakeOmronReadingScan()) {}
+    private val family = OmronDeviceFamily(registry, state, store, radio, FakeWatchPairing(), watch, { pairedAt }, { zone })
+    private val sync = OmronSyncService(registry, store, radio, sink, watch, { phoneNow }, { zone })
 
     private suspend fun paired(): BleSensorDevice {
         family.pair(
@@ -254,7 +255,7 @@ class OmronSyncTest {
     fun `a key the phone can no longer open asks for a new pairing without dialling`() = runTest {
         val cuff = paired()
         val links = radio.links.size
-        val locked = OmronSyncService(registry, OmronStore(state, lostKeySeal()), radio, sink, { phoneNow }, { zone })
+        val locked = OmronSyncService(registry, OmronStore(state, lostKeySeal()), radio, sink, watch, { phoneNow }, { zone })
 
         val failed = locked.sync(cuff) as DeviceSyncResult.Failed
 

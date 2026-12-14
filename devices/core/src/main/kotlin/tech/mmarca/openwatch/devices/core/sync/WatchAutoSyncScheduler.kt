@@ -79,6 +79,7 @@ class WatchAutoSyncScheduler @Inject constructor(
     fun cancel(deviceId: String) {
         workManager.cancelUniqueWork(uniqueWorkName(deviceId))
         workManager.cancelUniqueWork(continuationWorkName(deviceId))
+        workManager.cancelUniqueWork(announcedWorkName(deviceId))
         workManager.cancelUniqueWork(legacyWorkName(deviceId))
     }
 
@@ -92,6 +93,20 @@ class WatchAutoSyncScheduler @Inject constructor(
             .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
             .build()
         workManager.enqueueUniqueWork(continuationWorkName(deviceId), ExistingWorkPolicy.KEEP, request)
+    }
+
+    /**
+     * A device said it holds something new: one run, soon, whatever its interval, as a one-time
+     * job, so the system keeps the app running for it. KEEP, so a device that goes on saying so
+     * while the run waits adds nothing. A plain job, as every unasked-for sync is: with the
+     * phone idle the system may hold it until it next lets jobs run.
+     */
+    fun syncAnnounced(deviceId: String) {
+        val request = OneTimeWorkRequestBuilder<WatchAutoSyncWorker>()
+            .setInputData(WatchAutoSyncWorker.inputData(deviceId, announced = true))
+            .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+            .build()
+        workManager.enqueueUniqueWork(announcedWorkName(deviceId), ExistingWorkPolicy.KEEP, request)
     }
 
     /** Removal: the schedule goes with the watch, and so does the choice. */
@@ -125,6 +140,8 @@ class WatchAutoSyncScheduler @Inject constructor(
         fun uniqueWorkName(deviceId: String): String = "device-auto-sync-$deviceId"
 
         private fun continuationWorkName(deviceId: String): String = "device-auto-sync-more-$deviceId"
+
+        private fun announcedWorkName(deviceId: String): String = "device-announced-sync-$deviceId"
 
         /** What [uniqueWorkName] was while the worker lived in `features/watches`. */
         private fun legacyWorkName(deviceId: String): String = "watch-auto-sync-$deviceId"
