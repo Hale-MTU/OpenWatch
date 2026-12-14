@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.9.1 - 2026-12-14
+
+### English
+
+- **Wear OS: a workout follows the watch's font size.** At a large font on a small round watch, a workout's rows ran under the time and onto the page dots. A workout page now keeps its rows between the two: the numbers are set closer, then a size smaller, before the page scrolls, and the labels keep the size you chose. Google Play's review turned the watch app of 0.9.0 down for this.
+- **Wear OS: a weight, a blood pressure or another value can be saved on a small watch.** The number stands between a minus and a plus button, with the save button at the foot of the screen. Before, the save button was a thin line on a small watch and was missing at a large font.
+- **Fixes:** on a Wear OS watch at a large font, "Start activity" shows both its lines, a button's second line is shown whole, a workout summary no longer breaks a label inside a word, and the heart rate recovery, a running measurement, the always-on screens and the call screen scroll instead of running under the time. The phone app is unchanged.
+
+### Espanol
+
+- **Wear OS: un entrenamiento sigue el tamano de letra del reloj.** Con una letra grande en un reloj redondo pequeno, las filas de un entrenamiento quedaban bajo la hora y sobre los puntos de pagina. Una pagina de entrenamiento mantiene ahora sus filas entre ambos: los numeros se juntan, despues bajan un tamano, antes de que la pagina se desplace, y las etiquetas conservan el tamano que elegiste. La revision de Google Play rechazo por esto la app de reloj de 0.9.0.
+- **Wear OS: un peso, una tension arterial u otro valor se puede guardar en un reloj pequeno.** El numero queda entre un boton de menos y uno de mas, con el boton de guardar al pie de la pantalla. Antes, el boton de guardar era una linea fina en un reloj pequeno y faltaba con una letra grande.
+- **Correcciones:** en un reloj Wear OS con una letra grande, "Iniciar actividad" muestra sus dos lineas, la segunda linea de un boton se muestra entera, el resumen de un entrenamiento ya no parte una etiqueta dentro de una palabra, y la recuperacion de la frecuencia cardiaca, una medicion en curso, las pantallas siempre activas y la pantalla de llamada se desplazan en lugar de quedar bajo la hora. La app del telefono no cambia.
+
+### Deutsch
+
+- **Wear OS: ein Training folgt der Schriftgroesse der Uhr.** Bei grosser Schrift auf einer kleinen runden Uhr liefen die Zeilen eines Trainings unter die Uhrzeit und auf die Seitenpunkte. Eine Trainingsseite haelt ihre Zeilen jetzt zwischen beiden: die Zahlen ruecken zusammen, werden dann eine Groesse kleiner, bevor die Seite scrollt, und die Beschriftungen behalten die gewaehlte Groesse. Die Pruefung von Google Play hat die Uhren-App von 0.9.0 deswegen abgelehnt.
+- **Wear OS: ein Gewicht, ein Blutdruck oder ein anderer Wert laesst sich auf einer kleinen Uhr speichern.** Die Zahl steht zwischen einer Minus- und einer Plus-Taste, die Speichern-Taste am unteren Bildschirmrand. Vorher war die Speichern-Taste auf einer kleinen Uhr eine duenne Linie und fehlte bei grosser Schrift.
+- **Korrekturen:** auf einer Wear-OS-Uhr mit grosser Schrift zeigt "Training starten" beide Zeilen, die zweite Zeile einer Taste wird ganz gezeigt, die Trainingszusammenfassung trennt eine Beschriftung nicht mehr mitten im Wort, und die Herzfrequenz-Erholung, eine laufende Messung, die Always-on-Bildschirme und der Anrufbildschirm scrollen, statt unter die Uhrzeit zu laufen. Die Telefon-App ist unveraendert.
+
+### Italiano
+
+- **Wear OS: un allenamento segue la dimensione del carattere dell'orologio.** Con un carattere grande su un orologio rotondo piccolo, le righe di un allenamento finivano sotto l'ora e sopra i punti di pagina. Una pagina di allenamento tiene ora le sue righe tra i due: i numeri si avvicinano, poi scendono di una dimensione, prima che la pagina scorra, e le etichette mantengono la dimensione scelta. La revisione di Google Play ha rifiutato per questo l'app per orologio di 0.9.0.
+- **Wear OS: un peso, una pressione o un altro valore si puo salvare su un orologio piccolo.** Il numero sta tra un pulsante meno e uno piu, con il pulsante di salvataggio in fondo allo schermo. Prima, il pulsante di salvataggio era una linea sottile su un orologio piccolo e mancava con un carattere grande.
+- **Correzioni:** su un orologio Wear OS con un carattere grande, "Avvia attivita" mostra entrambe le righe, la seconda riga di un pulsante e mostrata intera, il riepilogo di un allenamento non spezza piu un'etichetta dentro una parola, e il recupero della frequenza cardiaca, una misurazione in corso, le schermate sempre attive e la schermata di chiamata scorrono invece di finire sotto l'ora. L'app del telefono non cambia.
+
+### Eesti
+
+- **Wear OS: treening jargib kella kirjasuurust.** Suure kirjaga vaikesel umaral kellal jooksid treeningu read kellaaja alla ja lehepunktide peale. Treeningu leht hoiab nuud oma read nende kahe vahel: numbrid tihenevad, siis lahevad uhe suuruse vorra vaiksemaks, enne kui leht kerima hakkab, ja sildid sailitavad sinu valitud suuruse. Google Play ulevaatus lukkas 0.9.0 kellarakenduse selle parast tagasi.
+- **Wear OS: kaalu, vererohu voi muu vaartuse saab vaikesel kellal salvestada.** Number on miinus- ja plussnupu vahel ning salvestamisnupp ekraani allaares. Varem oli salvestamisnupp vaikesel kellal peenike joon ja suure kirjaga puudus.
+- **Parandused:** suure kirjaga Wear OS-i kellal naitab "Alusta tegevust" molemat rida, nupu teine rida on naha tervikuna, treeningu kokkuvote ei murra silti enam sona keskelt ning pulsi taastumine, kaimasolev mootmine, alati sees kuvad ja konekuva keritavad, selle asemel et kellaaja alla joosta. Telefonirakendus ei muutu.
+
+### Portugues
+
+- **Wear OS: um treino segue o tamanho de letra do relogio.** Com uma letra grande num relogio redondo pequeno, as linhas de um treino ficavam por baixo da hora e por cima dos pontos de pagina. Uma pagina de treino mantem agora as linhas entre os dois: os numeros aproximam-se, depois descem um tamanho, antes de a pagina deslizar, e as etiquetas mantem o tamanho que escolheu. A revisao do Google Play recusou por isto a app de relogio da 0.9.0.
+- **Wear OS: um peso, uma tensao arterial ou outro valor pode ser guardado num relogio pequeno.** O numero fica entre um botao de menos e um de mais, com o botao de guardar no fundo do ecra. Antes, o botao de guardar era uma linha fina num relogio pequeno e faltava com uma letra grande.
+- **Correcoes:** num relogio Wear OS com uma letra grande, "Iniciar atividade" mostra as duas linhas, a segunda linha de um botao e mostrada inteira, o resumo de um treino ja nao parte uma etiqueta a meio de uma palavra, e a recuperacao da frequencia cardiaca, uma medicao em curso, os ecras sempre ativos e o ecra de chamada deslizam em vez de ficarem por baixo da hora. A app do telemovel nao muda.
+
 ## 0.9.0 - 2026-12-14
 
 ### English
