@@ -53,6 +53,18 @@ class SyncOutcomeLinesTest {
     }
 
     @Test
+    fun `a file the device did not hand over has a sentence and asks for no grant`() {
+        val lines = DeviceSyncResult.Succeeded(
+            written = mapOf(SyncTally.FILES to 2),
+            skipped = setOf(SkippedSeries(HealthSeries.RECORDS, SkipReason.NOT_TRANSFERRED)),
+        ).lines()
+
+        assertEquals(listOf(R.string.sync_files_not_transferred), lines.notes)
+        assertEquals(emptySet<String>(), lines.grants)
+        assertFalse(lines.nothingNew)
+    }
+
+    @Test
     fun `nothing new is said only when nothing was left out either`() {
         assertTrue(DeviceSyncResult.Succeeded(written = mapOf(SyncTally.FILES to 0)).lines().nothingNew)
         assertFalse(

@@ -62,6 +62,12 @@ enum class SkipReason {
      * again at each sync, so a version of the app that reads it writes it then.
      */
     UNREADABLE,
+
+    /**
+     * The device offered it and then did not hand it over: a transfer it refused, or one that
+     * arrived damaged. It stays on the device, and the next sync asks for it again.
+     */
+    NOT_TRANSFERRED,
 }
 
 /** A series a run left out, why, and the grants that would let the next run write it. */

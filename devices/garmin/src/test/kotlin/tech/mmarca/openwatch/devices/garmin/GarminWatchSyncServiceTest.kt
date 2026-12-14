@@ -58,6 +58,7 @@ class GarminWatchSyncServiceTest {
     private val downloadImport = mockk<GarminDownloadImport>()
     private val fileStore by lazy { GarminFileStore(resolveDirectory = { temp.root }) }
     private val hydrationSink = RecordingMeasurementSink()
+    private val traces = GarminSyncTraces()
 
     private var pullResult: GarminPullResult = GarminPullResult(files = emptyList())
     private var pullFailure: Throwable? = null
@@ -116,6 +117,7 @@ class GarminWatchSyncServiceTest {
             FakeDeviceStateRepository(), deviceRepository, hydrationSink, FakeSharedGoals(), { null }, CoroutineScope(SupervisorJob()),
             zone = { ZoneOffset.UTC }, today = { LocalDate.EPOCH },
         ),
+        traces = traces,
     )
 
     @Test
@@ -313,6 +315,51 @@ class GarminWatchSyncServiceTest {
                 SkippedSeries(HealthSeries.WORKOUTS, SkipReason.PERMISSION, setOf(WriteExercise)),
             ),
             result.skipped,
+        )
+    }
+
+    @Test
+    fun `a file the watch listed and did not hand over is said beside what was written`() = runTest {
+        pullResult = GarminPullResult(files = listOf(file(1)), notTransferred = 1)
+
+        val result = service().sync(WATCH, SyncTrigger.BACKGROUND, null)
+
+        assertEquals(
+            DeviceSyncResult.Succeeded(
+                written = mapOf(SyncTally.FILES to 1),
+                skipped = setOf(SkippedSeries(HealthSeries.RECORDS, SkipReason.NOT_TRANSFERRED)),
+            ),
+            result,
+        )
+    }
+
+    @Test
+    fun `the trace says who asked, what the import made of the workouts and how the run ended`() = runTest {
+        pullResult = GarminPullResult(files = listOf(file(1)))
+        coEvery { downloadImport.import(any(), any()) } returns
+            GarminActivityImportResult(written = 1, unreadable = listOf(file(1)))
+
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        assertEquals(
+            listOf(
+                "sync start requested",
+                "sync imported files=1 workouts written=1 unreadable=1 noGrant=0 failed=0",
+                "sync result ok",
+            ),
+            traces.of(WATCH.address).lines().map { it.substringAfter(' ').substringAfter(' ') },
+        )
+    }
+
+    @Test
+    fun `a failed run is traced by its type, never by its error's text`() = runTest {
+        pullFailure = GarminGattClientException("the watch at AA:BB:CC:DD:EE:FF went away")
+
+        service().sync(WATCH, SyncTrigger.BACKGROUND, null)
+
+        assertEquals(
+            listOf("sync start background", "sync result failed Unreachable"),
+            traces.of(WATCH.address).lines().map { it.substringAfter(' ').substringAfter(' ') },
         )
     }
 
