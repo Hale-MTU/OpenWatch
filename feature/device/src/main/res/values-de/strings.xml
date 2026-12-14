@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">Die Uhr ist beschäftigt. Versuche es gleich noch einmal.</string>
     <string name="settings_watch_section_device">Gerät</string>
     <string name="settings_watch_enabled">Aktiviert</string>
-    <string name="settings_watch_rename">Uhr umbenennen</string>
-    <string name="settings_watch_remove">Uhr entfernen</string>
+    <string name="settings_watch_rename">Gerät umbenennen</string>
+    <string name="settings_watch_remove">Gerät entfernen</string>
     <string name="settings_device_remove_confirm_title">%1$s entfernen?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch entkoppelt die Uhr und vergisst, welche Dateien bereits übertragen wurden, damit eine spätere Kopplung neu beginnt. Bereits in Health Connect gespeicherte Daten bleiben erhalten.</string>
     <string name="settings_bike_live_sensor_section">Live-Sensor</string>

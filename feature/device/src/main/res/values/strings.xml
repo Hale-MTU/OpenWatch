@@ -36,8 +36,8 @@
     <string name="settings_watch_point_failed_busy">The watch is busy. Try again in a moment.</string>
     <string name="settings_watch_section_device">Device</string>
     <string name="settings_watch_enabled">Enabled</string>
-    <string name="settings_watch_rename">Rename watch</string>
-    <string name="settings_watch_remove">Remove watch</string>
+    <string name="settings_watch_rename">Rename device</string>
+    <string name="settings_watch_remove">Remove device</string>
     <string name="settings_device_remove_confirm_title">Remove %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch will unpair the watch and forget which files it has already copied, so a future pairing starts fresh. Data already saved to Health Connect is kept.</string>
     <string name="settings_watch_remove_delete_history">Also delete the stress, Body Battery and score history that only this phone holds</string>

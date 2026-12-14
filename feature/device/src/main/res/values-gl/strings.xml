@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">O reloxo está ocupado. Téntao de novo nun momento.</string>
     <string name="settings_watch_section_device">Dispositivo</string>
     <string name="settings_watch_enabled">Activado</string>
-    <string name="settings_watch_rename">Renomear reloxo</string>
-    <string name="settings_watch_remove">Eliminar reloxo</string>
+    <string name="settings_watch_rename">Renomear dispositivo</string>
+    <string name="settings_watch_remove">Eliminar dispositivo</string>
     <string name="settings_device_remove_confirm_title">Eliminar %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch desemparellará o reloxo e esquecerá que ficheiros xa copiou, así que un futuro emparellamento empeza de cero. Os datos xa gardados en Health Connect consérvanse.</string>
     <string name="settings_bike_live_sensor_section">Sensor en directo</string>

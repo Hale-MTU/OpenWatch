@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">手表正忙。请稍后重试。</string>
     <string name="settings_watch_section_device">设备</string>
     <string name="settings_watch_enabled">已启用</string>
-    <string name="settings_watch_rename">重命名手表</string>
-    <string name="settings_watch_remove">移除手表</string>
+    <string name="settings_watch_rename">重命名设备</string>
+    <string name="settings_watch_remove">移除设备</string>
     <string name="settings_device_remove_confirm_title">移除 %1$s？</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch 将取消配对手表并忘记已复制的文件，以便将来配对从新开始。已保存到 Health Connect 的数据保留。</string>
     <string name="settings_bike_live_sensor_section">实时传感器</string>

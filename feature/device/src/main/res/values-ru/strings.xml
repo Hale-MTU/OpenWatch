@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">Часы заняты. Повторите попытку чуть позже.</string>
     <string name="settings_watch_section_device">Устройство</string>
     <string name="settings_watch_enabled">Включено</string>
-    <string name="settings_watch_rename">Переименовать часы</string>
-    <string name="settings_watch_remove">Удалить часы</string>
+    <string name="settings_watch_rename">Переименовать устройство</string>
+    <string name="settings_watch_remove">Удалить устройство</string>
     <string name="settings_device_remove_confirm_title">Удалить %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch отключит сопряжение с часами и забудет, какие файлы уже были скопированы, поэтому при следующем сопряжении синхронизация начнётся заново. Данные, уже сохранённые в Health Connect, останутся без изменений.</string>
     <string name="settings_bike_live_sensor_section">Датчик в реальном времени</string>
