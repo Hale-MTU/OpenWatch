@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.features.monitors.omron
 import android.app.Application
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -11,8 +12,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tech.mmarca.openwatch.core.security.testSeal
+import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
+import tech.mmarca.openwatch.devices.core.ManufacturerDataFilter
+import tech.mmarca.openwatch.devices.core.ble.BleScanState
+import tech.mmarca.openwatch.devices.omron.OmronFamily
 import tech.mmarca.openwatch.devices.omron.OmronReading
+import tech.mmarca.openwatch.devices.omron.OmronReadingScan
+import tech.mmarca.openwatch.devices.omron.OmronReadingWatch
 import tech.mmarca.openwatch.devices.omron.OmronStore
 import tech.mmarca.openwatch.devices.omron.slot
 import tech.mmarca.openwatch.navigation.DeviceDetail
@@ -29,6 +36,21 @@ class OmronMonitorPanelViewModelTest {
 
     private val store = OmronStore(FakeDeviceStateRepository(), testSeal())
 
+    /** What the system was last asked to listen for; the monitor's switch is the watch's to keep. */
+    private val scan = object : OmronReadingScan {
+        var filters: List<ManufacturerDataFilter> = emptyList()
+        override fun listen(filters: List<ManufacturerDataFilter>): BleScanState? {
+            this.filters = filters
+            return BleScanState.RUNNING.takeIf { filters.isNotEmpty() }
+        }
+        override fun keepUp(on: Boolean) = Unit
+    }
+    private val registry = FakeDeviceRegistry()
+    private val watch = OmronReadingWatch(registry, store, scan) {}
+
+    private fun model(deviceId: String = "cuff") =
+        OmronMonitorPanelViewModel(routeHandle(DeviceDetail(deviceId)), store, watch, mainDispatcherRule.dispatcherProvider)
+
     private fun reading(state: OmronReading.State, atMillis: Long?, slot: ByteArray) =
         OmronReading(state, atMillis, 3600, slot.toHexString())
 
@@ -43,7 +65,7 @@ class OmronMonitorPanelViewModelTest {
             ),
         )
 
-        val rows = OmronMonitorPanelViewModel(routeHandle(DeviceDetail("cuff")), store).readings.value
+        val rows = model().readings.value
 
         assertEquals(listOf(128, 121, 134), rows.map { it.systolicMmHg })
         assertEquals(
@@ -63,7 +85,7 @@ class OmronMonitorPanelViewModelTest {
     @Test
     fun `a sync's readings show once the list is read again, and another monitor's never`() {
         store.putReadings("other", listOf(reading(OmronReading.State.TAKEN, 1L, slot(number = 1))))
-        val model = OmronMonitorPanelViewModel(routeHandle(DeviceDetail("cuff")), store)
+        val model = model()
         assertTrue(model.readings.value.isEmpty())
 
         store.putReadings("cuff", listOf(reading(OmronReading.State.TAKEN, 1L, slot(number = 2))))
@@ -71,5 +93,32 @@ class OmronMonitorPanelViewModelTest {
         model.refresh()
 
         assertEquals(1, model.readings.value.size)
+    }
+
+    @Test
+    fun `the switch stops and starts the listening for the monitor's readings, and is kept`() {
+        val cuff = registry.addDevice(
+            displayName = "Cuff",
+            address = "D3:C7:69:F4:1B:21",
+            bluetoothName = "X2+ Connect_D3C769F41B21",
+            capabilities = emptySet(),
+            wheelCircumferenceMm = null,
+            kind = OmronFamily.BLOOD_PRESSURE_MONITOR,
+            integration = OmronFamily.INTEGRATION,
+        )
+        store.putKey(cuff.id, ByteArray(16) { 1 })
+        store.putCounter(cuff.id, 4)
+        val model = model(cuff.id)
+        assertTrue(model.automatic.value)
+
+        model.setAutomatic(false)
+
+        assertFalse(model.automatic.value)
+        assertTrue(scan.filters.isEmpty())
+        // Kept with the monitor: the screen opened again finds it off.
+        assertFalse(model(cuff.id).automatic.value)
+
+        model.setAutomatic(true)
+        assertTrue(scan.filters.isNotEmpty())
     }
 }

@@ -36,6 +36,7 @@ import tech.mmarca.openwatch.features.watches.toScreenError
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.OpenWatchOutlinedButton
 import tech.mmarca.openwatch.ui.components.SectionHeader
+import tech.mmarca.openwatch.ui.components.SwitchCard
 import tech.mmarca.openwatch.ui.components.formatDeviceTime
 import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
@@ -55,21 +56,35 @@ fun OmronMonitorPanelRoute(
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val readings by viewModel.readings.collectAsStateWithLifecycle()
+    val automatic by viewModel.automatic.collectAsStateWithLifecycle()
     LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) { viewModel.refresh() }
-    content(omronMonitorPanel(device, sync, readings, onSync, onAllowSyncGrants))
+    content(omronMonitorPanel(device, sync, readings, automatic, onSync, onAllowSyncGrants, viewModel::setAutomatic))
 }
 
-/** The panel: the sync under the header, the monitor's last readings after it. */
+/**
+ * The panel: the sync under the header, the monitor's last readings after it, and in the Device
+ * section the switch for the sync a reading starts, where a watch has its schedule.
+ */
 internal fun omronMonitorPanel(
     device: BleSensorDevice,
     sync: DeviceSyncUiState,
     readings: List<OmronReadingRow>,
+    automatic: Boolean,
     onSync: () -> Unit,
     onAllowSyncGrants: (Set<String>) -> Unit,
+    onAutomaticChange: (Boolean) -> Unit,
 ) = WatchDevicePanel(
     afterHeader = {
         OmronSyncCard(device, sync, onSync, onAllowSyncGrants)
         OmronReadingsCard(readings)
+    },
+    afterSchedule = {
+        SwitchCard(
+            title = stringResource(R.string.omron_automatic_title),
+            checked = automatic,
+            onCheckedChange = onAutomaticChange,
+            body = stringResource(R.string.omron_automatic_body),
+        )
     },
 )
 

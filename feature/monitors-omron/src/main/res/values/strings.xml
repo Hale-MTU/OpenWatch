@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="omron_sync_body">Sync reads the readings the monitor took since the last one and writes each to Health Connect, with its pulse. The monitor keeps thirty; sync before it fills.</string>
+    <string name="omron_sync_body">Sync reads the readings the monitor took since the last one and writes each to Health Connect, with its pulse.</string>
+    <string name="omron_automatic_title">Sync when a reading is taken</string>
+    <string name="omron_automatic_body">The phone listens for the monitor and reads a new reading soon after you take it, with the app closed too. Off, readings are read when you tap Sync monitor; the monitor keeps thirty.</string>
     <string name="omron_sync_now">Sync monitor</string>
     <string name="omron_syncing">Syncing monitor…</string>
     <string name="omron_readings_section">Last readings</string>

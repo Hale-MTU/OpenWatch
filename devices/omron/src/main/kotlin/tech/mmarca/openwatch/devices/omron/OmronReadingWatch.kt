@@ -28,9 +28,13 @@ class OmronHeard(val address: String, val data: ByteArray)
  * from. Should a monitor count otherwise, the sync it starts finds nothing newer, and the
  * count it was started for is taken as accounted for: one sync too many, never a second.
  *
- * Not listened for: a monitor switched off in the app, one whose count is not known (paired
- * before its advertisement was read for it, and never synced), and one that refused its key:
- * it must be paired again, and dialling it for every reading would only be refused again.
+ * Not listened for: a monitor switched off in the app, one whose own switch for this is off
+ * ([setAutomatic]), one whose count is not known (paired before its advertisement was read for
+ * it, and never synced), and one that refused its key: it must be paired again, and dialling it
+ * for every reading would only be refused again.
+ *
+ * There is no schedule beside this (the family has no `SCHEDULED_SYNC`): a monitor is read when
+ * it takes a reading, or when its screen's button is tapped.
  */
 @Singleton
 class OmronReadingWatch(
@@ -95,6 +99,15 @@ class OmronReadingWatch(
         listen()
     }
 
+    /** Whether a reading [deviceId] takes starts its sync. */
+    fun isAutomatic(deviceId: String): Boolean = store.isAutomatic(deviceId)
+
+    /** The monitor's own switch: off, it is read only when its screen's button is tapped. */
+    fun setAutomatic(deviceId: String, automatic: Boolean) {
+        store.putAutomatic(deviceId, automatic)
+        listen()
+    }
+
     /**
      * A sync read the monitor's memory, asked for by anyone. With a reading newer than before
      * ([newestMoved]) the count accounted for is that reading's; with none, the count the sync
@@ -121,7 +134,7 @@ class OmronReadingWatch(
 
     private fun monitors(): List<Monitor> = registry.devices.mapNotNull { device ->
         if (device.integration != OmronFamily.INTEGRATION || !device.enabled) return@mapNotNull null
-        if (!store.holdsKey(device.id) || store.isRefused(device.id)) return@mapNotNull null
+        if (!store.isAutomatic(device.id) || !store.holdsKey(device.id) || store.isRefused(device.id)) return@mapNotNull null
         store.counter(device.id)?.let { Monitor(device, it) }
     }
 

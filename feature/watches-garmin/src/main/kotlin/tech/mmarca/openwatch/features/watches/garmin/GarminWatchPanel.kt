@@ -617,7 +617,7 @@ private fun GarminDevicePreview(device: BleSensorDevice, panel: GarminWatchPanel
             state = WatchDeviceUiState(
                 device = device,
                 family = DeviceIntegration.GARMIN,
-                features = setOf(DeviceFeature.SYNC, DeviceFeature.FIND),
+                features = setOf(DeviceFeature.SYNC, DeviceFeature.SCHEDULED_SYNC, DeviceFeature.FIND),
                 autoSync = AutoSyncInterval.HOURLY,
             ),
             panel = garminWatchPanel(device, panel, DeviceSyncUiState(), GarminWatchPanelActions()),

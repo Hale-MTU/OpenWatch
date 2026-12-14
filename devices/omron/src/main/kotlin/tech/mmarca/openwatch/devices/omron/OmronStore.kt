@@ -9,7 +9,7 @@ import tech.mmarca.openwatch.wearlink.SecretSeal
 /**
  * What the family keeps for a monitor, in the device's own state, so it goes with the device
  * when the device is removed: the session key its pairing left (sealed), its model, the number
- * of the last reading taken, its advertisement's counter as last accounted for, and its memory
+ * of the last reading taken, its advertisement's counter as last accounted for, whether its readings start a sync, and its memory
  * as last read, each reading with what became of it. The keys are stored: do not rename them.
  */
 @Singleton
@@ -42,6 +42,11 @@ class OmronStore @Inject constructor(
     fun isRefused(deviceId: String): Boolean = state.get(deviceId, KEY_REFUSED) != null
 
     fun putRefused(deviceId: String, refused: Boolean) = state.put(deviceId, KEY_REFUSED, "1".takeIf { refused })
+
+    /** Whether a reading the monitor takes starts its sync: so, unless switched off for it. */
+    fun isAutomatic(deviceId: String): Boolean = state.get(deviceId, KEY_AUTOMATIC) != OFF
+
+    fun putAutomatic(deviceId: String, automatic: Boolean) = state.put(deviceId, KEY_AUTOMATIC, OFF.takeIf { !automatic })
 
     /**
      * The count in the monitor's advertisement that is accounted for: the one it showed when it
@@ -122,6 +127,8 @@ class OmronStore @Inject constructor(
         const val KEY_PAIRED_AT = "omron.paired_at"
         const val KEY_REFUSED = "omron.refused"
         const val KEY_COUNTER = "omron.counter"
+        const val KEY_AUTOMATIC = "omron.automatic"
+        const val OFF = "0"
 
         /** The advertisement carries the low byte of a number. */
         const val COUNTER_MASK = 0xFF

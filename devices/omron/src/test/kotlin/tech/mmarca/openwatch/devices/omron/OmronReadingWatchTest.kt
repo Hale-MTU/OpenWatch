@@ -177,6 +177,25 @@ class OmronReadingWatchTest {
     }
 
     @Test
+    fun `a monitor whose automatic sync is switched off is not listened for until it is on again`() = runTest {
+        val cuff = paired()
+        assertTrue(watch.isAutomatic(cuff.id))
+
+        watch.setAutomatic(cuff.id, false)
+
+        assertTrue(scan.filters.isEmpty())
+        assertFalse(scan.keptUp)
+        // The button still reads it, and that does not switch the listening back on.
+        takeReading(3)
+        sync.sync(cuff)
+        assertTrue(scan.filters.isEmpty())
+
+        watch.setAutomatic(cuff.id, true)
+        assertFalse(hears(3))
+        assertTrue(hears(4))
+    }
+
+    @Test
     fun `a monitor that refuses its key is no longer listened for`() = runTest {
         val cuff = paired()
         monitor.keptKey = ByteArray(16) { 7 }
