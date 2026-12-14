@@ -21,6 +21,7 @@ fun MetricValueRow(
     modifier: Modifier = Modifier,
     unit: String? = null,
     valueStyle: TextStyle = MaterialTheme.typography.titleLarge,
+    unitStyle: TextStyle = MaterialTheme.typography.labelMedium,
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
         Text(
@@ -38,7 +39,7 @@ fun MetricValueRow(
             Spacer(Modifier.width(4.dp))
             Text(
                 text = unit,
-                style = MaterialTheme.typography.labelMedium,
+                style = unitStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.alignByBaseline(),
             )
