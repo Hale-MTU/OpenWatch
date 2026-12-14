@@ -203,6 +203,8 @@ Tapping a paired Garmin watch opens its device screen, which has a Sync action. 
 
 The watch hands over the files it recorded since last time and OpenWatch imports them. Each file is saved on the phone before the watch is told it may archive it, and a file is only marked as synced once its import succeeded. A workout that did not reach Health Connect (a permission missing, Health Connect refusing it, or a file OpenWatch could not read) is imported again from the phone's copy at each sync, and the sync says why it is missing. The copies are kept for 30 days. A watch that lists nothing on the first try is asked a second way, so a slow watch is not written off.
 
+A watch may announce new data a few seconds into the connection, which is what one does after a workout it recorded away from the phone. So a sync that has worked through its list waits six seconds for that announcement, and lists once more when it comes, whether it came during the wait or while files were still coming across.
+
 The device screen shows whether the watch has ever been synced and when it last was. If the link drops mid-sync, whatever arrived is still imported, but the run is reported as interrupted so a later sync retries the unfinished work.
 
 The home screen carries a watch card showing the most recently synced watch with its battery, last sync time, and a sync button. While live readings are streaming (see below), the card shows the current heart rate and step count beside them. OpenVitals shows the same watch on its dashboard tile and can start a sync from it, through OpenLink, once OpenWatch allows it on the Connected apps screen.
