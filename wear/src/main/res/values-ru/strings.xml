@@ -250,6 +250,8 @@
     <string name="breathe_out">Выдох</string>
     <string name="unit_mmhg">мм рт. ст.</string>
     <string name="action_save">Сохранить</string>
+    <string name="action_decrease">Уменьшить</string>
+    <string name="action_increase">Увеличить</string>
     <string name="measure_title">Измерение</string>
     <string name="measure_start">Начать</string>
     <string name="measure_grant">Разрешить</string>

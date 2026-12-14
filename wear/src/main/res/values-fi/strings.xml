@@ -243,6 +243,8 @@
     <string name="breathe_out">Hengitä ulos</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Tallenna</string>
+    <string name="action_decrease">Vähennä</string>
+    <string name="action_increase">Lisää</string>
     <!-- Spot measurements, started by hand on the watch -->
     <string name="measure_title">Mittaa</string>
     <string name="measure_start">Aloita</string>

@@ -238,6 +238,8 @@
     <string name="breathe_out">Ausatmen</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Speichern</string>
+    <string name="action_decrease">Verringern</string>
+    <string name="action_increase">Erhöhen</string>
     <string name="measure_title">Messen</string>
     <string name="measure_start">Start</string>
     <string name="measure_grant">Erlauben</string>
