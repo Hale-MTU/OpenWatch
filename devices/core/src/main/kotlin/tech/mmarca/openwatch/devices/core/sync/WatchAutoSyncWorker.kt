@@ -16,7 +16,8 @@ import kotlinx.coroutines.withContext
  * One sync of one watch that nobody waits for, run by `WorkManager`: a scheduled one, or the
  * one a device asked for by announcing new data. Not a foreground
  * worker: an unasked-for sync must not take the app's single foreground
- * slot. Goes through [DeviceSyncController], so a scheduled run and a
+ * slot. The announced run alone is queued expedited, on Android 12 and later, where that is
+ * no foreground service ([WatchAutoSyncScheduler.syncAnnounced]). Goes through [DeviceSyncController], so a scheduled run and a
  * tapped one cannot collide.
  */
 class WatchAutoSyncWorker(

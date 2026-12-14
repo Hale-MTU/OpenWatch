@@ -172,7 +172,9 @@ Do not break these without an explicit decision.
   a Samsung source would have to respect: `docs/engineering/samsung-health-and-privacy.md`.
 - **One foreground service, and only for the scale.** The 45-second `ScaleListeningService`
   is the one service the app starts without a tap. A watch sync runs with no foreground
-  service; its process-priority story is the companion association.
+  service; its process-priority story is the companion association. One job is expedited: the
+  sync a device announced (`WatchAutoSyncScheduler.syncAnnounced`), on Android 12 and later,
+  where that is no foreground service; every other job is a plain one.
 - **One BLE radio, leased per address.** Everything that opens a BLE link takes a lease from
   `devices/core/RadioLease.kt` (`:devices:core`) under one of its owner tags: `SYNC`, `FIND`,
   `SETTINGS`, `NOTIFICATIONS`, `PROBE`, `LIVE`. A scan opens no link and takes no lease. A new GATT device opens
