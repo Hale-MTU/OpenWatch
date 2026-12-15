@@ -64,6 +64,7 @@ import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.WearPermissions
 import tech.mmarca.openwatch.wear.sources.SourceChoice
+import tech.mmarca.openwatch.wear.ui.components.SecondaryLabel
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
@@ -287,7 +288,7 @@ private fun TransformingLazyColumnScope.pageRows(
             Button(
                 onClick = { onOpen(page) },
                 label = { Text(stringResource(page.title)) },
-                secondaryLabel = { Text(summary) },
+                secondaryLabel = { SecondaryLabel(summary) },
                 icon = { Icon(page.icon, contentDescription = null) },
                 colors = ButtonDefaults.filledTonalButtonColors(),
                 modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
@@ -333,7 +334,7 @@ private fun TransformingLazyColumnScope.poolLength(spec: TransformationSpec, met
             onLongClick = { showInfo(R.string.settings_pool_length, R.string.settings_pool_length_explained) },
             onLongClickLabel = stringResource(R.string.settings_setting_info),
             label = { Text(stringResource(R.string.settings_pool_length)) },
-            secondaryLabel = { Text(stringResource(R.string.settings_pool_length_metres, metres)) },
+            secondaryLabel = { SecondaryLabel(stringResource(R.string.settings_pool_length_metres, metres)) },
             icon = { Icon(Icons.Outlined.Pool, contentDescription = null) },
             colors = ButtonDefaults.filledTonalButtonColors(),
             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),

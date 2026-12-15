@@ -2,9 +2,11 @@ package tech.mmarca.openwatch.wear.features.recording
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,7 +17,6 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
@@ -26,6 +27,7 @@ import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.MetricTile
 import tech.mmarca.openwatch.wear.features.metric.HeartZoneDisplay
+import tech.mmarca.openwatch.wear.ui.components.LabelEdgeButton
 import tech.mmarca.openwatch.wear.ui.components.MetricValueRow
 import tech.mmarca.openwatch.wear.ui.components.formatCount
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
@@ -58,7 +60,7 @@ fun WorkoutSummaryScreen(
 
     ScreenScaffold(
         scrollState = listState,
-        edgeButton = { EdgeButton(onClick = onDone) { Text(stringResource(R.string.workout_done)) } },
+        edgeButton = { LabelEdgeButton(stringResource(R.string.workout_done), onClick = onDone) },
     ) { contentPadding ->
         TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
@@ -231,21 +233,26 @@ internal fun recoveryVerdict(quality: HeartRateRecoveryQuality): Int? = when (qu
 
 @Composable
 private fun SummaryRow(label: String, value: String?, unit: String? = null) {
-    Row(
+    // The value stands beside its label where both fit one line, and under it, at the end, where they
+    // do not: a label squeezed beside a long value at a large font broke inside a word.
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        // The label takes what the value leaves and wraps; the value stays on one line.
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f).padding(end = 8.dp),
         )
-        MetricValueRow(value = value, unit = unit, valueStyle = MaterialTheme.typography.titleMedium)
+        MetricValueRow(
+            value = value,
+            unit = unit,
+            valueStyle = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.End),
+        )
     }
 }
 

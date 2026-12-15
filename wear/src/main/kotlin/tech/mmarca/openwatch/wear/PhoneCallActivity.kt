@@ -10,7 +10,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CallEnd
@@ -38,6 +39,7 @@ import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffoldDefaults
 import androidx.wear.compose.material3.Text
 import tech.mmarca.openwatch.wearlink.RelayedAction
 
@@ -155,25 +157,32 @@ private val AnswerColor = Color(0xFF1E8E3E)
  */
 @Composable
 private fun CallScreen(caller: String?, appLabel: String?, onAnswer: (() -> Unit)?, onDecline: (() -> Unit)?) {
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 24.dp),
-        contentAlignment = Alignment.Center,
+    val room = ScreenScaffoldDefaults.contentPadding
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .padding(horizontal = 24.dp)
+            // Centred while the rows fit; a long name at a large font scrolls them instead of pushing the
+            // buttons' captions into the screen's curve. The call screen is its own activity and shows no time.
+            .verticalScroll(rememberScrollState())
+            .padding(top = room.calculateTopPadding(), bottom = room.calculateBottomPadding()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            appLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
-            Text(
-                text = caller.orEmpty(),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(stringResource(R.string.phone_call_incoming), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                onDecline?.let { CallButton(stringResource(R.string.phone_notification_decline), Icons.Filled.CallEnd, DeclineColor, it) }
-                onAnswer?.let { CallButton(stringResource(R.string.phone_notification_answer), Icons.Filled.Call, AnswerColor, it) }
-            }
+        appLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+        Text(
+            text = caller.orEmpty(),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(stringResource(R.string.phone_call_incoming), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            onDecline?.let { CallButton(stringResource(R.string.phone_notification_decline), Icons.Filled.CallEnd, DeclineColor, it) }
+            onAnswer?.let { CallButton(stringResource(R.string.phone_notification_answer), Icons.Filled.Call, AnswerColor, it) }
         }
     }
 }

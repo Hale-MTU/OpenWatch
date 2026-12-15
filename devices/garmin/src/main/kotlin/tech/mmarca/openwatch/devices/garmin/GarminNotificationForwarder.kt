@@ -136,7 +136,13 @@ class GarminNotificationForwarder(
     private val onAction: (suspend (GarminNotificationActionRequest) -> Unit)? = null,
     /** An app's display name by package, handed to every link. */
     private val appLabel: ((String) -> String?)? = null,
+    /** Where the link's comings and goings are noted beside what it pulls. */
+    private val trace: GarminSyncTrace? = null,
 ) {
+
+    private fun note(line: String) {
+        trace?.add(GarminSyncTrace.HELD, line)
+    }
 
     /** Announcements waiting for a link. Bounded by the native buffer upstream. */
     private val queue = mutableListOf<Pending>()
@@ -290,6 +296,7 @@ class GarminNotificationForwarder(
                     setupWizardPending = setupWizardPending,
                     onSetupWizardCompleted = onSetupWizardCompleted,
                     music = music,
+                    trace = trace,
                 ),
             )
             if (disposed) {
@@ -309,14 +316,17 @@ class GarminNotificationForwarder(
                 GarminLog.log(
                     "[GARMIN-NOTIFY] the transport reported a disconnect; will reconnect",
                 )
+                note("link dropped")
                 closeLink(reconnect = true)
             }
             startRenewals()
             GarminLog.log("[GARMIN-NOTIFY] link held open")
+            note("link up")
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
             GarminLog.log("[GARMIN-NOTIFY] could not open a link: $error")
+            note("link not opened")
             lastFailure = timeSource.markNow()
             lease.release(address, GarminRadioOwners.NOTIFICATIONS)
             // The queue is kept: the watch is momentarily away, not gone.
@@ -355,12 +365,14 @@ class GarminNotificationForwarder(
                     GarminLog.log(
                         "[GARMIN-NOTIFY] radio requested; finishing active sync before yielding",
                     )
+                    note("radio asked for; finishing the pull first")
                     continue
                 }
                 GarminLog.log(
                     "[GARMIN-NOTIFY] the radio was requested by something the user " +
                         "started; yielding",
                 )
+                note("link given up for a sync")
                 closeLink(reconnect = true, after = yieldRetryDelay)
                 break
             }
@@ -386,6 +398,7 @@ class GarminNotificationForwarder(
         retryJob?.cancel()
         val delayFor = after ?: nextBackoff()
         GarminLog.log("[GARMIN-NOTIFY] reconnecting in ${delayFor.inWholeSeconds}s")
+        note("redial in ${delayFor.inWholeSeconds}s")
         hastenableRetryDue = if (hastenable) timeSource.markNow() + delayFor else null
         retryJob = scope.launch {
             delay(delayFor)

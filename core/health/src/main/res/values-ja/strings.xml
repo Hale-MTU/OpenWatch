@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Garmin ウォッチから書き込み</string>
     <string name="health_data_section_wearos">Wear OS ウォッチから書き込み</string>
     <string name="health_data_section_scale">体重計から書き込み</string>
+    <string name="health_data_section_omron">Omron 血圧計から書き込み</string>
+    <string name="health_data_note_omron_blood_pressure">血圧計を追加してから測定した各測定値。同期したときに書き込みます。</string>
+    <string name="health_data_note_omron_heart_rate">血圧計が各測定で測った脈拍。</string>
     <string name="health_data_section_standard">標準 Bluetooth プロファイルのデバイスから書き込み</string>
     <string name="health_data_note_standard_heart_rate">心拍ベルトから。その画面を開いている間、または許可したアプリがそれで記録している間に、1 分に 1 件。</string>
     <string name="health_data_note_standard_blood_pressure">血圧計から。起動時に渡される各測定値と、測定した脈拍を心拍数として書き込みます。</string>

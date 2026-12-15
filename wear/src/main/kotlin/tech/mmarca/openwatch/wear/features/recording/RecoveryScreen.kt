@@ -1,11 +1,10 @@
 package tech.mmarca.openwatch.wear.features.recording
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import androidx.wear.compose.material3.Text
 import kotlinx.coroutines.delay
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.features.measure.EdgeProgress
+import tech.mmarca.openwatch.wear.ui.components.CentredRows
 import tech.mmarca.openwatch.wear.ui.components.MetricValueRow
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.Emphasis
@@ -48,7 +48,8 @@ internal fun RecoveryScreen(recovery: RecoveryState, now: () -> Long = System::c
     }
     val total = (recovery.untilMillis - recovery.stopMillis).coerceAtLeast(1)
     val leftSeconds = ((recovery.untilMillis - at) / MILLIS_PER_SECOND).coerceAtLeast(0)
-    ScreenScaffold {
+    val scrollState = rememberScrollState()
+    ScreenScaffold(scrollState = scrollState) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EdgeProgress(
                 progress = ((at - recovery.stopMillis).toFloat() / total).coerceIn(0f, 1f),
@@ -56,11 +57,8 @@ internal fun RecoveryScreen(recovery: RecoveryState, now: () -> Long = System::c
                 trackColor = HeartColor.copy(alpha = Emphasis.subtle),
                 modifier = Modifier.fillMaxSize(),
             )
-            Column(
-                modifier = Modifier.padding(horizontal = 28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
+            // Centred inside the arc while the rows fit; at a large font they scroll, clear of the time.
+            CentredRows(contentPadding, modifier = Modifier.padding(horizontal = 28.dp), scrollState = scrollState, spacing = 2.dp) {
                 Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.titleMedium)
                 Text(DateUtils.formatElapsedTime(leftSeconds), style = MaterialTheme.typography.displaySmall)
                 MetricValueRow(

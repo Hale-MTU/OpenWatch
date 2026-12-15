@@ -1,13 +1,9 @@
 package tech.mmarca.openwatch.wear.features.recording
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -22,6 +18,7 @@ import kotlin.math.roundToInt
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.ui.ambient.AmbientAware
+import tech.mmarca.openwatch.wear.ui.components.CentredRows
 import tech.mmarca.openwatch.wear.ui.components.FeetPerMeter
 import tech.mmarca.openwatch.wear.workout.WorkoutSnapshot
 import tech.mmarca.openwatch.wear.workout.sportName
@@ -53,11 +50,8 @@ internal fun RunningWorkout(
 private fun AmbientWorkout(sport: WorkoutSport, snapshot: WorkoutSnapshot, unitSystem: UnitSystem) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     ScreenScaffold { contentPadding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(contentPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
+        // More lines than the screen holds at a large font start under the time; they cannot scroll until the watch wakes.
+        CentredRows(contentPadding) {
             WorkoutLine(stringResource(sportName(sport)), style = MaterialTheme.typography.bodySmall, color = dim)
             WorkoutLine(
                 ambientClock(snapshot.activeSeconds),

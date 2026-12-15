@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Записывается с часов Garmin</string>
     <string name="health_data_section_wearos">Записывается с часов Wear OS</string>
     <string name="health_data_section_scale">Записывается с весов</string>
+    <string name="health_data_section_omron">Записывается с тонометра Omron</string>
+    <string name="health_data_note_omron_blood_pressure">Каждое измерение, сделанное после добавления тонометра, — при его синхронизации.</string>
+    <string name="health_data_note_omron_heart_rate">Пульс, который тонометр измерил при каждом измерении.</string>
     <string name="health_data_section_standard">Записывается с устройства со стандартным профилем Bluetooth</string>
     <string name="health_data_note_standard_heart_rate">С нагрудного пульсометра, пока открыт его экран или с ним записывает разрешённое вами приложение: одна запись в минуту.</string>
     <string name="health_data_note_standard_blood_pressure">С тонометра — каждое измерение, которое он передаёт при пробуждении; измеренный им пульс записывается в данные о пульсе.</string>

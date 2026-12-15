@@ -15,6 +15,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,16 +27,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -47,6 +54,7 @@ import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.ScreenScaffoldDefaults
 import androidx.wear.compose.material3.Text
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -66,6 +74,7 @@ import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.WearPermissions
 import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wear.ui.ambient.AmbientAware
+import tech.mmarca.openwatch.wear.ui.components.CentredRows
 import tech.mmarca.openwatch.wear.ui.components.MetricValueRow
 import tech.mmarca.openwatch.wear.ui.components.formatCount
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
@@ -183,12 +192,19 @@ fun MeasurementScreen(
         is MeasureUiState.Running -> null
     }
 
+    // The text scrolls up to the edge button's top, so its last lines can be read above it.
+    var edgeButtonHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
     val layout = @Composable {
         ScreenScaffold {
             Box(modifier = Modifier.fillMaxSize()) {
-                MeasurementBody(measurement, state, unitSystem, onOpenSettings)
+                MeasurementBody(measurement, state, unitSystem, onOpenSettings, bottomClearance = edgeButtonHeight)
                 if (edgeButton != null) {
-                    Box(modifier = Modifier.align(Alignment.BottomCenter)) { edgeButton() }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .onSizeChanged { edgeButtonHeight = with(density) { it.height.toDp() } },
+                    ) { edgeButton() }
                 }
             }
         }
@@ -206,11 +222,7 @@ fun MeasurementScreen(
 private fun AmbientMeasurement(measurement: Measurement) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     ScreenScaffold { contentPadding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-        ) {
+        CentredRows(contentPadding, modifier = Modifier.padding(horizontal = 16.dp), spacing = 4.dp) {
             Text(stringResource(measurement.label), style = MaterialTheme.typography.bodySmall, color = dim, textAlign = TextAlign.Center)
             Text(
                 text = stringResource(R.string.measure_value_placeholder, stringResource(measurement.liveUnit)),
@@ -228,6 +240,7 @@ private fun MeasurementBody(
     state: MeasureUiState,
     unitSystem: UnitSystem,
     onOpenSettings: () -> Unit,
+    bottomClearance: Dp,
 ) {
     // The screen stays on while a measurement runs: an arm that dims the watch lifts the electrodes or the sensor, and it ends the measurement.
     Box(
@@ -242,18 +255,7 @@ private fun MeasurementBody(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                // A result with its rows and notes is taller than a round screen, and so is a refusal with its
-                // reason and its button, or a long instruction in another language: all of them scroll, clear
-                // of the time above. A running measurement is short and stays centred inside its ring.
-                .then(if (state !is MeasureUiState.Running) Modifier.verticalScroll(rememberScrollState()).padding(top = 28.dp) else Modifier)
-                .padding(horizontal = 24.dp)
-                .padding(bottom = if (state is MeasureUiState.Running) 0.dp else 36.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        val rows: @Composable ColumnScope.() -> Unit = {
             when (state) {
                 MeasureUiState.Ready -> {
                     Icon(measurement.icon, null, tint = measurement.accentColor, modifier = Modifier.size(28.dp))
@@ -320,6 +322,26 @@ private fun MeasurementBody(
                     }
                 }
             }
+        }
+        if (state is MeasureUiState.Running) {
+            // A running measurement stays centred inside its ring while its rows fit; a hint that takes
+            // four lines at a large font scrolls, clear of the time.
+            CentredRows(ScreenScaffoldDefaults.contentPadding, modifier = Modifier.padding(horizontal = 24.dp), spacing = 4.dp, content = rows)
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // A result with its rows and notes is taller than a round screen, and so is a refusal with its
+                    // reason and its button, or a long instruction in another language: all of them scroll, clear
+                    // of the time above.
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 28.dp)
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = bottomClearance + 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                content = rows,
+            )
         }
     }
 }

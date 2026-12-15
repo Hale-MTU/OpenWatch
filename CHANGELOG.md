@@ -1,5 +1,93 @@
 # Changelog
 
+## 0.9.1 - 2026-12-14
+
+### English
+
+- **Wear OS: a workout follows the watch's font size.** At a large font on a small round watch, a workout's rows ran under the time and onto the page dots. A workout page now keeps its rows between the two: the numbers are set closer, then a size smaller, before the page scrolls, and the labels keep the size you chose. Google Play's review turned the watch app of 0.9.0 down for this.
+- **Wear OS: a weight, a blood pressure or another value can be saved on a small watch.** The number stands between a minus and a plus button, with the save button at the foot of the screen. Before, the save button was a thin line on a small watch and was missing at a large font.
+- **Fixes:** on a Wear OS watch at a large font, "Start activity" shows both its lines, a button's second line is shown whole, a workout summary no longer breaks a label inside a word, and the heart rate recovery, a running measurement, the always-on screens and the call screen scroll instead of running under the time. The phone app is unchanged.
+
+### Espanol
+
+- **Wear OS: un entrenamiento sigue el tamano de letra del reloj.** Con una letra grande en un reloj redondo pequeno, las filas de un entrenamiento quedaban bajo la hora y sobre los puntos de pagina. Una pagina de entrenamiento mantiene ahora sus filas entre ambos: los numeros se juntan, despues bajan un tamano, antes de que la pagina se desplace, y las etiquetas conservan el tamano que elegiste. La revision de Google Play rechazo por esto la app de reloj de 0.9.0.
+- **Wear OS: un peso, una tension arterial u otro valor se puede guardar en un reloj pequeno.** El numero queda entre un boton de menos y uno de mas, con el boton de guardar al pie de la pantalla. Antes, el boton de guardar era una linea fina en un reloj pequeno y faltaba con una letra grande.
+- **Correcciones:** en un reloj Wear OS con una letra grande, "Iniciar actividad" muestra sus dos lineas, la segunda linea de un boton se muestra entera, el resumen de un entrenamiento ya no parte una etiqueta dentro de una palabra, y la recuperacion de la frecuencia cardiaca, una medicion en curso, las pantallas siempre activas y la pantalla de llamada se desplazan en lugar de quedar bajo la hora. La app del telefono no cambia.
+
+### Deutsch
+
+- **Wear OS: ein Training folgt der Schriftgroesse der Uhr.** Bei grosser Schrift auf einer kleinen runden Uhr liefen die Zeilen eines Trainings unter die Uhrzeit und auf die Seitenpunkte. Eine Trainingsseite haelt ihre Zeilen jetzt zwischen beiden: die Zahlen ruecken zusammen, werden dann eine Groesse kleiner, bevor die Seite scrollt, und die Beschriftungen behalten die gewaehlte Groesse. Die Pruefung von Google Play hat die Uhren-App von 0.9.0 deswegen abgelehnt.
+- **Wear OS: ein Gewicht, ein Blutdruck oder ein anderer Wert laesst sich auf einer kleinen Uhr speichern.** Die Zahl steht zwischen einer Minus- und einer Plus-Taste, die Speichern-Taste am unteren Bildschirmrand. Vorher war die Speichern-Taste auf einer kleinen Uhr eine duenne Linie und fehlte bei grosser Schrift.
+- **Korrekturen:** auf einer Wear-OS-Uhr mit grosser Schrift zeigt "Training starten" beide Zeilen, die zweite Zeile einer Taste wird ganz gezeigt, die Trainingszusammenfassung trennt eine Beschriftung nicht mehr mitten im Wort, und die Herzfrequenz-Erholung, eine laufende Messung, die Always-on-Bildschirme und der Anrufbildschirm scrollen, statt unter die Uhrzeit zu laufen. Die Telefon-App ist unveraendert.
+
+### Italiano
+
+- **Wear OS: un allenamento segue la dimensione del carattere dell'orologio.** Con un carattere grande su un orologio rotondo piccolo, le righe di un allenamento finivano sotto l'ora e sopra i punti di pagina. Una pagina di allenamento tiene ora le sue righe tra i due: i numeri si avvicinano, poi scendono di una dimensione, prima che la pagina scorra, e le etichette mantengono la dimensione scelta. La revisione di Google Play ha rifiutato per questo l'app per orologio di 0.9.0.
+- **Wear OS: un peso, una pressione o un altro valore si puo salvare su un orologio piccolo.** Il numero sta tra un pulsante meno e uno piu, con il pulsante di salvataggio in fondo allo schermo. Prima, il pulsante di salvataggio era una linea sottile su un orologio piccolo e mancava con un carattere grande.
+- **Correzioni:** su un orologio Wear OS con un carattere grande, "Avvia attivita" mostra entrambe le righe, la seconda riga di un pulsante e mostrata intera, il riepilogo di un allenamento non spezza piu un'etichetta dentro una parola, e il recupero della frequenza cardiaca, una misurazione in corso, le schermate sempre attive e la schermata di chiamata scorrono invece di finire sotto l'ora. L'app del telefono non cambia.
+
+### Eesti
+
+- **Wear OS: treening jargib kella kirjasuurust.** Suure kirjaga vaikesel umaral kellal jooksid treeningu read kellaaja alla ja lehepunktide peale. Treeningu leht hoiab nuud oma read nende kahe vahel: numbrid tihenevad, siis lahevad uhe suuruse vorra vaiksemaks, enne kui leht kerima hakkab, ja sildid sailitavad sinu valitud suuruse. Google Play ulevaatus lukkas 0.9.0 kellarakenduse selle parast tagasi.
+- **Wear OS: kaalu, vererohu voi muu vaartuse saab vaikesel kellal salvestada.** Number on miinus- ja plussnupu vahel ning salvestamisnupp ekraani allaares. Varem oli salvestamisnupp vaikesel kellal peenike joon ja suure kirjaga puudus.
+- **Parandused:** suure kirjaga Wear OS-i kellal naitab "Alusta tegevust" molemat rida, nupu teine rida on naha tervikuna, treeningu kokkuvote ei murra silti enam sona keskelt ning pulsi taastumine, kaimasolev mootmine, alati sees kuvad ja konekuva keritavad, selle asemel et kellaaja alla joosta. Telefonirakendus ei muutu.
+
+### Portugues
+
+- **Wear OS: um treino segue o tamanho de letra do relogio.** Com uma letra grande num relogio redondo pequeno, as linhas de um treino ficavam por baixo da hora e por cima dos pontos de pagina. Uma pagina de treino mantem agora as linhas entre os dois: os numeros aproximam-se, depois descem um tamanho, antes de a pagina deslizar, e as etiquetas mantem o tamanho que escolheu. A revisao do Google Play recusou por isto a app de relogio da 0.9.0.
+- **Wear OS: um peso, uma tensao arterial ou outro valor pode ser guardado num relogio pequeno.** O numero fica entre um botao de menos e um de mais, com o botao de guardar no fundo do ecra. Antes, o botao de guardar era uma linha fina num relogio pequeno e faltava com uma letra grande.
+- **Correcoes:** num relogio Wear OS com uma letra grande, "Iniciar atividade" mostra as duas linhas, a segunda linha de um botao e mostrada inteira, o resumo de um treino ja nao parte uma etiqueta a meio de uma palavra, e a recuperacao da frequencia cardiaca, uma medicao em curso, os ecras sempre ativos e o ecra de chamada deslizam em vez de ficarem por baixo da hora. A app do telemovel nao muda.
+
+## 0.9.0 - 2026-12-14
+
+### English
+
+- **Omron X2+ Connect and M2+ Connect blood pressure monitors:** add one from Home, Other devices, Add, with -P- blinking on its display. Each reading taken since then reaches Health Connect with its pulse soon after you take it, with the app closed too; the monitor's screen shows its last readings with what it flagged (an irregular pulse, movement, a loose cuff) and can save the dated readings from before. Pairing and a sync checked on an X2+ Connect.
+- **Garmin sync details:** a card at the end of the watch's screen lists what the last syncs did, step by step, with no readings, dates or names, to copy into a report when a sync leaves something out.
+- **A Garmin sync waits for the watch's announcement:** a sync started on the phone waits six seconds for the watch to announce a workout recorded away from the phone, and lists its files again when it does. The likely cause, not a confirmed one, of such workouts not arriving from a Fenix 6X.
+- **A file a Garmin watch did not hand over** is said by the sync ("Some files not received") instead of passing unseen; it stays on the watch for the next sync.
+- **Fixes:** the device screen says "Remove device" and "Rename device" for a scale or a monitor too; a long measurement text on a Wear OS watch scrolls clear of its button; the new screens are translated into every language (not yet reviewed).
+
+### Espanol
+
+- **Tensiometros Omron X2+ Connect y M2+ Connect:** anade uno desde la pantalla de inicio, con -P- parpadeando en su pantalla. Cada lectura tomada desde entonces llega a Health Connect con su pulso poco despues de tomarla, tambien con la app cerrada; la pantalla del tensiometro muestra sus ultimas lecturas con lo que marco (pulso irregular, movimiento, manguito flojo) y puede guardar las lecturas anteriores que tengan fecha. Emparejamiento y sincronizacion comprobados en un X2+ Connect.
+- **Detalles de sincronizacion de Garmin:** una tarjeta al final de la pantalla del reloj enumera, paso a paso, lo que hicieron las ultimas sincronizaciones, sin lecturas, fechas ni nombres, para copiarlo en un informe cuando una sincronizacion se deje algo.
+- **Una sincronizacion de Garmin espera el anuncio del reloj:** la sincronizacion iniciada en el telefono espera seis segundos a que el reloj anuncie un entrenamiento grabado lejos del telefono y vuelve a pedir la lista de archivos cuando lo hace. Es la causa probable, no confirmada, de que esos entrenamientos no llegaran desde un Fenix 6X.
+- **Un archivo que un reloj Garmin no entrego** lo indica la sincronizacion ("Algunos archivos no se recibieron") en lugar de pasar inadvertido; sigue en el reloj para la siguiente.
+- **Correcciones:** la pantalla del dispositivo dice "Quitar dispositivo" y "Renombrar dispositivo" tambien para una bascula o un tensiometro; un texto largo de una medicion en un reloj Wear OS se desplaza hasta quedar libre de su boton; las pantallas nuevas estan traducidas a todos los idiomas (aun sin revisar).
+
+### Deutsch
+
+- **Omron-Blutdruckmessgeraete X2+ Connect und M2+ Connect:** fuege eines ueber den Startbildschirm hinzu, waehrend -P- auf seinem Display blinkt. Jede Messung seitdem gelangt mit ihrem Puls kurz nach dem Messen zu Health Connect, auch bei geschlossener App; der Bildschirm des Messgeraets zeigt seine letzten Messungen mit dem, was es markiert hat (unregelmaessiger Puls, Bewegung, lockere Manschette), und kann die datierten Messungen von davor speichern. Kopplung und Synchronisierung an einem X2+ Connect geprueft.
+- **Garmin-Synchronisierungsdetails:** eine Karte am Ende des Uhrenbildschirms listet Schritt fuer Schritt, was die letzten Synchronisierungen getan haben, ohne Messwerte, Datumsangaben oder Namen, zum Kopieren in einen Bericht, wenn eine Synchronisierung etwas auslaesst.
+- **Eine Garmin-Synchronisierung wartet auf die Ankuendigung der Uhr:** eine am Telefon gestartete Synchronisierung wartet sechs Sekunden darauf, dass die Uhr ein fern vom Telefon aufgezeichnetes Training ankuendigt, und fragt die Dateiliste dann erneut ab. Die wahrscheinliche, nicht bestaetigte Ursache dafuer, dass solche Trainings von einer Fenix 6X nicht ankamen.
+- **Eine Datei, die eine Garmin-Uhr nicht uebergeben hat,** nennt die Synchronisierung ("Einige Dateien nicht erhalten"), statt sie zu uebergehen; sie bleibt fuer die naechste auf der Uhr.
+- **Korrekturen:** der Geraetebildschirm sagt "Geraet entfernen" und "Geraet umbenennen", auch fuer eine Waage oder ein Messgeraet; ein langer Messtext auf einer Wear-OS-Uhr scrollt ueber seine Taste hinaus; die neuen Bildschirme sind in jede Sprache uebersetzt (noch nicht geprueft).
+
+### Italiano
+
+- **Misuratori di pressione Omron X2+ Connect e M2+ Connect:** aggiungine uno dalla schermata iniziale, con -P- che lampeggia sul suo display. Ogni lettura effettuata da allora arriva a Health Connect con il suo battito poco dopo averla effettuata, anche con l'app chiusa; la schermata del misuratore mostra le ultime letture con cio che ha segnalato (battito irregolare, movimento, bracciale allentato) e puo salvare le letture precedenti che hanno una data. Associazione e sincronizzazione verificate su un X2+ Connect.
+- **Dettagli della sincronizzazione Garmin:** una scheda in fondo alla schermata dell'orologio elenca passo per passo cosa hanno fatto le ultime sincronizzazioni, senza letture, date o nomi, da copiare in una segnalazione quando una sincronizzazione tralascia qualcosa.
+- **Una sincronizzazione Garmin attende l'annuncio dell'orologio:** la sincronizzazione avviata dal telefono attende sei secondi che l'orologio annunci un allenamento registrato lontano dal telefono e, quando lo fa, richiede di nuovo l'elenco dei file. E la causa probabile, non confermata, degli allenamenti che non arrivavano da un Fenix 6X.
+- **Un file che un orologio Garmin non ha consegnato** viene segnalato dalla sincronizzazione ("Alcuni file non ricevuti") invece di passare inosservato; resta sull'orologio per la prossima.
+- **Correzioni:** la schermata del dispositivo dice "Rimuovi dispositivo" e "Rinomina dispositivo" anche per una bilancia o un misuratore; un testo lungo di una misurazione su un orologio Wear OS scorre oltre il suo pulsante; le nuove schermate sono tradotte in ogni lingua (non ancora revisionate).
+
+### Eesti
+
+- **Omroni vererohumootjad X2+ Connect ja M2+ Connect:** lisa mootja avakuvalt, kui selle ekraanil vilgub -P-. Iga parast seda voetud nait jouab koos pulsiga Health Connecti varsti parast mootmist, ka suletud rakendusega; mootja kuva naitab viimaseid naite koos sellega, mida mootja margistas (ebaregulaarne pulss, liikumine, lodev mansett), ja saab salvestada varasemad kuupaevaga naidud. Sidumine ja sunkroonimine on kontrollitud X2+ Connectiga.
+- **Garmini sunkroonimise uksikasjad:** kaart kella kuva lopus loetleb samm-sammult, mida viimased sunkroonimised tegid, ilma naitude, kuupaevade ja nimedeta, et need veateatesse kopeerida, kui sunkroonimine midagi valja jatab.
+- **Garmini sunkroonimine ootab kella teadet:** telefonist kaivitatud sunkroonimine ootab kuus sekundit, et kell teataks telefonist eemal salvestatud treeningust, ja kusib siis faililoendit uuesti. See on toenaoline, kuid kinnitamata pohjus, miks sellised treeningud Fenix 6X-ist kohale ei joudnud.
+- **Faili, mida Garmini kell ule ei andnud,** nimetab sunkroonimine ("Monda faili ei saadud katte"), selle asemel et see markamatult mooda lasta; fail jaab kella jargmiseks korraks.
+- **Parandused:** seadme kuva utleb "Eemalda seade" ja "Nimeta seade umber" ka kaalu voi mootja puhul; Wear OS-i kellal saab pika mootmisteksti nupu tagant valja kerida; uued kuvad on tolgitud koigisse keeltesse (veel ule vaatamata).
+
+### Portugues
+
+- **Medidores de tensao arterial Omron X2+ Connect e M2+ Connect:** adicione um a partir do ecra inicial, com -P- a piscar no visor do medidor. Cada leitura feita desde entao chega ao Health Connect com a pulsacao pouco depois de a fazer, mesmo com a app fechada; o ecra do medidor mostra as ultimas leituras com o que ele assinalou (pulsacao irregular, movimento, bracadeira larga) e pode guardar as leituras anteriores que tenham data. Emparelhamento e sincronizacao verificados num X2+ Connect.
+- **Detalhes da sincronizacao Garmin:** um cartao no fim do ecra do relogio lista, passo a passo, o que as ultimas sincronizacoes fizeram, sem leituras, datas ou nomes, para copiar para um relatorio quando uma sincronizacao deixar algo de fora.
+- **Uma sincronizacao Garmin espera pelo anuncio do relogio:** a sincronizacao iniciada no telefone espera seis segundos que o relogio anuncie um treino gravado longe do telefone e volta a pedir a lista de ficheiros quando o faz. E a causa provavel, nao confirmada, de esses treinos nao chegarem de um Fenix 6X.
+- **Um ficheiro que um relogio Garmin nao entregou** e indicado pela sincronizacao ("Alguns ficheiros nao foram recebidos") em vez de passar despercebido; fica no relogio para a proxima.
+- **Correcoes:** o ecra do dispositivo diz "Remover dispositivo" e "Mudar o nome do dispositivo" tambem para uma balanca ou um medidor; um texto longo de uma medicao num relogio Wear OS desliza para fora do botao; os novos ecras estao traduzidos em todos os idiomas (ainda por rever).
+
 ## 0.8.1 - 2026-12-13
 
 ### English

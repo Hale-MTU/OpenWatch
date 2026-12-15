@@ -30,6 +30,7 @@ import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.TrustedPhone
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.WearLinkUiState
+import tech.mmarca.openwatch.wear.ui.components.SecondaryLabel
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
@@ -124,7 +125,7 @@ private fun TransformingLazyColumnScope.settingsRow(
         Button(
             onClick = onClick,
             label = { Text(stringResource(label)) },
-            secondaryLabel = value?.let { { Text(stringResource(it)) } },
+            secondaryLabel = value?.let { { SecondaryLabel(stringResource(it)) } },
             icon = { Icon(icon, contentDescription = null) },
             colors = ButtonDefaults.filledTonalButtonColors(),
             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),

@@ -237,6 +237,8 @@
     <string name="breathe_out">呼气</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">保存</string>
+    <string name="action_decrease">减少</string>
+    <string name="action_increase">增加</string>
     <!-- Spot measurements, started by hand on the watch -->
     <string name="measure_title">测量</string>
     <string name="measure_start">开始</string>

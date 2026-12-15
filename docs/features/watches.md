@@ -203,9 +203,19 @@ Tapping a paired Garmin watch opens its device screen, which has a Sync action. 
 
 The watch hands over the files it recorded since last time and OpenWatch imports them. Each file is saved on the phone before the watch is told it may archive it, and a file is only marked as synced once its import succeeded. A workout that did not reach Health Connect (a permission missing, Health Connect refusing it, or a file OpenWatch could not read) is imported again from the phone's copy at each sync, and the sync says why it is missing. The copies are kept for 30 days. A watch that lists nothing on the first try is asked a second way, so a slow watch is not written off.
 
+A watch may announce new data a few seconds into the connection, which is what one does after a workout it recorded away from the phone. So a sync that has worked through its list waits six seconds for that announcement, and lists once more when it comes, whether it came during the wait or while files were still coming across. A file the watch listed and then did not hand over stays on the watch for the next sync, and the sync says that some files were not received.
+
 The device screen shows whether the watch has ever been synced and when it last was. If the link drops mid-sync, whatever arrived is still imported, but the run is reported as interrupted so a later sync retries the unfinished work.
 
 The home screen carries a watch card showing the most recently synced watch with its battery, last sync time, and a sync button. While live readings are streaming (see below), the card shows the current heart rate and step count beside them. OpenVitals shows the same watch on its dashboard tile and can start a sync from it, through OpenLink, once OpenWatch allows it on the Connected apps screen.
+
+### Garmin Connect Beside OpenWatch
+
+Not supported. OpenWatch is meant to be the one app a Garmin watch syncs with, in Garmin Connect's place.
+
+A watch keeps one mark per file that says the file was synced, whichever app took it, and it offers an app only the files without that mark. So with Garmin Connect connected to the same watch, each recording goes to whichever app reaches it first: an activity Garmin Connect took never comes to OpenWatch and never reaches Health Connect, and no later sync brings it, since the watch no longer lists it. The same goes the other way for what OpenWatch took first. Which app wins can change from one workout to the next, so one activity arrives and the next does not (reported with a Venu X1, issue #156).
+
+This follows from how OpenWatch asks a watch for its files, and from what Gadgetbridge, whose protocol work the link follows, says of the same mark; it was not reproduced here with Garmin Connect installed. To have every recording in Health Connect, disconnect the watch from Garmin Connect, or uninstall it. Gadgetbridge's advice for these watches adds keeping the watch off Wi-Fi, over which a watch that has it uploads to Garmin on its own.
 
 ### When A Watch Will Not Connect Or Sync
 
@@ -217,6 +227,8 @@ The link follows what Gadgetbridge does for watches that had trouble connecting 
 - A watch that never sends its configuration still completes the handshake, from the capabilities record it pushes as FIT messages instead.
 
 The device screen has a **Large Bluetooth packets** switch, on by default and kept per watch. Larger packets make a sync much faster; turning the switch off skips the request and keeps Bluetooth's default packet size, for a watch that keeps dropping the link or never gets a sync going.
+
+**Sync details**, at the end of the device screen, shows what the last syncs and the held connection did, a line a step: what the watch announced and when, what it listed, which files came across and how each run ended. Files are named by their type code and number only; there is no reading, no date or size of a file, no name and no address in it. The app writes no log in a release build, so this is what to send with a report when a sync leaves something out. It is kept in memory while the app runs (the newest 300 lines), shown only on a tap, and it leaves the phone only through its Copy or Share button.
 
 ### Automatic Sync
 
@@ -554,6 +566,7 @@ See [Privacy](../../PRIVACY.md) and [Permissions](../app/permissions.md) for the
 ## Known Limitations
 
 - Verified end to end against one Garmin model. Other recent models are expected to work, but are untested.
+- Garmin Connect connected to the same watch is not supported: the two apps take each other's files, and a recording Garmin Connect took first never reaches Health Connect. See Garmin Connect Beside OpenWatch.
 - Older single-link transport watches cannot sync.
 - The Connected and Not connected labels reflect whether the watch is switched on in OpenWatch, not whether a Bluetooth link is open right now.
 - Wear OS watches sync heart rate, steps, floors, an estimated sleep session per night and per nap, the night's resting heart rate, and, from the night measurements, HRV, the breathing rate (on unless switched off), SpO2 and skin temperature, by hand or on the automatic schedule. Workouts recorded on the watch are written as sessions with their route. Find and sending a point are Garmin-only. A Wear OS watch shows the phone's notifications and acts on them from the wrist (a dismissal, the app's buttons, a reply, a call's answer and decline), untried on a watch so far; see Notifications On A Wear OS Watch.

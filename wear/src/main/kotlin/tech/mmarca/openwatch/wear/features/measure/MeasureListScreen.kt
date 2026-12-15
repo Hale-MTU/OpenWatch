@@ -24,6 +24,7 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.WatchSensors
+import tech.mmarca.openwatch.wear.ui.components.SecondaryLabel
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.preview.SampleData
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
@@ -72,7 +73,7 @@ fun MeasureListScreen(
                     Button(
                         onClick = { onMeasure(measurement) },
                         label = { Text(stringResource(measurement.label)) },
-                        secondaryLabel = { Text(stringResource(measurement.description)) },
+                        secondaryLabel = { SecondaryLabel(stringResource(measurement.description)) },
                         icon = {
                             Icon(measurement.icon, contentDescription = null, tint = measurement.accentColor)
                         },

@@ -243,6 +243,8 @@
     <string name="breathe_out">Hinga välja</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Salvesta</string>
+    <string name="action_decrease">Vähenda</string>
+    <string name="action_increase">Suurenda</string>
     <!-- Spot measurements, started by hand on the watch -->
     <string name="measure_title">Mõõda</string>
     <string name="measure_start">Alusta</string>

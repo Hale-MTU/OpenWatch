@@ -46,6 +46,7 @@ import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.WearUiState
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
+import tech.mmarca.openwatch.wear.ui.components.SecondaryLabel
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.components.metricUnitLabel
 import tech.mmarca.openwatch.wear.ui.preview.SampleData
@@ -194,7 +195,7 @@ private fun QuickLogButton(
     Button(
         onClick = onClick,
         label = { Text(label) },
-        secondaryLabel = { Text(secondary) },
+        secondaryLabel = { SecondaryLabel(secondary) },
         icon = { Icon(icon, contentDescription = null, tint = color) },
         colors = ButtonDefaults.filledTonalButtonColors(),
         modifier = modifier.fillMaxWidth(),

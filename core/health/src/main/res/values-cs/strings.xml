@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Zapisuje se z hodinek Garmin</string>
     <string name="health_data_section_wearos">Zapisuje se z hodinek Wear OS</string>
     <string name="health_data_section_scale">Zapisuje se z váhy</string>
+    <string name="health_data_section_omron">Zapisuje se z tlakoměru Omron</string>
+    <string name="health_data_note_omron_blood_pressure">Každé měření pořízené od přidání tlakoměru, když ho synchronizujete.</string>
+    <string name="health_data_note_omron_heart_rate">Pulz, který tlakoměr naměřil při každém měření.</string>
     <string name="health_data_section_standard">Zapisuje se ze zařízení se standardním profilem Bluetooth</string>
     <string name="health_data_note_standard_heart_rate">Z hrudního pásu, dokud je otevřená jeho obrazovka nebo s ním zaznamenává aplikace, kterou jste povolili: jeden záznam za minutu.</string>
     <string name="health_data_note_standard_blood_pressure">Z tlakoměru: každé měření, které předá, když se probudí, a naměřený pulz se zapíše jako tep.</string>

@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.max
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeaderDefaults
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.TimeTextDefaults
 
 /**
  * The content padding of a screen's list: the [scaffold]'s, with the room a round screen needs
@@ -29,3 +33,13 @@ fun listContentPadding(scaffold: PaddingValues): PaddingValues {
         bottom = max(scaffold.calculateBottomPadding(), ButtonDefaults.minimumVerticalListContentPadding),
     )
 }
+
+/**
+ * The room the time takes at the top of a screen, from the screen's edge to the foot of its digits.
+ *
+ * The time is set in the font size the wearer chose, so at a large one it is taller than the tenth
+ * of the screen a scaffold pads with. A screen that is not a list keeps its first row below this.
+ */
+@Composable
+fun clockClearance(): Dp =
+    TimeTextDefaults.ContentPadding.calculateTopPadding() + with(LocalDensity.current) { MaterialTheme.typography.arcMedium.fontSize.toDp() }
