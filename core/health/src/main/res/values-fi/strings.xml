@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Kirjoitetaan Garmin-kellosta</string>
     <string name="health_data_section_wearos">Kirjoitetaan Wear OS -kellosta</string>
     <string name="health_data_section_scale">Kirjoitetaan vaa\'asta</string>
+    <string name="health_data_section_omron">Kirjoitetaan Omron-verenpainemittarista</string>
+    <string name="health_data_note_omron_blood_pressure">Jokainen lukema, joka on otettu mittarin lisäämisen jälkeen, kun synkronoit sen.</string>
+    <string name="health_data_note_omron_heart_rate">Pulssi, jonka mittari mittasi kunkin lukeman yhteydessä.</string>
     <string name="health_data_section_standard">Kirjoitetaan vakio-Bluetooth-profiilia käyttävästä laitteesta</string>
     <string name="health_data_note_standard_heart_rate">Sykevyöstä, kun sen näkymä on auki tai sallimasi sovellus tallentaa sillä: yksi tietue minuutissa.</string>
     <string name="health_data_note_standard_blood_pressure">Verenpainemittarista jokainen lukema, jonka se luovuttaa herätessään; sen mittaama pulssi kirjoitetaan sykkeenä.</string>

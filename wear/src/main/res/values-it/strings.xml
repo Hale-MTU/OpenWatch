@@ -247,6 +247,8 @@
     <string name="breathe_out">Espira</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Salva</string>
+    <string name="action_decrease">Diminuisci</string>
+    <string name="action_increase">Aumenta</string>
     <!-- Spot measurements, started by hand on the watch -->
     <string name="measure_title">Misura</string>
     <string name="measure_start">Avvia</string>

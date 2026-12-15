@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.devices.garmin
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
@@ -57,6 +58,7 @@ class GarminWatchSyncService @Inject constructor(
     @ApplicationScope appScope: CoroutineScope,
     private val radioLeases: RadioLeaseRegistry,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    private val traces: GarminSyncTraces = GarminSyncTraces(),
 ) : DeviceSyncPort {
 
     private val syncMutex = Mutex()
@@ -101,6 +103,7 @@ class GarminWatchSyncService @Inject constructor(
                 // next sync's import of the saved files says what became of it.
                 val result = downloadImport.import(device.id, files)
                 bleDeviceRepository.markSynced(device.id, Instant.now())
+                traces.of(device.address).add(GarminSyncTrace.HELD, "imported files=${files.size} ${result.traceLine()}")
                 GarminLog.log(
                     "[GARMIN-COMPANION] imported ${files.size} filtered file(s), " +
                         "${result.retry.size} workout(s) left for the next sync",
@@ -109,6 +112,7 @@ class GarminWatchSyncService @Inject constructor(
                 throw error
             } catch (error: Exception) {
                 GarminLog.log("[GARMIN-COMPANION] filtered import failed: $error")
+                traces.of(device.address).add(GarminSyncTrace.HELD, "import failed ${error::class.java.simpleName}")
             }
         }
     }
@@ -118,7 +122,10 @@ class GarminWatchSyncService @Inject constructor(
         trigger: SyncTrigger,
         onProgress: ((DeviceSyncProgress) -> Unit)?,
     ): DeviceSyncResult = syncMutex.withLock {
+        val trace = traces.of(device.address)
+        trace.add(GarminSyncTrace.SYNC, "start ${trigger.name.lowercase(Locale.ROOT)}")
         syncSerially(device, if (trigger == SyncTrigger.REQUESTED) REQUESTED_LINGER else Duration.ZERO, onProgress)
+            .also { trace.add(GarminSyncTrace.SYNC, "result ${it.traceLine()}") }
     }
 
     private suspend fun syncSerially(
@@ -160,6 +167,7 @@ class GarminWatchSyncService @Inject constructor(
             try {
                 // Records the keys after the import, so a run that died mid-import downloads again.
                 activities = downloadImport.import(device.id, downloaded)
+                traces.of(device.address).add(GarminSyncTrace.SYNC, "imported files=${downloaded.size} ${activities.traceLine()}")
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -176,7 +184,7 @@ class GarminWatchSyncService @Inject constructor(
         // Drinks the hydration widget logged that still wait for Health Connect: a grant given
         // since lets them in, and one still missing is named with the rest.
         val hydrationWithheld = hydration.retryPending(device).withheld
-        val done = outcome(downloaded.size, activities, hydrationWithheld)
+        val done = outcome(downloaded.size, activities, hydrationWithheld, pull.notTransferred)
         val incompleteReason = pull.incompleteReason
         if (incompleteReason != null) {
             // The reason is the link's own account, for the log; the screen says "part-way".
@@ -195,7 +203,12 @@ class GarminWatchSyncService @Inject constructor(
      * for a grant, or one the app could not read, stays pending on the phone, so the next sync
      * after the grant, or the first one after an update that reads it, writes it.
      */
-    private fun outcome(files: Int, activities: GarminActivityImportResult, otherWithheld: Set<String>) =
+    private fun outcome(
+        files: Int,
+        activities: GarminActivityImportResult,
+        otherWithheld: Set<String>,
+        notTransferred: Int,
+    ) =
         DeviceSyncResult.Succeeded(
             written = mapOf(SyncTally.FILES to files),
             skipped = buildSet {
@@ -205,6 +218,8 @@ class GarminWatchSyncService @Inject constructor(
                     add(SkippedSeries(HealthSeries.WORKOUTS, SkipReason.PERMISSION, activities.missingWritePermissions))
                 }
                 if (activities.unreadable.isNotEmpty()) add(SkippedSeries(HealthSeries.WORKOUTS, SkipReason.UNREADABLE))
+                // The watch keeps a file it did not hand over, so the next sync asks for it again.
+                if (notTransferred > 0) add(SkippedSeries(HealthSeries.RECORDS, SkipReason.NOT_TRANSFERRED))
                 if (activities.withoutCaloriesForWantOfWeight > 0) {
                     add(SkippedSeries(HealthSeries.WORKOUT_ENERGY, SkipReason.NO_BODY_WEIGHT))
                 }
@@ -269,7 +284,20 @@ class GarminWatchSyncService @Inject constructor(
         val pending = fileStore.pending(device.id)
         if (pending.isEmpty()) return GarminActivityImportResult()
         GarminLog.log("[GARMIN-SYNC] importing ${pending.size} file(s) an earlier run saved but never imported")
-        return downloadImport.import(device.id, pending)
+        return downloadImport.import(device.id, pending).also {
+            traces.of(device.address).add(GarminSyncTrace.SYNC, "imported kept files=${pending.size} ${it.traceLine()}")
+        }
+    }
+
+    /** What an import made of the workouts among its files, as counts. */
+    private fun GarminActivityImportResult.traceLine(): String =
+        "workouts written=$written unreadable=${unreadable.size} noGrant=${missingPermission.size} " +
+            "failed=${failedWrites.size}"
+
+    /** How a run ended, as its type: a failure's own text can be an exception's. */
+    private fun DeviceSyncResult.traceLine(): String = when (this) {
+        is DeviceSyncResult.Succeeded -> "ok"
+        is DeviceSyncResult.Failed -> "failed ${failure::class.java.simpleName}"
     }
 
     /** The cause as a type: a missing grant or a paused sync is not a link that failed. */

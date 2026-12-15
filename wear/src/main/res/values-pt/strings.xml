@@ -242,6 +242,8 @@
     <string name="breathe_out">Expire</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Guardar</string>
+    <string name="action_decrease">Diminuir</string>
+    <string name="action_increase">Aumentar</string>
     <string name="measure_title">Medir</string>
     <string name="measure_start">Iniciar</string>
     <string name="measure_grant">Permitir</string>

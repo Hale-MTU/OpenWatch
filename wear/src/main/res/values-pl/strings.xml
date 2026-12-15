@@ -248,6 +248,8 @@
     <string name="breathe_out">Wydech</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Zapisz</string>
+    <string name="action_decrease">Zmniejsz</string>
+    <string name="action_increase">Zwiększ</string>
     <string name="measure_title">Pomiar</string>
     <string name="measure_start">Start</string>
     <string name="measure_grant">Zezwól</string>

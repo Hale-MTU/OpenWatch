@@ -17,7 +17,6 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
@@ -32,6 +31,7 @@ import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.MetricTile
 import tech.mmarca.openwatch.wear.ui.components.ActivityRing
 import tech.mmarca.openwatch.wear.ui.components.ActivityRings
+import tech.mmarca.openwatch.wear.ui.components.LabelEdgeButton
 import tech.mmarca.openwatch.wear.ui.components.MetricTile
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
@@ -69,9 +69,7 @@ fun DashboardScreen(
     ScreenScaffold(
         scrollState = listState,
         edgeButton = {
-            EdgeButton(onClick = onStartActivity) {
-                Text(stringResource(R.string.dashboard_start_activity))
-            }
+            LabelEdgeButton(stringResource(R.string.dashboard_start_activity), onClick = onStartActivity)
         },
     ) { contentPadding ->
         TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {

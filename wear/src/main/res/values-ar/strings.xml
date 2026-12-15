@@ -265,6 +265,8 @@
     <string name="breathe_out">زفير</string>
     <string name="unit_mmhg">ملم زئبق</string>
     <string name="action_save">حفظ</string>
+    <string name="action_decrease">تقليل</string>
+    <string name="action_increase">زيادة</string>
     <!-- Spot measurements, started by hand on the watch -->
     <string name="measure_title">القياس</string>
     <string name="measure_start">بدء</string>

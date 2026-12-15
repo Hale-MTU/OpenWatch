@@ -247,6 +247,8 @@
     <string name="breathe_out">Expirez</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Enregistrer</string>
+    <string name="action_decrease">Diminuer</string>
+    <string name="action_increase">Augmenter</string>
     <!-- Spot measurements, started by hand on the watch -->
     <string name="measure_title">Mesurer</string>
     <string name="measure_start">Démarrer</string>

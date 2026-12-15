@@ -38,14 +38,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.PagerState
 import androidx.wear.compose.foundation.pager.rememberPagerState
@@ -70,6 +72,7 @@ import tech.mmarca.openwatch.wear.features.metric.HeartZoneDisplay
 import tech.mmarca.openwatch.wear.haptics.HapticCue
 import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wear.ui.components.MetricValueRow
+import tech.mmarca.openwatch.wear.ui.components.clockClearance
 import tech.mmarca.openwatch.wear.ui.components.formatCount
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
 import tech.mmarca.openwatch.wear.ui.components.metricUnitLabel
@@ -278,13 +281,24 @@ private fun OverviewPage(
     zoneBasis: HeartRateZones.Basis?,
 ) {
     val zone = zoneBasis?.let { basis -> state.heartRateBpm?.let { HeartZoneDisplay.zoneOf(it, basis) } }
-    // The round screen narrows towards its edge: with three rows under the time, the last one is a size smaller.
     val rows = listOf(WorkoutField.HEART_RATE, WorkoutField.DISTANCE, WorkoutField.STEPS).filter { it in fields }
     val typography = MaterialTheme.typography
-    val rowStyle = { field: WorkoutField ->
-        if (rows.size > 2 && field == rows.last()) typography.numeralExtraSmall else typography.numeralSmall
-    }
-    PageColumn {
+    PageColumn { fit ->
+        // The round screen narrows towards its edge: with three rows under the time, the last one is a size smaller.
+        // Rows short of room lose their numerals' air first, then a size: the time too, and the units with them.
+        val timeStyle = when (fit) {
+            PageFit.ROOMY -> typography.numeralMedium
+            PageFit.TIGHT -> typography.numeralMedium.tight()
+            PageFit.COMPACT -> typography.numeralSmall.tight()
+        }
+        val rowStyle = { field: WorkoutField ->
+            when {
+                fit == PageFit.COMPACT -> typography.numeralExtraSmall.tight()
+                rows.size > 2 && field == rows.last() -> typography.numeralExtraSmall
+                else -> typography.numeralSmall
+            }.let { if (fit == PageFit.TIGHT) it.tight() else it }
+        }
+        val unitStyle = if (fit == PageFit.COMPACT) typography.labelSmall else typography.labelMedium
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(state.activityType.icon, null, tint = WorkoutColor, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
@@ -297,7 +311,7 @@ private fun OverviewPage(
         }
         Text(
             text = DateUtils.formatElapsedTime(state.elapsedSeconds),
-            style = MaterialTheme.typography.numeralMedium.copy(fontFeatureSettings = "tnum"),
+            style = timeStyle.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (state.paused) Emphasis.disabled else 1f),
         )
         state.phase?.takeUnless { it.done }?.let { phase ->
@@ -340,6 +354,7 @@ private fun OverviewPage(
                 value = state.heartRateBpm?.toString(),
                 unit = stringResource(R.string.unit_bpm),
                 style = rowStyle(WorkoutField.HEART_RATE),
+                unitStyle = unitStyle,
             )
         }
         if (WorkoutField.DISTANCE in fields) {
@@ -349,6 +364,7 @@ private fun OverviewPage(
                 value = state.distanceMeters?.let { formatWorkoutDistance(it, unitSystem) },
                 unit = stringResource(metricUnitLabel(MetricTile.DISTANCE, unitSystem)),
                 style = rowStyle(WorkoutField.DISTANCE),
+                unitStyle = unitStyle,
             )
         }
         if (WorkoutField.STEPS in fields) {
@@ -358,6 +374,7 @@ private fun OverviewPage(
                 value = state.steps?.let(::formatCount),
                 unit = stringResource(R.string.unit_steps),
                 style = rowStyle(WorkoutField.STEPS),
+                unitStyle = unitStyle,
             )
         }
     }
@@ -402,7 +419,7 @@ private fun HeartPage(state: RecordingUiState, zoneBasis: HeartRateZones.Basis?)
 
 @Composable
 private fun PacePage(state: RecordingUiState, fields: Set<WorkoutField>, unitSystem: UnitSystem) {
-    PageColumn {
+    PageColumn { _ ->
         val speed = state.speedMetersPerSecond
         when {
             WorkoutField.PACE in fields -> BigValue(
@@ -443,7 +460,7 @@ internal fun pauseActionLabel(paused: Boolean): Int = if (paused) R.string.worko
 private fun ControlsPage(state: RecordingUiState, onTogglePause: () -> Unit, onStop: () -> Unit) {
     val pauseLabel = stringResource(pauseActionLabel(state.paused))
     val stopLabel = stringResource(R.string.workout_stop)
-    PageColumn {
+    PageColumn { _ ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 FilledTonalIconButton(onClick = onTogglePause, modifier = Modifier.size(56.dp)) {
@@ -473,59 +490,97 @@ private fun ControlsPage(state: RecordingUiState, onTogglePause: () -> Unit, onS
 }
 
 /**
- * One page of rows, centred while they fit the screen. Rows that do not fit
- * (a small round watch, a large font, every value of a run at once) scroll,
- * by touch and with the crown, instead of being cut off: the column then
- * takes the scaffold's padding above and below, so its first row starts
- * under the time and its last one clears the screen's curve.
+ * How closely a page's rows are set. A page is laid out [ROOMY] first, and only when its rows do not fit
+ * between the time and the page dots is it asked for again [TIGHT], then [COMPACT].
+ */
+internal enum class PageFit {
+    /** The numerals in their full size, each on a line as tall as its font. */
+    ROOMY,
+
+    /** The same sizes, each numeral on a line as tall as its style says and no taller. */
+    TIGHT,
+
+    /** Every numeral a size down, the rows standing on each other. The labels keep the size the wearer chose. */
+    COMPACT,
+}
+
+/**
+ * The first of [candidates], in their order, that [heightOf] says fits [room], or the last one when none
+ * does. One after a fitting one is never measured.
+ */
+internal fun <T> firstThatFits(candidates: List<T>, room: Int, heightOf: (T) -> Int): T =
+    candidates.firstOrNull { heightOf(it) <= room } ?: candidates.last()
+
+/**
+ * One page of rows, centred between the time above and the page dots below
+ * while they fit there. Rows that do not fit as they are (a small round
+ * watch, a large font, every value of a run at once) are set closer
+ * ([PageFit]), and only rows that do not fit even so scroll, by touch and
+ * with the crown. They never run under the time or off the screen's edge:
+ * the first row starts under the time and the last one clears the screen's
+ * curve.
+ *
+ * The room is the scaffold's padding, and above it at least the time's own
+ * height, which grows with the font the wearer chose ([clockClearance]). A
+ * page is measured against that room, not against the whole screen: rows as
+ * tall as the screen would otherwise count as fitting, and be drawn over the
+ * time and the dots with nothing to scroll.
  *
  * The pager owns the horizontal drag and this column the vertical one; the
  * crown turns the pages (the pager's snap behavior), so a page too tall
  * scrolls by touch.
  */
 @Composable
-private fun PageColumn(content: @Composable () -> Unit) {
+private fun PageColumn(content: @Composable (fit: PageFit) -> Unit) {
     val scrollState = rememberScrollState()
     ScreenScaffold(scrollState = scrollState) { contentPadding ->
-        Column(
+        SubcomposeLayout(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .paddingWhenTallerThanTheScreen(contentPadding.calculateTopPadding(), contentPadding.calculateBottomPadding())
+                .padding(top = max(contentPadding.calculateTopPadding(), clockClearance()), bottom = contentPadding.calculateBottomPadding())
                 .padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
-        ) {
-            content()
+        ) { constraints ->
+            // Inside the scroll and the padding, the least height is the room between the time and the dots.
+            val room = constraints.minHeight
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val measured = mutableMapOf<PageFit, Placeable>()
+            val fit = firstThatFits(PageFit.entries, room) { candidate ->
+                subcompose(candidate) { PageRows(candidate, content) }.first().measure(loose).also { measured[candidate] = it }.height
+            }
+            val rows = measured.getValue(fit)
+            val height = maxOf(rows.height, room)
+            layout(constraints.maxWidth, height) {
+                rows.placeRelative((constraints.maxWidth - rows.width) / 2, (height - rows.height) / 2)
+            }
         }
     }
 }
 
-/**
- * [top] and [bottom] around content that is taller than the screen, nothing
- * around content that fits. Inside a vertical scroll the content is measured
- * at least as tall as the screen ([androidx.compose.ui.unit.Constraints.minHeight]),
- * so a page that fits is laid out exactly as it was before it could scroll.
- */
-private fun Modifier.paddingWhenTallerThanTheScreen(top: Dp, bottom: Dp): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val padding = scrollPadding(placeable.height, constraints.minHeight, top.roundToPx(), bottom.roundToPx())
-    layout(placeable.width, placeable.height + padding.top + padding.bottom) { placeable.place(0, padding.top) }
+@Composable
+private fun PageRows(fit: PageFit, content: @Composable (fit: PageFit) -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (fit == PageFit.COMPACT) 0.dp else 2.dp),
+    ) {
+        content(fit)
+    }
 }
 
-/** The pixels above and below a page's rows. */
-internal data class ScrollPadding(val top: Int, val bottom: Int)
-
-/** [top] and [bottom] when the rows, [contentHeight] tall, do not fit a screen of [screenHeight]; none when they do. */
-internal fun scrollPadding(contentHeight: Int, screenHeight: Int, top: Int, bottom: Int): ScrollPadding =
-    if (contentHeight > screenHeight) ScrollPadding(top, bottom) else ScrollPadding(0, 0)
+/**
+ * This numeral style on a line as tall as it says and no taller. A lone line of text is otherwise as tall as
+ * its font, a sixth more than a numeral's line height: the text layout pads a tighter line back, so that an
+ * accent above or a tail below is not cut. A numeral has neither, and a page short of room cannot afford the air.
+ */
+private fun TextStyle.tight(): TextStyle =
+    copy(lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both, LineHeightStyle.Mode.Tight))
 
 @Composable
-private fun FieldRow(icon: ImageVector, color: Color, value: String?, unit: String, style: TextStyle) {
+private fun FieldRow(icon: ImageVector, color: Color, value: String?, unit: String, style: TextStyle, unitStyle: TextStyle = MaterialTheme.typography.labelMedium) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(6.dp))
-        MetricValueRow(value = value, unit = unit, valueStyle = style)
+        MetricValueRow(value = value, unit = unit, valueStyle = style, unitStyle = unitStyle)
     }
 }
 

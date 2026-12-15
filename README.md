@@ -1,9 +1,10 @@
 # OpenWatch
 
 The devices half of [OpenVitals](https://github.com/Hale-MTU/OpenVitals): a Wear OS
-watch app, the phone-to-watch link, and a phone app that pairs a Garmin or Wear OS watch and
-a Xiaomi S400 scale, copies what they record into Health Connect, and manages them. OpenVitals
-stays the dashboard that shows the data; OpenWatch is where it comes from.
+watch app, the phone-to-watch link, and a phone app that pairs a Garmin or Wear OS watch,
+a Xiaomi S400 scale and an Omron blood pressure monitor, copies what they record into Health
+Connect, and manages them. OpenVitals stays the dashboard that shows the data; OpenWatch is
+where it comes from.
 
 No account, no server: the phone app declares no `INTERNET` permission, and everything
 travels over Bluetooth between the device and the phone. Open source under AGPL-3.0-or-later.
@@ -17,7 +18,8 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   locations, and the drinks logged on the watch's hydration widget. The watch-only measurements Health Connect cannot hold (stress, Body Battery,
   sleep score and the like) stay in OpenWatch's own database and its Watch Data screen.
   Notifications go to the watch from every app or only the ones you choose, and what Android
-  hides on the lock screen stays hidden.
+  hides on the lock screen stays hidden. A sync says what it could not bring, and its steps
+  (no readings, dates or names) can be copied from the watch's screen into a report.
 - **Wear OS watches**, through the OpenWatch watch app in `wear/`: heart rate, steps and
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an
   estimated sleep session per night, naps as their own sessions and the night's resting heart

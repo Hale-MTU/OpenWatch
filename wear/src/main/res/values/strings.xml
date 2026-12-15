@@ -243,6 +243,8 @@
     <string name="breathe_out">Breathe out</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Save</string>
+    <string name="action_decrease">Decrease</string>
+    <string name="action_increase">Increase</string>
     <!-- Spot measurements, started by hand on the watch -->
     <string name="measure_title">Measure</string>
     <string name="measure_start">Start</string>

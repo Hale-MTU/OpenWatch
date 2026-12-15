@@ -132,6 +132,7 @@ private fun SkippedSeries.sentence(): Int? = when (reason) {
         HealthSeries.WORKOUTS -> R.string.sync_workouts_unreadable
         else -> null
     }
+    SkipReason.NOT_TRANSFERRED -> R.string.sync_files_not_transferred
 }
 
 private val SyncTally.plural: Int

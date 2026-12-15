@@ -248,6 +248,8 @@
     <string name="breathe_out">Výdech</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Uložit</string>
+    <string name="action_decrease">Snížit</string>
+    <string name="action_increase">Zvýšit</string>
     <string name="measure_title">Měření</string>
     <string name="measure_start">Spustit</string>
     <string name="measure_grant">Povolit</string>

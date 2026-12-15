@@ -241,6 +241,8 @@
     <string name="breathe_out">Expira</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">Gardar</string>
+    <string name="action_decrease">Diminuír</string>
+    <string name="action_increase">Aumentar</string>
     <!-- Spot measurements, started by hand on the watch -->
     <string name="measure_title">Medir</string>
     <string name="measure_start">Iniciar</string>

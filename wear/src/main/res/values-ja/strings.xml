@@ -235,6 +235,8 @@
     <string name="breathe_out">吐いて</string>
     <string name="unit_mmhg">mmHg</string>
     <string name="action_save">保存</string>
+    <string name="action_decrease">減らす</string>
+    <string name="action_increase">増やす</string>
     <!-- Spot measurements, started by hand on the watch -->
     <string name="measure_title">測定</string>
     <string name="measure_start">開始</string>

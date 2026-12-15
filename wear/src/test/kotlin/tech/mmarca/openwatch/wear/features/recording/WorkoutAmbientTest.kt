@@ -55,9 +55,20 @@ class WorkoutAmbientTest {
     }
 
     @Test
-    fun `a page that fits the screen gets no padding and one that does not gets the scaffold's`() {
-        assertEquals(ScrollPadding(0, 0), scrollPadding(contentHeight = 384, screenHeight = 384, top = 40, bottom = 36))
-        assertEquals(ScrollPadding(40, 36), scrollPadding(contentHeight = 385, screenHeight = 384, top = 40, bottom = 36))
+    fun `a page is set as roomy as fits the room, and no closer setting is measured`() {
+        val heights = mapOf(PageFit.ROOMY to 348, PageFit.TIGHT to 304, PageFit.COMPACT to 270)
+        val asked = mutableListOf<PageFit>()
+        val heightOf = { fit: PageFit -> heights.getValue(fit).also { asked += fit } }
+
+        assertEquals(PageFit.ROOMY, firstThatFits(PageFit.entries, room = 348, heightOf))
+        assertEquals(listOf(PageFit.ROOMY), asked)
+        assertEquals(PageFit.TIGHT, firstThatFits(PageFit.entries, room = 347, heightOf))
+        assertEquals(PageFit.COMPACT, firstThatFits(PageFit.entries, room = 303, heightOf))
+    }
+
+    @Test
+    fun `a page that fits no setting takes the closest one, to scroll`() {
+        assertEquals(PageFit.COMPACT, firstThatFits(PageFit.entries, room = 100) { 270 })
     }
 
     @Test

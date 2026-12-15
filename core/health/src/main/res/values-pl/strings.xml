@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Zapisywane z zegarka Garmin</string>
     <string name="health_data_section_wearos">Zapisywane z zegarka Wear OS</string>
     <string name="health_data_section_scale">Zapisywane z wagi</string>
+    <string name="health_data_section_omron">Zapisywane z ciśnieniomierza Omron</string>
+    <string name="health_data_note_omron_blood_pressure">Każdy odczyt wykonany od dodania ciśnieniomierza, gdy go synchronizujesz.</string>
+    <string name="health_data_note_omron_heart_rate">Puls zmierzony przez ciśnieniomierz przy każdym odczycie.</string>
     <string name="health_data_section_standard">Zapisywane z urządzenia ze standardowym profilem Bluetooth</string>
     <string name="health_data_note_standard_heart_rate">Z pasa do pomiaru tętna, gdy jego ekran jest otwarty lub nagrywa z nim aplikacja, która ma Twoją zgodę: jeden rekord na minutę.</string>
     <string name="health_data_note_standard_blood_pressure">Z ciśnieniomierza: każdy odczyt, który przekaże po wybudzeniu, a zmierzony puls jest zapisywany jako tętno.</string>

@@ -213,6 +213,8 @@ OpenWatch sends no reports by itself. What it logs stays in Android's own log on
 
 The watch app can say what the watch is built of: its maker, model and Android version, the app's version, the list of its sensors (each one's type, name, maker, buffer size and whether it wakes the watch), which of them the app listens to and how, and whether the watch has a vendor's own sources. The watch shows it under **Settings › This watch**, and the phone can ask the watch for it and show it to you. It holds no reading, no time, no setting and no permission, and nothing that names you or this one watch: no Bluetooth name or address and no serial number. It goes nowhere unless you copy or share it yourself, for example with a report of a watch OpenWatch does not record well on.
 
+The phone app can say what the last syncs of a Garmin watch did, under **Sync details** on the watch's device screen: the watch's product number and software version, what it announced and when, what it listed, which files came across and how each sync ended, with the app's version and the Android level. Files are named by their type code and number. It holds no reading, no date or size of a file, no error text, and nothing that names you or this one watch: no Bluetooth name or address and no serial number. It is kept in memory while the app runs, the newest 300 lines, and never written to storage. It goes nowhere unless you copy or share it yourself, for example with a report of a sync that left something out.
+
 ## Apps You Connect On Your Phone
 
 Other apps on the same phone can ask to use OpenWatch through OpenLink, an interface that
