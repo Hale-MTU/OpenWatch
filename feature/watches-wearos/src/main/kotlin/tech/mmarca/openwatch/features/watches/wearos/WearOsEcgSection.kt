@@ -30,10 +30,10 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import tech.mmarca.healthcalculations.signal.EcgHeartRate
+import tech.mmarca.healthcalculations.signal.EcgTrace
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.SectionHeader
 import tech.mmarca.openwatch.ui.theme.Spacing
-import tech.mmarca.openwatch.wearlink.WearLinkEcg
 import tech.mmarca.openwatch.wearlink.WearLinkEcgRecording
 
 /**
@@ -121,7 +121,7 @@ private val EcgHeartRate.Rhythm?.label: Int
  */
 @Composable
 internal fun EcgStrip(recorded: FloatArray, sampleRateHz: Int, modifier: Modifier = Modifier) {
-    val millivolts = remember(recorded, sampleRateHz) { WearLinkEcg.flattened(recorded, sampleRateHz) }
+    val millivolts = remember(recorded, sampleRateHz) { EcgTrace.flattened(recorded, sampleRateHz) }
     val perRow = EcgPaper.SECONDS_PER_ROW * sampleRateHz
     val rows = (millivolts.size + perRow - 1) / perRow
     val grid = MaterialTheme.colorScheme.error.copy(alpha = 0.25f)
