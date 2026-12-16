@@ -1,8 +1,8 @@
 package tech.mmarca.openwatch.wear.features.recording
 
+import android.os.SystemClock
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.Terrain
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -37,11 +36,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
@@ -52,9 +51,7 @@ import androidx.compose.ui.unit.max
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.PagerState
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
-import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.AppScaffold
@@ -72,6 +69,8 @@ import tech.mmarca.openwatch.wear.MetricTile
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.features.metric.HeartZoneDisplay
+import tech.mmarca.openwatch.wear.haptics.HapticCue
+import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wear.ui.components.MetricValueRow
 import tech.mmarca.openwatch.wear.ui.components.clockClearance
 import tech.mmarca.openwatch.wear.ui.components.formatCount
@@ -132,9 +131,9 @@ fun rememberRecordingScreenState(fields: Set<WorkoutField>): RecordingScreenStat
 /**
  * A running workout, laid out like the watch makers' own: the overview in
  * the middle, controls one swipe to the left, heart rate zones and pace to
- * the right. Each page's values fill the screen, in the large numerals a
- * glance on the move can read. Only pages and values the workout reports in
- * [fields] are shown.
+ * the right; the crown or the bezel turns the pages too. Each page's values fill
+ * the screen, in the large numerals a glance on the move can read. Only pages and
+ * values the workout reports in [fields] are shown.
  * The zones are those of [zoneBasis], the maximum and resting rate the phone
  * sent; without one no zone is drawn. Stop asks "End workout?", then, where
  * [recoveryAtStop] says a recovery is worth asking about
@@ -162,7 +161,12 @@ fun RecordingScreen(
     val pagerState = screenState.pagerState
 
     HorizontalPagerScaffold(pagerState = pagerState) {
-        HorizontalPager(state = pagerState) { page ->
+        HorizontalPager(
+            state = pagerState,
+            // The crown turns one page a step, once it has turned far enough, with the crown's haptic. The pager
+            // asks for the focus the crown's input goes to whenever its page is the active one, after a dialog too.
+            rotaryScrollableBehavior = RotaryScrollableDefaults.snapBehavior(pagerState),
+        ) { page ->
             when (pages[page]) {
                 WorkoutPage.CONTROLS -> ControlsPage(state, onTogglePause, onStop = { screenState.confirmStop = true })
                 WorkoutPage.OVERVIEW -> OverviewPage(state, fields, unitSystem, zoneBasis)
@@ -190,58 +194,69 @@ fun RecordingScreen(
         title = { Text(stringResource(R.string.recording_stop_confirm)) },
     )
     RecoveryQuestion(screenState, onStop)
-    if (LocalWorkoutButtons.current.locked) WaterLockOverlay()
 }
 
 /**
- * While a workout's screen shows, a short press of a button turns to the next page and a long one
- * switches the water lock (`WorkoutButtons`). Called above the ambient layout, so a press works there too.
- * A swim ([lockAtStart]) starts locked, as water reaches the screen with the first stroke.
+ * While a workout's screen shows, the watch's buttons work as in Samsung Health (`WorkoutButtons`): the
+ * back key pauses or resumes and turns to the overview, which says which it did; a stem key turns to the
+ * next page. The buzz comes once the recorder has paused or resumed ([paused] changed), a pause's and a
+ * resume's as auto-pause plays them, so a press that changed nothing gives none; a second back press
+ * before the first one's change is in toggles nothing more. While "End workout?" or the recovery question
+ * is open, the dialog's own window takes the back key and closes it; in ambient, where the dialog is not
+ * drawn, a press does nothing, so the workout screen is not left with the question unanswered.
+ * Called above the ambient layout, so a press works there too.
  */
 @Composable
-internal fun WorkoutButtonsEffect(screenState: RecordingScreenState, lockAtStartOf: Long? = null) {
+internal fun WorkoutButtonsEffect(screenState: RecordingScreenState, paused: Boolean, onTogglePause: () -> Unit) {
     val buttons = LocalWorkoutButtons.current
     val scope = rememberCoroutineScope()
-    // The screen state changes as the fields do; the lock a wearer set must outlive that.
+    val context = LocalContext.current
+    // The screen state changes as the fields do; the listener must read the one on screen.
     val current by rememberUpdatedState(screenState)
-    LaunchedEffect(buttons, lockAtStartOf) { lockAtStartOf?.let(buttons::lockAtStart) }
-    DisposableEffect(buttons) {
-        buttons.listener = { press ->
-            when (press) {
-                ButtonPresses.Press.SHORT -> scope.launch {
-                    val pager = current.pagerState
-                    pager.animateScrollToPage((pager.currentPage + 1) % pager.pageCount)
+    val currentPaused by rememberUpdatedState(paused)
+    val togglePause by rememberUpdatedState(onTogglePause)
+    // The pause state a back press asked for, and when, until the recorder reports it.
+    val asked = remember { BackToggle() }
+    LaunchedEffect(paused) {
+        if (asked.target == paused) {
+            asked.target = null
+            Haptics.play(context, if (paused) HapticCue.PULSE else HapticCue.DOUBLE_PULSE)
+        }
+    }
+    val dialogOpen = screenState.confirmStop || screenState.askRecovery
+    DisposableEffect(buttons, dialogOpen) {
+        buttons.listener = { button: WorkoutButtons.Button ->
+            val pager = current.pagerState
+            when {
+                dialogOpen -> Unit
+                button == WorkoutButtons.Button.BACK -> {
+                    val now = SystemClock.elapsedRealtime()
+                    if (asked.target == null || now - asked.atMillis > BACK_TOGGLE_WAIT_MILLIS) {
+                        asked.target = !currentPaused
+                        asked.atMillis = now
+                        togglePause()
+                    }
+                    val overview = current.pages.indexOf(WorkoutPage.OVERVIEW)
+                    scope.launch { pager.animateScrollToPage(overview) }
                 }
-                ButtonPresses.Press.LONG -> buttons.lock(!buttons.locked)
+                else -> scope.launch { pager.animateScrollToPage((pager.currentPage + 1) % pager.pageCount) }
             }
+            Unit
         }
-        onDispose {
-            buttons.listener = null
-            buttons.lock(false)
-        }
+        onDispose { buttons.listener = null }
     }
 }
 
-/** Over the pages while the water lock is on: what is locked, and how to unlock it. The touches never reach it. */
-@Composable
-private fun WaterLockOverlay() {
-    Box(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f)),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 24.dp)) {
-            Icon(Icons.Outlined.WaterDrop, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(
-                text = stringResource(R.string.workout_water_locked),
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.width(140.dp),
-            )
-        }
-    }
+/** What a back press asked of the recorder: the pause state it toggles to, and the press's time. */
+private class BackToggle {
+    var target: Boolean? = null
+    var atMillis = 0L
 }
 
-/** After "End workout?": whether the heart rate recovery is measured. The workout ends either way, a swipe away too. */
+/** How long a back press waits for the recorder's change before another press toggles again. */
+private const val BACK_TOGGLE_WAIT_MILLIS = 1_500L
+
+/** After "End workout?": whether the heart rate recovery is measured. The workout ends either way, a swipe away or the back key too. */
 @Composable
 private fun RecoveryQuestion(screenState: RecordingScreenState, onStop: (RecoveryAtStop) -> Unit) {
     val answer = { measure: Boolean ->
@@ -471,14 +486,6 @@ private fun ControlsPage(state: RecordingUiState, onTogglePause: () -> Unit, onS
                 Text(text = stopLabel, style = MaterialTheme.typography.labelSmall, modifier = Modifier.clearAndSetSemantics { })
             }
         }
-        val buttons = LocalWorkoutButtons.current
-        // Only where a button can unlock it again.
-        if (buttons.hasButton) {
-            val lockLabel = stringResource(R.string.workout_water_lock)
-            FilledTonalIconButton(onClick = { buttons.lock(true) }, modifier = Modifier.padding(top = 8.dp).size(40.dp)) {
-                Icon(Icons.Outlined.WaterDrop, contentDescription = lockLabel)
-            }
-        }
     }
 }
 
@@ -519,24 +526,17 @@ internal fun <T> firstThatFits(candidates: List<T>, room: Int, heightOf: (T) -> 
  * tall as the screen would otherwise count as fitting, and be drawn over the
  * time and the dots with nothing to scroll.
  *
- * The pager owns the horizontal drag and this column the vertical one, and
- * only the page in view has the focus the crown's input goes to (the pager
- * keeps each page in a focus group of its own), so the two do not compete.
+ * The pager owns the horizontal drag and this column the vertical one; the
+ * crown turns the pages (the pager's snap behavior), so a page too tall
+ * scrolls by touch.
  */
 @Composable
 private fun PageColumn(content: @Composable (fit: PageFit) -> Unit) {
     val scrollState = rememberScrollState()
-    val focusRequester = remember { FocusRequester() }
     ScreenScaffold(scrollState = scrollState) { contentPadding ->
         SubcomposeLayout(
             modifier = Modifier
                 .fillMaxSize()
-                .requestFocusOnHierarchyActive()
-                .rotaryScrollable(
-                    // A page that fits has nothing to scroll: the crown then stays silent, as before.
-                    behavior = RotaryScrollableDefaults.behavior(scrollState, hapticFeedbackEnabled = scrollState.maxValue > 0),
-                    focusRequester = focusRequester,
-                )
                 .verticalScroll(scrollState)
                 .padding(top = max(contentPadding.calculateTopPadding(), clockClearance()), bottom = contentPadding.calculateBottomPadding())
                 .padding(horizontal = 16.dp),
