@@ -170,7 +170,7 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
     val context = LocalContext.current
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
-    val templates = remember(sport) { kinds.associateWith { GoalTemplates.read(context, it) } }
+    val templates = remember(sport, kinds) { kinds.associateWith { GoalTemplates.read(context, it) } }
     val kind = kinds.firstOrNull { it.name == selected }
     GoalEditor(
         kind = kind,
