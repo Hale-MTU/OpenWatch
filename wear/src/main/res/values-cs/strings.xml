@@ -471,6 +471,9 @@
     <string name="move_reminder_channel">Připomínka pohybu</string>
     <string name="move_reminder_title">Čas se hýbat</string>
     <string name="move_reminder_body">%1$d min sezení. Vstaňte a trochu se projděte.</string>
+    <string name="move_reminder_dismiss">Rozumím</string>
+    <string name="move_reminder_pause_today">Pozastavit pro dnešek</string>
+    <string name="move_reminder_paused_today">Pro dnešek pozastaveno</string>
     <string name="settings_toggle_running_dynamics">Sportovní analýza</string>
     <string name="settings_toggle_record_motion">Data pohybu</string>
     <string name="settings_toggle_platform_motion">Pohyb z platformy</string>

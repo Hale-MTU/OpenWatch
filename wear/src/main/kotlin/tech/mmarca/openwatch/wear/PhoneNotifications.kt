@@ -161,6 +161,10 @@ class PhoneNotifications(
         ended.forEach { it() }
     }
 
+    /** Whether a call of any phone rings on the watch now. */
+    val isCallRinging: Boolean
+        get() = synchronized(lock) { shown.any { (id, one) -> ringingCallLocked(one.phone, id) != null } }
+
     /** Call [id] of the phone at [phone] while it rings on the watch, else null. */
     fun ringingCall(phone: String, id: Int): RingingCall? = synchronized(lock) { ringingCallLocked(phone, id) }
 

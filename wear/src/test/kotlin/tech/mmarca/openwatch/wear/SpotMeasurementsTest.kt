@@ -3,6 +3,8 @@ package tech.mmarca.openwatch.wear
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -141,6 +143,17 @@ class SpotMeasurementsTest {
     private fun stored(): List<WearLinkEntry> = store.since(WearMetrics.ENTRIES, 0, 100)
 
     private fun sample(bpm: Int): LiveHeartRate.Reading = LiveHeartRate.Reading.Sample(WearLinkProtocol.HeartRateSample(System.currentTimeMillis(), bpm))
+
+    @Test
+    fun `a measurement is known to run from its first event to its last`() {
+        val spot = spot(heartRate = FakeSensor(List(SpotRules.HEART_RATE_READINGS) { sample(64) }))
+        assertFalse(spot.isRunning)
+
+        val running = runBlocking { withTimeout(TIMEOUT_MILLIS) { spot.run(SpotKind.HEART_RATE).map { it to spot.isRunning }.first() } }
+
+        assertTrue(running.second)
+        assertFalse("left early, it is over too", spot.isRunning)
+    }
 
     @Test
     fun `a heart rate settles, is shown as it comes and is kept as a measured entry`() {

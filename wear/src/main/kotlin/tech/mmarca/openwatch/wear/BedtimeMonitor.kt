@@ -86,10 +86,7 @@ internal class BedtimeMonitor(
             return switch
         }
         source = DO_NOT_DISTURB
-        val filter = context.getSystemService(NotificationManager::class.java)?.currentInterruptionFilter
-        doNotDisturb = filter != null &&
-            filter != NotificationManager.INTERRUPTION_FILTER_ALL &&
-            filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+        doNotDisturb = context.getSystemService(NotificationManager::class.java)?.isDoNotDisturbOn == true
         return doNotDisturb && BedtimeWindow.contains(clock(), zone())
     }
 
@@ -99,3 +96,8 @@ internal class BedtimeMonitor(
         const val DO_NOT_DISTURB = "do not disturb"
     }
 }
+
+/** Whether Do Not Disturb holds notifications back now: the wearer's own, bedtime mode's or theater mode's. */
+internal val NotificationManager.isDoNotDisturbOn: Boolean
+    get() = currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL &&
+        currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN

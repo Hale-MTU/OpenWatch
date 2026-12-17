@@ -6,9 +6,14 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import androidx.annotation.Keep
 import androidx.core.content.edit
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
 import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
@@ -81,6 +86,7 @@ internal object WearSettings {
     private const val KEY_POOL_LENGTH = "pool_length"
     private const val KEY_AUTO_START = "auto_start_workout"
     private const val KEY_MOVE_REMINDER = "move_reminder"
+    private const val KEY_MOVE_PAUSED_UNTIL = "move_reminder_paused_until"
     private const val KEY_SWEAT_LOSS = "sweat_loss"
     private const val KEY_GOAL_STEPS = "goal_steps"
     private const val KEY_GOAL_KCAL = "goal_kcal"
@@ -247,6 +253,8 @@ internal object WearSettings {
             .putInt(KEY_GOAL_KCAL, preferences.activeKcalGoal ?: 0)
             .putInt(KEY_GOAL_WATER, preferences.waterGoalMl)
             .apply {
+                // Switched on again, the move reminder comes back at once, whatever was paused.
+                if (preferences.moveReminder && !prefs(context).getBoolean(KEY_MOVE_REMINDER, true)) remove(KEY_MOVE_PAUSED_UNTIL)
                 when (preferences.sex) {
                     BiologicalSex.FEMALE -> putString(KEY_SEX, SEX_FEMALE)
                     BiologicalSex.MALE -> putString(KEY_SEX, SEX_MALE)
@@ -274,6 +282,26 @@ internal object WearSettings {
     private fun setSource(context: Context, key: String, source: Source) {
         prefs(context).edit().putString(key, source.name).apply()
     }
+
+    /**
+     * The move reminder waits until this time (epoch millis; 0 for not paused): the wearer paused it for the day on its
+     * screen. Switching the reminder off and on ends the pause ([write]). On the watch only, not a link token and not a
+     * [WatchPreferences] field, so the phone neither sees nor sets it.
+     */
+    fun moveReminderPausedUntil(context: Context): Long = prefs(context).getLong(KEY_MOVE_PAUSED_UNTIL, 0L)
+
+    fun pauseMoveReminderUntil(context: Context, untilMillis: Long) {
+        prefs(context).edit { putLong(KEY_MOVE_PAUSED_UNTIL, untilMillis) }
+    }
+
+    /** [moveReminderPausedUntil] as it changes, its present value first. */
+    fun moveReminderPause(context: Context): Flow<Long> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> trySend(moveReminderPausedUntil(context)) }
+        prefs(context).registerOnSharedPreferenceChangeListener(listener)
+        trySend(moveReminderPausedUntil(context))
+        // SharedPreferences keeps its listeners weakly: this holds it for as long as the flow is collected.
+        awaitClose { prefs(context).unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate().distinctUntilChanged()
 
     internal fun prefs(context: Context): SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

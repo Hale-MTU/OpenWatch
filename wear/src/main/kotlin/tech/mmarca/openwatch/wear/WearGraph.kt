@@ -279,6 +279,8 @@ internal class WearGraph(private val app: Application) {
             app, store, debug, settings = { settings.value },
             sleepHolding = { linkState.state.value.sleepHoldActive },
             workoutRunning = { workout.isActive || workout.isRecovering },
+            stepsRecorded = { steps.isRunning },
+            screenTaken = { phoneNotifications.isCallRinging || spot.isRunning },
         )
     }
 

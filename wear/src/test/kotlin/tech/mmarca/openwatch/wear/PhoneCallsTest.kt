@@ -250,10 +250,12 @@ class PhoneCallsTest {
         assertNull(shown(42))
 
         val swiped = screenOf(43)
+        assertTrue(graph.phoneNotifications.isCallRinging)
         swiped.get().finish()
         swiped.destroy()
 
         assertNull(shown(43))
+        assertFalse(graph.phoneNotifications.isCallRinging)
         assertNull(graph.phoneNotifications.ringingCall(PHONE, 43))
         assertEquals(1, latch.sent.size)
     }

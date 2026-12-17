@@ -468,6 +468,9 @@
     <string name="move_reminder_channel">Liikumise meeldetuletus</string>
     <string name="move_reminder_title">Aeg liikuda</string>
     <string name="move_reminder_body">%1$d min istumist. Tõuse püsti ja kõnni natuke.</string>
+    <string name="move_reminder_dismiss">Selge</string>
+    <string name="move_reminder_pause_today">Peata tänaseks</string>
+    <string name="move_reminder_paused_today">Tänaseks peatatud</string>
     <string name="settings_toggle_running_dynamics">Spordianalüüs</string>
     <string name="settings_toggle_record_motion">Liikumisandmed</string>
     <string name="settings_toggle_platform_motion">Liikumine platvormilt</string>

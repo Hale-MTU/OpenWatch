@@ -496,6 +496,9 @@
     <string name="move_reminder_channel">تذكير بالحركة</string>
     <string name="move_reminder_title">حان وقت الحركة</string>
     <string name="move_reminder_body">%1$d دقيقة من الجلوس. انهض وامشِ قليلًا.</string>
+    <string name="move_reminder_dismiss">حسنًا</string>
+    <string name="move_reminder_pause_today">إيقاف لليوم</string>
+    <string name="move_reminder_paused_today">متوقف لليوم</string>
     <string name="settings_toggle_running_dynamics">التحليل الرياضي</string>
     <string name="settings_toggle_record_motion">بيانات الحركة</string>
     <string name="settings_toggle_platform_motion">الحركة من المنصة</string>

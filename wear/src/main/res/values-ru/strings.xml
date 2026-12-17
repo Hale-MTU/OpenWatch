@@ -471,6 +471,9 @@
     <string name="move_reminder_channel">Напоминание о движении</string>
     <string name="move_reminder_title">Пора подвигаться</string>
     <string name="move_reminder_body">%1$d мин сидения. Встаньте и немного пройдитесь.</string>
+    <string name="move_reminder_dismiss">Понятно</string>
+    <string name="move_reminder_pause_today">Отключить на сегодня</string>
+    <string name="move_reminder_paused_today">Отключено на сегодня</string>
     <string name="settings_toggle_running_dynamics">Спортивный анализ</string>
     <string name="settings_toggle_record_motion">Данные движения</string>
     <string name="settings_toggle_platform_motion">Движение с платформы</string>

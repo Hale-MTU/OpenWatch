@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
@@ -78,6 +79,10 @@ internal class SpotMeasurements(
     private val resultWaitMillis: Long = RESULT_WAIT_MILLIS,
 ) {
     private val power = context.getSystemService(PowerManager::class.java)
+    private val running = AtomicInteger()
+
+    /** Whether a measurement runs now. */
+    val isRunning: Boolean get() = running.get() > 0
 
     /**
      * Runs one measurement of [kind]: [SpotEvent.Live] and [SpotEvent.Waiting]
@@ -90,6 +95,7 @@ internal class SpotMeasurements(
             acquire(limitMillis(kind) + resultWaitMillis + WAKE_LOCK_MARGIN_MILLIS)
         }
         debug.event(TAG, "start", "kind" to kind.name)
+        running.incrementAndGet()
         try {
             val end = when (kind) {
                 SpotKind.HEART_RATE -> heartRate(kind)
@@ -103,6 +109,7 @@ internal class SpotMeasurements(
             debug.event(TAG, "end", "kind" to kind.name, "outcome" to ((end as? SpotEvent.Failed)?.failure?.name ?: "result"))
             send(end)
         } finally {
+            running.decrementAndGet()
             if (lock?.isHeld == true) lock.release()
         }
     }.flowOn(Dispatchers.IO)

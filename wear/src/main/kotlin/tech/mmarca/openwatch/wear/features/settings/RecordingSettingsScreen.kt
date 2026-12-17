@@ -227,6 +227,8 @@ private class Toggle(
     val checked: Boolean,
     val icon: ImageVector,
     val onChange: (Boolean) -> Unit,
+    /** A second line under the label, for a switch that is on and yet does nothing now. */
+    @StringRes val note: Int? = null,
 )
 
 /** Whether [page] has anything to show on this watch: the sources page only where there is a choice or the platform's movement. */
@@ -241,7 +243,8 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
                 val powerSave = settings.heartRateDay == HeartRateInterval.POWER_SAVE
                 val powerSaveExplained = if (powerSave) R.string.settings_heart_rate_power_save_note else R.string.settings_heart_rate_every_10_seconds_explained
                 add(Toggle(R.string.settings_toggle_power_save, powerSaveExplained, powerSave, Icons.Outlined.BatterySaver, actions.onHeartRatePowerSave))
-                add(Toggle(R.string.settings_toggle_move_reminder, R.string.settings_move_reminder_explained, settings.moveReminder, Icons.Outlined.EventSeat, actions.onMoveReminder))
+                val paused = R.string.move_reminder_paused_today.takeIf { settings.moveReminder && System.currentTimeMillis() < state.movePausedUntil }
+                add(Toggle(R.string.settings_toggle_move_reminder, R.string.settings_move_reminder_explained, settings.moveReminder, Icons.Outlined.EventSeat, actions.onMoveReminder, paused))
             }
             RecordingPage.SLEEP -> {
                 add(Toggle(R.string.settings_toggle_synced_wake, R.string.settings_sleep_hold_explained, settings.syncedSleepHold, Icons.Outlined.Bedtime, actions.onSyncedSleepHold))
@@ -390,6 +393,7 @@ private fun TransformingLazyColumnScope.toggle(spec: TransformationSpec, setting
                     Text(stringResource(setting.label))
                 }
             },
+            secondaryLabel = setting.note?.let { note -> { SecondaryLabel(stringResource(note)) } },
             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
             transformation = SurfaceTransformation(spec),
         )

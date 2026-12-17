@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -72,6 +73,8 @@ internal data class RecordingSettingsUiState(
     val rawMotion: Boolean = false,
     /** The watch's vendor collects the wrist's movement itself: the switch for the sleep minutes to read it. */
     val motion: Boolean = false,
+    /** Until when the move reminder is paused, epoch millis; 0 for not paused. */
+    val movePausedUntil: Long = 0L,
 )
 
 /**
@@ -85,6 +88,8 @@ internal class RecordingSettingsViewModel(
     settings: Flow<WatchPreferences>,
     private val io: CoroutineDispatcher,
     scope: CoroutineScope,
+    /** Until when the move reminder is paused ([WearSettings.moveReminderPause]). */
+    movePause: Flow<Long> = flowOf(0L),
 ) : ViewModel(scope) {
 
     /** What the watch offers, read once, and the refusal as it changes: its first value loads a file. */
@@ -107,7 +112,7 @@ internal class RecordingSettingsViewModel(
     )
 
     val state: StateFlow<RecordingSettingsUiState> =
-        combine(settings.flowOn(io), offered.onStart { emit(Offered(null, skin = false, skinAllDay = false, spo2 = false, sweatLoss = false, rawMotion = false, motion = false, refused = false)) }) { prefs, offered ->
+        combine(settings.flowOn(io), offered.onStart { emit(Offered(null, skin = false, skinAllDay = false, spo2 = false, sweatLoss = false, rawMotion = false, motion = false, refused = false)) }, movePause.flowOn(io)) { prefs, offered, movePausedUntil ->
             RecordingSettingsUiState(
                 settings = prefs,
                 heartRateChoices = offered.choices?.heartRate.orEmpty(),
@@ -120,6 +125,7 @@ internal class RecordingSettingsViewModel(
                 sweatLoss = offered.sweatLoss,
                 rawMotion = offered.rawMotion,
                 motion = offered.motion,
+                movePausedUntil = movePausedUntil,
             )
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), RecordingSettingsUiState())
@@ -182,6 +188,7 @@ internal class RecordingSettingsViewModel(
                 settings = flow { emitAll(graph.settings) },
                 io = Dispatchers.IO,
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+                movePause = WearSettings.moveReminderPause(app),
             )
         }
     }

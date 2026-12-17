@@ -71,6 +71,18 @@ class WearSettingsTest {
     }
 
     @Test
+    fun `the move reminder's pause outlives a write of the other settings and ends when it is switched on again`() {
+        WearSettings.pauseMoveReminderUntil(context, 5_000L)
+
+        WearSettings.write(context, WearSettings.read(context).copy(autoPause = false))
+        assertEquals(5_000L, WearSettings.moveReminderPausedUntil(context))
+
+        WearSettings.write(context, WearSettings.read(context).copy(moveReminder = false))
+        WearSettings.write(context, WearSettings.read(context).copy(moveReminder = true))
+        assertEquals(0L, WearSettings.moveReminderPausedUntil(context))
+    }
+
+    @Test
     fun `the unit system is metric until chosen, kept by name, and outlives a write of the other settings`() {
         assertEquals(UnitSystem.METRIC, WearSettings.read(context).unitSystem)
 
