@@ -146,7 +146,8 @@ class SpotMeasurementsTest {
 
     @Test
     fun `a measurement is known to run from its first event to its last`() {
-        val spot = spot(heartRate = FakeSensor(List(SpotRules.HEART_RATE_READINGS) { sample(64) }))
+        // One reading of the many it needs: the measurement still waits when the first event is looked at, however late.
+        val spot = spot(heartRate = FakeSensor(listOf(sample(64))), limit = TIMEOUT_MILLIS)
         assertFalse(spot.isRunning)
 
         val running = runBlocking { withTimeout(TIMEOUT_MILLIS) { spot.run(SpotKind.HEART_RATE).map { it to spot.isRunning }.first() } }
