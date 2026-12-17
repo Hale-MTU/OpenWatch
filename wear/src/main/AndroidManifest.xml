@@ -103,6 +103,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- Brings the service back, if it died, when the phone connects. Exported: the Bluetooth process sends it. -->
+        <receiver
+            android:name=".WearRevivalReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Allow or Block from the phone request notification. -->
         <receiver
             android:name=".WearPhoneConfirmReceiver"

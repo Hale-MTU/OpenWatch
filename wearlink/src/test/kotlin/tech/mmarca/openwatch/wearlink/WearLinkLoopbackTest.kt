@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wearlink
 
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -331,6 +332,17 @@ class WearLinkLoopbackTest {
         LineWriter(link.clientConnection.output).apply { line("HELLO " + "x".repeat(600)); flush() }
 
         assertEquals(WearLinkServer.Outcome.PROTOCOL_ERROR, link.serverOutcome())
+    }
+
+    @Test
+    fun `a phone that hung up before it is told the watch is busy ends its own connection alone`() {
+        val server = WearLinkServer(MemoryTrustStore(), MemoryHandler(), WearLinkServer.Options(maxClients = 0))
+        var closed = false
+        val gone = WearLinkConnection(ByteArrayInputStream(ByteArray(0)), HungUpOutput, "AA:BB:CC:DD:EE:01") { closed = true }
+
+        assertEquals(WearLinkServer.Outcome.PROTOCOL_ERROR, server.serve(gone))
+        assertTrue(closed)
+        assertEquals(0, server.activeClients)
     }
 
     @Test

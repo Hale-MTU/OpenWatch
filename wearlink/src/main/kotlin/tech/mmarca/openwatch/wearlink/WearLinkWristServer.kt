@@ -63,16 +63,15 @@ class WearLinkWristServer(
         get() = active.get()
 
     fun serve(connection: WearLinkConnection): Outcome {
-        if (active.incrementAndGet() > options.maxClients) {
-            try {
-                refuse(connection, WearLinkWrist.formatHelloReply(WearLinkWrist.HelloReply.Error(WearLinkProtocol.ErrorCode.BUSY)))
-            } finally {
-                active.decrementAndGet()
-            }
-            return Outcome.BUSY
-        }
+        val busy = active.incrementAndGet() > options.maxClients
         val lifetime = WearLinkWatchdog(options.maxLifetimeMillis) { connection.close() }
+        // The refusal too: a watch that gave up waiting has hung up by now, and an exception left to the
+        // caller's thread ends the process, with everything else it runs.
         try {
+            if (busy) {
+                refuse(connection, WearLinkWrist.formatHelloReply(WearLinkWrist.HelloReply.Error(WearLinkProtocol.ErrorCode.BUSY)))
+                return Outcome.BUSY
+            }
             return serveInner(connection)
         } catch (_: LineTooLongException) {
             return Outcome.PROTOCOL_ERROR

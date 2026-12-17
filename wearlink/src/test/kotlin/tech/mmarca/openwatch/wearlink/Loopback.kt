@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.wearlink
 import java.io.ByteArrayOutputStream
 import java.io.FilterInputStream
 import java.io.FilterOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.io.PipedInputStream
@@ -260,4 +261,9 @@ class MemoryHandler(
                 true
             }
         }
+}
+
+/** A Bluetooth socket's output once the other end hung up: every write is refused. */
+object HungUpOutput : OutputStream() {
+    override fun write(b: Int): Unit = throw IOException("Broken pipe")
 }
