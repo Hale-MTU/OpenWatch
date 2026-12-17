@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.9.2 - 2026-12-17
+
+### English
+
+- **Wear OS: recording no longer stops by itself.** When the phone tried to reach a sleeping watch several times, the watch app could crash and, on Android 17, recorded nothing until you opened it: gaps in the heart rate and nights without sleep. The crash is fixed, and an app that does stop comes back the next time the phone connects.
+- **Wear OS: one goal screen.** One button goes through the kinds of goal, and a minus and a plus button set its numbers, where there was a list of presets. The numbers you last used are kept.
+- **Wear OS: the move reminder is a full-screen card.** The watch buzzes and opens "Time to move", the card closes when you walk, and a button pauses the reminders for today.
+- **Wear OS: workout buttons as in Samsung Health.** The back button pauses or resumes, the crown or the bezel turns the pages, and the watch's own water lock replaces the app's: turn it on before a swim.
+- **Garmin: floors climbed.** A Garmin watch with a barometer now brings the floors of the day to Health Connect.
+- **Fixes:** when entering a weight or a blood pressure on the watch, the first tap after holding a button to the last value counts again.
+
+### Espanol
+
+- **Wear OS: el registro ya no se detiene solo.** Cuando el telefono intentaba llegar varias veces a un reloj dormido, la app del reloj podia fallar y, en Android 17, no registraba nada hasta que la abrias: huecos en la frecuencia cardiaca y noches sin sueno. El fallo esta corregido, y una app que se detenga vuelve la proxima vez que el telefono se conecta.
+- **Wear OS: una sola pantalla de objetivo.** Un boton recorre los tipos de objetivo, y un boton de menos y uno de mas fijan sus numeros, donde habia una lista de valores. Se guardan los ultimos numeros que usaste.
+- **Wear OS: el recordatorio para moverse ocupa toda la pantalla.** El reloj vibra y abre "Hora de moverse", la tarjeta se cierra cuando caminas, y un boton pausa los recordatorios por hoy.
+- **Wear OS: botones de entrenamiento como en Samsung Health.** El boton de atras pausa o reanuda, la corona o el bisel pasa las paginas, y el bloqueo de agua del propio reloj sustituye al de la app: activalo antes de nadar.
+- **Garmin: pisos subidos.** Un reloj Garmin con barometro lleva ahora los pisos del dia a Health Connect.
+- **Correcciones:** al introducir un peso o una tension arterial en el reloj, el primer toque despues de mantener un boton hasta el ultimo valor vuelve a contar.
+
+### Deutsch
+
+- **Wear OS: die Aufzeichnung hoert nicht mehr von selbst auf.** Wenn das Telefon eine schlafende Uhr mehrmals zu erreichen versuchte, konnte die Uhren-App abstuerzen und zeichnete unter Android 17 nichts mehr auf, bis man sie oeffnete: Luecken in der Herzfrequenz und Naechte ohne Schlaf. Der Absturz ist behoben, und eine App, die doch stehen bleibt, kommt bei der naechsten Verbindung des Telefons zurueck.
+- **Wear OS: ein Bildschirm fuer das Ziel.** Eine Taste geht durch die Arten von Zielen, eine Minus- und eine Plus-Taste stellen die Zahlen ein, wo vorher eine Liste mit Vorgaben stand. Die zuletzt benutzten Zahlen bleiben erhalten.
+- **Wear OS: die Bewegungserinnerung fuellt den Bildschirm.** Die Uhr vibriert und oeffnet "Zeit fuer Bewegung", die Karte schliesst sich beim Gehen, und eine Taste pausiert die Erinnerungen fuer heute.
+- **Wear OS: Trainingstasten wie in Samsung Health.** Die Zurueck-Taste pausiert oder setzt fort, die Krone oder die Luenette blaettert die Seiten, und die Wassersperre der Uhr ersetzt die der App: vor dem Schwimmen einschalten.
+- **Garmin: Stockwerke.** Eine Garmin-Uhr mit Barometer bringt die Stockwerke des Tages jetzt zu Health Connect.
+- **Korrekturen:** beim Eingeben eines Gewichts oder Blutdrucks auf der Uhr zaehlt das erste Tippen wieder, nachdem eine Taste bis zum letzten Wert gehalten wurde.
+
+### Italiano
+
+- **Wear OS: la registrazione non si ferma piu da sola.** Quando il telefono provava piu volte a raggiungere un orologio in riposo, l'app dell'orologio poteva bloccarsi e, su Android 17, non registrava nulla finche non la aprivi: buchi nella frequenza cardiaca e notti senza sonno. Il blocco e corretto, e un'app che si ferma torna la prossima volta che il telefono si collega.
+- **Wear OS: una sola schermata per l'obiettivo.** Un pulsante scorre i tipi di obiettivo, e un pulsante meno e uno piu ne impostano i numeri, dove c'era un elenco di valori. Gli ultimi numeri usati restano salvati.
+- **Wear OS: il promemoria movimento e a schermo intero.** L'orologio vibra e apre "E ora di muoversi", la scheda si chiude quando cammini, e un pulsante mette in pausa i promemoria per oggi.
+- **Wear OS: pulsanti di allenamento come in Samsung Health.** Il pulsante indietro mette in pausa o riprende, la corona o la ghiera cambia pagina, e il blocco acqua dell'orologio sostituisce quello dell'app: attivalo prima di nuotare.
+- **Garmin: piani saliti.** Un orologio Garmin con barometro porta ora i piani del giorno in Health Connect.
+- **Correzioni:** inserendo un peso o una pressione sull'orologio, il primo tocco dopo aver tenuto premuto un pulsante fino all'ultimo valore conta di nuovo.
+
+### Eesti
+
+- **Wear OS: salvestamine ei peatu enam iseenesest.** Kui telefon puudis magavat kella mitu korda katte saada, vois kellarakendus kokku joosta ega salvestanud Android 17-s midagi enne, kui selle avasid: lungad pulsis ja ood ilma uneta. Viga on parandatud ja peatunud rakendus tuleb tagasi, kui telefon jargmine kord uhendub.
+- **Wear OS: uks eesmargi kuva.** Uks nupp kaib labi eesmargi liigid ning miinus- ja plussnupp maaravad numbrid, kus enne oli valmis valikute loend. Viimati kasutatud numbrid jaavad meelde.
+- **Wear OS: liikumise meeldetuletus on taisekraanil.** Kell vibreerib ja avab kaardi "Aeg liikuda", kaart sulgub kondides ja nupp peatab meeldetuletused tanaseks.
+- **Wear OS: treeningu nupud nagu Samsung Healthis.** Tagasinupp peatab voi jatkab, kroon voi voru keerab lehti ning rakenduse veeluku asemel on kella enda veelukk: lulita see enne ujumist sisse.
+- **Garmin: labitud korrused.** Baromeetriga Garmini kell toob nuud paeva korrused Health Connecti.
+- **Parandused:** kellal kaalu voi vererohku sisestades loeb esimene puudutus jalle ka siis, kui nuppu hoiti enne viimase vaartuseni.
+
+### Portugues
+
+- **Wear OS: o registo ja nao para sozinho.** Quando o telemovel tentava chegar varias vezes a um relogio adormecido, a app do relogio podia falhar e, no Android 17, nao registava nada ate a abrir: falhas na frequencia cardiaca e noites sem sono. A falha esta corrigida, e uma app que pare volta da proxima vez que o telemovel se liga.
+- **Wear OS: um so ecra de objetivo.** Um botao percorre os tipos de objetivo, e um botao de menos e um de mais definem os numeros, onde havia uma lista de valores. Os ultimos numeros usados ficam guardados.
+- **Wear OS: o lembrete para se mexer ocupa o ecra inteiro.** O relogio vibra e abre "Hora de se mexer", o cartao fecha quando caminha, e um botao pausa os lembretes por hoje.
+- **Wear OS: botoes de treino como no Samsung Health.** O botao de voltar pausa ou retoma, a coroa ou a luneta muda de pagina, e o bloqueio de agua do proprio relogio substitui o da app: ligue-o antes de nadar.
+- **Garmin: andares subidos.** Um relogio Garmin com barometro leva agora os andares do dia para o Health Connect.
+- **Correcoes:** ao introduzir um peso ou uma tensao arterial no relogio, o primeiro toque depois de manter um botao ate ao ultimo valor volta a contar.
+
 ## 0.9.1 - 2026-12-14
 
 ### English
