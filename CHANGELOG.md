@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.9.3 - 2026-12-17
+
+### English
+
+- **Wear OS: an ECG is kept.** An ECG measured on a Samsung watch is kept on the watch for a month with its trace, and the phone collects it at each sync. An app you allow on the Connected apps screen can read the ECGs of the last 90 days; OpenVitals does not show them yet.
+- **Wear OS: a workout without GPS.** After the watch restarted, a workout the phone started there ran without a route. The watch face now says "Tap for GPS", opening the app brings the route back in the same workout, and with Location off the workout screen says "Location is off".
+- **Fixes:** a run's dynamics are deleted from the watch after their month, even when no other run follows.
+
+### Espanol
+
+- **Wear OS: el ECG se guarda.** Un ECG medido en un reloj Samsung se guarda en el reloj un mes con su trazado, y el telefono lo recoge en cada sincronizacion. Una app que permitas en la pantalla Apps conectadas puede leer los ECG de los ultimos 90 dias; OpenVitals todavia no los muestra.
+- **Wear OS: un entrenamiento sin GPS.** Despues de reiniciar el reloj, un entrenamiento que el telefono iniciaba en el corria sin ruta. La esfera ahora dice "Toca para usar el GPS", abrir la app recupera la ruta en el mismo entrenamiento, y con la ubicacion apagada la pantalla del entrenamiento dice "Ubicacion apagada".
+- **Correcciones:** la dinamica de una carrera se borra del reloj pasado su mes, aunque no siga otra carrera.
+
+### Deutsch
+
+- **Wear OS: ein EKG wird aufbewahrt.** Ein auf einer Samsung-Uhr gemessenes EKG bleibt einen Monat mit seiner Kurve auf der Uhr, und das Telefon holt es bei jeder Synchronisierung ab. Eine App, die du auf dem Bildschirm Verbundene Apps zulaesst, kann die EKGs der letzten 90 Tage lesen; OpenVitals zeigt sie noch nicht an.
+- **Wear OS: ein Training ohne GPS.** Nach einem Neustart der Uhr lief ein Training, das das Telefon dort startete, ohne Route. Das Zifferblatt sagt jetzt "Fuer GPS tippen", das Oeffnen der App holt die Route im selben Training zurueck, und bei ausgeschaltetem Standort sagt der Trainingsbildschirm "Standort ist aus".
+- **Korrekturen:** die Laufdynamik eines Laufs wird nach ihrem Monat von der Uhr geloescht, auch wenn kein weiterer Lauf folgt.
+
+### Italiano
+
+- **Wear OS: l'ECG viene conservato.** Un ECG misurato su un orologio Samsung resta sull'orologio un mese con il suo tracciato, e il telefono lo raccoglie a ogni sincronizzazione. Un'app che autorizzi nella schermata App collegate puo leggere gli ECG degli ultimi 90 giorni; OpenVitals non li mostra ancora.
+- **Wear OS: un allenamento senza GPS.** Dopo il riavvio dell'orologio, un allenamento avviato dal telefono sull'orologio andava senza percorso. Il quadrante ora dice "Tocca per il GPS", aprire l'app recupera il percorso nello stesso allenamento, e con la posizione spenta la schermata dell'allenamento dice "Posizione spenta".
+- **Correzioni:** la dinamica di una corsa viene cancellata dall'orologio passato il suo mese, anche se non segue un'altra corsa.
+
+### Eesti
+
+- **Wear OS: EKG jaetakse alles.** Samsungi kellaga mootetud EKG jaab kella koos koveraga kuuks ajaks alles, ja telefon korjab selle iga sunkroonimisega. Rakendus, mille lubad ekraanil Uhendatud rakendused, saab lugeda viimase 90 paeva EKG-sid; OpenVitals neid veel ei naita.
+- **Wear OS: treening ilma GPS-ita.** Parast kella taaskaivitamist kulges treening, mille telefon kellas kaivitas, ilma marsruudita. Kellaekraan utleb nuud "Puuduta GPS-i jaoks", rakenduse avamine toob marsruudi samas treeningus tagasi, ja valjalulitatud asukoha korral utleb treeninguekraan "Asukoht on valjas".
+- **Parandused:** jooksu dunaamika kustutatakse kellast parast kuu moodumist ka siis, kui uut jooksu ei tule.
+
+### Portugues
+
+- **Wear OS: o ECG e guardado.** Um ECG medido num relogio Samsung fica no relogio um mes com o seu tracado, e o telefone recolhe-o em cada sincronizacao. Uma app que permita no ecra Apps ligadas pode ler os ECGs dos ultimos 90 dias; o OpenVitals ainda nao os mostra.
+- **Wear OS: um treino sem GPS.** Depois de o relogio reiniciar, um treino que o telefone iniciava nele corria sem percurso. O mostrador diz agora "Toque para usar o GPS", abrir a app recupera o percurso no mesmo treino, e com a localizacao desligada o ecra do treino diz "Localizacao inativa".
+- **Correcoes:** a dinamica de uma corrida e apagada do relogio passado o seu mes, mesmo que nao se siga outra corrida.
+
 ## 0.9.2 - 2026-12-17
 
 ### English
