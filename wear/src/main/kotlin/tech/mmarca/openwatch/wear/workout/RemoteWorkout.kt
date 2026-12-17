@@ -135,11 +135,15 @@ internal class RemoteWorkout(
         return keep(held.copy(phase = phase, sinceMillis = clock(), reason = reason, workoutStartMillis = held.workoutStartMillis ?: ranSince))
     }
 
+    /** Runs without the route its sport has: the location was not allowed, is switched off, or waits for the app ([GpsProblem]). */
+    private fun WorkoutUiState.lacksGps(): Boolean = running && sport?.gps == true && (!gps || gpsProblem != null)
+
     private fun keep(held: Held): Held = held.also(session::write)
 
     /** A stopped workout carries its summary; it is read again at each ask, so a recovery measured after the stop joins it. */
     private fun Held.state() = State(
-        sessionId, phase, sinceMillis, reason,
+        sessionId, phase, sinceMillis,
+        reason = if (phase.isOver) reason else WearLinkWorkoutControl.REASON_NO_GPS.takeIf { workout.value.lacksGps() },
         summary = if (phase == Phase.STOPPED) workoutStartMillis?.let(summaryOf) else null,
     )
 

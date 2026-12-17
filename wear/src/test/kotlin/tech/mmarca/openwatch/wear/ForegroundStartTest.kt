@@ -17,6 +17,20 @@ class ForegroundStartTest {
     }
 
     @Test
+    fun `a refused location is dropped before health is`() {
+        val location = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        assertEquals(listOf(link or health or location, link or health, link), ForegroundStart.attempts(link or health or location))
+    }
+
+    @Test
+    fun `a workout with a route takes the location back, any other does not ask for it`() {
+        val location = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        assertTrue(ForegroundStart.locationMissing(running = link or health, usesGps = true))
+        assertFalse(ForegroundStart.locationMissing(running = link or location, usesGps = true))
+        assertFalse(ForegroundStart.locationMissing(running = link, usesGps = false))
+    }
+
+    @Test
     fun `the link alone is tried once`() {
         assertEquals(listOf(link), ForegroundStart.attempts(link))
     }

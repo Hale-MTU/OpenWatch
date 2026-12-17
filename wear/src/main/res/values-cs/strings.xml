@@ -90,6 +90,8 @@
     <string name="workout_pace_behind">Ztráta %1$s</string>
     <string name="workout_goal_done">Cíl splněn</string>
     <string name="workout_waiting_for_gps">Čeká se na GPS…</string>
+    <string name="workout_location_off">Poloha je vypnutá</string>
+    <string name="workout_tap_for_gps">Klepněte pro GPS</string>
     <string name="workout_pause">Pozastavit</string>
     <string name="workout_resume">Pokračovat</string>
     <string name="workout_stop">Ukončit</string>

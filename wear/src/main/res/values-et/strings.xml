@@ -89,6 +89,8 @@
     <string name="workout_pace_behind">%1$s taga</string>
     <string name="workout_goal_done">Eesmärk saavutatud</string>
     <string name="workout_waiting_for_gps">GPS-i ootamine…</string>
+    <string name="workout_location_off">Asukoht on väljas</string>
+    <string name="workout_tap_for_gps">Puuduta GPS-i jaoks</string>
     <string name="workout_pause">Paus</string>
     <string name="workout_resume">Jätka</string>
     <string name="workout_stop">Lõpeta</string>

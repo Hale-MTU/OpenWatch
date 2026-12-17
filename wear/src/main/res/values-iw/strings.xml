@@ -90,6 +90,8 @@
     <string name="workout_pace_behind">מאחר ב-%1$s</string>
     <string name="workout_goal_done">היעד הושג</string>
     <string name="workout_waiting_for_gps">ממתין ל-GPS…</string>
+    <string name="workout_location_off">המיקום כבוי</string>
+    <string name="workout_tap_for_gps">יש להקיש להפעלת GPS</string>
     <string name="workout_pause">השהיה</string>
     <string name="workout_resume">המשך</string>
     <string name="workout_stop">עצירה</string>

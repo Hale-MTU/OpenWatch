@@ -40,6 +40,7 @@ import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
+import tech.mmarca.openwatch.wear.workout.GpsProblem
 import tech.mmarca.openwatch.wear.workout.WorkoutGoal
 import tech.mmarca.openwatch.wear.workout.WorkoutSnapshot
 import tech.mmarca.openwatch.wear.workout.WorkoutViewModel
@@ -90,6 +91,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                 RecordingScreen(
                     state = snapshot.toRecordingState(sport, sportName(sport)).copy(
                         aheadSeconds = (state.goal as? WorkoutGoal.Pace)?.aheadSeconds(snapshot),
+                        locationOff = state.gpsProblem == GpsProblem.LOCATION_OFF,
                         goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
                         phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
                     ),

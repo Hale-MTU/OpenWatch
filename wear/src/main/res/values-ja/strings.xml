@@ -88,6 +88,8 @@
     <string name="workout_pace_behind">%1$s 遅れ</string>
     <string name="workout_goal_done">目標達成</string>
     <string name="workout_waiting_for_gps">GPS を待機中…</string>
+    <string name="workout_location_off">位置情報がオフです</string>
+    <string name="workout_tap_for_gps">タップして GPS を使用</string>
     <string name="workout_pause">一時停止</string>
     <string name="workout_resume">再開</string>
     <string name="workout_stop">終了</string>

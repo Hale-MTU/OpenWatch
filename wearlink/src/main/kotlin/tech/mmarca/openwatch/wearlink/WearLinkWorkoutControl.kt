@@ -51,6 +51,12 @@ object WearLinkWorkoutControl {
 
     /** The watch took the start and no workout began: a grant is missing, or the recorder refused it. */
     const val REASON_NOT_STARTED: String = "not_started"
+
+    /**
+     * With `recording` or `paused`: the workout runs and gets no position, and the wearer has to act on the watch.
+     * Gone from the next state once it gets one again. A phone from before it reads no reason there.
+     */
+    const val REASON_NO_GPS: String = "no_gps"
     const val REASON_STOPPED_ON_DEVICE: String = "stopped_on_device"
     const val REASON_STOPPED_BY_CLIENT: String = "stopped_by_client"
 

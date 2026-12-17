@@ -156,6 +156,26 @@ class LinkRecordedWorkoutsTest {
     }
 
     @Test
+    fun `a workout without a position is told to the owner, and that it has one again`() = runTest {
+        val recorded = recorded()
+        recorded.start(request(), owner)
+        runCurrent()
+        watch.reason = OpenLinkRecordingState.REASON_NO_GPS
+        advanceTimeBy(2_001)
+        watch.reason = null
+        advanceTimeBy(2_001)
+
+        assertEquals(
+            listOf(
+                OpenLinkRecordingPhase.RECORDING to null,
+                OpenLinkRecordingPhase.RECORDING to OpenLinkRecordingState.REASON_NO_GPS,
+                OpenLinkRecordingPhase.RECORDING to null,
+            ),
+            phases,
+        )
+    }
+
+    @Test
     fun `a watch out of reach fails a start, and a poll waits for the next ask`() = runTest {
         val recorded = recorded()
         watch.reachable = false

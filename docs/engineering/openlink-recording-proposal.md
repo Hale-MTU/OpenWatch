@@ -147,6 +147,11 @@ sync of the watch writes it to Health Connect. Where it differs from below:
   minutes after it when the heart rate was in a zone); a measured one starts without asking.
 - `recordingFeatures` names heart rate, pause and auto-pause, and GPS where the watch's last hello
   announced a GPS receiver (capability `gp`), which the phone keeps per watch.
+- A workout whose sport has a route and that gets no position is `RECORDING` (or `PAUSED`) with the
+  reason `no_gps`, and the state comes again without it once the GPS is back: the watch app may not
+  use the location, Location is off in the watch's settings, or Android withholds it because the
+  watch app was not on screen since its service started (a start from the phone after a reboot of the
+  watch). Opening the watch app ends the last one; the watch face's pill says so ("Tap for GPS").
 - A Garmin cannot be told to record one: `FAILED`, `unsupported`.
 - OpenWatch keeps each recorded session (owner, device, sport) as the library keeps its own, so
   after a restart of its process the workout is watched again and the app's stop still reaches

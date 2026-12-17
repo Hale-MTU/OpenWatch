@@ -94,6 +94,9 @@ class WorkoutRecorder internal constructor(
     private var wakeLockRenewedAt = 0L
     private var ascent: AscentMinuteCounter? = null
     private var lastCheckpointAt = 0L
+    private val gpsAccess = GpsAccess(context)
+    private var gpsProblem: GpsProblem? = null
+    private var gpsCheckedAt = 0L
     private var motionLog: MotionLog? = null
     private var goalWatch: GoalWatch? = null
     private var zoneGuard: ZoneGuard? = null
@@ -182,6 +185,9 @@ class WorkoutRecorder internal constructor(
             .apply { setReferenceCounted(false) }
             .apply { acquire(WAKE_LOCK_MILLIS) }
         wakeLockRenewedAt = now
+        // The first check waits for the service to take the location type, which it does on this start.
+        gpsProblem = null
+        gpsCheckedAt = now
         debug.event("Workout", "start", "sport" to sport.id, "gps" to usesGps, "backMs" to now - begin)
         h.post { registerSensors(sport, now) }
         h.post { sweatLoss.start(sport, settings()) }
@@ -294,7 +300,7 @@ class WorkoutRecorder internal constructor(
         }
         if (usesGps) {
             try {
-                locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_INTERVAL_MILLIS, 0f, this, h.looper)
+                requestLocation(h)
             } catch (e: SecurityException) {
                 // Revoked between the check and now: the workout goes on without a route.
                 Log.w(TAG, "Location refused", e)
@@ -306,11 +312,36 @@ class WorkoutRecorder internal constructor(
                     goalWatch = GoalWatch(WorkoutGoal.Open)
                     state.update { it.copy(goal = WorkoutGoal.Open) }
                 }
-            } catch (e: IllegalArgumentException) {
-                Log.w(TAG, "No GPS provider", e)
             }
         }
         publish(tracker ?: return, now)
+    }
+
+    /** Asks for the GPS; a second ask replaces the first. Throws without the grant. */
+    @SuppressLint("MissingPermission")
+    private fun requestLocation(h: Handler) {
+        try {
+            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_INTERVAL_MILLIS, 0f, this, h.looper)
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "No GPS provider", e)
+        }
+    }
+
+    /**
+     * Whether the GPS can give a position at all ([GpsProblem]), for the screen and the phone to say. Once the
+     * app was opened, the updates asked for while Android withheld the location are asked for again.
+     */
+    private fun checkGps(now: Long) {
+        if (!usesGps || now - gpsCheckedAt < GPS_CHECK_MILLIS) return
+        gpsCheckedAt = now
+        val before = gpsProblem
+        val problem = gpsAccess.problem()
+        if (problem == before) return
+        gpsProblem = problem
+        debug.event("Workout", "gps_problem", "problem" to (problem?.name ?: "none"))
+        if (before == GpsProblem.NEEDS_APP) {
+            handler?.let { h -> runCatching { requestLocation(h) }.onFailure { Log.w(TAG, "Location refused", it) } }
+        }
     }
 
     private val tick = object : Runnable {
@@ -322,6 +353,7 @@ class WorkoutRecorder internal constructor(
                 finish()
                 return
             }
+            checkGps(now)
             if (t.autoPauseStep(now)) {
                 val paused = t.isPaused
                 debug.event("Workout", if (paused) "auto_pause" else "auto_resume")
@@ -367,7 +399,7 @@ class WorkoutRecorder internal constructor(
 
     private fun publish(t: WorkoutTracker, now: Long = System.currentTimeMillis()): WorkoutSnapshot {
         val snapshot = t.snapshot(now)
-        state.update { it.copy(snapshot = snapshot, gps = usesGps) }
+        state.update { it.copy(snapshot = snapshot, gps = usesGps, gpsProblem = gpsProblem.takeIf { usesGps }) }
         return snapshot
     }
 
@@ -555,6 +587,7 @@ class WorkoutRecorder internal constructor(
     private companion object {
         const val TAG = "WorkoutRecorder"
         const val GPS_INTERVAL_MILLIS = 1_000L
+        const val GPS_CHECK_MILLIS = 3_000L
         const val CHECKPOINT_MILLIS = 10_000L
 
         /** The app's name, so the system's wake lock list says whose it is. */

@@ -165,6 +165,9 @@ class LinkRecordedWorkouts internal constructor(
         var poll: Job? = null
         var last: RecordedWorkoutPhase? = null
 
+        /** `no_gps` while the workout runs without a position, as last told. */
+        var lastReason: String? = null
+
         /** Bumped each time [report] answers an explicit command: how stale a [poll]'s own ask was. */
         var generation = 0
     }
@@ -274,7 +277,7 @@ class LinkRecordedWorkouts internal constructor(
                     stopLater(sessionId, workout)
                 }
                 else -> if (asked != null && workout.last != null) {
-                    publish(OpenLinkRecordingState(sessionId, deviceId, phaseOf(workout.last!!), null, clock()), workout.owner)
+                    publish(OpenLinkRecordingState(sessionId, deviceId, phaseOf(workout.last!!), workout.lastReason, clock()), workout.owner)
                 }
             }
             return
@@ -282,10 +285,12 @@ class LinkRecordedWorkouts internal constructor(
         val phase = state.phase
         when (phase) {
             RecordedWorkoutPhase.RECORDING, RecordedWorkoutPhase.PAUSED -> {
-                if (phase != workout.last || asked != null) {
-                    publish(OpenLinkRecordingState(sessionId, deviceId, phaseOf(phase), null, clock()), workout.owner)
+                val reason = state.reason?.takeIf { it == OpenLinkRecordingState.REASON_NO_GPS }
+                if (phase != workout.last || reason != workout.lastReason || asked != null) {
+                    publish(OpenLinkRecordingState(sessionId, deviceId, phaseOf(phase), reason, clock()), workout.owner)
                 }
                 workout.last = phase
+                workout.lastReason = reason
                 if (workout.poll == null) workout.poll = scope.launch { poll(sessionId, workout) }
             }
             RecordedWorkoutPhase.STOPPED -> {

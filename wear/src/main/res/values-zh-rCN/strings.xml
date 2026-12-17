@@ -88,6 +88,8 @@
     <string name="workout_pace_behind">落后 %1$s</string>
     <string name="workout_goal_done">目标已达成</string>
     <string name="workout_waiting_for_gps">正在等待 GPS…</string>
+    <string name="workout_location_off">位置信息已关闭</string>
+    <string name="workout_tap_for_gps">点按以使用 GPS</string>
     <string name="workout_pause">暂停</string>
     <string name="workout_resume">继续</string>
     <string name="workout_stop">结束</string>

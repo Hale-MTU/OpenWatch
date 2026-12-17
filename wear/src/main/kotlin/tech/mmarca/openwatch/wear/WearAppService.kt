@@ -172,8 +172,10 @@ class WearAppService : Service(), WearGraph.Host {
         // A grant made after the start: the type set grows to include health.
         val newHeartRate = !graph.heartRate.isRunning && heartRateWanted && WearPermissions.hasHeartRate(this)
         val newSteps = !graph.steps.isRunning && graph.steps.hasSensor && WearPermissions.hasActivityRecognition(this)
-        // A service that fell back to the link alone takes health back once a start allows it.
-        if (newHeartRate || newSteps || ForegroundStart.healthMissing(foregroundTypes, sensing(), healthTypeAvailable)) {
+        // A service that fell back takes health, and a workout's location, back once a start allows it: the app was opened.
+        val typeMissing = ForegroundStart.healthMissing(foregroundTypes, sensing(), healthTypeAvailable) ||
+            ForegroundStart.locationMissing(foregroundTypes, usesLocation())
+        if (newHeartRate || newSteps || typeMissing) {
             startInForeground()
             reconcileRecorders()
         }
@@ -228,7 +230,7 @@ class WearAppService : Service(), WearGraph.Host {
         if (healthTypeAvailable && sensing()) {
             types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
         }
-        if (graph.workout.usesGps && WearPermissions.hasLocation(this)) {
+        if (usesLocation()) {
             types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
         }
         var refusal: Exception? = null
@@ -236,7 +238,7 @@ class WearAppService : Service(), WearGraph.Host {
             try {
                 startForeground(NOTIFICATION_ID, notification, attempt)
                 foregroundTypes = attempt
-                if (attempt != types) Log.w(TAG, "Foreground start refused; running the phone link alone", refusal)
+                if (attempt != types) Log.w(TAG, "Foreground start refused; running with fewer types", refusal)
                 return true
             } catch (e: Exception) {
                 // SecurityException for the missing grant, or a start from the background.
@@ -255,6 +257,8 @@ class WearAppService : Service(), WearGraph.Host {
 
     private fun sensing(): Boolean =
         WearPermissions.hasHeartRate(this) || WearPermissions.hasActivityRecognition(this)
+
+    private fun usesLocation(): Boolean = graph.workout.usesGps && WearPermissions.hasLocation(this)
 
     /** The foreground service's notification: the phone link. It never carries the pill. */
     private fun buildNotification(): Notification =
@@ -277,7 +281,7 @@ class WearAppService : Service(), WearGraph.Host {
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
         // The time also as the notification's own chronometer, for a surface that shows it rather than the ongoing status.
-        if (key.paused || key.recovering) {
+        if (key.hasState) {
             builder.setContentText(getString(pillState(key)))
         } else {
             builder.setUsesChronometer(true).setShowWhen(true).setWhen(System.currentTimeMillis() - activeSeconds * MILLIS_PER_SECOND)
@@ -286,7 +290,7 @@ class WearAppService : Service(), WearGraph.Host {
         return builder.build()
     }
 
-    /** Adds the ongoing activity: sport and stopwatch, or sport and "Paused". A tap opens the workout screen. */
+    /** Adds the ongoing activity: sport and stopwatch, or sport and what the pill says instead ([pillState]). A tap opens the workout screen. */
     private fun applyWorkoutPill(builder: NotificationCompat.Builder, key: WorkoutPillKey, activeSeconds: Long) {
         val base = stopwatchBaseMillis(key, activeSeconds, SystemClock.elapsedRealtime())
         val status = Status.Builder().addPart("sport", Status.TextPart(getString(sportName(key.sport))))
@@ -311,8 +315,12 @@ class WearAppService : Service(), WearGraph.Host {
             .apply(applicationContext)
     }
 
-    /** What the pill says instead of the time: the workout is paused, or its heart rate recovery runs. */
-    private fun pillState(key: WorkoutPillKey): Int = if (key.recovering) R.string.recovery_title else R.string.recording_paused
+    /** What the pill says instead of the time: the recovery runs, the workout is paused, or a tap gives it its GPS. */
+    private fun pillState(key: WorkoutPillKey): Int = when {
+        key.recovering -> R.string.recovery_title
+        key.paused -> R.string.recording_paused
+        else -> R.string.workout_tap_for_gps
+    }
 
     /** Shows, updates or removes the pill; on the main thread, when a workout starts, pauses, resumes or ends. */
     private fun refreshNotification() {

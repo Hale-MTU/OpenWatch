@@ -12,8 +12,8 @@ enum class RecordedWorkoutCommand { START, PAUSE, RESUME, STOP, STATE, WATCH }
 enum class RecordedWorkoutPhase { RECORDING, PAUSED, STOPPED, FAILED, NONE }
 
 /**
- * A recorded workout's phase, since when by the device's clock, why it stopped or failed (null for
- * no reason), and for a stopped one its [summary].
+ * A recorded workout's phase, since when by the device's clock, why it stopped or failed, or
+ * `no_gps` for a running one that gets no position (null for no reason), and for a stopped one its [summary].
  */
 data class RecordedWorkoutState(
     val phase: RecordedWorkoutPhase,
@@ -39,7 +39,7 @@ data class RecordedWorkoutSummary(
  * A device family whose devices record a workout themselves for an app on the phone, steered from
  * the phone; the link host takes every one bound into a set and hands each device to the one that
  * claims it, so it names no family. Its reasons are OpenLink's words (`busy`, `unsupported`,
- * `stopped_on_device`, `stopped_by_client`).
+ * `stopped_on_device`, `stopped_by_client`, `no_gps`).
  */
 interface RecordedWorkoutPort {
 

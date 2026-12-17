@@ -45,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.wear.compose.foundation.pager.HorizontalPager
@@ -339,11 +340,13 @@ private fun OverviewPage(
                 color = if (percent >= 100) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (state.waitingForFix) {
+        if (state.locationOff || state.waitingForFix) {
+            // Location switched off stands out: the wearer has to act, where a slow fix only takes waiting.
             Text(
-                text = stringResource(R.string.workout_waiting_for_gps),
+                text = stringResource(if (state.locationOff) R.string.workout_location_off else R.string.workout_waiting_for_gps),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (state.locationOff) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
         }
         if (WorkoutField.HEART_RATE in fields) {

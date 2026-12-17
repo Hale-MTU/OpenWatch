@@ -16,6 +16,8 @@ data class WorkoutUiState(
     val finished: Boolean = false,
     /** True when the workout records a route: decided at the start, false again if location is refused on the way. */
     val gps: Boolean = false,
+    /** What keeps the running workout's GPS from a position, beyond a slow fix; null for nothing known. */
+    val gpsProblem: GpsProblem? = null,
     /** When the workout began: the key its rows are stored under, by which its summary reads its figures. */
     val startMillis: Long? = null,
     /** The heart rate recovery after the stop, while it is measured and after; null when none was asked for. */

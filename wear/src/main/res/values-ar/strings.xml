@@ -93,6 +93,8 @@
     <string name="workout_pace_behind">متأخر بـ %1$s</string>
     <string name="workout_goal_done">تحقّق الهدف</string>
     <string name="workout_waiting_for_gps">في انتظار GPS…</string>
+    <string name="workout_location_off">الموقع متوقف</string>
+    <string name="workout_tap_for_gps">اضغط لتشغيل GPS</string>
     <string name="workout_pause">إيقاف مؤقت</string>
     <string name="workout_resume">استئناف</string>
     <string name="workout_stop">إنهاء</string>

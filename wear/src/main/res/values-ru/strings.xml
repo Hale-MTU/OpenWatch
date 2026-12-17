@@ -90,6 +90,8 @@
     <string name="workout_pace_behind">Отставание %1$s</string>
     <string name="workout_goal_done">Цель достигнута</string>
     <string name="workout_waiting_for_gps">Ожидание GPS…</string>
+    <string name="workout_location_off">Геолокация выкл.</string>
+    <string name="workout_tap_for_gps">Нажмите для GPS</string>
     <string name="workout_pause">Пауза</string>
     <string name="workout_resume">Продолжить</string>
     <string name="workout_stop">Завершить</string>

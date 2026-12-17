@@ -90,6 +90,8 @@
     <string name="workout_pace_behind">%1$s in ritardo</string>
     <string name="workout_goal_done">Obiettivo raggiunto</string>
     <string name="workout_waiting_for_gps">In attesa del GPS…</string>
+    <string name="workout_location_off">Posizione spenta</string>
+    <string name="workout_tap_for_gps">Tocca per il GPS</string>
     <string name="workout_pause">Pausa</string>
     <string name="workout_resume">Riprendi</string>
     <string name="workout_stop">Termina</string>

@@ -94,6 +94,24 @@ class RemoteWorkoutTest {
     }
 
     @Test
+    fun `a ride without a position says so while it runs, and no longer once the GPS is back`() {
+        send(Command.START)
+        running()
+        workout.value = workout.value.copy(gps = true)
+        assertEquals(null, send(Command.STATE).reason)
+
+        workout.value = workout.value.copy(gpsProblem = GpsProblem.NEEDS_APP)
+        assertEquals(Phase.RECORDING to WearLinkWorkoutControl.REASON_NO_GPS, send(Command.STATE).let { it.phase to it.reason })
+
+        workout.value = workout.value.copy(gpsProblem = null)
+        assertEquals(null, send(Command.STATE).reason)
+
+        // The location was never allowed: the workout records no route at all.
+        workout.value = workout.value.copy(gps = false)
+        assertEquals(WearLinkWorkoutControl.REASON_NO_GPS, send(Command.STATE).reason)
+    }
+
+    @Test
     fun `a start while another workout runs is busy, a repeated start answers the same, another session sees none`() {
         running()
         assertEquals(WearLinkWorkoutControl.REASON_BUSY, send(Command.START).reason)
