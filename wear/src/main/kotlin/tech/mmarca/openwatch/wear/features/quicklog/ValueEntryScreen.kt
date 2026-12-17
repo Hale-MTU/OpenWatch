@@ -1,15 +1,12 @@
 package tech.mmarca.openwatch.wear.features.quicklog
 
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -29,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -38,18 +34,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.EdgeButton
-import androidx.wear.compose.material3.FilledTonalIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import kotlinx.coroutines.delay
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.ui.components.MetricValueRow
 import tech.mmarca.openwatch.wear.ui.components.PoundsPerKilogram
+import tech.mmarca.openwatch.wear.ui.components.StepButton
 import tech.mmarca.openwatch.wear.ui.components.clockClearance
 import tech.mmarca.openwatch.wear.ui.components.formatCount
 import tech.mmarca.openwatch.wear.ui.components.formatOneDecimal
@@ -132,41 +127,6 @@ fun ValueStepper(
         }
     }
 }
-
-/** One step per tap; held, it keeps stepping, as the watch's own stepper does. The release of a hold steps no further. */
-@Composable
-private fun StepButton(icon: ImageVector, description: String, enabled: Boolean, onStep: () -> Unit) {
-    val currentOnStep by rememberUpdatedState(onStep)
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    var held by remember { mutableStateOf(false) }
-    LaunchedEffect(pressed, enabled) {
-        if (pressed && enabled) {
-            delay(HOLD_DELAY_MILLIS)
-            held = true
-            while (true) {
-                currentOnStep()
-                delay(HOLD_REPEAT_MILLIS)
-            }
-        }
-    }
-    FilledTonalIconButton(
-        onClick = {
-            if (!held) onStep()
-            held = false
-        },
-        enabled = enabled,
-        interactionSource = interactionSource,
-        modifier = Modifier.size(StepButtonSize),
-    ) {
-        Icon(icon, contentDescription = description)
-    }
-}
-
-/** Two of them and a five-digit weight between them fit the narrowest round screen. */
-private val StepButtonSize = 44.dp
-private const val HOLD_DELAY_MILLIS = 500L
-private const val HOLD_REPEAT_MILLIS = 60L
 
 /** Weight in the unit system's unit, 0.1 per step, saved in kilograms. */
 @Composable
