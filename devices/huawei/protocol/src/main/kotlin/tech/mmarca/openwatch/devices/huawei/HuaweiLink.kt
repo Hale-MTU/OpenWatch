@@ -189,6 +189,19 @@ public class HuaweiLink(
         write(serviceId, commandId, body, sealed)
     }
 
+    /** Sends [bytes] as they are, sealed as a whole when [sealed]: a piece of a file going to the band. */
+    public suspend fun sendRaw(serviceId: Int, commandId: Int, bytes: ByteArray, sealed: Boolean) {
+        lost?.let { throw HuaweiLinkLostException(it) }
+        val out = if (sealed) {
+            (cipher ?: throw HuaweiProtocolException("a sealed message before the session")).seal(bytes).encode()
+        } else {
+            bytes
+        }
+        sending.withLock {
+            for (frame in HuaweiFrames.encode(serviceId, commandId, out, sliceSize)) transport.write(frame)
+        }
+    }
+
     private suspend fun write(serviceId: Int, commandId: Int, body: HuaweiTlv, sealed: Boolean) {
         val plain = body.encode()
         val bytes = if (sealed) {

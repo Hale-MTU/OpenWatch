@@ -87,9 +87,12 @@ public class FakeHuaweiBand(
             val opened = opened(packet)
             received += opened
             if ((opened.serviceId to opened.commandId) in silent) continue
-            answer(opened)
+            if (opened.isRaw) rawReceived(opened) else answer(opened)
         }
     }
+
+    /** What the band does with a raw message from the phone, a piece of a file: nothing, unless a test says. */
+    public var rawReceived: (HuaweiPacket) -> Unit = {}
 
     /** Sends a message of the band's own accord. */
     public fun push(serviceId: Int, commandId: Int, body: HuaweiTlv, sealed: Boolean = true) {
@@ -112,6 +115,8 @@ public class FakeHuaweiBand(
     }
 
     private fun opened(packet: HuaweiPacket): HuaweiPacket {
+        // A raw message is sealed as a whole, or sent as it is.
+        if (packet.isRaw && packet.body.firstOrNull() != HuaweiSessionCipher.TAG_SEALED.toByte()) return packet
         val body = packet.tlv()
         if (body.byte(HuaweiSessionCipher.TAG_SEALED) != 1) return packet
         val key = cipher ?: throw HuaweiProtocolException("a sealed message before the session")
