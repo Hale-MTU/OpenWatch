@@ -24,6 +24,7 @@ internal val LibraryModuleRoots: Map<String, String> = listOf(
     "devices/xiaomi/protocol",
     "devices/ble-standard",
     "devices/ble-standard/protocol",
+    "devices/huawei",
     "devices/huawei/protocol",
     "devices/omron",
     "devices/omron/protocol",

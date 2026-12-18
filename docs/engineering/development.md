@@ -5,7 +5,7 @@
 The phone app, the watch app and its pure core, the pure-Kotlin link, the phone app's
 pure-Kotlin modules (`:core:model`, `:core:fit`, `:core:devices-api`, `:devices:garmin:protocol`,
 `:devices:xiaomi:protocol`, `:devices:ble-standard:protocol`, `:devices:omron:protocol`, `:devices:huawei:protocol`) and its Android libraries (`:core:health-api`, `:core:health`, `:core:ui`, `:core:data`, `:link-host`, `:feature:watches-garmin`, `:feature:scales-xiaomi`, `:feature:watches-wearos`, `:feature:monitors-omron`, `:feature:device`, `:feature:home`, `:feature:settings`, `:feature:connectedapps`, `:feature:healthconnect`, `:devices:core`,
-`:devices:garmin`, `:devices:wearos`, `:devices:xiaomi`, `:devices:ble-standard`, `:devices:omron`) build with the Gradle wrapper. JDK 17 or 21, the Android platform
+`:devices:garmin`, `:devices:wearos`, `:devices:xiaomi`, `:devices:ble-standard`, `:devices:omron`, `:devices:huawei`) build with the Gradle wrapper. JDK 17 or 21, the Android platform
 37 and build-tools 37.0.0.
 
 ```bash
@@ -93,7 +93,7 @@ and every plain Kotlin one that applies `com.android.lint`). The pure-Kotlin mod
 code an app's lint used to check apply it, with the same rules: `:core:model`, `:core:fit`,
 `:core:devices-api`, `:devices:garmin:protocol`, `:devices:xiaomi:protocol`, `:devices:ble-standard:protocol`, `:devices:omron:protocol` and `:devices:huawei:protocol` in
 `verifyCiLint`, `:wear:recording-core` in the watch gate. The Android libraries (`:core:health-api`, `:core:health`, `:core:ui`, `:core:data`, `:link-host`, `:feature:watches-garmin`, `:feature:scales-xiaomi`, `:feature:watches-wearos`, `:feature:monitors-omron`, `:feature:device`, `:feature:home`, `:feature:settings`, `:feature:connectedapps`, `:feature:healthconnect`,
-`:devices:core`, `:devices:garmin`, `:devices:wearos`, `:devices:xiaomi`, `:devices:ble-standard`, `:devices:omron`) run `lintCi` there too. A library's lint sees its own manifest only, not the
+`:devices:core`, `:devices:garmin`, `:devices:wearos`, `:devices:xiaomi`, `:devices:ble-standard`, `:devices:omron`, `:devices:huawei`) run `lintCi` there too. A library's lint sees its own manifest only, not the
 permissions the app declares, so a call that needs one carries `@SuppressLint("MissingPermission")`
 and checks the grant at run time, as the app's own calls do. `:wearlink` has none. Lint knows no
 minSdk in a plain Kotlin module, so its API-level check does not run there: a JDK method that
@@ -111,7 +111,7 @@ entry that was fixed is reported as such and can be dropped by regenerating:
   :devices:garmin:protocol:updateLintBaseline :devices:xiaomi:protocol:updateLintBaseline \
   :devices:ble-standard:updateLintBaselineCi :devices:ble-standard:protocol:updateLintBaseline :link-host:updateLintBaselineCi \
   :devices:omron:updateLintBaselineCi :devices:omron:protocol:updateLintBaseline \
-  :devices:huawei:protocol:updateLintBaseline \
+  :devices:huawei:updateLintBaselineCi :devices:huawei:protocol:updateLintBaseline \
   :feature:watches-garmin:updateLintBaselineCi \
   :feature:scales-xiaomi:updateLintBaselineCi \
   :feature:watches-wearos:updateLintBaselineCi \
@@ -141,7 +141,7 @@ dependency change, regenerate the module's lockfile and commit it:
   :devices:garmin:protocol:dependencies :devices:xiaomi:protocol:dependencies \
   :devices:ble-standard:dependencies :devices:ble-standard:protocol:dependencies :link-host:dependencies \
   :devices:omron:dependencies :devices:omron:protocol:dependencies \
-  :devices:huawei:protocol:dependencies \
+  :devices:huawei:dependencies :devices:huawei:protocol:dependencies \
   :feature:watches-garmin:dependencies \
   :feature:scales-xiaomi:dependencies \
   :feature:watches-wearos:dependencies \
