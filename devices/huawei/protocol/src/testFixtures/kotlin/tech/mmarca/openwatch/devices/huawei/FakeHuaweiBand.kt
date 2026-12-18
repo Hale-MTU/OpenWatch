@@ -96,6 +96,16 @@ public class FakeHuaweiBand(
         reply(serviceId, commandId, body, sealed)
     }
 
+    /** Sends a raw message of the band's own accord: a file's data block, sealed as a whole when [sealed]. */
+    public fun pushRaw(serviceId: Int, commandId: Int, body: ByteArray, sealed: Boolean = true) {
+        val bytes = if (sealed) {
+            (cipher ?: throw HuaweiProtocolException("no session to seal under")).seal(body).encode()
+        } else {
+            body
+        }
+        for (frame in HuaweiFrames.encode(serviceId, commandId, bytes, sliceSize)) incoming.trySend(frame)
+    }
+
     /** Drops the link. */
     public fun drop() {
         incoming.close(java.io.IOException("the link dropped"))

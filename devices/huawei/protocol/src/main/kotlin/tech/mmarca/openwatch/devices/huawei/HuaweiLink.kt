@@ -131,6 +131,18 @@ public class HuaweiLink(
         unasked.tryEmit(packet)
     }
 
+    /**
+     * The bytes of a raw message ([HuaweiPacket.isRaw]) as sent: such a body is sealed as a whole
+     * when the band seals it, so it starts with the sealed flag instead of its own layout.
+     */
+    public fun openRaw(body: ByteArray): ByteArray {
+        if (body.size < 3 || body[0] != HuaweiSessionCipher.TAG_SEALED.toByte() || body[1] != 1.toByte() || body[2] != 1.toByte()) {
+            return body
+        }
+        val key = cipher ?: throw HuaweiProtocolException("a sealed message before the session")
+        return key.open(HuaweiTlv.parse(body))
+    }
+
     /** [packet] with its body opened, when it came sealed. */
     private fun opened(packet: HuaweiPacket): HuaweiPacket {
         if (packet.isRaw || packet.body.firstOrNull() != HuaweiSessionCipher.TAG_SEALED.toByte()) return packet
