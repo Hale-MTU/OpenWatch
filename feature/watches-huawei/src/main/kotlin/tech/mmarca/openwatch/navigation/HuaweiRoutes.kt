@@ -18,3 +18,7 @@ data class HuaweiBandAlarms(val deviceId: String)
 /** The band's own settings. */
 @Serializable
 data class HuaweiSettings(val deviceId: String)
+
+/** The band's watch faces. */
+@Serializable
+data class HuaweiBandFaces(val deviceId: String)

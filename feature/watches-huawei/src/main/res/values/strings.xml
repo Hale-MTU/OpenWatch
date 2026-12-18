@@ -93,6 +93,21 @@
     <string name="huawei_settings_raise">Raise to wake</string>
     <string name="huawei_settings_left">Worn on the left wrist</string>
 
+    <!-- The band's watch faces. -->
+    <string name="huawei_faces">Watch faces</string>
+    <string name="huawei_faces_intro">The faces on the band. A new face is installed from a watch face file (.hwt) made for the band\'s screen.</string>
+    <string name="huawei_faces_current">On the band now</string>
+    <string name="huawei_faces_use">Use</string>
+    <string name="huawei_faces_delete">Delete</string>
+    <string name="huawei_faces_install">Install from a file</string>
+    <string name="huawei_faces_installing">Sending the face… %1$d%%</string>
+    <string name="huawei_faces_installed">Installed. The band shows the new face.</string>
+    <string name="huawei_faces_not_a_face">That file is not a watch face.</string>
+    <string name="huawei_faces_wrong_screen">That face is made for another screen.</string>
+    <string name="huawei_faces_refused">The band did not take the face.</string>
+    <string name="huawei_faces_failed">The band did not answer. Bring it closer and try again.</string>
+    <string name="huawei_faces_read_failed">The band\'s faces could not be read. Bring it closer and try again.</string>
+
     <!-- The band's data screen: what it measures that Health Connect has no type for. -->
     <string name="huawei_data_title">Band data</string>
     <string name="huawei_data_empty">Nothing yet. Stress, a night\'s score and mood appear here after a sync, once the band has measured them.</string>

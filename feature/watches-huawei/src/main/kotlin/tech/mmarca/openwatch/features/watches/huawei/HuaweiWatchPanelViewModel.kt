@@ -18,6 +18,7 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiAlarms
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandFinder
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
+import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFaces
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.navigation.DeviceDetail
 
@@ -35,6 +36,8 @@ data class HuaweiBandRow(
     val canFind: Boolean = false,
     /** Whether the band said it takes alarms. */
     val hasAlarms: Boolean = false,
+    /** Whether the band said it has watch faces to manage. */
+    val hasFaces: Boolean = false,
 )
 
 /** Finding the band: whether it is alerting, and whether the last try could not reach it. */
@@ -104,6 +107,7 @@ class HuaweiWatchPanelViewModel internal constructor(
             notifications = store.showsNotifications(deviceId),
             canFind = HuaweiFindBand.available(store.capabilities(deviceId)),
             hasAlarms = store.capabilities(deviceId).supports(HuaweiAlarms.SERVICE, HuaweiAlarms.EVENT_ALARMS),
+            hasFaces = store.capabilities(deviceId).supports(HuaweiWatchFaces.SERVICE, HuaweiWatchFaces.PARAMS),
         )
     }
 }

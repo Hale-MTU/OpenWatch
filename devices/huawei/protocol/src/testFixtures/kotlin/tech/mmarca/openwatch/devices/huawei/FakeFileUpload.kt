@@ -14,7 +14,13 @@ public class FakeUploads {
  * it takes [unitSize]-byte units ([plain]: not sealed), asks for [pieceSize] bytes at a time, and
  * says when it has the whole file. [refuse] answers the name with that code instead.
  */
-public fun FakeHuaweiBand.takeFiles(unitSize: Int = 300, pieceSize: Int = 1000, plain: Boolean = false, refuse: Int? = null): FakeUploads {
+public fun FakeHuaweiBand.takeFiles(
+    unitSize: Int = 300,
+    pieceSize: Int = 1000,
+    plain: Boolean = false,
+    refuse: Int? = null,
+    onTaken: (name: String) -> Unit = {},
+): FakeUploads {
     val uploads = FakeUploads()
     var name = ""
     var buffer = ByteArray(0)
@@ -74,7 +80,10 @@ public fun FakeHuaweiBand.takeFiles(unitSize: Int = 300, pieceSize: Int = 1000, 
     }
     commands[0x28 to 0x07] = {
         val digestMatches = hashed && buffer.isNotEmpty()
-        if (digestMatches) uploads.files[name] = buffer.copyOf()
+        if (digestMatches) {
+            uploads.files[name] = buffer.copyOf()
+            onTaken(name)
+        }
         null
     }
     return uploads
