@@ -38,7 +38,8 @@ class HuaweiSyncTest {
     private var granted = HuaweiDayTestData.ALL_WRITES
     private val reads = mockk<HealthConnectReads> { coEvery { grantedPermissions() } answers { granted } }
     private val day = HuaweiDaySync(store, records, reads, { clock }, { zone })
-    private val sync = HuaweiSyncService(registry, store, sessions, day, { clock }, { zone })
+    private val sleep = HuaweiSleepSync(store, records, reads, { clock }, { zone })
+    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, { clock }, { zone })
 
     private suspend fun paired(): BleSensorDevice {
         val onboard = OnboardHuaweiWatchUseCase(
@@ -151,6 +152,39 @@ class HuaweiSyncTest {
         assertEquals(setOf(HealthSeries.OXYGEN_SATURATION), result.skipped.map { it.series }.toSet())
         assertFalse(records.stored.keys.any { it.startsWith(HuaweiDayImport.OXYGEN_PREFIX) })
         assertTrue(records.stored.keys.any { it.startsWith(HuaweiDayImport.STEPS_PREFIX) })
+    }
+
+    @Test
+    fun `a band's nights reach Health Connect as sleep sessions with their stages`() = runTest {
+        val device = paired()
+        val bed = 1_766_009_400
+        val file = SleepFiles.file(
+            listOf(
+                SleepFiles.Night(
+                    start = bed,
+                    end = bed + 8 * 3600,
+                    figures = listOf(
+                        SleepFiles.long(HuaweiSleepFile.BED_TIME, bed.toLong()),
+                        SleepFiles.long(HuaweiSleepFile.FALL_ASLEEP, bed + 1200L),
+                        SleepFiles.int(HuaweiSleepFile.VALID_DATA, 1),
+                        SleepFiles.int(HuaweiSleepFile.AVERAGE_BREATH, 14),
+                    ),
+                    runs = listOf(1200 to 4, 3600 to 1, 1800 to 3),
+                ),
+            ),
+        )
+        radio.configure = { band -> band.serveFiles({ type, _ -> file.takeIf { type == HuaweiFileType.SEQUENCE_DATA } }) }
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(1, result.written[SyncTally.SLEEP_NIGHTS])
+        val night = records.stored.values.filterIsInstance<androidx.health.connect.client.records.SleepSessionRecord>().single()
+        assertEquals(3, night.stages.size)
+        assertEquals(bed.toLong(), night.startTime.epochSecond)
+        assertEquals(14.0, records.stored.values.filterIsInstance<androidx.health.connect.client.records.RespiratoryRateRecord>().single().rate, 0.0)
+        assertEquals(bed + 8 * 3600L, store.sleepCursor(device.id))
+        val asked = radio.sessions.last().first.received.first { it.isOf(0x2C, 0x01) }.tlv()
+        assertEquals(700013, asked.int(0x0C))
     }
 
     @Test

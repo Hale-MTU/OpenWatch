@@ -86,7 +86,13 @@ class HuaweiStore @Inject constructor(
 
     fun putDayCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_DAY_CURSOR, epochSecond.toString())
 
+    /** The end of the newest night written, in epoch seconds. */
+    fun sleepCursor(deviceId: String): Long? = state.get(deviceId, KEY_SLEEP_CURSOR)?.toLongOrNull()
+
+    fun putSleepCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_SLEEP_CURSOR, epochSecond.toString())
+
     private companion object {
+        const val KEY_SLEEP_CURSOR = "huawei.cursor.sleep"
         const val KEY_DAY_CURSOR = "huawei.cursor.day"
         const val KEY_IDENTITY = "huawei.identity"
         const val KEY_AUTH = "huawei.key"

@@ -18,6 +18,8 @@ object HuaweiDayTestData {
     val ALL_WRITES: Set<String> = listOf(
         StepsRecord::class, DistanceRecord::class, ActiveCaloriesBurnedRecord::class,
         HeartRateRecord::class, OxygenSaturationRecord::class, RestingHeartRateRecord::class,
+        androidx.health.connect.client.records.SleepSessionRecord::class,
+        androidx.health.connect.client.records.RespiratoryRateRecord::class,
     ).map(::write).toSet()
 
     /**
