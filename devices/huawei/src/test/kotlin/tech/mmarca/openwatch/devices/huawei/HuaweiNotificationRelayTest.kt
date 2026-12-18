@@ -67,9 +67,10 @@ class HuaweiNotificationRelayTest {
         val device = (onboard(band, "Band") as HuaweiOnboardOutcome.Succeeded).device
         val relay = HuaweiNotificationRelay(settings, registry, store, held, actions, backgroundScope, dispatchers())
         backgroundScope.launch {
-            sessions.hold(device) { link ->
+            val responder = HuaweiBandResponder(registry, store, held, setOf(relay))
+            sessions.hold(device, answer = { link -> responder.answer(device, link) }) { link ->
                 held.put(device.id, link)
-                HuaweiBandResponder(registry, store, setOf(relay)).serve(device, link)
+                responder.serve(device, link)
             }
         }
         runCurrent()

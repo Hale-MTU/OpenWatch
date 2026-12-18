@@ -217,7 +217,7 @@ class AndroidHuaweiRadio @Inject constructor(
             }
             gatt.subscribe(notify)
             log.log("GATT service open, MTU $mtu")
-            val transport = GattTransport(gatt, write, incoming, chunk = mtu - ATT_OVERHEAD)
+            val transport = GattTransport(gatt, write, incoming, chunk = minOf(mtu - ATT_OVERHEAD, MAX_ATTRIBUTE))
             return coroutineScope {
                 val dropped = launch {
                     gatt.onDisconnected.first()
@@ -271,6 +271,9 @@ class AndroidHuaweiRadio @Inject constructor(
         const val READ_BUFFER = 4096
         const val DESIRED_MTU = 247
         const val ATT_OVERHEAD = 3
+
+        /** The longest value one ATT write carries; Android refuses a longer one. */
+        const val MAX_ATTRIBUTE = 512
         const val HELD_TTL_MILLIS = 15_000L
         const val HELD_RENEW_MILLIS = 5_000L
     }

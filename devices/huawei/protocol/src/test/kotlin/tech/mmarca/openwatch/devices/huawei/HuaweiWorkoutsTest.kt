@@ -93,4 +93,13 @@ class HuaweiWorkoutsTest {
         assertEquals(listOf(7, 9), listed.map { it.number })
         assertTrue(band.received.count { it.isOf(0x17, 0x07) } > 2)
     }
+
+    @Test
+    fun `a band that refuses every range, as one with no workouts does, lists none`() = runTest {
+        val band = FakeHuaweiBand().apply { commands[0x17 to 0x07] = { huaweiTlv { int(0x7F, 100_004) } } }
+
+        val listed = session(band) { it.list(1_765_800_000, 1_766_800_000) }
+
+        assertTrue(listed.isEmpty())
+    }
 }

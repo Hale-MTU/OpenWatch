@@ -52,7 +52,8 @@ class HuaweiNotificationRelay @Inject constructor(
         val bands = targets()
         if (bands.isEmpty()) return
         scope.launch(dispatchers.io) {
-            for ((device, link) in bands) {
+            for (device in bands) {
+                val link = held.grantedLink(device.id) ?: continue
                 runSuspendCatching { deliver(device, link, message) }
                     .onFailure { log.log("notification not delivered: ${it::class.simpleName}") }
             }
@@ -76,9 +77,11 @@ class HuaweiNotificationRelay @Inject constructor(
         notifications.send(toBand(message), bandTerms)
     }
 
-    private fun targets(): List<Pair<BleSensorDevice, HuaweiLink>> =
-        registry.devices.filter { it.integration == HuaweiWatches.INTEGRATION && it.enabled && store.showsNotifications(it.id) }
-            .mapNotNull { device -> held.linkFor(device.id)?.let { device to it } }
+    /** The bands a notification goes to: each with a link held, which is made sure of before sending ([HuaweiHeldLinks.grantedLink]). */
+    private fun targets(): List<BleSensorDevice> =
+        registry.devices.filter {
+            it.integration == HuaweiWatches.INTEGRATION && it.enabled && store.showsNotifications(it.id) && held.linkFor(it.id) != null
+        }
 
     @Synchronized
     private fun nextMessageId(): Int {

@@ -81,6 +81,14 @@ public class HuaweiLink(
 
     private val lostSignal = CompletableDeferred<HuaweiLinkLostException>()
 
+    /**
+     * Whether the band has revoked this link's session: it refused a sealed question in plain
+     * ([REVOKED]), where a refusal within a session comes sealed. Nothing goes through after.
+     */
+    @Volatile
+    public var isRevoked: Boolean = false
+        private set
+
     /** Waits until the link drops, and returns why. */
     public suspend fun awaitLost(): HuaweiLinkLostException = lostSignal.await()
 
@@ -127,7 +135,12 @@ public class HuaweiLink(
         val waiter = waiting
         if (waiter != null && packet.isOf(waiter.serviceId, waiter.commandId)) {
             waiting = null
-            log("in: ${name(packet)} (${packet.body.size})")
+            log("in: ${name(packet)} (${packet.body.size})${status(packet)}")
+            // A sealed question refused in plain: the session is gone.
+            if (isSealed && !isRevoked && packet === received && packet.isStatusOnly && packet.tlv().int(STATUS) == REVOKED) {
+                isRevoked = true
+                log("session revoked by the band")
+            }
             waiter.answer.complete(packet)
             return
         }
@@ -135,8 +148,15 @@ public class HuaweiLink(
             log("in: ${name(packet)} (${packet.body.size}) before the session, dropped")
             return
         }
-        log("in: ${name(packet)} (${packet.body.size}) unasked")
+        log("in: ${name(packet)} (${packet.body.size}) unasked${status(packet)}")
         unasked.tryEmit(packet)
+    }
+
+    /** The band's status code, where a message carries one: a protocol code, never a value of the wearer's. */
+    private fun status(packet: HuaweiPacket): String {
+        if (packet.isRaw) return ""
+        val code = runCatching { packet.tlv().int(STATUS) }.getOrNull() ?: return ""
+        return " code $code"
     }
 
     /**
@@ -223,8 +243,19 @@ public class HuaweiLink(
     }
 
     public companion object {
+        /**
+         * The refusal of a revoked session. A Band 11 revokes a session about 25 seconds into a
+         * link, whatever the phone sends or answers, and from then refuses every message with this
+         * code, in plain, while the link stays up. Only a new link opens a new session: the band
+         * does not answer a second handshake on the same one.
+         */
+        public const val REVOKED: Int = 100004
+
         /** How long the band has for an answer, unless the request says otherwise. */
         public val REPLY: Duration = 5.seconds
+
+        /** The tag of a band's status code: 100000 done, others a refusal. */
+        private const val STATUS = 0x7F
 
         private fun name(packet: HuaweiPacket): String = name(packet.serviceId, packet.commandId)
 

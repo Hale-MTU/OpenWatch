@@ -45,7 +45,7 @@ class HuaweiSyncTest {
     private val dictionary = HuaweiDictionaryPass(store, records, reads, wellness, { clock }, { zone })
     private val activities = RecordingActivities()
     private val workoutSync = HuaweiWorkoutSync(store, activities, records, reads, { clock }, { zone })
-    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, dictionary, workoutSync, { clock }, { zone })
+    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, dictionary, workoutSync, HuaweiBandCheckIn(store, registry, { clock }, { zone }), { clock })
 
     private suspend fun paired(): BleSensorDevice {
         val onboard = OnboardHuaweiWatchUseCase(
@@ -79,6 +79,34 @@ class HuaweiSyncTest {
         assertTrue(band.received.any { it.isOf(0x01, 0x05) })
         // The software did not change, so the band is not asked again what it can do.
         assertFalse(band.received.any { it.isOf(0x01, 0x02) })
+    }
+
+    @Test
+    fun `a band that refuses its clock, battery and name late in a link still syncs, and keeps what was read before`() = runTest {
+        val device = paired()
+        val refused = huaweiTlv { int(0x7F, 100_004) }
+        radio.configure = { band -> for (question in listOf(0x05, 0x07, 0x08)) band.commands[0x01 to question] = { refused } }
+
+        val result = sync.sync(device)
+
+        assertTrue(result is DeviceSyncResult.Succeeded)
+        assertEquals("Candy-B19FB", store.bandInfo(device.id)?.model)
+        assertEquals(clock, registry.devices.single().lastSyncedAt)
+    }
+
+    @Test
+    fun `a sync the band revokes part-way goes on in a new session, from where it stopped`() = runTest {
+        val device = paired()
+        val before = radio.sessions.size
+        var dials = 0
+        radio.configure = { band -> if (dials++ == 0) band.revokeAfter = 4 }
+
+        val result = sync.sync(device)
+
+        assertTrue(result is DeviceSyncResult.Succeeded)
+        assertEquals(before + 2, radio.sessions.size)
+        assertTrue(radio.sessions[before].first.revoked)
+        assertEquals(clock, registry.devices.single().lastSyncedAt)
     }
 
     @Test
@@ -254,6 +282,15 @@ class HuaweiSyncTest {
         assertEquals(listOf(120L, 130L), written.bleSamples.heartRateSamples.map { it.beatsPerMinute })
         assertEquals(start, store.workoutCursor(device.id))
         assertTrue(records.stored.values.any { it is androidx.health.connect.client.records.Vo2MaxRecord })
+    }
+
+    @Test
+    fun `a band with no workouts is next asked from a day back, not the whole first window`() = runTest {
+        val device = paired()
+
+        sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(clock.epochSecond - 86_400 - 1, store.workoutCursor(device.id))
     }
 
     @Test

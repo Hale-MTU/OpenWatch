@@ -22,7 +22,7 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectReads
  * the last [HuaweiDaySync.FIRST_SYNC]), each with its totals and samples, as exercise sessions
  * with their series, down the same activity write the app's other watches use, and each one's
  * VO2 max. The cursor moves only past what was written: a workout held back for a missing grant
- * is fetched again once it is given.
+ * is fetched again once it is given. With none listed it moves to a day back.
  */
 @Singleton
 class HuaweiWorkoutSync(
@@ -46,7 +46,13 @@ class HuaweiWorkoutSync(
         val start = store.workoutCursor(device.id)?.plus(1) ?: end.minus(HuaweiDaySync.FIRST_SYNC).epochSecond
         val workouts = HuaweiWorkouts(link)
         val listed = workouts.list(start, end.epochSecond)
-        if (listed.isEmpty()) return HuaweiDayOutcome(emptyMap(), emptySet())
+        if (listed.isEmpty()) {
+            // None: the next sync asks from a day back (a workout still running is listed once it
+            // ends), not the whole first window again, which a band with none refuses range by range.
+            val dayBack = end.minus(OVERLAP).epochSecond
+            if (dayBack > start) store.putWorkoutCursor(device.id, dayBack - 1)
+            return HuaweiDayOutcome(emptyMap(), emptySet())
+        }
         val newSteps = capabilities.supports(HuaweiWorkouts.SERVICE, HuaweiWorkouts.CAPABILITY) && workouts.countsStepsNewWay()
         val fetched = listed.mapNotNull { index ->
             val totals = workouts.totals(index.number) ?: return@mapNotNull null
@@ -72,6 +78,7 @@ class HuaweiWorkoutSync(
     }
 
     private companion object {
+        val OVERLAP: java.time.Duration = java.time.Duration.ofDays(1)
         val VO2_WRITE = HealthPermission.getWritePermission(Vo2MaxRecord::class)
     }
 }

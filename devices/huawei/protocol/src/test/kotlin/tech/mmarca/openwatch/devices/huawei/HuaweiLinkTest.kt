@@ -41,6 +41,24 @@ class HuaweiLinkTest {
     }
 
     @Test
+    fun `a refusal in plain marks the session revoked, and one within the session does not`() = runTest {
+        val band = FakeHuaweiBand(Handshake.HICHAIN3)
+        band.commands[0x17 to 0x07] = { huaweiTlv { int(0x7F, HuaweiLink.REVOKED) } }
+        band.commands[0x01 to 0x08] = { huaweiTlv { byte(0x01, 50) } }
+
+        session(band) { link ->
+            // The band has no workouts to list: refused, sealed, within the session.
+            link.request(0x17, 0x07, huaweiTlv { empty(0x01) })
+            assertFalse(link.isRevoked)
+
+            band.revoked = true
+            val answer = link.request(0x01, 0x08, huaweiTlv { empty(0x01) })
+            assertEquals(HuaweiLink.REVOKED, answer.tlv().int(0x7F))
+            assertTrue(link.isRevoked)
+        }
+    }
+
+    @Test
     fun `a long message crosses in slices both ways`() = runTest {
         val band = FakeHuaweiBand(Handshake.HICHAIN3, sliceSize = 0x40)
         val long = ByteArray(700) { it.toByte() }

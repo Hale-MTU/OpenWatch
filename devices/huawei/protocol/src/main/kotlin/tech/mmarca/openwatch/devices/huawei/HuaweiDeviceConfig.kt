@@ -12,6 +12,13 @@ public class HuaweiBandInfo(
     public val name: String?,
 )
 
+/**
+ * The band answered a question with a refusal ([code]) instead of its answer. A Band 11 refuses
+ * everything (100004) once it has revoked a session, about 25 seconds into a link
+ * ([HuaweiLink.REVOKED]).
+ */
+public class HuaweiRefusedException(public val code: Int) : HuaweiProtocolException("the band refused ($code)")
+
 /** A band's battery: its level in percent when it says one, and whether it is charging when it says. */
 public class HuaweiBattery(public val percent: Int?, public val charging: Boolean?)
 
@@ -22,7 +29,7 @@ public class HuaweiBattery(public val percent: Int?, public val charging: Boolea
 public class HuaweiDeviceConfig(private val link: HuaweiLink) {
 
     public suspend fun bandInfo(): HuaweiBandInfo {
-        val answer = link.request(SERVICE, PRODUCT_INFO, huaweiTlv { for (tag in PRODUCT_TAGS) empty(tag) }).tlv()
+        val answer = answered(link.request(SERVICE, PRODUCT_INFO, huaweiTlv { for (tag in PRODUCT_TAGS) empty(tag) }).tlv())
         return HuaweiBandInfo(
             model = answer.string(0x0A)?.trim() ?: throw HuaweiProtocolException("the band did not name its model"),
             softwareVersion = answer.string(0x07)?.trim() ?: throw HuaweiProtocolException("the band did not name its software"),
@@ -36,11 +43,18 @@ public class HuaweiDeviceConfig(private val link: HuaweiLink) {
      * the band then says it has.
      */
     public suspend fun setClock(epochSeconds: Long, offset: ZoneOffset): Long? {
-        val answer = link.request(SERVICE, TIME, timeBody(epochSeconds, offset)).tlv()
+        val answer = answered(link.request(SERVICE, TIME, timeBody(epochSeconds, offset)).tlv())
         return answer.long(0x01)
     }
 
-    public suspend fun battery(): HuaweiBattery = battery(link.request(SERVICE, BATTERY, huaweiTlv { empty(0x01) }).tlv())
+    public suspend fun battery(): HuaweiBattery = battery(answered(link.request(SERVICE, BATTERY, huaweiTlv { empty(0x01) }).tlv()))
+
+    /** [answer], unless it is a refusal: a status code other than "done" and nothing else. */
+    private fun answered(answer: HuaweiTlv): HuaweiTlv {
+        val code = answer.int(STATUS) ?: return answer
+        if (code != DONE && answer.entries.size == 1) throw HuaweiRefusedException(code)
+        return answer
+    }
 
     /**
      * Asks the band what it can do: its services, then the commands of each it has, then the
@@ -92,6 +106,9 @@ public class HuaweiDeviceConfig(private val link: HuaweiLink) {
         public const val BATTERY_CHANGED: Int = 0x27
         public const val SETTING_RELATED: Int = 0x31
         public const val EXPAND: Int = 0x37
+
+        private const val STATUS = 0x7F
+        private const val DONE = 100_000
 
         private val PRODUCT_TAGS = listOf(0x01, 0x02, 0x07, 0x09, 0x0A, 0x11, 0x12, 0x16, 0x1A, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23)
 

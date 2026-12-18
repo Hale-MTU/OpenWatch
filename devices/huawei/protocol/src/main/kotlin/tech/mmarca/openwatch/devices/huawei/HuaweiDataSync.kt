@@ -70,3 +70,26 @@ public object HuaweiFindBand {
     public fun bandSays(body: HuaweiTlv): Int? =
         if (HuaweiDataSync.sender(body) != BAND_APP) null else HuaweiDataSync.configs(body).firstOrNull { it.id == CONFIG_ID }?.action
 }
+
+/**
+ * The band's check for a newer feature file from the vendor's cloud (which health features a
+ * region has): it asks every 15 seconds until answered. The answer is the one the vendor's app
+ * gives when the band is up to date, as there is never a newer file here.
+ */
+public object HuaweiFeatureConfigCheck {
+    public const val CONFIG_ID: Int = 900_100_007
+    private const val BAND_APP = "featureManager"
+    private const val PHONE_APP = "hw.unitedevice.configManager"
+    private const val QUERY = 2
+    private val UP_TO_DATE = "00".toByteArray(Charsets.US_ASCII)
+
+    /** Whether [packet] is the band asking. */
+    public fun isAsked(packet: HuaweiPacket): Boolean =
+        packet.isOf(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG) &&
+            HuaweiDataSync.sender(packet.tlv()) == BAND_APP &&
+            HuaweiDataSync.configs(packet.tlv()).any { it.id == CONFIG_ID && it.action == QUERY }
+
+    /** The answer: up to date. */
+    public fun upToDate(): HuaweiTlv =
+        HuaweiDataSync.config(PHONE_APP, BAND_APP, listOf(HuaweiDataSyncConfig(CONFIG_ID, QUERY, UP_TO_DATE)))
+}

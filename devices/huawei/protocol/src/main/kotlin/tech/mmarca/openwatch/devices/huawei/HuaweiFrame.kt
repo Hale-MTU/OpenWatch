@@ -17,8 +17,16 @@ public class HuaweiPacket(
 
     public fun isOf(serviceId: Int, commandId: Int): Boolean = this.serviceId == serviceId && this.commandId == commandId
 
+    /**
+     * A bare result code (tag 0x7F and nothing else): mostly the band's answer to something sent
+     * to it, though a band asks for the weather with one too.
+     */
+    public val isStatusOnly: Boolean
+        get() = !isRaw && runCatching { tlv().entries.singleOrNull()?.tag == STATUS }.getOrDefault(false)
+
     private companion object {
         val RAW = setOf(0x0A to 0x05, 0x28 to 0x06, 0x2C to 0x05, 0x1C to 0x05)
+        const val STATUS = 0x7F
     }
 }
 

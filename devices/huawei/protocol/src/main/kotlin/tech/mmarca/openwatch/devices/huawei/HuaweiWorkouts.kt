@@ -54,7 +54,7 @@ public class HuaweiWorkoutSample(
 /**
  * Service 0x17, the band's workouts: how many fall in a time range, then each one's totals and
  * its samples in blocks. A band that cannot list a range answers with an error, and the range is
- * asked again in halves.
+ * asked again in halves, down to [MAX_HALVINGS]; one still refused there gives none.
  */
 public class HuaweiWorkouts(private val link: HuaweiLink) {
 
@@ -80,7 +80,10 @@ public class HuaweiWorkouts(private val link: HuaweiLink) {
         }
         val failed = 0x7F in answer || (count != listed.size && count > 0)
         if (!failed) return listed.sortedBy { it.number }
-        if (depth >= MAX_HALVINGS || endEpochSecond - startEpochSecond < 2) throw HuaweiProtocolException("the band would not list its workouts")
+        if (link.isRevoked) throw HuaweiRefusedException(HuaweiLink.REVOKED)
+        // A band refuses to list a range it has no workouts in (within its session, unlike a
+        // revoked one): halved as far as it goes, a range it still refuses holds none it will give.
+        if (depth >= MAX_HALVINGS || endEpochSecond - startEpochSecond < MIN_SPLIT_SECONDS) return listed.sortedBy { it.number }
         val half = startEpochSecond + (endEpochSecond - startEpochSecond) / 2
         return (list(startEpochSecond, half, depth + 1) + list(half + 1, endEpochSecond, depth + 1)).distinctBy { it.number }.sortedBy { it.number }
     }
@@ -142,6 +145,9 @@ public class HuaweiWorkouts(private val link: HuaweiLink) {
         internal const val SAMPLES = 0x0A
         public const val CAPABILITY: Int = 0x15
         private const val MAX_HALVINGS = 5
+
+        /** A range shorter than a day is not split: it cannot hold more workouts than the band lists at once. */
+        private const val MIN_SPLIT_SECONDS = 86_400L
         private const val DECI = 10.0
         private const val MET_ML = 3.5
         private const val MET_SCALE = 65536.0

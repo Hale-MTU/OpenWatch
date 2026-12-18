@@ -70,7 +70,7 @@ class HuaweiCameraRelay internal constructor(
         val state = if (isOpen) HuaweiCameraRemote.STARTED else HuaweiCameraRemote.STOPPED
         for (device in registry.devices) {
             if (!available(device.id)) continue
-            val link = held.linkFor(device.id) ?: continue
+            val link = held.grantedLink(device.id) ?: continue
             runCatching { link.send(HuaweiCameraRemote.SERVICE, HuaweiCameraRemote.SETUP, HuaweiCameraRemote.setup(state)) }
         }
     }

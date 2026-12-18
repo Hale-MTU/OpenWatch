@@ -71,9 +71,10 @@ class HuaweiGpsRelayTest {
         val found = BleDiscoveredDevice("64:79:24:8A:A3:F7", "HUAWEI Band 11-3F7", null, emptySet(), classicServiceUuids = setOf(HuaweiWatches.SERIAL_SERVICE))
         val device = (onboard(found, "Band") as HuaweiOnboardOutcome.Succeeded).device
         backgroundScope.launch {
-            sessions.hold(device) { link ->
+            val responder = HuaweiBandResponder(registry, store, held, setOf(relay))
+            sessions.hold(device, answer = { link -> responder.answer(device, link) }) { link ->
                 held.put(device.id, link)
-                HuaweiBandResponder(registry, store, setOf(relay)).serve(device, link)
+                responder.serve(device, link)
             }
         }
         runCurrent()

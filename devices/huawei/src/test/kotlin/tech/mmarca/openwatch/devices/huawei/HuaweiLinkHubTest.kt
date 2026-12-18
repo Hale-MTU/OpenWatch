@@ -29,7 +29,8 @@ class HuaweiLinkHubTest {
     private val registry = FakeDeviceRegistry()
     private val store = HuaweiStore(FakeDeviceStateRepository(), testSeal())
     private val radio = FakeHuaweiRadio()
-    private val held = HuaweiHeldLinks()
+    private var clockMillis = 0L
+    private val held = HuaweiHeldLinks { clockMillis }
     private val sessions = HuaweiSessions(radio, store, held)
 
     private suspend fun paired(): BleSensorDevice {
@@ -49,7 +50,7 @@ class HuaweiLinkHubTest {
             override val io = dispatcher
             override val default = dispatcher
         }
-        return HuaweiLinkHub(registry, store, sessions, held, HuaweiBandResponder(registry, store, emptySet()), backgroundScope, dispatchers)
+        return HuaweiLinkHub(registry, store, sessions, held, HuaweiBandResponder(registry, store, held, emptySet()), HuaweiBandCheckIn(store, registry), backgroundScope, dispatchers)
     }
 
     @Test
@@ -86,6 +87,50 @@ class HuaweiLinkHubTest {
         runCurrent()
         assertEquals(dials + 1, radio.sessions.size)
         assertNotNull(held.linkFor(device.id))
+    }
+
+    @Test
+    fun `a session the band revoked is let go, and the band dialled again at once for what needs it`() = runTest {
+        val device = paired()
+        val hub = hub()
+        hub.start()
+        runCurrent()
+        val first = held.linkFor(device.id)!!
+        val dials = radio.sessions.size
+
+        // Within its first seconds a session is used as it is.
+        assertEquals(87, sessions.open(device, "sync") { link -> HuaweiDeviceConfig(link).battery().percent })
+        assertEquals(dials, radio.sessions.size)
+
+        // Later the band has revoked it: the battery asked first is refused, the link let go.
+        clockMillis = 20_000
+        radio.sessions.last().first.revoked = true
+        val battery = sessions.open(device, "sync") { link ->
+            assertTrue(link !== first)
+            HuaweiDeviceConfig(link).battery().percent
+        }
+
+        assertEquals(87, battery)
+        assertTrue(first.isRevoked)
+        assertEquals(dials + 1, radio.sessions.size)
+        assertNotNull(held.linkFor(device.id))
+    }
+
+    @Test
+    fun `the band's feature-file check is answered up to date, and a refusal of its own is not answered`() = runTest {
+        paired()
+        hub().start()
+        runCurrent()
+        val band = radio.sessions.last().first
+
+        band.push(0x37, 0x01, HuaweiDataSync.config("featureManager", "hw.unitedevice.configManager", listOf(HuaweiDataSyncConfig(900_100_007, 2))))
+        band.push(0x25, 0x03, huaweiTlv { int(0x7F, HuaweiLink.REVOKED) })
+        runCurrent()
+
+        val answer = band.received.single { it.isOf(0x37, 0x01) }.tlv()
+        assertEquals("featureManager", answer.string(0x02))
+        assertEquals("00", HuaweiDataSync.configs(answer).single().data?.toString(Charsets.US_ASCII))
+        assertTrue(band.received.none { it.isOf(0x25, 0x03) })
     }
 
     @Test

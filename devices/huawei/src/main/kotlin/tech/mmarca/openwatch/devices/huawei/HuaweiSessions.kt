@@ -2,6 +2,8 @@ package tech.mmarca.openwatch.devices.huawei
 
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
@@ -24,10 +26,11 @@ class HuaweiSessions @Inject constructor(
 
     /**
      * A session with a registered band, under the key its pairing left: the link held open to it
-     * when there is one, a link of its own otherwise. A band that refuses the key is marked so.
+     * when there is one still granted ([HuaweiHeldLinks.grantedLink]), a link of its own otherwise. A band that
+     * refuses the key is marked so.
      */
     suspend fun <T> open(device: BleSensorDevice, owner: String, body: suspend (HuaweiLink) -> T): T {
-        held.linkFor(device.id)?.let { return body(it) }
+        held.grantedLink(device.id)?.let { return body(it) }
         val (identity, key) = credentials(device)
         return radio.withTransport(device.address, store.isClassic(device.id), owner) { transport ->
             transport.withHuaweiLink(log::log) { link ->
@@ -40,16 +43,29 @@ class HuaweiSessions @Inject constructor(
 
     /**
      * Holds a session with a registered band open for [body], which lasts as long as it likes;
-     * the radio is given up as soon as another part of the app asks for it. Null when the radio
-     * was busy, or was asked for.
+     * the radio is given up as soon as another part of the app asks for it. [answer] answers
+     * what the band asks of its own accord, from the moment the session is sealed: the band asks
+     * during the setup too, and asks in vain if no one listens yet. Null when the radio was busy,
+     * or was asked for.
      */
-    suspend fun <T> hold(device: BleSensorDevice, body: suspend (HuaweiLink) -> T): T? {
+    suspend fun <T> hold(
+        device: BleSensorDevice,
+        answer: suspend (HuaweiLink) -> Unit = {},
+        body: suspend (HuaweiLink) -> T,
+    ): T? {
         val (identity, key) = credentials(device)
         return radio.withHeldTransport(device.address, store.isClassic(device.id), RadioLeaseOwner.NOTIFICATIONS) { transport ->
             transport.withHuaweiLink(log::log) { link ->
                 handshake(device, link, identity, key)
-                settle(device, link)
-                body(link)
+                coroutineScope {
+                    val answering = launch { answer(link) }
+                    try {
+                        settle(device, link)
+                        body(link)
+                    } finally {
+                        answering.cancel()
+                    }
+                }
             }
         }
     }

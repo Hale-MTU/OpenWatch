@@ -29,24 +29,33 @@ interface HuaweiBandListener {
 class HuaweiBandResponder @Inject constructor(
     private val registry: DeviceRegistry,
     private val store: HuaweiStore,
+    private val held: HuaweiHeldLinks,
     private val listeners: Set<@JvmSuppressWildcards HuaweiBandListener>,
 ) {
     private val log = DeviceLog("Huawei")
 
+    /** Answers what the band sends on [link], until the link drops or this is cancelled. */
+    suspend fun answer(device: BleSensorDevice, link: HuaweiLink) {
+        link.unsolicited.collect { packet ->
+            try {
+                handle(device, link, packet)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                // One answer that fails is no reason to give up the link, unless its session is gone.
+                log.log("unasked ${"%02x/%02x".format(packet.serviceId, packet.commandId)} not answered: ${error::class.simpleName}")
+                if (link.isRevoked) held.retire(device.id, link)
+            }
+        }
+    }
+
+    /**
+     * Runs each listener's own sending while [link] is held, until it drops. A listener that
+     * stops on a revoked session ([HuaweiLink.isRevoked]) retires the link, so the hub dials
+     * again and the listener starts over on the next.
+     */
     suspend fun serve(device: BleSensorDevice, link: HuaweiLink) {
         coroutineScope {
-            val answering = launch {
-                link.unsolicited.collect { packet ->
-                    try {
-                        handle(device, link, packet)
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (error: Exception) {
-                        // One answer that fails is no reason to give up the link.
-                        log.log("unasked ${"%02x/%02x".format(packet.serviceId, packet.commandId)} not answered: ${error::class.simpleName}")
-                    }
-                }
-            }
             val sending = listeners.map { listener ->
                 launch {
                     try {
@@ -55,16 +64,18 @@ class HuaweiBandResponder @Inject constructor(
                         throw error
                     } catch (error: Exception) {
                         log.log("${listener::class.simpleName} stopped: ${error::class.simpleName}")
+                        if (link.isRevoked) held.retire(device.id, link)
                     }
                 }
             }
             link.awaitLost()
-            answering.cancel()
             sending.forEach { it.cancel() }
         }
     }
 
     internal suspend fun handle(device: BleSensorDevice, link: HuaweiLink, packet: HuaweiPacket) {
+        // A refusal alone is the band answering something: an answer to it is refused back, without end.
+        if (packet.isStatusOnly && packet.tlv().int(STATUS) == HuaweiLink.REVOKED) return
         when {
             packet.isOf(HuaweiDeviceConfig.SERVICE, HuaweiDeviceConfig.BATTERY_CHANGED) -> {
                 val battery = HuaweiDeviceConfig.battery(packet.tlv())
@@ -79,7 +90,13 @@ class HuaweiBandResponder @Inject constructor(
             }
             packet.isOf(HuaweiPhoneAnswers.SERVICE, HuaweiPhoneAnswers.PERMISSION_CHECK) ->
                 link.send(HuaweiPhoneAnswers.SERVICE, HuaweiPhoneAnswers.PERMISSION_CHECK, HuaweiPhoneAnswers.permission(packet.tlv()))
+            HuaweiFeatureConfigCheck.isAsked(packet) ->
+                link.send(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiFeatureConfigCheck.upToDate())
             else -> listeners.firstOrNull { it.handles(packet) }?.handle(device, link, packet)
         }
+    }
+
+    private companion object {
+        const val STATUS = 0x7F
     }
 }

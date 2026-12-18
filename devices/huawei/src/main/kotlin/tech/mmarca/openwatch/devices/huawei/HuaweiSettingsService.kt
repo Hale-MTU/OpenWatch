@@ -74,7 +74,7 @@ class HuaweiSettingsService internal constructor(
      */
     suspend fun save(deviceId: String, choices: HuaweiChoices): Boolean {
         store.putChoices(deviceId, choices, sent = false)
-        val link = held.linkFor(deviceId) ?: return false
+        val link = held.grantedLink(deviceId) ?: return false
         send(link, store.capabilities(deviceId), choices.settings())
         store.putChoicesSent(deviceId, true)
         return true

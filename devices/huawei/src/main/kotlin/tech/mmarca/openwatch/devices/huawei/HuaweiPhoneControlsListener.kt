@@ -36,7 +36,8 @@ class HuaweiPhoneControlsListener @Inject constructor(
                 sendInfo(link)
             }
             HuaweiPhoneControls.MUSIC_BUTTON -> {
-                link.send(HuaweiPhoneControls.MUSIC, HuaweiPhoneControls.MUSIC_BUTTON, HuaweiPhoneControls.ok())
+                // The music screen left, or a button this does not know: not answered, as the
+                // band then answers the answer.
                 val command = when (HuaweiPhoneControls.button(packet.tlv())) {
                     HuaweiMusicButton.PLAY -> PhoneMediaCommand.PLAY
                     HuaweiMusicButton.PAUSE -> PhoneMediaCommand.PAUSE
@@ -46,6 +47,7 @@ class HuaweiPhoneControlsListener @Inject constructor(
                     HuaweiMusicButton.VOLUME_DOWN -> PhoneMediaCommand.VOLUME_DOWN
                     HuaweiMusicButton.LEFT_SCREEN, null -> return
                 }
+                link.send(HuaweiPhoneControls.MUSIC, HuaweiPhoneControls.MUSIC_BUTTON, HuaweiPhoneControls.ok())
                 media.perform(command)
                 // The player takes a moment to say what it does now.
                 delay(SETTLE_MILLIS)

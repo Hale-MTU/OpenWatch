@@ -91,6 +91,16 @@ public class FakeHuaweiBand(
         }
     }
 
+    /**
+     * The session revoked, as a Band 11 revokes it about 25 seconds into a link: every message but
+     * the handshake's is refused (100004), in plain, while the link stays up.
+     */
+    public var revoked: Boolean = false
+
+    /** Revokes the session ([revoked]) once this many messages after the handshake were answered. */
+    public var revokeAfter: Int? = null
+    private var answeredInSession = 0
+
     /** What the band does with a raw message from the phone, a piece of a file: nothing, unless a test says. */
     public var rawReceived: (HuaweiPacket) -> Unit = {}
 
@@ -126,6 +136,12 @@ public class FakeHuaweiBand(
     private fun answer(packet: HuaweiPacket) {
         val body = packet.tlv()
         if (packet.serviceId != DEVICE_CONFIG || packet.commandId !in HANDSHAKE) {
+            revokeAfter?.let { if (answeredInSession >= it) revoked = true }
+            answeredInSession++
+            if (revoked) {
+                reply(packet.serviceId, packet.commandId, huaweiTlv { int(0x7F, REFUSED) }, sealed = false)
+                return
+            }
             commands[packet.serviceId to packet.commandId]?.invoke(body)?.let {
                 reply(packet.serviceId, packet.commandId, it, sealed = true)
             }
@@ -332,6 +348,7 @@ public class FakeHuaweiBand(
         const val HICHAIN = 0x28
         const val PIN = 0x2C
         const val NEGOTIATE = 0x33
+        const val REFUSED = 100004
         val HANDSHAKE = setOf(LINK_PARAMS, BOND, BOND_PARAMS, AUTH, STATUS, HICHAIN, PIN, NEGOTIATE)
         const val MAX_WRITE = 990
         val BAND_ID = "62C8452921C296BC8155A881C2D7CAC8".toByteArray(Charsets.UTF_8)

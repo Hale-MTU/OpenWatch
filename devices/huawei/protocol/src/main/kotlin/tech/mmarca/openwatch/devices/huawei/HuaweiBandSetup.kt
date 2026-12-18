@@ -6,9 +6,10 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * What the vendor's app tells a band at every connection to say that it is set up with this
  * phone: no account, the agreements accepted, what the phone's app can do, this phone as the
- * band's main one, and that it is connected. A band never told stays on its first-run screen,
- * and measures nothing meanwhile. Each is sent only where the band has it; an answer that does
- * not come is not waited for past [WAIT], and the device-status one is never answered.
+ * band's main one, its wear status asked, and that it is connected. A band never told stays on
+ * its first-run screen, and measures nothing meanwhile. Each is sent only where the band has it;
+ * an answer that does not come is not waited for past [WAIT], and the device-status one is never
+ * answered.
  */
 public class HuaweiBandSetup(
     private val link: HuaweiLink,
@@ -23,7 +24,10 @@ public class HuaweiBandSetup(
         }
         if (has(CONFIG, AGREEMENTS)) answer(CONFIG, AGREEMENTS, agreements(nowMillis))
         if (capabilities.expands(REVERSE_CAPABILITIES_BIT)) answer(CONFIG, REVERSE_CAPABILITIES, reverseCapabilities())
-        if (capabilities.expands(MULTI_DEVICE_BIT)) link.send(CONFIG, DEVICE_STATUS, deviceStatus(bandName))
+        if (capabilities.expands(MULTI_DEVICE_BIT)) {
+            link.send(CONFIG, DEVICE_STATUS, deviceStatus(bandName))
+            answer(CONFIG, WEAR_STATUS, huaweiTlv { empty(0x01) })
+        }
         if (has(CONFIG, CONNECT_STATUS)) answer(CONFIG, CONNECT_STATUS, huaweiTlv { byte(0x01, 1) })
     }
 
@@ -41,6 +45,7 @@ public class HuaweiBandSetup(
         public const val CONFIG: Int = 0x01
         public const val AGREEMENTS: Int = 0x30
         public const val CONNECT_STATUS: Int = 0x35
+        public const val WEAR_STATUS: Int = 0x3D
         public const val DEVICE_STATUS: Int = 0x3E
         public const val REVERSE_CAPABILITIES: Int = 0x3F
         public const val ACCOUNT: Int = 0x1A

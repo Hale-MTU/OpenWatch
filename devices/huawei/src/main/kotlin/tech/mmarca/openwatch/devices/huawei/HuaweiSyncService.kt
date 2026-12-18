@@ -1,7 +1,6 @@
 package tech.mmarca.openwatch.devices.huawei
 
 import java.time.Instant
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -15,7 +14,9 @@ import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncProgress
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncResult
 import tech.mmarca.openwatch.devices.core.sync.ProgressUnit
+import tech.mmarca.openwatch.devices.core.sync.SkippedSeries
 import tech.mmarca.openwatch.devices.core.sync.SyncFailure
+import tech.mmarca.openwatch.devices.core.sync.SyncTally
 import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectSyncDisabledException
@@ -23,7 +24,9 @@ import tech.mmarca.openwatch.healthconnect.isHealthConnectRateLimit
 
 /**
  * A band's sync: a session under the key its pairing left, the band's clock set, its battery
- * and what it is read, and what it can do asked again when its software changed.
+ * and what it is read, and what it can do asked again when its software changed
+ * ([HuaweiBandCheckIn]), then its data part by part. A Band 11 revokes a session about 25
+ * seconds in: a sync that outlasts one goes on in a new session, from where it stopped.
  */
 @Singleton
 class HuaweiSyncService(
@@ -35,8 +38,8 @@ class HuaweiSyncService(
     private val stress: HuaweiStressSync,
     private val dictionary: HuaweiDictionaryPass,
     private val workouts: HuaweiWorkoutSync,
+    private val checkIn: HuaweiBandCheckIn,
     private val now: () -> Instant,
-    private val zone: () -> ZoneId,
 ) : DeviceSyncPort {
 
     @Inject
@@ -49,7 +52,8 @@ class HuaweiSyncService(
         stress: HuaweiStressSync,
         dictionary: HuaweiDictionaryPass,
         workouts: HuaweiWorkoutSync,
-    ) : this(registry, store, sessions, day, sleep, stress, dictionary, workouts, Instant::now, ZoneId::systemDefault)
+        checkIn: HuaweiBandCheckIn,
+    ) : this(registry, store, sessions, day, sleep, stress, dictionary, workouts, checkIn, Instant::now)
 
     private val log = DeviceLog("Huawei")
 
@@ -61,7 +65,13 @@ class HuaweiSyncService(
         onProgress: ((DeviceSyncProgress) -> Unit)?,
     ): DeviceSyncResult = try {
         onProgress?.invoke(DeviceSyncProgress(DeviceSyncPhase.HANDSHAKE))
-        sessions.open(device, RadioLeaseOwner.SYNC) { link -> run(device, link, onProgress) }
+        val tally = Tally()
+        var round = 1
+        while (!sessions.open(device, RadioLeaseOwner.SYNC) { link -> ranOut(device, link, tally, onProgress, lastRound = round == MAX_ROUNDS) }) {
+            round++
+        }
+        registry.markSynced(device.id, now())
+        DeviceSyncResult.Succeeded(written = tally.written, skipped = tally.skipped)
     } catch (error: CancellationException) {
         throw error
     } catch (_: RadioLeaseBusyException) {
@@ -96,40 +106,55 @@ class HuaweiSyncService(
             SyncFailure.HealthConnectPermission
         }
 
-    private suspend fun run(device: BleSensorDevice, link: HuaweiLink, onProgress: ((DeviceSyncProgress) -> Unit)?): DeviceSyncResult {
-        val config = HuaweiDeviceConfig(link)
-        val at = now()
-        config.setClock(at.epochSecond, zone().rules.getOffset(at))
-        val battery = config.battery()
-        battery.percent?.let { registry.updateBatteryLevel(device.id, it) }
-        store.putCharging(device.id, battery.charging)
-        val info = config.bandInfo()
-        store.putBandInfo(device.id, info)
-        if (store.capabilitiesSoftware(device.id) != info.softwareVersion) {
-            store.putCapabilities(device.id, config.capabilities(), info.softwareVersion)
-            log.log("capabilities asked again for new software")
-        }
+    /**
+     * One round of the sync on [link]: true when it ran to the end, false when the band revoked
+     * the session part-way ([HuaweiLink.isRevoked]) and another round, on a new session, goes on
+     * from where this one stopped. What each part wrote is kept in [tally] as it ends.
+     */
+    private suspend fun ranOut(
+        device: BleSensorDevice,
+        link: HuaweiLink,
+        tally: Tally,
+        onProgress: ((DeviceSyncProgress) -> Unit)?,
+        lastRound: Boolean,
+    ): Boolean = try {
+        run(device, link, tally, onProgress)
+        true
+    } catch (error: HuaweiProtocolException) {
+        if (!link.isRevoked || lastRound) throw error
+        log.log("sync: session revoked part-way, going on in a new one")
+        false
+    }
+
+    private suspend fun run(device: BleSensorDevice, link: HuaweiLink, tally: Tally, onProgress: ((DeviceSyncProgress) -> Unit)?) {
+        checkIn.run(device, link)
         // A band that has the command, or one not asked yet what it has (asked at its pairing, so rarely).
         val capabilities = store.capabilities(device.id)
-        val dayData = if (capabilities.supports(HuaweiFitnessData.SERVICE, HuaweiFitnessData.STEP_COUNT) || !capabilities.hasService(HuaweiFitnessData.SERVICE)) {
-            day.sync(device, link) { done, total ->
+        if (capabilities.supports(HuaweiFitnessData.SERVICE, HuaweiFitnessData.STEP_COUNT) || !capabilities.hasService(HuaweiFitnessData.SERVICE)) {
+            tally += day.sync(device, link) { done, total ->
                 onProgress?.invoke(DeviceSyncProgress(DeviceSyncPhase.DOWNLOADING, total = total, done = done, unit = ProgressUnit.PAGES))
             }
-        } else {
-            HuaweiDayOutcome(emptyMap(), emptySet())
         }
-        val nights = if (sleep.applies(capabilities)) sleep.sync(device, link, capabilities) else HuaweiDayOutcome(emptyMap(), emptySet())
+        if (sleep.applies(capabilities)) tally += sleep.sync(device, link, capabilities)
         if (stress.applies(capabilities)) stress.sync(device, link)
-        val series = dictionary.sync(device, link, dictionary.classes(capabilities))
-        val recorded = if (workouts.applies(capabilities)) workouts.sync(device, link, capabilities) else HuaweiDayOutcome(emptyMap(), emptySet())
-        registry.markSynced(device.id, now())
-        return DeviceSyncResult.Succeeded(
-            written = dayData.written + nights.written + recorded.written,
-            skipped = dayData.skipped + nights.skipped + series + recorded.skipped,
-        )
+        tally.skipped += dictionary.sync(device, link, dictionary.classes(capabilities))
+        if (workouts.applies(capabilities)) tally += workouts.sync(device, link, capabilities)
+    }
+
+    /** What a sync wrote and skipped, over every round. */
+    private class Tally {
+        val written = mutableMapOf<SyncTally, Int>()
+        val skipped = mutableSetOf<SkippedSeries>()
+
+        operator fun plusAssign(outcome: HuaweiDayOutcome) {
+            for ((kind, count) in outcome.written) written[kind] = (written[kind] ?: 0) + count
+            skipped += outcome.skipped
+        }
     }
 
     private companion object {
+        /** Sessions one sync may take: a Band 11 grants each about 25 seconds. */
+        const val MAX_ROUNDS = 6
         val PAIR_AGAIN = SyncFailure.Described(R.string.huawei_sync_pair_again)
     }
 }
