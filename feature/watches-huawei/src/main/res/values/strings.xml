@@ -22,4 +22,47 @@
     <string name="huawei_band_model">Model: %1$s</string>
     <string name="huawei_band_software">Software: %1$s</string>
     <string name="huawei_band_charging">Charging</string>
+    <string name="huawei_band_data">Band data</string>
+
+    <!-- The band's data screen: what it measures that Health Connect has no type for. -->
+    <string name="huawei_data_title">Band data</string>
+    <string name="huawei_data_empty">Nothing yet. Stress, a night\'s score and mood appear here after a sync, once the band has measured them.</string>
+    <string name="huawei_data_unreadable">The band\'s data could not be read.</string>
+    <string name="huawei_data_measured_at">Measured %1$s</string>
+    <string name="huawei_data_stress">Stress</string>
+    <string name="huawei_data_stress_latest">Latest</string>
+    <string name="huawei_data_stress_value_level">%1$d, %2$s</string>
+    <plurals name="huawei_data_stress_today">
+        <item quantity="one">Today, %d reading</item>
+        <item quantity="other">Today, %d readings</item>
+    </plurals>
+    <string name="huawei_data_stress_today_value">average %1$d, highest %2$d</string>
+    <string name="huawei_data_stress_relaxed">relaxed</string>
+    <string name="huawei_data_stress_mild">mild</string>
+    <string name="huawei_data_stress_moderate">moderate</string>
+    <string name="huawei_data_stress_high">high</string>
+    <string name="huawei_data_night">Last night</string>
+    <string name="huawei_data_night_ended">Ended %1$s</string>
+    <string name="huawei_data_sleep_score">Sleep score</string>
+    <string name="huawei_data_sleep_efficiency">Asleep while in bed</string>
+    <string name="huawei_data_sleep_latency">Time to fall asleep</string>
+    <string name="huawei_data_wake_count">Times awake</string>
+    <string name="huawei_data_breathing_disturbances">Breathing disturbances</string>
+    <string name="huawei_data_apnea">Sleep apnea risk</string>
+    <string name="huawei_data_apnea_low">low</string>
+    <string name="huawei_data_apnea_mild">mild</string>
+    <string name="huawei_data_apnea_moderate">moderate</string>
+    <string name="huawei_data_apnea_high">high</string>
+    <string name="huawei_data_percent">%1$d%%</string>
+    <string name="huawei_data_per_hour">%1$d an hour</string>
+    <plurals name="huawei_data_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="huawei_data_mood">Mood</string>
+    <string name="huawei_data_mood_latest">Latest reading</string>
+    <string name="huawei_data_mood_unpleasant">unpleasant</string>
+    <string name="huawei_data_mood_calm">calm</string>
+    <string name="huawei_data_mood_pleasant">pleasant</string>
+    <string name="huawei_data_mood_unknown">not known</string>
 </resources>

@@ -41,6 +41,7 @@ import tech.mmarca.openwatch.features.device.WatchOnboardResult
 import tech.mmarca.openwatch.features.device.WatchOnboarding
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
 import tech.mmarca.openwatch.features.watches.WatchOnboardNotice
+import tech.mmarca.openwatch.navigation.HuaweiBandData
 import tech.mmarca.openwatch.ui.theme.Spacing
 
 /** The Huawei band's part of the device screen: its panel. */
@@ -57,6 +58,7 @@ class HuaweiDevicePanel @Inject constructor() : DevicePanelContribution {
             sync = sync,
             onSync = actions.onSync,
             onAllowSyncGrants = actions.onAllowSyncGrants,
+            onOpenData = { actions.host.navigate(HuaweiBandData(device.id)) },
             content = content,
         )
     }

@@ -1,0 +1,12 @@
+package tech.mmarca.openwatch.navigation
+
+import kotlinx.serialization.Serializable
+
+/*
+ * The Huawei band's own destinations, which its panel opens through DeviceScreenHost.navigate
+ * and its screens read back with toRoute. The app's graph holds them.
+ */
+
+/** What the band measures that Health Connect has no type for. */
+@Serializable
+data class HuaweiBandData(val deviceId: String)

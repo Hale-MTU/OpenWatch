@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -42,12 +43,13 @@ fun HuaweiWatchPanelRoute(
     sync: DeviceSyncUiState,
     onSync: () -> Unit,
     onAllowSyncGrants: (Set<String>) -> Unit,
+    onOpenData: () -> Unit,
     viewModel: HuaweiWatchPanelViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val band by viewModel.band.collectAsStateWithLifecycle()
     LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) { viewModel.refresh() }
-    content(huaweiWatchPanel(device, sync, band, onSync, onAllowSyncGrants))
+    content(huaweiWatchPanel(device, sync, band, onSync, onAllowSyncGrants, onOpenData))
 }
 
 /** The panel: the sync under the header, and what the band is after it. */
@@ -57,10 +59,16 @@ internal fun huaweiWatchPanel(
     band: HuaweiBandRow,
     onSync: () -> Unit,
     onAllowSyncGrants: (Set<String>) -> Unit,
+    onOpenData: () -> Unit,
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
         HuaweiSyncCard(device, sync, band.refused, onSync, onAllowSyncGrants)
+        OpenWatchOutlinedButton(onClick = onOpenData, modifier = Modifier.fillMaxWidth()) {
+            Icon(imageVector = Icons.Outlined.Insights, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+            Spacer(modifier = Modifier.width(Spacing.sm))
+            Text(stringResource(R.string.huawei_band_data))
+        }
         HuaweiBandCard(band)
     },
 )

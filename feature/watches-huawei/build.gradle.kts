@@ -5,6 +5,8 @@ plugins {
     id("openwatch.android.library")
     id("openwatch.robolectric")
     alias(libs.plugins.kotlin.compose)
+    // The band's own routes are serializable, as the graph's are.
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
 }
