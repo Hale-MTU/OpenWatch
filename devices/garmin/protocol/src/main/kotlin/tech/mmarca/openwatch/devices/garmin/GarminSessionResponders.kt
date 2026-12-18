@@ -177,3 +177,12 @@ internal class GarminSessionResponders(
         )
     }
 }
+
+/** The settings a companion sends on every connection. The weather flag enables the watch's weather feature. */
+internal fun buildConnectionDeviceSettings(): ByteArray = buildDeviceSettings(
+    listOf(
+        GarminDeviceSetting.AUTO_UPLOAD_ENABLED to true,
+        GarminDeviceSetting.WEATHER_CONDITIONS_ENABLED to true,
+        GarminDeviceSetting.WEATHER_ALERTS_ENABLED to false,
+    ),
+)

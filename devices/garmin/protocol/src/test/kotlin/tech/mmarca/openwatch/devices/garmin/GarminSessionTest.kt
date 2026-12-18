@@ -1757,6 +1757,45 @@ class GarminSessionTest {
     }
 
     @Test
+    fun `a link remembers a FileSync notice and what its directory listed, for the pull that follows`() = runTest {
+        val watch = FakeWatch(
+            files = mapOf(0 to directory(intArrayOf(9, 128, 32, 5)), 9 to b(1, 2, 3)),
+        )
+        val trace = GarminSyncTrace()
+        val notices = GarminFileSyncNotices()
+        val session = GarminSession(
+            scope = this,
+            send = { frame -> watch.onFrame(GarminGfdiFrame.parse(frame)) },
+            bluetoothName = "Pixel 6 Pro",
+            manufacturer = "Google",
+            model = "raven",
+            syncFiles = false,
+            heldSyncOwner = FakeHeldSyncOwner(),
+            trace = trace,
+            fileSync = notices,
+        ).also { it.start() }
+        pump(watch, session)
+        assertFalse(notices.heard)
+
+        val activity = ProtobufWriter()
+            .nested(1, ProtobufWriter().fixed64(1, 11).fixed64(2, 22).toBytes())
+            .nested(2, ProtobufWriter().string(2, "FIT_TYPE_4").varint(3, 7).toBytes())
+            .varint(3, 5_000)
+            .toBytes()
+        watch.outbox.add(protobufRequest(requestId = 9, payload = smartFileSync(12, ProtobufWriter().nested(1, activity).toBytes())))
+        drain(watch, session)
+        runCurrent()
+        drain(watch, session)
+
+        assertTrue(notices.heard)
+        assertEquals(setOf(GarminFileType.MONITOR to 64L), notices.legacyListed())
+        assertTrue("once", notices.takePending())
+        assertFalse(notices.takePending())
+        // The types the watch named, and nothing else of the files.
+        assertTrue(trace.lines().any { it.endsWith("held announced new-files items=1 [4] while=idle") })
+    }
+
+    @Test
     fun `an announced empty legacy listing is handed to the owner for a full sync`() = runTest {
         val watch = FakeWatch(files = mapOf(0 to directory()))
         val owner = FakeHeldSyncOwner()

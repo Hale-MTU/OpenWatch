@@ -73,6 +73,31 @@ public class GarminSyncTrace(
                 "notPulled=[${listing.skipped.joinToString(", ")}]"
         }
 
+        /** A FileSync file as the sub-type its name spells, `4` for `FIT_TYPE_4`; `?` for any other name. */
+        public fun code(file: GarminFileSyncProtocol.RemoteFile): String =
+            file.typeName.removePrefix("FIT_TYPE_").takeIf { it.isNotEmpty() && it.all(Char::isDigit) } ?: "?"
+
+        /** The watch's own FileSync notice: the types of the files it added, or the wearer's sync button. */
+        public fun notice(notice: GarminFileSyncProtocol.Notice, state: String): String = when (notice) {
+            is GarminFileSyncProtocol.Notice.Added -> {
+                val types = notice.files.take(MAX_LISTED).joinToString(", ") { code(it) }
+                "announced new-files items=${notice.files.size} [$types] while=$state"
+            }
+            GarminFileSyncProtocol.Notice.SyncButton -> "announced sync-button while=$state"
+        }
+
+        /** A FileSync listing as one line: each file's type and what it is to this phone. */
+        public fun fileSyncListing(
+            listed: List<Pair<GarminFileSyncProtocol.RemoteFile, GarminFileSyncTransfer.Verdict>>,
+        ): String {
+            val named = listed.take(MAX_LISTED).joinToString(", ") { (file, verdict) ->
+                "${code(file)} ${verdict.name.lowercase(Locale.ROOT)}"
+            }
+            val more = (listed.size - MAX_LISTED).takeIf { it > 0 }?.let { ", +$it more" }.orEmpty()
+            val fresh = listed.count { it.second == GarminFileSyncTransfer.Verdict.NEW }
+            return "file-sync listing files=${listed.size} new=$fresh [$named$more]"
+        }
+
         /**
          * Why a sync or a transfer ended early, as one of a few fixed words. The reason itself
          * can be an exception's text or the platform's, which a trace never holds.

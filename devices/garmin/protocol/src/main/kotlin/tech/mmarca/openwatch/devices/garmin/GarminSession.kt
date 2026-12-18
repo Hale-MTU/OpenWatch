@@ -60,6 +60,8 @@ public class GarminSession(
     private val notifications: GarminNotificationsHandler? = null,
     /** Where the steps of the file protocol are noted for the wearer to copy. Null notes nothing. */
     private val trace: GarminSyncTrace? = null,
+    /** What the watch says over the FileSync service on this link, for whoever pulls from it. */
+    public val fileSync: GarminFileSyncNotices = GarminFileSyncNotices(),
 ) {
 
     /** What the watch can do. Empty until the handshake reaches CONFIGURATION. */
@@ -184,9 +186,9 @@ public class GarminSession(
 
     public fun start() {
         protobuf.onServiceRequest = { requestId, payload ->
-            if (GarminFileSyncProtocol.isSyncAnnouncement(payload)) {
+            fileSync.read(payload)?.let { notice ->
                 // This hook runs inside frame handling, which holds the mutex already.
-                scope.launch { mutex.withLock { onFileSyncAnnouncement() } }
+                scope.launch { mutex.withLock { onFileSyncAnnouncement(notice) } }
             }
             responders.handleServiceRequest(requestId, payload)
         }
@@ -450,16 +452,7 @@ public class GarminSession(
         }
         initialised = true
         send(buildSupportedFileTypesRequest())
-        // Sent on every connection. The weather flag enables the watch's weather feature.
-        send(
-            buildDeviceSettings(
-                listOf(
-                    GarminDeviceSetting.AUTO_UPLOAD_ENABLED to true,
-                    GarminDeviceSetting.WEATHER_CONDITIONS_ENABLED to true,
-                    GarminDeviceSetting.WEATHER_ALERTS_ENABLED to false,
-                ),
-            ),
-        )
+        send(buildConnectionDeviceSettings())
         if (hooks.setupWizardPending || GarminCapability.REQUEST_PAIR_FLOW in capabilities) {
             // Fresh watch on the pairing wizard: the trio a companion sends on first connect.
             GarminLog.log("[GARMIN-SYNC] fresh watch asked for the pair flow; completing setup")
@@ -572,6 +565,7 @@ public class GarminSession(
             val listing = GarminDirectory.parseWithDiagnostics(bytes)
             hasValidDirectoryListing = listing.isStructurallyValid
             directoryRecordCount = listing.totalRecords
+            fileSync.listed(listing.entries)
             val owner = heldSyncOwner
             if (handoffAfterDirectory && owner != null) {
                 GarminLog.log(
@@ -815,8 +809,9 @@ public class GarminSession(
     }
 
     /** A FileSyncService "new files" or "start sync" notice, the newer firmware's announcement. */
-    private suspend fun onFileSyncAnnouncement() {
-        note("announced new-files while=$traceState")
+    private suspend fun onFileSyncAnnouncement(notice: GarminFileSyncProtocol.Notice) {
+        note(GarminSyncTrace.notice(notice, traceState))
+        GarminLog.log("[GARMIN-SYNC] FileSync notice: $notice")
         if (finished || abortReason != null) return
         if (syncFiles) {
             // A running sync lists the directory itself.
