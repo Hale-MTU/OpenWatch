@@ -13,6 +13,7 @@ import tech.mmarca.openwatch.data.repository.GarminActivityPreferencesStore
 import tech.mmarca.openwatch.comaps.CoMapsNavigationRepositoryImpl
 import tech.mmarca.openwatch.data.repository.GarminSleepMinuteRepositoryImpl
 import tech.mmarca.openwatch.data.repository.GarminWellnessRepositoryImpl
+import tech.mmarca.openwatch.data.repository.HuaweiPhonePreferencesStore
 import tech.mmarca.openwatch.data.repository.HuaweiWellnessRepositoryImpl
 import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.data.repository.ScaleWeighInRepositoryImpl
@@ -31,6 +32,7 @@ import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.comaps.CoMapsNavigationRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminSleepMinuteRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminWellnessRepository
+import tech.mmarca.openwatch.data.repository.contract.HuaweiPhonePreferences
 import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
 import tech.mmarca.openwatch.data.repository.contract.ScaleWeighInRepository
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
@@ -85,6 +87,10 @@ abstract class RepositoryModule {
     /** The exercise type the Garmin activity import falls back to (:devices:garmin). */
     @Binds
     abstract fun bindGarminActivityPreferences(impl: GarminActivityPreferencesStore): GarminActivityPreferences
+
+    /** The app's choices a Huawei band is told, its units (:devices:huawei). */
+    @Binds
+    abstract fun bindHuaweiPhonePreferences(impl: HuaweiPhonePreferencesStore): HuaweiPhonePreferences
 
     /** The one preference the Wear OS sync reads (:devices:wearos). */
     @Binds

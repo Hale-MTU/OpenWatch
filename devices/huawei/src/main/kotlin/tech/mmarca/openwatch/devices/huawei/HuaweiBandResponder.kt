@@ -15,6 +15,9 @@ interface HuaweiBandListener {
     fun handles(packet: HuaweiPacket): Boolean
 
     suspend fun handle(device: BleSensorDevice, link: HuaweiLink, packet: HuaweiPacket)
+
+    /** Runs while [link] is held, and is cancelled when it drops: what the phone sends the band of its own accord, such as the weather. */
+    suspend fun whileHeld(device: BleSensorDevice, link: HuaweiLink) {}
 }
 
 /**
@@ -44,8 +47,20 @@ class HuaweiBandResponder @Inject constructor(
                     }
                 }
             }
+            val sending = listeners.map { listener ->
+                launch {
+                    try {
+                        listener.whileHeld(device, link)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        log.log("${listener::class.simpleName} stopped: ${error::class.simpleName}")
+                    }
+                }
+            }
             link.awaitLost()
             answering.cancel()
+            sending.forEach { it.cancel() }
         }
     }
 

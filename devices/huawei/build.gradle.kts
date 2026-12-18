@@ -38,6 +38,8 @@ dependencies {
     testImplementation(testFixtures(project(":core:devices-api")))
     testImplementation(testFixtures(project(":core:health-api")))
     testImplementation(libs.junit4)
+    // Real org.json: the weather store keeps its report as JSON (the android.jar copy is a throwing stub).
+    testImplementation(libs.org.json)
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
 }
