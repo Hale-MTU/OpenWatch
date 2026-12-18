@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.10.0 - 2026-12-19
+
+### English
+
+- **Huawei and Honor bands and watches.** OpenWatch pairs with bands and watches of Huawei's own Bluetooth protocol, with no Huawei app or account, from Pair a watch; a band in pairing mode is found by a Classic Bluetooth search beside the usual scan. Tried on a HUAWEI Band 11; the other models of the supported devices list have not been tried. The Huawei Health app must not run beside OpenWatch.
+- **Huawei: health data to Health Connect.** Steps, distance, active calories, heart rate, resting heart rate, blood oxygen, sleep with its stages, heart rate variability, and workouts with their heart rate, speed, route and VO2 max. Stress, sleep score, mood and sleep apnea risk are on the band's data screen. The first sync reads the last 30 days.
+- **Huawei: the band beside the phone.** The phone's notifications and calls with replies, music controls, find phone, find band, the weather, the calendar, alarms, band settings, watch faces, a camera shutter and the phone's GPS for a workout started on the band.
+- **New permissions,** asked only when you switch the feature on: the camera, for the band's shutter, and the location, including all the time, for the band's workout GPS. OpenWatch says what the location is for before asking.
+
+### Espanol
+
+- **Pulseras y relojes Huawei y Honor.** OpenWatch se empareja con pulseras y relojes del protocolo Bluetooth propio de Huawei, sin app ni cuenta de Huawei, desde Emparejar un reloj; una pulsera en modo de emparejamiento se encuentra con una busqueda Bluetooth clasica junto al escaneo habitual. Probado con una HUAWEI Band 11; los demas modelos de la lista de dispositivos compatibles no se han probado. La app Huawei Health no debe funcionar junto a OpenWatch.
+- **Huawei: datos de salud a Health Connect.** Pasos, distancia, calorias activas, frecuencia cardiaca, frecuencia cardiaca en reposo, oxigeno en sangre, sueno con sus fases, variabilidad de la frecuencia cardiaca y entrenamientos con su frecuencia cardiaca, velocidad, ruta y VO2 max. El estres, la puntuacion del sueno, el estado de animo y el riesgo de apnea del sueno estan en la pantalla de datos de la pulsera. La primera sincronizacion lee los ultimos 30 dias.
+- **Huawei: la pulsera junto al telefono.** Notificaciones y llamadas del telefono con respuestas, controles de musica, buscar el telefono, buscar la pulsera, el tiempo, el calendario, alarmas, ajustes de la pulsera, esferas, un disparador de la camara y el GPS del telefono para un entrenamiento iniciado en la pulsera.
+- **Permisos nuevos,** pedidos solo al activar la funcion: la camara, para el disparador de la pulsera, y la ubicacion, tambien todo el tiempo, para el GPS de los entrenamientos de la pulsera. OpenWatch explica para que es la ubicacion antes de pedirla.
+
+### Deutsch
+
+- **Huawei- und Honor-Armbaender und -Uhren.** OpenWatch koppelt Armbaender und Uhren mit Huaweis eigenem Bluetooth-Protokoll, ohne Huawei-App oder -Konto, ueber Uhr koppeln; ein Armband im Kopplungsmodus wird neben der ueblichen Suche per klassischer Bluetooth-Suche gefunden. Getestet mit einem HUAWEI Band 11; die anderen Modelle der Liste unterstuetzter Geraete sind nicht getestet. Die App Huawei Health darf nicht neben OpenWatch laufen.
+- **Huawei: Gesundheitsdaten nach Health Connect.** Schritte, Strecke, aktive Kalorien, Herzfrequenz, Ruheherzfrequenz, Blutsauerstoff, Schlaf mit seinen Phasen, Herzfrequenzvariabilitaet und Trainings mit Herzfrequenz, Tempo, Route und VO2max. Stress, Schlafwert, Stimmung und Schlafapnoe-Risiko stehen auf dem Datenbildschirm des Armbands. Die erste Synchronisierung liest die letzten 30 Tage.
+- **Huawei: das Armband neben dem Telefon.** Benachrichtigungen und Anrufe des Telefons mit Antworten, Musiksteuerung, Telefon finden, Armband finden, das Wetter, der Kalender, Wecker, Armband-Einstellungen, Zifferblaetter, ein Kamera-Ausloeser und das GPS des Telefons fuer ein auf dem Armband gestartetes Training.
+- **Neue Berechtigungen,** erst beim Einschalten der Funktion abgefragt: die Kamera, fuer den Ausloeser des Armbands, und der Standort, auch jederzeit, fuer das GPS der Armband-Trainings. OpenWatch sagt vor der Abfrage, wofuer der Standort gebraucht wird.
+
+### Italiano
+
+- **Braccialetti e orologi Huawei e Honor.** OpenWatch si associa a braccialetti e orologi con il protocollo Bluetooth di Huawei, senza app ne account Huawei, da Associa un orologio; un braccialetto in modalita di associazione viene trovato con una ricerca Bluetooth classica accanto alla solita scansione. Provato con una HUAWEI Band 11; gli altri modelli dell'elenco dei dispositivi supportati non sono stati provati. L'app Huawei Health non deve funzionare accanto a OpenWatch.
+- **Huawei: dati di salute in Health Connect.** Passi, distanza, calorie attive, frequenza cardiaca, frequenza cardiaca a riposo, ossigeno nel sangue, sonno con le sue fasi, variabilita della frequenza cardiaca e allenamenti con frequenza cardiaca, velocita, percorso e VO2 max. Stress, punteggio del sonno, umore e rischio di apnea notturna sono nella schermata dei dati del braccialetto. La prima sincronizzazione legge gli ultimi 30 giorni.
+- **Huawei: il braccialetto accanto al telefono.** Notifiche e chiamate del telefono con risposte, controlli della musica, trova il telefono, trova il braccialetto, il meteo, il calendario, sveglie, impostazioni del braccialetto, quadranti, uno scatto remoto della fotocamera e il GPS del telefono per un allenamento avviato sul braccialetto.
+- **Nuovi permessi,** chiesti solo quando attivi la funzione: la fotocamera, per lo scatto dal braccialetto, e la posizione, anche sempre, per il GPS degli allenamenti del braccialetto. OpenWatch spiega a cosa serve la posizione prima di chiederla.
+
+### Eesti
+
+- **Huawei ja Honori kaevorud ja kellad.** OpenWatch seob Huawei enda Bluetoothi protokolliga kaevorud ja kellad ilma Huawei rakenduse ja kontota, menuust Seo kell; sidumisreziimis kaevoru leitakse tavalise otsingu korval klassikalise Bluetoothi otsinguga. Proovitud HUAWEI Band 11-ga; teisi toetatud seadmete loendi mudeleid pole proovitud. Rakendus Huawei Health ei tohi tootada OpenWatchi korval.
+- **Huawei: terviseandmed Health Connecti.** Sammud, vahemaa, aktiivsed kalorid, pulss, puhkepulss, vere hapnikusisaldus, uni koos faasidega, pulsi varieeruvus ning treeningud koos pulsi, kiiruse, marsruudi ja VO2 maxiga. Stress, une skoor, meeleolu ja uneapnoe risk on kaevoru andmete ekraanil. Esimene sunkroonimine loeb viimased 30 paeva.
+- **Huawei: kaevoru telefoni korval.** Telefoni teavitused ja koned koos vastustega, muusika juhtimine, leia telefon, leia kaevoru, ilm, kalender, aratused, kaevoru seaded, kellasihverplaadid, kaamera paastik ja telefoni GPS kaevorul alustatud treeningu jaoks.
+- **Uued load,** kusitakse alles funktsiooni sisselulitamisel: kaamera kaevoru paastiku jaoks ja asukoht, ka kogu aeg, kaevoru treeningute GPS-i jaoks. OpenWatch utleb enne kusimist, milleks asukohta vaja on.
+
+### Portugues
+
+- **Pulseiras e relogios Huawei e Honor.** O OpenWatch emparelha pulseiras e relogios do protocolo Bluetooth proprio da Huawei, sem app nem conta Huawei, a partir de Emparelhar um relogio; uma pulseira em modo de emparelhamento e encontrada por uma pesquisa Bluetooth classica ao lado da pesquisa habitual. Testado com uma HUAWEI Band 11; os outros modelos da lista de dispositivos suportados nao foram testados. A app Huawei Health nao deve funcionar ao lado do OpenWatch.
+- **Huawei: dados de saude para o Health Connect.** Passos, distancia, calorias ativas, frequencia cardiaca, frequencia cardiaca em repouso, oxigenio no sangue, sono com as suas fases, variabilidade da frequencia cardiaca e treinos com frequencia cardiaca, velocidade, rota e VO2 max. O stress, a pontuacao do sono, o estado de espirito e o risco de apneia do sono estao no ecra de dados da pulseira. A primeira sincronizacao le os ultimos 30 dias.
+- **Huawei: a pulseira ao lado do telemovel.** Notificacoes e chamadas do telemovel com respostas, controlos de musica, encontrar o telemovel, encontrar a pulseira, o tempo, o calendario, alarmes, definicoes da pulseira, mostradores, um disparador da camara e o GPS do telemovel para um treino iniciado na pulseira.
+- **Novas permissoes,** pedidas so quando ativa a funcao: a camara, para o disparador da pulseira, e a localizacao, tambem sempre, para o GPS dos treinos da pulseira. O OpenWatch explica para que serve a localizacao antes de a pedir.
+
 ## 0.9.4 - 2026-12-18
 
 ### English
