@@ -19,6 +19,7 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiAlarms
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandFinder
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarRelay
 import tech.mmarca.openwatch.devices.huawei.HuaweiCameraRemote
+import tech.mmarca.openwatch.devices.huawei.HuaweiGps
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarSync
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
@@ -48,6 +49,10 @@ data class HuaweiBandRow(
     val calendar: Boolean = false,
     /** Whether the band's camera app works the phone's camera. */
     val hasCamera: Boolean = false,
+    /** Whether the band's workouts can take the phone's GPS. */
+    val hasGps: Boolean = false,
+    /** Whether they do. */
+    val phoneGps: Boolean = false,
 )
 
 /** Finding the band: whether it is alerting, and whether the last try could not reach it. */
@@ -92,6 +97,12 @@ class HuaweiWatchPanelViewModel internal constructor(
         }
     }
 
+    /** The phone's GPS for the band's workouts. The screen asks for the location permission first. */
+    fun setPhoneGps(on: Boolean) {
+        _band.value = _band.value.copy(phoneGps = on)
+        viewModelScope.launch(dispatchers.io) { store.putPhoneGps(deviceId, on) }
+    }
+
     /** Has the band alert, or stops it: one control for both, as the band alerts for a minute unless stopped. */
     fun toggleFind(device: BleSensorDevice) {
         if (_find.value.alerting) {
@@ -132,6 +143,8 @@ class HuaweiWatchPanelViewModel internal constructor(
             hasCalendar = HuaweiCalendarSync.availableOn(store.capabilities(deviceId)),
             calendar = store.calendar(deviceId),
             hasCamera = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && HuaweiCameraRemote.available(store.capabilities(deviceId)),
+            hasGps = HuaweiGps.available(store.capabilities(deviceId)),
+            phoneGps = store.phoneGps(deviceId),
         )
     }
 }

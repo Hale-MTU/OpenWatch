@@ -526,9 +526,17 @@ Proposed, not built: security fixes and workouts the watch records itself, in
 
 These rules hold app-wide. Breaking one is not a local decision.
 
-### 1. One foreground service, and only for the scale
+### 1. Two foreground services, each for a device's moment
 
-The bathroom scale is the one service the app starts without a tap. When Android reports the
+The bathroom scale's and a Huawei band's workout GPS are the only services the app starts
+without a tap. A band whose "Phone GPS for workouts" switch is on may ask, as its outdoor
+workout starts, for the phone's location: `HuaweiGpsRelay` starts `HuaweiGpsService`
+(`location`, silent notification), which reads the GPS once a second for as long as a band asks
+and stops when each band says stop or its link drops. The wearer starting the workout is the
+user's action, and the band is an associated companion device, which is what lets Android start
+it from the background (the owner's decision, 2026-12-18).
+
+The bathroom scale is the other one. When Android reports the
 associated scale awake, `XiaomiScaleListener` starts `ScaleListeningService` (`connectedDevice`,
 silent notification) for at most 45 seconds, because a background app's scan is too slow to
 catch a result that is on the air for two seconds. Someone stepping on a scale is the user's

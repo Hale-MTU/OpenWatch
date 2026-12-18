@@ -126,7 +126,13 @@ class HuaweiStore @Inject constructor(
 
     fun putCalendar(deviceId: String, on: Boolean) = state.put(deviceId, KEY_CALENDAR, "1".takeIf { on })
 
+    /** Whether the band's workouts get the phone's GPS: off until the wearer switches it on. */
+    fun phoneGps(deviceId: String): Boolean = state.get(deviceId, KEY_PHONE_GPS) == "1"
+
+    fun putPhoneGps(deviceId: String, on: Boolean) = state.put(deviceId, KEY_PHONE_GPS, "1".takeIf { on })
+
     private companion object {
+        const val KEY_PHONE_GPS = "huawei.phone_gps"
         const val KEY_CALENDAR = "huawei.calendar"
         const val KEY_CHOICES = "huawei.choices"
         const val KEY_CHOICES_SENT = "huawei.choices_sent"

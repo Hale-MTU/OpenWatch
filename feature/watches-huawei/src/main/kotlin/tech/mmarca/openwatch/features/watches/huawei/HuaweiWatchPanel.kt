@@ -70,6 +70,14 @@ fun HuaweiWatchPanelRoute(
     val context = LocalContext.current
     // The calendar goes to the band only with the permission: switching on asks for it first.
     val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) viewModel.setCalendar(true) }
+    // The phone's GPS: location first, then "all the time", which Android asks for on its own page.
+    val askBackground = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+        if (granted[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
+            viewModel.setPhoneGps(true)
+            if (!context.hasBackgroundLocation()) askBackground.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        }
+    }
     LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) { viewModel.refresh() }
     content(
         huaweiWatchPanel(
@@ -82,6 +90,19 @@ fun HuaweiWatchPanelRoute(
             onOpenCamera = {
                 context.startActivity(android.content.Intent(HuaweiCameraRelay.ACTION_CAMERA).setPackage(context.packageName))
             },
+            gpsAllTime = context.hasBackgroundLocation(),
+            onPhoneGpsChange = { on ->
+                when {
+                    !on -> viewModel.setPhoneGps(false)
+                    context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ->
+                        askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    else -> {
+                        viewModel.setPhoneGps(true)
+                        if (!context.hasBackgroundLocation()) askBackground.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                    }
+                }
+            },
+            onAllowGpsAllTime = { askBackground.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
             onCalendarChange = { on ->
                 when {
                     !on -> viewModel.setCalendar(false)
@@ -110,6 +131,9 @@ internal fun huaweiWatchPanel(
     onOpenFaces: () -> Unit = {},
     onCalendarChange: (Boolean) -> Unit = {},
     onOpenCamera: () -> Unit = {},
+    gpsAllTime: Boolean = true,
+    onPhoneGpsChange: (Boolean) -> Unit = {},
+    onAllowGpsAllTime: () -> Unit = {},
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
@@ -159,6 +183,20 @@ internal fun huaweiWatchPanel(
             Icon(imageVector = Icons.Outlined.Notifications, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
             Spacer(modifier = Modifier.width(Spacing.sm))
             Text(stringResource(R.string.huawei_notifications_apps))
+        }
+        if (band.hasGps) {
+            SwitchCard(
+                title = stringResource(R.string.huawei_gps_title),
+                checked = band.phoneGps,
+                onCheckedChange = onPhoneGpsChange,
+                body = stringResource(R.string.huawei_gps_body),
+            )
+            if (band.phoneGps && !gpsAllTime) {
+                Text(stringResource(R.string.huawei_gps_all_time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OpenWatchOutlinedButton(onClick = onAllowGpsAllTime, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.huawei_gps_allow_all_time))
+                }
+            }
         }
         if (band.hasCalendar) {
             SwitchCard(
@@ -267,6 +305,11 @@ private fun HuaweiBandCard(band: HuaweiBandRow) {
         }
     }
 }
+
+/** Location all the time: granted below Android 10, where every location grant is. */
+private fun android.content.Context.hasBackgroundLocation(): Boolean =
+    android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q ||
+        checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
 
 private val ButtonIconSize = 18.dp
 private val ProgressStroke = 2.dp

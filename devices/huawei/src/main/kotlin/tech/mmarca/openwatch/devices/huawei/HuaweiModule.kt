@@ -72,6 +72,14 @@ abstract class HuaweiModule {
     @IntoSet
     abstract fun bindHuaweiCamera(impl: HuaweiCameraRelay): HuaweiBandListener
 
+    @Binds
+    @IntoSet
+    abstract fun bindHuaweiGps(impl: HuaweiGpsRelay): HuaweiBandListener
+
+    @Binds
+    @Singleton
+    abstract fun bindHuaweiGpsDriver(impl: HuaweiGpsServiceDriver): HuaweiGpsDriver
+
     companion object {
         @Provides
         @IntoSet

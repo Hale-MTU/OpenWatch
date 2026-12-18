@@ -26,6 +26,10 @@
     <string name="huawei_notifications_title">Phone notifications</string>
     <string name="huawei_notifications_body">Shows the phone\'s notifications and calls on the band while it is connected. Replies and a call\'s buttons on the band act on the phone.</string>
     <string name="huawei_notifications_apps">Apps that notify</string>
+    <string name="huawei_gps_title">Phone GPS for workouts</string>
+    <string name="huawei_gps_body">An outdoor workout started on the band records its route with the phone\'s GPS. The phone\'s location is read only while the band\'s workout asks for it, and goes only to the band.</string>
+    <string name="huawei_gps_all_time">For a workout started with the phone locked, Android must let OpenWatch use the location all the time.</string>
+    <string name="huawei_gps_allow_all_time">Allow all the time</string>
     <string name="huawei_calendar_title">Calendar on the band</string>
     <string name="huawei_calendar_body">Sends the coming week of the phone\'s calendar to the band\'s calendar, and keeps it up to date while the band is connected. Cancelled and declined events are left out.</string>
     <string name="huawei_find">Find band</string>

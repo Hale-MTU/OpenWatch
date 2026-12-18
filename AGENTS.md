@@ -171,8 +171,10 @@ Do not break these without an explicit decision.
   source is the clean-room Binder client in `wear/.../vendor/samsung/`, opt-in and offered only on a
   watch that has the Samsung Health Platform. Why, and what
   a Samsung source would have to respect: `docs/engineering/samsung-health-and-privacy.md`.
-- **One foreground service, and only for the scale.** The 45-second `ScaleListeningService`
-  is the one service the app starts without a tap. A watch sync runs with no foreground
+- **Two foreground services, each for a device's moment.** The 45-second `ScaleListeningService`
+  (someone stepped on the scale) and `HuaweiGpsService` (a Huawei band's workout asked for the
+  phone's GPS, the band's switch on; the owner's decision, 2026-12-18) are the only services the
+  app starts without a tap. A watch sync runs with no foreground
   service; its process-priority story is the companion association. One job is expedited: the
   sync a device announced (`WatchAutoSyncScheduler.syncAnnounced`), on Android 12 and later,
   where that is no foreground service; every other job is a plain one.
