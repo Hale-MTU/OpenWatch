@@ -33,6 +33,7 @@ class HuaweiSyncService(
     private val day: HuaweiDaySync,
     private val sleep: HuaweiSleepSync,
     private val stress: HuaweiStressSync,
+    private val dictionary: HuaweiDictionaryPass,
     private val now: () -> Instant,
     private val zone: () -> ZoneId,
 ) : DeviceSyncPort {
@@ -45,7 +46,8 @@ class HuaweiSyncService(
         day: HuaweiDaySync,
         sleep: HuaweiSleepSync,
         stress: HuaweiStressSync,
-    ) : this(registry, store, sessions, day, sleep, stress, Instant::now, ZoneId::systemDefault)
+        dictionary: HuaweiDictionaryPass,
+    ) : this(registry, store, sessions, day, sleep, stress, dictionary, Instant::now, ZoneId::systemDefault)
 
     private val log = DeviceLog("Huawei")
 
@@ -116,8 +118,9 @@ class HuaweiSyncService(
         }
         val nights = if (sleep.applies(capabilities)) sleep.sync(device, link, capabilities) else HuaweiDayOutcome(emptyMap(), emptySet())
         if (stress.applies(capabilities)) stress.sync(device, link)
+        val series = dictionary.sync(device, link, dictionary.classes(capabilities))
         registry.markSynced(device.id, now())
-        return DeviceSyncResult.Succeeded(written = dayData.written + nights.written, skipped = dayData.skipped + nights.skipped)
+        return DeviceSyncResult.Succeeded(written = dayData.written + nights.written, skipped = dayData.skipped + nights.skipped + series)
     }
 
     private companion object {

@@ -91,7 +91,14 @@ class HuaweiStore @Inject constructor(
 
     fun putSleepCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_SLEEP_CURSOR, epochSecond.toString())
 
+    /** The newest change of a dictionary series taken, in milliseconds since 1970. */
+    fun dictionaryCursor(deviceId: String, dictionaryClass: Int): Long? = state.get(deviceId, KEY_DICTIONARY_CURSOR + dictionaryClass)?.toLongOrNull()
+
+    fun putDictionaryCursor(deviceId: String, dictionaryClass: Int, millis: Long) =
+        state.put(deviceId, KEY_DICTIONARY_CURSOR + dictionaryClass, millis.toString())
+
     private companion object {
+        const val KEY_DICTIONARY_CURSOR = "huawei.cursor.dictionary."
         const val KEY_SLEEP_CURSOR = "huawei.cursor.sleep"
         const val KEY_DAY_CURSOR = "huawei.cursor.day"
         const val KEY_IDENTITY = "huawei.identity"

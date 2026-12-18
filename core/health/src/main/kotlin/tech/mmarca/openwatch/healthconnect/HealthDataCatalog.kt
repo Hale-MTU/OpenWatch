@@ -137,6 +137,7 @@ object HealthDataCatalog {
             write(OxygenSaturationRecord::class),
             write(SleepSessionRecord::class),
             write(RespiratoryRateRecord::class),
+            write(HeartRateVariabilityRmssdRecord::class),
         ),
         HealthDataSection.SCALE to listOf(
             write(WeightRecord::class),

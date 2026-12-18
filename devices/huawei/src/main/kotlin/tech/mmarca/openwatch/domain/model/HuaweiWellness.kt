@@ -25,6 +25,16 @@ enum class HuaweiWellnessMetric(val storageName: String) {
 
     /** How often breathing faltered in the night, an hour (the respiratory disturbance index). */
     SLEEP_BREATHING_DISTURBANCES("sleep_breathing_disturbances"),
+
+    /** The band's reading of the wearer's mood: its state (1 unpleasant, 2 calm, 3 pleasant, as the band words it). */
+    EMOTION("emotion"),
+
+    /** How pleasant (valence) and how stirred (arousal) the mood read, the band's own scales. */
+    EMOTION_VALENCE("emotion_valence"),
+    EMOTION_AROUSAL("emotion_arousal"),
+
+    /** A night's sleep apnea risk, 1 (low) to 4 (high). */
+    SLEEP_APNEA("sleep_apnea"),
     ;
 
     companion object {

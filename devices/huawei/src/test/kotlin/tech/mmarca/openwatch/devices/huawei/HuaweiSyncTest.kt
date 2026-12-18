@@ -42,7 +42,8 @@ class HuaweiSyncTest {
     private val wellness = FakeHuaweiWellnessRepository()
     private val sleep = HuaweiSleepSync(store, records, reads, wellness, { clock }, { zone })
     private val stress = HuaweiStressSync(store, wellness) { clock }
-    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, { clock }, { zone })
+    private val dictionary = HuaweiDictionaryPass(store, records, reads, wellness, { clock }, { zone })
+    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, dictionary, { clock }, { zone })
 
     private suspend fun paired(): BleSensorDevice {
         val onboard = OnboardHuaweiWatchUseCase(
@@ -207,6 +208,32 @@ class HuaweiSyncTest {
         val asked = radio.sessions.last().first.received.first { it.isOf(0x2C, 0x01) && it.tlv().byte(0x02) == 0x10 }.tlv()
         assertEquals("rrisqi_data.bin", asked.string(0x01))
         assertEquals(1_766_003_800 - 3600, asked.int(0x05))
+    }
+
+    @Test
+    fun `heart rate variability reaches Health Connect, the mood and apnea risk the band's own table`() = runTest {
+        val device = paired()
+        val at = clock.toEpochMilli() - 3_600_000
+        radio.configure = { band ->
+            band.answerDictionary(
+                mapOf(
+                    HuaweiDictionarySync.HRV_CLASS to listOf(FakeDictionaryEntry(at, at + 60_000, mapOf(HuaweiDictionarySync.HRV_RMSSD to 42.0))),
+                    HuaweiDictionarySync.EMOTION_CLASS to listOf(
+                        FakeDictionaryEntry(at, at + 1_800_000, mapOf(HuaweiDictionarySync.EMOTION_STATUS to 3.0, HuaweiDictionarySync.EMOTION_VALENCE to 2.0)),
+                    ),
+                    HuaweiDictionarySync.APNEA_CLASS to listOf(FakeDictionaryEntry(at, at + 28_800_000, mapOf(HuaweiDictionarySync.APNEA_LEVEL to 1.0))),
+                ),
+            )
+        }
+
+        sync.sync(device)
+
+        val hrv = records.stored.values.filterIsInstance<androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord>().single()
+        assertEquals(42.0, hrv.heartRateVariabilityMillis, 0.0)
+        assertEquals(listOf(3L), wellness.of(HuaweiWellnessMetric.EMOTION))
+        assertEquals(listOf(2L), wellness.of(HuaweiWellnessMetric.EMOTION_VALENCE))
+        assertEquals(listOf(1L), wellness.of(HuaweiWellnessMetric.SLEEP_APNEA))
+        assertEquals(at + 60_000, store.dictionaryCursor(device.id, HuaweiDictionarySync.HRV_CLASS))
     }
 
     @Test

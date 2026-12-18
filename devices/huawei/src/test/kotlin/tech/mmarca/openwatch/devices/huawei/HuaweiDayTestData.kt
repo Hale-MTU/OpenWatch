@@ -20,6 +20,7 @@ object HuaweiDayTestData {
         HeartRateRecord::class, OxygenSaturationRecord::class, RestingHeartRateRecord::class,
         androidx.health.connect.client.records.SleepSessionRecord::class,
         androidx.health.connect.client.records.RespiratoryRateRecord::class,
+        androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord::class,
     ).map(::write).toSet()
 
     /**
