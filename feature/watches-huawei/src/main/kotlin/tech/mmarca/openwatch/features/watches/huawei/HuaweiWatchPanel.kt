@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.WifiTethering
@@ -51,6 +52,7 @@ fun HuaweiWatchPanelRoute(
     onOpenData: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenAlarms: () -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: HuaweiWatchPanelViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
@@ -63,6 +65,7 @@ fun HuaweiWatchPanelRoute(
             find = find,
             onToggleFind = { viewModel.toggleFind(device) },
             onOpenAlarms = onOpenAlarms,
+            onOpenSettings = onOpenSettings,
         ),
     )
 }
@@ -80,6 +83,7 @@ internal fun huaweiWatchPanel(
     find: HuaweiFindState = HuaweiFindState(),
     onToggleFind: () -> Unit = {},
     onOpenAlarms: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
@@ -97,6 +101,11 @@ internal fun huaweiWatchPanel(
             }
         }
         if (band.canFind) HuaweiFindButton(find, onToggleFind)
+        OpenWatchOutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
+            Icon(imageVector = Icons.Outlined.Settings, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+            Spacer(modifier = Modifier.width(Spacing.sm))
+            Text(stringResource(R.string.huawei_settings))
+        }
         HuaweiBandCard(band)
     },
     afterSchedule = {

@@ -107,7 +107,23 @@ class HuaweiStore @Inject constructor(
 
     fun putShowsNotifications(deviceId: String, on: Boolean) = state.put(deviceId, KEY_NOTIFICATIONS, OFF.takeIf { !on })
 
+    /** The band's settings as the wearer chose them on the phone. */
+    fun choices(deviceId: String): HuaweiChoices = HuaweiChoices.decode(state.get(deviceId, KEY_CHOICES))
+
+    /** Keeps [choices], to be sent at the band's next link unless [sent]. */
+    fun putChoices(deviceId: String, choices: HuaweiChoices, sent: Boolean) {
+        state.put(deviceId, KEY_CHOICES, choices.encode())
+        putChoicesSent(deviceId, sent)
+    }
+
+    /** Whether the band has the phone's choices; a band just paired has not. */
+    fun choicesSent(deviceId: String): Boolean = state.get(deviceId, KEY_CHOICES_SENT) == "1"
+
+    fun putChoicesSent(deviceId: String, sent: Boolean) = state.put(deviceId, KEY_CHOICES_SENT, "1".takeIf { sent })
+
     private companion object {
+        const val KEY_CHOICES = "huawei.choices"
+        const val KEY_CHOICES_SENT = "huawei.choices_sent"
         const val KEY_NOTIFICATIONS = "huawei.notifications"
         const val OFF = "0"
         const val KEY_WORKOUT_CURSOR = "huawei.cursor.workout"

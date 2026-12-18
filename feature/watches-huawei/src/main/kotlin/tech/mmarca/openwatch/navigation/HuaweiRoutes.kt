@@ -14,3 +14,7 @@ data class HuaweiBandData(val deviceId: String)
 /** The band's alarms. */
 @Serializable
 data class HuaweiBandAlarms(val deviceId: String)
+
+/** The band's own settings. */
+@Serializable
+data class HuaweiSettings(val deviceId: String)

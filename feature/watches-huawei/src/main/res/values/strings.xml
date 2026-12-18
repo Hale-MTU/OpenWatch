@@ -59,6 +59,40 @@
         <item quantity="other">%d minutes early</item>
     </plurals>
 
+    <!-- The band's own settings. -->
+    <string name="huawei_settings">Band settings</string>
+    <string name="huawei_settings_intro">Your height, weight, age, step goal, units, language and date format follow OpenWatch and go to the band each time it connects. The settings here are the band\'s own: a change made on the band stays until you change it here.</string>
+    <string name="huawei_settings_sent">Sent to the band.</string>
+    <string name="huawei_settings_kept">Saved. The band gets the change when it next connects.</string>
+    <string name="huawei_settings_measuring">Measuring</string>
+    <string name="huawei_settings_heart_rate">Continuous heart rate</string>
+    <string name="huawei_settings_heart_rate_body">Measures your heart rate through the day. Off, the band measures it only when you ask.</string>
+    <string name="huawei_settings_trusleep">Detailed sleep</string>
+    <string name="huawei_settings_trusleep_body">Sleep stages and breathing quality through the night, at some cost to the battery.</string>
+    <string name="huawei_settings_spo2">Automatic blood oxygen</string>
+    <string name="huawei_settings_spo2_body">Measures oxygen saturation through the day.</string>
+    <string name="huawei_settings_alerts">Alerts</string>
+    <string name="huawei_settings_high_hr">High heart rate at rest</string>
+    <string name="huawei_settings_low_hr">Low heart rate</string>
+    <string name="huawei_settings_low_spo2">Low blood oxygen</string>
+    <string name="huawei_settings_off">Off</string>
+    <string name="huawei_settings_bpm">%1$d bpm</string>
+    <string name="huawei_settings_percent">%1$d%%</string>
+    <string name="huawei_settings_disconnect">Phone out of reach</string>
+    <string name="huawei_settings_disconnect_body">The band vibrates when its link to the phone drops.</string>
+    <string name="huawei_settings_sitting">Move reminder</string>
+    <string name="huawei_settings_sitting_body">Reminds you to move after sitting still.</string>
+    <string name="huawei_settings_sitting_after">After sitting still for</string>
+    <plurals name="huawei_settings_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="huawei_settings_from">From %1$s</string>
+    <string name="huawei_settings_until">Until %1$s</string>
+    <string name="huawei_settings_wearing">Wearing</string>
+    <string name="huawei_settings_raise">Raise to wake</string>
+    <string name="huawei_settings_left">Worn on the left wrist</string>
+
     <!-- The band's data screen: what it measures that Health Connect has no type for. -->
     <string name="huawei_data_title">Band data</string>
     <string name="huawei_data_empty">Nothing yet. Stress, a night\'s score and mood appear here after a sync, once the band has measured them.</string>
