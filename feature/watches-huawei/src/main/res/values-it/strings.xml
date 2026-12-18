@@ -27,6 +27,9 @@
     <string name="huawei_gps_body">Un allenamento all\'aperto avviato sul braccialetto registra il percorso con il GPS del telefono. La posizione del telefono viene letta solo mentre l\'allenamento del braccialetto la richiede, e va solo al braccialetto.</string>
     <string name="huawei_gps_all_time">Per un allenamento avviato con il telefono bloccato, Android deve consentire a OpenWatch di usare sempre la posizione.</string>
     <string name="huawei_gps_allow_all_time">Consenti sempre</string>
+    <string name="huawei_gps_disclosure_title">Posizione per gli allenamenti del braccialetto</string>
+    <string name="huawei_gps_disclosure_body">OpenWatch raccoglie dati sulla posizione per registrare il percorso di un allenamento all\'aperto avviato sul braccialetto, anche quando l\'app è chiusa o non in uso. La posizione del telefono viene letta solo mentre l\'allenamento del braccialetto la richiede, e va solo al braccialetto: non viene mai salvata né inviata altrove.\n\nPoi te lo chiede Android. Per gli allenamenti avviati con il telefono bloccato, consenti sempre l\'accesso alla posizione.</string>
+    <string name="huawei_gps_disclosure_continue">Continua</string>
     <string name="huawei_calendar_title">Calendario sul braccialetto</string>
     <string name="huawei_calendar_body">Invia i prossimi sette giorni del calendario del telefono al calendario del braccialetto e li mantiene aggiornati mentre il braccialetto è connesso. Gli eventi annullati e rifiutati vengono esclusi.</string>
     <string name="huawei_find">Trova braccialetto</string>

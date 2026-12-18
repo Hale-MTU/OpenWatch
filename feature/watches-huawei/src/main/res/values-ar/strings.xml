@@ -27,6 +27,9 @@
     <string name="huawei_gps_body">يسجّل التمرين الخارجي الذي يبدأ على السوار مساره باستخدام GPS الهاتف. لا يُقرأ موقع الهاتف إلا عندما يطلبه تمرين السوار، ولا يُرسَل إلا إلى السوار.</string>
     <string name="huawei_gps_all_time">لبدء تمرين والهاتف مقفل، يجب أن يسمح Android لـ OpenWatch باستخدام الموقع طوال الوقت.</string>
     <string name="huawei_gps_allow_all_time">السماح طوال الوقت</string>
+    <string name="huawei_gps_disclosure_title">الموقع لتمارين السوار</string>
+    <string name="huawei_gps_disclosure_body">يجمع OpenWatch بيانات الموقع لتسجيل مسار تمرين خارجي يبدأ على السوار، حتى عندما يكون التطبيق مغلقًا أو غير مستخدم. لا يُقرأ موقع الهاتف إلا عندما يطلبه تمرين السوار، ولا يُرسَل إلا إلى السوار: لا يُحفظ أبدًا ولا يُرسَل إلى أي مكان آخر.\n\nسيسأل Android بعد ذلك. للتمارين التي تبدأ والهاتف مقفل، اسمح بالموقع طوال الوقت.</string>
+    <string name="huawei_gps_disclosure_continue">متابعة</string>
     <string name="huawei_calendar_title">التقويم على السوار</string>
     <string name="huawei_calendar_body">يرسل الأسبوع القادم من تقويم الهاتف إلى تقويم السوار، ويبقيه محدّثًا ما دام السوار متصلًا. تُستبعد الأحداث الملغاة والمرفوضة.</string>
     <string name="huawei_find">العثور على السوار</string>

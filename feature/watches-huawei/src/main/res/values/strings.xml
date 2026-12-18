@@ -30,6 +30,9 @@
     <string name="huawei_gps_body">An outdoor workout started on the band records its route with the phone\'s GPS. The phone\'s location is read only while the band\'s workout asks for it, and goes only to the band.</string>
     <string name="huawei_gps_all_time">For a workout started with the phone locked, Android must let OpenWatch use the location all the time.</string>
     <string name="huawei_gps_allow_all_time">Allow all the time</string>
+    <string name="huawei_gps_disclosure_title">Location for band workouts</string>
+    <string name="huawei_gps_disclosure_body">OpenWatch collects location data to record the route of an outdoor workout started on your band, even when the app is closed or not in use. The phone\'s location is read only while the band\'s workout asks for it, and goes only to the band: it is never stored or sent anywhere else.\n\nAndroid asks next. For workouts started with the phone locked, allow the location all the time.</string>
+    <string name="huawei_gps_disclosure_continue">Continue</string>
     <string name="huawei_calendar_title">Calendar on the band</string>
     <string name="huawei_calendar_body">Sends the coming week of the phone\'s calendar to the band\'s calendar, and keeps it up to date while the band is connected. Cancelled and declined events are left out.</string>
     <string name="huawei_find">Find band</string>

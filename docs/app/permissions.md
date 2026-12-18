@@ -230,8 +230,11 @@ scan needs them.
 `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` and
 `FOREGROUND_SERVICE_LOCATION`, on every release, for a Huawei band's workout: an outdoor
 workout started on the band may ask for the phone's GPS. Only for a band whose "Phone GPS for
-workouts" switch is on, which is off by default and asks for the location when switched on, then
-for "Allow all the time", which a workout started with the phone locked needs. The location is
+workouts" switch is on, which is off by default. Switched on, it first shows what the location is
+used for (`HuaweiGpsDisclosure`: collected even when the app is closed or not in use, only while
+a band's workout asks for it, sent only to the band), as Google Play asks of an app that uses the
+location in the background; then it asks for the location, then for "Allow all the time", which
+a workout started with the phone locked needs. The location is
 read only while the band's workout asks for it, by `HuaweiGpsService`, a location foreground
 service with its own notification, and each fix goes to the band over Bluetooth and nowhere
 else; none is kept. Below Android 12, the same location grant also serves the Bluetooth scan.

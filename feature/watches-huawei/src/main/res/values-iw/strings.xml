@@ -27,6 +27,9 @@
     <string name="huawei_gps_body">אימון בחוץ שמתחיל בצמיד מקליט את המסלול שלו בעזרת ה-GPS של הטלפון. המיקום של הטלפון נקרא רק כל עוד האימון בצמיד מבקש אותו, והוא נשלח רק לצמיד.</string>
     <string name="huawei_gps_all_time">לאימון שמתחיל כשהטלפון נעול, Android צריך לאפשר ל-OpenWatch להשתמש במיקום כל הזמן.</string>
     <string name="huawei_gps_allow_all_time">מתן הרשאה כל הזמן</string>
+    <string name="huawei_gps_disclosure_title">מיקום לאימונים בצמיד</string>
+    <string name="huawei_gps_disclosure_body">OpenWatch אוסף נתוני מיקום כדי להקליט את המסלול של אימון בחוץ שמתחיל בצמיד, גם כשהאפליקציה סגורה או לא בשימוש. המיקום של הטלפון נקרא רק כל עוד האימון בצמיד מבקש אותו, והוא נשלח רק לצמיד: הוא אף פעם לא נשמר ולא נשלח לשום מקום אחר.\n\nבשלב הבא Android ישאל. לאימונים שמתחילים כשהטלפון נעול, יש לאפשר את המיקום כל הזמן.</string>
+    <string name="huawei_gps_disclosure_continue">המשך</string>
     <string name="huawei_calendar_title">יומן בצמיד</string>
     <string name="huawei_calendar_body">השבוע הקרוב ביומן של הטלפון נשלח ליומן בצמיד, ומתעדכן כל עוד הצמיד מחובר. אירועים שבוטלו או נדחו לא נכללים.</string>
     <string name="huawei_find">איתור הצמיד</string>

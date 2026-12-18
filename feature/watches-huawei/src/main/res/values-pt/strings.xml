@@ -27,6 +27,9 @@
     <string name="huawei_gps_body">Um treino ao ar livre iniciado na pulseira grava a rota com o GPS do telemóvel. A localização do telemóvel só é lida enquanto o treino da pulseira a pede, e vai apenas para a pulseira.</string>
     <string name="huawei_gps_all_time">Para um treino iniciado com o telemóvel bloqueado, o Android tem de permitir que o OpenWatch use sempre a localização.</string>
     <string name="huawei_gps_allow_all_time">Permitir sempre</string>
+    <string name="huawei_gps_disclosure_title">Localização para treinos da pulseira</string>
+    <string name="huawei_gps_disclosure_body">O OpenWatch recolhe dados de localização para gravar a rota de um treino ao ar livre iniciado na pulseira, mesmo quando a app está fechada ou não está a ser usada. A localização do telemóvel só é lida enquanto o treino da pulseira a pede, e vai apenas para a pulseira: nunca é guardada nem enviada para outro lado.\n\nA seguir, o Android pergunta. Para treinos iniciados com o telemóvel bloqueado, permita sempre a localização.</string>
+    <string name="huawei_gps_disclosure_continue">Continuar</string>
     <string name="huawei_calendar_title">Calendário na pulseira</string>
     <string name="huawei_calendar_body">Envia os próximos sete dias do calendário do telemóvel para o calendário da pulseira e mantém-nos atualizados enquanto a pulseira está ligada. Os eventos cancelados e recusados ficam de fora.</string>
     <string name="huawei_find">Encontrar pulseira</string>
