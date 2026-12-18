@@ -7,6 +7,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import io.mockk.coEvery
+import io.mockk.mockk
+import tech.mmarca.openwatch.data.repository.FakeHealthRecordStore
+import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
@@ -14,6 +18,8 @@ import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
 import tech.mmarca.openwatch.devices.core.pairing.WatchBondResult
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncResult
 import tech.mmarca.openwatch.devices.core.sync.SyncFailure
+import tech.mmarca.openwatch.devices.core.sync.HealthSeries
+import tech.mmarca.openwatch.devices.core.sync.SyncTally
 import tech.mmarca.openwatch.domain.model.BleDiscoveredDevice
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
@@ -28,7 +34,11 @@ class HuaweiSyncTest {
     private val sessions = HuaweiSessions(radio, store)
     private val clock = Instant.parse("2026-12-18T16:00:00Z")
     private val zone = ZoneId.of("Europe/Madrid")
-    private val sync = HuaweiSyncService(registry, store, sessions, { clock }, { zone })
+    private val records = FakeHealthRecordStore()
+    private var granted = HuaweiDayTestData.ALL_WRITES
+    private val reads = mockk<HealthConnectReads> { coEvery { grantedPermissions() } answers { granted } }
+    private val day = HuaweiDaySync(store, records, reads, { clock }, { zone })
+    private val sync = HuaweiSyncService(registry, store, sessions, day, { clock }, { zone })
 
     private suspend fun paired(): BleSensorDevice {
         val onboard = OnboardHuaweiWatchUseCase(
@@ -108,6 +118,39 @@ class HuaweiSyncTest {
 
         assertEquals(SyncFailure.Described(R.string.huawei_sync_pair_again), result.failure)
         assertEquals(sessionsBefore, radio.sessions.size)
+    }
+
+    @Test
+    fun `the band's minutes reach Health Connect, and the next sync starts a little before the last one`() = runTest {
+        val device = paired()
+        radio.configure = { band -> HuaweiDayTestData.answerMinutes(band, base = 1_766_066_400L) }
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(2, result.written[SyncTally.STEP_MINUTES])
+        assertEquals(2, result.written[SyncTally.HEART_RATE_SAMPLES])
+        assertTrue(records.stored.keys.any { it.startsWith(HuaweiDayImport.STEPS_PREFIX) })
+        assertEquals(1_766_066_400L + 120, store.dayCursor(device.id))
+        val asked = radio.sessions.last().first.received.first { it.isOf(0x07, 0x0A) }.tlv()
+        assertEquals((clock.epochSecond - HuaweiDaySync.FIRST_SYNC.seconds).toInt(), asked.int(0x03))
+
+        sync.sync(device)
+
+        val again = radio.sessions.last().first.received.first { it.isOf(0x07, 0x0A) }.tlv()
+        assertEquals((1_766_066_400L + 120 - HuaweiDaySync.OVERLAP.seconds).toInt(), again.int(0x03))
+    }
+
+    @Test
+    fun `a type without its write grant is left out and named, the rest written`() = runTest {
+        val device = paired()
+        radio.configure = { band -> HuaweiDayTestData.answerMinutes(band, base = 1_766_066_400L) }
+        granted = granted - HuaweiDayTestData.write(androidx.health.connect.client.records.OxygenSaturationRecord::class)
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(setOf(HealthSeries.OXYGEN_SATURATION), result.skipped.map { it.series }.toSet())
+        assertFalse(records.stored.keys.any { it.startsWith(HuaweiDayImport.OXYGEN_PREFIX) })
+        assertTrue(records.stored.keys.any { it.startsWith(HuaweiDayImport.STEPS_PREFIX) })
     }
 
     @Test

@@ -38,6 +38,9 @@ import tech.mmarca.openwatch.core.health.R
 enum class HealthDataSection(@param:StringRes val titleRes: Int) {
     GARMIN_WATCH(R.string.health_data_section_garmin),
     WEAROS_WATCH(R.string.health_data_section_wearos),
+
+    /** The Huawei bands and watches (`:devices:huawei`). */
+    HUAWEI_WATCH(R.string.health_data_section_huawei),
     SCALE(R.string.health_data_section_scale),
 
     /** The devices of the Bluetooth standard health profiles (`:devices:ble-standard`). */
@@ -124,6 +127,14 @@ object HealthDataCatalog {
             write(BloodGlucoseRecord::class, R.string.health_data_note_wearos_entry),
             write(HeightRecord::class, R.string.health_data_note_wearos_entry),
             write(Vo2MaxRecord::class, R.string.health_data_note_wearos_vo2),
+        ),
+        HealthDataSection.HUAWEI_WATCH to listOf(
+            write(StepsRecord::class),
+            write(DistanceRecord::class),
+            write(ActiveCaloriesBurnedRecord::class),
+            write(HeartRateRecord::class),
+            write(RestingHeartRateRecord::class),
+            write(OxygenSaturationRecord::class),
         ),
         HealthDataSection.SCALE to listOf(
             write(WeightRecord::class),

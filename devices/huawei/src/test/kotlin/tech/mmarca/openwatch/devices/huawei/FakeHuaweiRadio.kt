@@ -39,6 +39,8 @@ class FakeHuaweiRadio(
                 string(0x11, Band11.NAME)
             }
         }
+        // A band with no day data to hand over, unless a test gives it some.
+        band.commands[0x07 to 0x0A] = { huaweiTlv { child(0x81) { short(0x02, 0) } } }
         configure(band)
         sessions += band to classic
         try {

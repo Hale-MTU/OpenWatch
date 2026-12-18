@@ -38,5 +38,6 @@ dependencies {
     testImplementation(testFixtures(project(":core:devices-api")))
     testImplementation(testFixtures(project(":core:health-api")))
     testImplementation(libs.junit4)
+    testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
 }

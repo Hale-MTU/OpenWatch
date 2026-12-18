@@ -81,7 +81,13 @@ class HuaweiStore @Inject constructor(
 
     fun putCharging(deviceId: String, charging: Boolean?) = state.put(deviceId, KEY_CHARGING, charging?.let { if (it) "1" else "0" })
 
+    /** The start of the newest minute of the band's day data that was written, in epoch seconds. */
+    fun dayCursor(deviceId: String): Long? = state.get(deviceId, KEY_DAY_CURSOR)?.toLongOrNull()
+
+    fun putDayCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_DAY_CURSOR, epochSecond.toString())
+
     private companion object {
+        const val KEY_DAY_CURSOR = "huawei.cursor.day"
         const val KEY_IDENTITY = "huawei.identity"
         const val KEY_AUTH = "huawei.key"
         const val KEY_REFUSED = "huawei.refused"

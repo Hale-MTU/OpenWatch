@@ -15,7 +15,7 @@
     <string name="huawei_pair_busy">The band is busy. Wait a moment and try again.</string>
 
     <!-- The band's panel in its device screen. -->
-    <string name="huawei_sync_body">A sync reads the band\'s battery and sets its clock.</string>
+    <string name="huawei_sync_body">A sync copies the band\'s steps, distance, calories, heart rate, oxygen saturation and resting heart rate to Health Connect, reads its battery and sets its clock.</string>
     <string name="huawei_sync_now">Sync now</string>
     <string name="huawei_syncing">Syncing…</string>
     <string name="huawei_band_section">Band</string>
