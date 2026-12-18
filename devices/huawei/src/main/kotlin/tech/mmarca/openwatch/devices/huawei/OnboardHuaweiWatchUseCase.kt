@@ -81,7 +81,8 @@ class OnboardHuaweiWatchUseCase(
         kind: BleDeviceKind = BleDeviceKind.WATCH,
         onStep: (HuaweiOnboardStep) -> Unit = {},
     ): HuaweiOnboardOutcome {
-        val classic = HuaweiWatches.SERIAL_SERVICE in device.classicServiceUuids || radio.offersSerialChannel(device.address)
+        // A band found by a Classic inquiry is reached over Classic too: it is bonded first, and its serial channel found then.
+        val classic = HuaweiWatches.SERIAL_SERVICE in device.classicServiceUuids || device.foundOverClassic || radio.offersSerialChannel(device.address)
         if (classic) {
             onStep(HuaweiOnboardStep.BONDING)
             when (pairing.bond(device.address)) {

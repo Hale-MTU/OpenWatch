@@ -77,6 +77,17 @@ class HuaweiOnboardingTest {
     }
 
     @Test
+    fun `a band found by a Classic inquiry, not bonded yet, is bonded and paired over Classic`() = runTest {
+        radio.serialChannel = false
+
+        val outcome = onboard(band.copy(classicServiceUuids = emptySet(), foundOverClassic = true), "Band") as HuaweiOnboardOutcome.Succeeded
+
+        assertTrue(store.isClassic(outcome.device.id))
+        assertEquals("bond:${band.address}", pairing.calls.first())
+        assertTrue(radio.sessions.last().second)
+    }
+
+    @Test
     fun `a band added again keeps the name the phone gave itself`() = runTest {
         val first = onboard(band, "Band") as HuaweiOnboardOutcome.Succeeded
         val id = store.identity(first.device.id)!!.androidId

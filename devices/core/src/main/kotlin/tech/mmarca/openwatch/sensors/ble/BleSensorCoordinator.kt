@@ -78,6 +78,7 @@ class BleSensorCoordinator @Inject constructor(
 
     private var scanCallback: ScanCallback? = null
     private var sdpReceiver: BroadcastReceiver? = null
+    private var inquiryReceiver: BroadcastReceiver? = null
     private val scanResults = ConcurrentHashMap<String, BleDiscoveredDevice>()
 
     /**
@@ -131,6 +132,42 @@ class BleSensorCoordinator @Inject constructor(
         }
         publishScanResults()
         refreshBondedServices(bonded)
+        if (!showAllDevices) startInquiry(adapter)
+    }
+
+    /**
+     * A Classic inquiry beside the BLE scan, for the watches a family reaches over Classic
+     * Bluetooth that advertise nothing over BLE until they are bonded (a Huawei band in pairing
+     * mode). Only a device some family claims as a watch is listed: an inquiry also finds every
+     * headset and speaker in reach.
+     */
+    @SuppressLint("MissingPermission")
+    private fun startInquiry(adapter: BluetoothAdapter) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val device = intent.parcelable<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE) ?: return
+                val name = intent.getStringExtra(BluetoothDevice.EXTRA_NAME) ?: runCatching { device.name }.getOrNull()
+                val rssi = intent.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE).toInt().takeIf { it != Short.MIN_VALUE.toInt() }
+                addInquiryResult(device.address.uppercase(), name, rssi)
+            }
+        }
+        inquiryReceiver = receiver
+        ContextCompat.registerReceiver(context, receiver, IntentFilter(BluetoothDevice.ACTION_FOUND), ContextCompat.RECEIVER_EXPORTED)
+        try {
+            adapter.startDiscovery()
+        } catch (error: SecurityException) {
+            Log.w(TAG, "Classic inquiry refused", error)
+        }
+    }
+
+    private fun addInquiryResult(address: String, name: String?, rssi: Int?) {
+        val found = BleDiscoveredDevice(address = address, name = name, rssi = rssi, suggestedCapabilities = emptySet(), foundOverClassic = true)
+        if (classifyDiscoveredDevice(found) == DeviceClassification.SENSOR) return
+        // A bond or an advertisement already listed keeps what it said; the inquiry adds that Classic reaches it.
+        scanResults.merge(address, found) { existing, _ ->
+            existing.copy(name = existing.name ?: name, rssi = existing.rssi ?: rssi, foundOverClassic = true)
+        }
+        publishScanResults()
     }
 
     /**
@@ -186,6 +223,11 @@ class BleSensorCoordinator @Inject constructor(
     fun stopScan() {
         scanCallback?.let(scanner::stopDiscovery)
         scanCallback = null
+        inquiryReceiver?.let { receiver ->
+            runCatching { context.unregisterReceiver(receiver) }
+            runCatching { bluetoothAdapter?.cancelDiscovery() }
+        }
+        inquiryReceiver = null
         sdpReceiver?.let { receiver -> runCatching { context.unregisterReceiver(receiver) } }
         sdpReceiver = null
     }
