@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Sync
@@ -35,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openwatch.core.presentation.resolve
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncUiState
+import tech.mmarca.openwatch.devices.huawei.HuaweiCameraRelay
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.devices.huawei.R as HuaweiDeviceR
 import tech.mmarca.openwatch.features.device.R as DeviceR
@@ -77,6 +79,9 @@ fun HuaweiWatchPanelRoute(
             onOpenAlarms = onOpenAlarms,
             onOpenSettings = onOpenSettings,
             onOpenFaces = onOpenFaces,
+            onOpenCamera = {
+                context.startActivity(android.content.Intent(HuaweiCameraRelay.ACTION_CAMERA).setPackage(context.packageName))
+            },
             onCalendarChange = { on ->
                 when {
                     !on -> viewModel.setCalendar(false)
@@ -104,6 +109,7 @@ internal fun huaweiWatchPanel(
     onOpenSettings: () -> Unit = {},
     onOpenFaces: () -> Unit = {},
     onCalendarChange: (Boolean) -> Unit = {},
+    onOpenCamera: () -> Unit = {},
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
@@ -126,6 +132,13 @@ internal fun huaweiWatchPanel(
                 Icon(imageVector = Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
                 Spacer(modifier = Modifier.width(Spacing.sm))
                 Text(stringResource(R.string.huawei_faces))
+            }
+        }
+        if (band.hasCamera) {
+            OpenWatchOutlinedButton(onClick = onOpenCamera, modifier = Modifier.fillMaxWidth()) {
+                Icon(imageVector = Icons.Outlined.PhotoCamera, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+                Spacer(modifier = Modifier.width(Spacing.sm))
+                Text(stringResource(R.string.huawei_camera))
             }
         }
         OpenWatchOutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {

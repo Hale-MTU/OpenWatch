@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.features.watches.huawei
 
+import android.os.Build
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -17,6 +18,7 @@ import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.devices.huawei.HuaweiAlarms
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandFinder
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarRelay
+import tech.mmarca.openwatch.devices.huawei.HuaweiCameraRemote
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarSync
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
@@ -44,6 +46,8 @@ data class HuaweiBandRow(
     val hasCalendar: Boolean = false,
     /** Whether the phone's calendar goes to the band. */
     val calendar: Boolean = false,
+    /** Whether the band's camera app works the phone's camera. */
+    val hasCamera: Boolean = false,
 )
 
 /** Finding the band: whether it is alerting, and whether the last try could not reach it. */
@@ -127,6 +131,7 @@ class HuaweiWatchPanelViewModel internal constructor(
             hasFaces = store.capabilities(deviceId).supports(HuaweiWatchFaces.SERVICE, HuaweiWatchFaces.PARAMS),
             hasCalendar = HuaweiCalendarSync.availableOn(store.capabilities(deviceId)),
             calendar = store.calendar(deviceId),
+            hasCamera = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && HuaweiCameraRemote.available(store.capabilities(deviceId)),
         )
     }
 }

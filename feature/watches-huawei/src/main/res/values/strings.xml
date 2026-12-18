@@ -110,6 +110,14 @@
     <string name="huawei_faces_failed">The band did not answer. Bring it closer and try again.</string>
     <string name="huawei_faces_read_failed">The band\'s faces could not be read. Bring it closer and try again.</string>
 
+    <!-- The band's remote shutter for the phone's camera. -->
+    <string name="huawei_camera">Camera</string>
+    <string name="huawei_camera_hint">Press the shutter on the band, or here. Pictures go to the phone\'s gallery.</string>
+    <string name="huawei_camera_shoot">Take a picture</string>
+    <string name="huawei_camera_saved">Saved to the gallery.</string>
+    <string name="huawei_camera_failed">The picture could not be taken.</string>
+    <string name="huawei_camera_none">This phone has no camera to use.</string>
+
     <!-- The band's data screen: what it measures that Health Connect has no type for. -->
     <string name="huawei_data_title">Band data</string>
     <string name="huawei_data_empty">Nothing yet. Stress, a night\'s score and mood appear here after a sync, once the band has measured them.</string>
