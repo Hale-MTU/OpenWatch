@@ -1,0 +1,318 @@
+package tech.mmarca.openwatch.devices.huawei
+
+import io.mockk.coEvery
+import io.mockk.mockk
+import java.time.Instant
+import java.time.ZoneId
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import tech.mmarca.openwatch.core.security.testSeal
+import tech.mmarca.openwatch.data.repository.FakeHealthRecordStore
+import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
+import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
+import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
+import tech.mmarca.openwatch.devices.core.pairing.WatchBondResult
+import tech.mmarca.openwatch.devices.core.sync.DeviceSyncResult
+import tech.mmarca.openwatch.devices.core.sync.HealthSeries
+import tech.mmarca.openwatch.devices.core.sync.SyncFailure
+import tech.mmarca.openwatch.devices.core.sync.SyncTally
+import tech.mmarca.openwatch.domain.model.BleDiscoveredDevice
+import tech.mmarca.openwatch.domain.model.BleSensorDevice
+import tech.mmarca.openwatch.domain.model.DeviceIntegration
+import tech.mmarca.openwatch.domain.model.HuaweiWellnessMetric
+import tech.mmarca.openwatch.healthconnect.HealthConnectReads
+
+/** A paired band's sync, against the simulated Band 11. */
+class HuaweiSyncTest {
+
+    private val registry = FakeDeviceRegistry()
+    private val state = FakeDeviceStateRepository()
+    private val store = HuaweiStore(state, testSeal())
+    private val radio = FakeHuaweiRadio()
+    private val sessions = HuaweiSessions(radio, store, HuaweiHeldLinks())
+    private val clock = Instant.parse("2026-12-18T16:00:00Z")
+    private val zone = ZoneId.of("Europe/Madrid")
+    private val records = FakeHealthRecordStore()
+    private var granted = HuaweiDayTestData.ALL_WRITES
+    private val reads = mockk<HealthConnectReads> { coEvery { grantedPermissions() } answers { granted } }
+    private val day = HuaweiDaySync(store, records, reads, { clock }, { zone })
+    private val wellness = FakeHuaweiWellnessRepository()
+    private val sleep = HuaweiSleepSync(store, records, reads, wellness, { clock }, { zone })
+    private val stress = HuaweiStressSync(store, wellness) { clock }
+    private val dictionary = HuaweiDictionaryPass(store, records, reads, wellness, { clock }, { zone })
+    private val activities = RecordingActivities()
+    private val workoutSync = HuaweiWorkoutSync(store, activities, records, reads, { clock }, { zone })
+    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, dictionary, workoutSync, HuaweiBandCheckIn(store, registry, { clock }, { zone }), { clock })
+
+    private suspend fun paired(): BleSensorDevice {
+        val onboard = OnboardHuaweiWatchUseCase(
+            registry, store, sessions, radio, FakeWatchPairing().apply { bondResult = WatchBondResult.ALREADY_BONDED },
+            { clock }, { zone }, "Pixel",
+        )
+        val band = BleDiscoveredDevice(
+            address = "64:79:24:8A:A3:F7",
+            name = "HUAWEI Band 11-3F7",
+            rssi = null,
+            suggestedCapabilities = emptySet(),
+            classicServiceUuids = setOf(HuaweiWatches.SERIAL_SERVICE),
+        )
+        return (onboard(band, "Band") as HuaweiOnboardOutcome.Succeeded).device
+    }
+
+    @Test
+    fun `a sync opens a session under the kept token, sets the clock and reads the battery`() = runTest {
+        val device = paired()
+        radio.battery = 41
+
+        val result = sync.sync(device)
+
+        assertTrue(result is DeviceSyncResult.Succeeded)
+        val updated = registry.devices.single()
+        assertEquals(41, updated.batteryPercent)
+        assertEquals(clock, updated.lastSyncedAt)
+        val band = radio.sessions.last().first
+        // No PIN and no pairing: only the session's own exchange.
+        assertFalse(band.received.any { it.isOf(0x01, 0x2C) })
+        assertTrue(band.received.any { it.isOf(0x01, 0x05) })
+        // The software did not change, so the band is not asked again what it can do.
+        assertFalse(band.received.any { it.isOf(0x01, 0x02) })
+    }
+
+    @Test
+    fun `a band that refuses its clock, battery and name late in a link still syncs, and keeps what was read before`() = runTest {
+        val device = paired()
+        val refused = huaweiTlv { int(0x7F, 100_004) }
+        radio.configure = { band -> for (question in listOf(0x05, 0x07, 0x08)) band.commands[0x01 to question] = { refused } }
+
+        val result = sync.sync(device)
+
+        assertTrue(result is DeviceSyncResult.Succeeded)
+        assertEquals("Candy-B19FB", store.bandInfo(device.id)?.model)
+        assertEquals(clock, registry.devices.single().lastSyncedAt)
+    }
+
+    @Test
+    fun `a sync the band revokes part-way goes on in a new session, from where it stopped`() = runTest {
+        val device = paired()
+        val before = radio.sessions.size
+        var dials = 0
+        radio.configure = { band -> if (dials++ == 0) band.revokeAfter = 4 }
+
+        val result = sync.sync(device)
+
+        assertTrue(result is DeviceSyncResult.Succeeded)
+        assertEquals(before + 2, radio.sessions.size)
+        assertTrue(radio.sessions[before].first.revoked)
+        assertEquals(clock, registry.devices.single().lastSyncedAt)
+    }
+
+    @Test
+    fun `new software on the band has it asked again what it can do`() = runTest {
+        val device = paired()
+        radio.software = "6.0.0.140(SP7C00M02)"
+
+        sync.sync(device)
+
+        assertTrue(radio.sessions.last().first.received.any { it.isOf(0x01, 0x02) })
+        assertEquals("6.0.0.140(SP7C00M02)", store.capabilitiesSoftware(device.id))
+    }
+
+    @Test
+    fun `a band that was reset asks to be paired again, and is marked so until a session goes through`() = runTest {
+        val device = paired()
+        radio.tokens.clear()
+
+        val result = sync.sync(device) as DeviceSyncResult.Failed
+
+        assertEquals(SyncFailure.Described(R.string.huawei_sync_pair_again), result.failure)
+        assertTrue(store.isRefused(device.id))
+        assertEquals(null, registry.devices.single().lastSyncedAt)
+    }
+
+    @Test
+    fun `a band out of reach is a failure worth another try`() = runTest {
+        val device = paired()
+        radio.unreachable = true
+
+        val result = sync.sync(device) as DeviceSyncResult.Failed
+
+        assertEquals(SyncFailure.Unreachable, result.failure)
+        assertTrue(result.failure.transient)
+    }
+
+    @Test
+    fun `a band with no key kept is paired again, never dialled`() = runTest {
+        val device = paired()
+        state.forget(device.id)
+        val sessionsBefore = radio.sessions.size
+
+        val result = sync.sync(device) as DeviceSyncResult.Failed
+
+        assertEquals(SyncFailure.Described(R.string.huawei_sync_pair_again), result.failure)
+        assertEquals(sessionsBefore, radio.sessions.size)
+    }
+
+    @Test
+    fun `the band's minutes reach Health Connect, and the next sync starts a little before the last one`() = runTest {
+        val device = paired()
+        radio.configure = { band -> HuaweiDayTestData.answerMinutes(band, base = 1_766_066_400L) }
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(2, result.written[SyncTally.STEP_MINUTES])
+        assertEquals(2, result.written[SyncTally.HEART_RATE_SAMPLES])
+        assertTrue(records.stored.keys.any { it.startsWith(HuaweiDayImport.STEPS_PREFIX) })
+        assertEquals(1_766_066_400L + 120, store.dayCursor(device.id))
+        val asked = radio.sessions.last().first.received.first { it.isOf(0x07, 0x0A) }.tlv()
+        assertEquals((clock.epochSecond - HuaweiDaySync.FIRST_SYNC.seconds).toInt(), asked.int(0x03))
+
+        sync.sync(device)
+
+        val again = radio.sessions.last().first.received.first { it.isOf(0x07, 0x0A) }.tlv()
+        assertEquals((1_766_066_400L + 120 - HuaweiDaySync.OVERLAP.seconds).toInt(), again.int(0x03))
+    }
+
+    @Test
+    fun `a type without its write grant is left out and named, the rest written`() = runTest {
+        val device = paired()
+        radio.configure = { band -> HuaweiDayTestData.answerMinutes(band, base = 1_766_066_400L) }
+        granted = granted - HuaweiDayTestData.write(androidx.health.connect.client.records.OxygenSaturationRecord::class)
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(setOf(HealthSeries.OXYGEN_SATURATION), result.skipped.map { it.series }.toSet())
+        assertFalse(records.stored.keys.any { it.startsWith(HuaweiDayImport.OXYGEN_PREFIX) })
+        assertTrue(records.stored.keys.any { it.startsWith(HuaweiDayImport.STEPS_PREFIX) })
+    }
+
+    @Test
+    fun `a band's nights reach Health Connect as sleep sessions with their stages`() = runTest {
+        val device = paired()
+        val bed = 1_766_009_400
+        val file = SleepFiles.file(
+            listOf(
+                SleepFiles.Night(
+                    start = bed,
+                    end = bed + 8 * 3600,
+                    figures = listOf(
+                        SleepFiles.long(HuaweiSleepFile.BED_TIME, bed.toLong()),
+                        SleepFiles.long(HuaweiSleepFile.FALL_ASLEEP, bed + 1200L),
+                        SleepFiles.int(HuaweiSleepFile.VALID_DATA, 1),
+                        SleepFiles.int(HuaweiSleepFile.AVERAGE_BREATH, 14),
+                        SleepFiles.int(HuaweiSleepFile.SLEEP_SCORE, 77),
+                    ),
+                    runs = listOf(1200 to 4, 3600 to 1, 1800 to 3),
+                ),
+            ),
+        )
+        radio.configure = { band -> band.serveFiles({ type, _ -> file.takeIf { type == HuaweiFileType.SEQUENCE_DATA } }) }
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(1, result.written[SyncTally.SLEEP_NIGHTS])
+        val night = records.stored.values.filterIsInstance<androidx.health.connect.client.records.SleepSessionRecord>().single()
+        assertEquals(3, night.stages.size)
+        assertEquals(bed.toLong(), night.startTime.epochSecond)
+        assertEquals(14.0, records.stored.values.filterIsInstance<androidx.health.connect.client.records.RespiratoryRateRecord>().single().rate, 0.0)
+        assertEquals(bed + 8 * 3600L, store.sleepCursor(device.id))
+        val asked = radio.sessions.last().first.received.first { it.isOf(0x2C, 0x01) }.tlv()
+        assertEquals(700013, asked.int(0x0C))
+        // The score has no Health Connect type: it is kept in the band's own table.
+        assertEquals(listOf(77L), wellness.of(HuaweiWellnessMetric.SLEEP_SCORE))
+    }
+
+    @Test
+    fun `a band's stress readings are kept in its own table, and asked for again from the newest`() = runTest {
+        val device = paired()
+        val file = StressFiles.file(listOf(HuaweiStressReading(1_766_000_000, 1_766_001_800, 35, 2), HuaweiStressReading(1_766_002_000, 1_766_003_800, 64, 3)))
+        radio.configure = { band -> band.serveFiles({ type, _ -> file.takeIf { type == HuaweiFileType.RRI } }) }
+
+        sync.sync(device)
+        sync.sync(device)
+
+        assertEquals(listOf(35L, 64L), wellness.of(HuaweiWellnessMetric.STRESS))
+        assertEquals(listOf(2L, 3L), wellness.of(HuaweiWellnessMetric.STRESS_LEVEL))
+        val asked = radio.sessions.last().first.received.first { it.isOf(0x2C, 0x01) && it.tlv().byte(0x02) == 0x10 }.tlv()
+        assertEquals("rrisqi_data.bin", asked.string(0x01))
+        assertEquals(1_766_003_800 - 3600, asked.int(0x05))
+    }
+
+    @Test
+    fun `heart rate variability reaches Health Connect, the mood and apnea risk the band's own table`() = runTest {
+        val device = paired()
+        val at = clock.toEpochMilli() - 3_600_000
+        radio.configure = { band ->
+            band.answerDictionary(
+                mapOf(
+                    HuaweiDictionarySync.HRV_CLASS to listOf(FakeDictionaryEntry(at, at + 60_000, mapOf(HuaweiDictionarySync.HRV_RMSSD to 42.0))),
+                    HuaweiDictionarySync.EMOTION_CLASS to listOf(
+                        FakeDictionaryEntry(at, at + 1_800_000, mapOf(HuaweiDictionarySync.EMOTION_STATUS to 3.0, HuaweiDictionarySync.EMOTION_VALENCE to 2.0)),
+                    ),
+                    HuaweiDictionarySync.APNEA_CLASS to listOf(FakeDictionaryEntry(at, at + 28_800_000, mapOf(HuaweiDictionarySync.APNEA_LEVEL to 1.0))),
+                ),
+            )
+        }
+
+        sync.sync(device)
+
+        val hrv = records.stored.values.filterIsInstance<androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord>().single()
+        assertEquals(42.0, hrv.heartRateVariabilityMillis, 0.0)
+        assertEquals(listOf(3L), wellness.of(HuaweiWellnessMetric.EMOTION))
+        assertEquals(listOf(2L), wellness.of(HuaweiWellnessMetric.EMOTION_VALENCE))
+        assertEquals(listOf(1L), wellness.of(HuaweiWellnessMetric.SLEEP_APNEA))
+        assertEquals(at + 60_000, store.dictionaryCursor(device.id, HuaweiDictionarySync.HRV_CLASS))
+    }
+
+    @Test
+    fun `a band's workouts are written as sessions with their series, each once`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val run = FakeWorkout(4, start, start + 1800, 1, 310, 5021, 5400, listOf(Triple(120, 28, 160), Triple(130, 30, 165)))
+        radio.configure = { band -> band.answerWorkouts(listOf(run)) }
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+        sync.sync(device)
+
+        assertEquals(1, result.written[SyncTally.WORKOUTS])
+        val written = activities.written.single()
+        assertEquals(androidx.health.connect.client.records.ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, written.exerciseType)
+        assertEquals(listOf(120L, 130L), written.bleSamples.heartRateSamples.map { it.beatsPerMinute })
+        assertEquals(start, store.workoutCursor(device.id))
+        assertTrue(records.stored.values.any { it is androidx.health.connect.client.records.Vo2MaxRecord })
+    }
+
+    @Test
+    fun `a band with no workouts is next asked from a day back, not the whole first window`() = runTest {
+        val device = paired()
+
+        sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(clock.epochSecond - 86_400 - 1, store.workoutCursor(device.id))
+    }
+
+    @Test
+    fun `a workout held back for a missing grant is not passed by`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        radio.configure = { band -> band.answerWorkouts(listOf(FakeWorkout(4, start, start + 1800, 1, 310, 5021, 5400, listOf(Triple(120, 28, 160))))) }
+        granted = granted - HuaweiDayTestData.write(androidx.health.connect.client.records.ExerciseSessionRecord::class)
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(setOf(HealthSeries.WORKOUTS), result.skipped.map { it.series }.toSet())
+        assertTrue(activities.written.isEmpty())
+        assertEquals(null, store.workoutCursor(device.id))
+    }
+
+    @Test
+    fun `only the family's own devices are synced here`() = runTest {
+        val device = paired()
+
+        assertTrue(sync.canSync(device))
+        assertFalse(sync.canSync(device.copy(integration = DeviceIntegration.WEAROS)))
+        assertFalse(sync.canSync(device.copy(integration = null)))
+    }
+}

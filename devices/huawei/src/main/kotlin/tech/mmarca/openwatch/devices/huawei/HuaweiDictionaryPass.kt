@@ -1,0 +1,129 @@
+package tech.mmarca.openwatch.devices.huawei
+
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.metadata.Device
+import androidx.health.connect.client.records.metadata.Metadata
+import java.time.Instant
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+import tech.mmarca.openwatch.data.repository.HealthRecordStore
+import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
+import tech.mmarca.openwatch.data.repository.insertNewer
+import tech.mmarca.openwatch.devices.core.DeviceLog
+import tech.mmarca.openwatch.devices.core.saltedRecordId
+import tech.mmarca.openwatch.devices.core.sync.HealthSeries
+import tech.mmarca.openwatch.devices.core.sync.SkipReason
+import tech.mmarca.openwatch.devices.core.sync.SkippedSeries
+import tech.mmarca.openwatch.domain.model.BleSensorDevice
+import tech.mmarca.openwatch.domain.model.HuaweiWellnessMetric
+import tech.mmarca.openwatch.domain.model.HuaweiWellnessSample
+import tech.mmarca.openwatch.healthconnect.HealthConnectReads
+
+/**
+ * A band's dictionary series, each where the band says it has it: its heart rate variability
+ * (RMSSD, which Health Connect holds) and its reading of the wearer's mood and of a night's sleep
+ * apnea risk (which it does not, so they go to the band's own table). Each class is asked for
+ * from just after the newest entry taken, or [HuaweiDaySync.FIRST_SYNC] back.
+ */
+@Singleton
+class HuaweiDictionaryPass(
+    private val store: HuaweiStore,
+    private val records: HealthRecordStore,
+    private val healthConnect: HealthConnectReads,
+    private val wellness: HuaweiWellnessRepository,
+    private val now: () -> Instant,
+    private val zone: () -> ZoneId,
+) {
+    @Inject
+    constructor(store: HuaweiStore, records: HealthRecordStore, healthConnect: HealthConnectReads, wellness: HuaweiWellnessRepository) :
+        this(store, records, healthConnect, wellness, Instant::now, ZoneId::systemDefault)
+
+    private val log = DeviceLog("Huawei")
+
+    /** The classes a band with [capabilities] keeps, by the ability bit that says so. */
+    fun classes(capabilities: HuaweiCapabilities): List<Int> {
+        if (!capabilities.supports(HuaweiP2P.SERVICE, HuaweiP2P.COMMAND)) return emptyList()
+        return listOfNotNull(
+            HuaweiDictionarySync.HRV_CLASS.takeIf { capabilities.expands(HRV_BIT) },
+            HuaweiDictionarySync.EMOTION_CLASS.takeIf { capabilities.expands(EMOTION_BIT) },
+            HuaweiDictionarySync.APNEA_CLASS.takeIf { capabilities.expands(APNEA_BIT) },
+        )
+    }
+
+    /** What was left out for a missing grant. */
+    suspend fun sync(device: BleSensorDevice, link: HuaweiLink, classes: List<Int>): Set<SkippedSeries> {
+        if (classes.isEmpty()) return emptySet()
+        val dictionary = HuaweiDictionarySync(HuaweiP2P(link))
+        if (!dictionary.available()) {
+            log.log("the band's file-sync app did not answer")
+            return emptySet()
+        }
+        val skipped = mutableSetOf<SkippedSeries>()
+        val end = now()
+        for (dictionaryClass in classes) {
+            val from = store.dictionaryCursor(device.id, dictionaryClass)?.plus(1) ?: end.minus(HuaweiDaySync.FIRST_SYNC).toEpochMilli()
+            val entries = dictionary.entries(dictionaryClass, from, end.toEpochMilli())
+            if (entries.isEmpty()) continue
+            when (dictionaryClass) {
+                HuaweiDictionarySync.HRV_CLASS -> skipped += writeHrv(device, entries)
+                else -> wellness.upsert(device.id, entries.flatMap { samples(dictionaryClass, it) })
+            }
+            store.putDictionaryCursor(device.id, dictionaryClass, entries.maxOf { maxOf(it.endMillis, it.modifiedMillis, it.startMillis) })
+            log.log("class $dictionaryClass: ${entries.size} entr(ies)")
+        }
+        return skipped
+    }
+
+    private suspend fun writeHrv(device: BleSensorDevice, entries: List<HuaweiDictionaryEntry>): Set<SkippedSeries> {
+        if (HRV_WRITE !in healthConnect.grantedPermissions()) {
+            return setOf(SkippedSeries(HealthSeries.HEART_RATE_VARIABILITY, SkipReason.PERMISSION, setOf(HRV_WRITE)))
+        }
+        val bandDevice = HuaweiDayImport.device(device.bluetoothName, store.bandInfo(device.id)?.name)
+        records.insertNewer(entries.mapNotNull { hrv(it, device.idSalt, bandDevice) })
+        return emptySet()
+    }
+
+    private fun hrv(entry: HuaweiDictionaryEntry, salt: String, device: Device): Record? {
+        // Health Connect takes 1 to 200 milliseconds.
+        val millis = entry.numbers[HuaweiDictionarySync.HRV_RMSSD]?.takeIf { it in 1.0..200.0 } ?: return null
+        val time = Instant.ofEpochMilli(entry.startMillis)
+        return HeartRateVariabilityRmssdRecord(
+            time = time,
+            zoneOffset = zone().rules.getOffset(time),
+            heartRateVariabilityMillis = millis,
+            metadata = Metadata.autoRecorded(
+                device = device,
+                clientRecordId = saltedRecordId("$HRV_PREFIX${entry.startMillis}", salt),
+                clientRecordVersion = maxOf(entry.modifiedMillis, entry.endMillis),
+            ),
+        )
+    }
+
+    private fun samples(dictionaryClass: Int, entry: HuaweiDictionaryEntry): List<HuaweiWellnessSample> {
+        val start = Instant.ofEpochMilli(entry.startMillis)
+        val end = Instant.ofEpochMilli(entry.endMillis)
+        val values = when (dictionaryClass) {
+            HuaweiDictionarySync.EMOTION_CLASS -> listOf(
+                HuaweiWellnessMetric.EMOTION to entry.numbers[HuaweiDictionarySync.EMOTION_STATUS],
+                HuaweiWellnessMetric.EMOTION_VALENCE to entry.numbers[HuaweiDictionarySync.EMOTION_VALENCE],
+                HuaweiWellnessMetric.EMOTION_AROUSAL to entry.numbers[HuaweiDictionarySync.EMOTION_AROUSAL],
+            )
+            HuaweiDictionarySync.APNEA_CLASS -> listOf(
+                HuaweiWellnessMetric.SLEEP_APNEA to entry.numbers[HuaweiDictionarySync.APNEA_LEVEL]?.takeIf { it in 1.0..4.0 },
+            )
+            else -> emptyList()
+        }
+        return values.mapNotNull { (metric, value) -> value?.let { HuaweiWellnessSample(metric, start, end, it.toLong()) } }
+    }
+
+    companion object {
+        const val HRV_PREFIX = "huawei_hrv_"
+        private const val HRV_BIT = 235
+        private const val EMOTION_BIT = 206
+        private const val APNEA_BIT = 107
+        private val HRV_WRITE = HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class)
+    }
+}

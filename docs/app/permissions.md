@@ -225,6 +225,17 @@ The watch app removes the same three network permissions as the phone app.
 `BLUETOOTH`, `BLUETOOTH_ADMIN` and `ACCESS_FINE_LOCATION` on Android 11 and older, where a
 scan needs them.
 
+## Location
+
+`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` and
+`FOREGROUND_SERVICE_LOCATION`, on every release, for a Huawei band's workout: an outdoor
+workout started on the band may ask for the phone's GPS. Only for a band whose "Phone GPS for
+workouts" switch is on, which is off by default and asks for the location when switched on, then
+for "Allow all the time", which a workout started with the phone locked needs. The location is
+read only while the band's workout asks for it, by `HuaweiGpsService`, a location foreground
+service with its own notification, and each fix goes to the band over Bluetooth and nowhere
+else; none is kept. Below Android 12, the same location grant also serves the Bluetooth scan.
+
 ## Companion Device Permissions
 
 `REQUEST_COMPANION_RUN_IN_BACKGROUND`, `REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND`
@@ -251,7 +262,7 @@ screen.
 ## Notification Access
 
 `OpenWatchNotificationListenerService` reads the phone's notifications so they can be shown
-on your paired watches: a Garmin watch, and a Wear OS watch whose own switch is on. The user
+on your paired watches: a Garmin watch, and a Wear OS watch or a Huawei band whose own switch is on. The user
 grants it from a system settings screen, after a disclosure in the app. What it reads is held
 in memory and sent to the watches only. A Wear OS watch's dismissals, buttons and replies come
 back over a Bluetooth service the phone opens while a watch is switched on for notifications,
@@ -261,13 +272,22 @@ notification twice while one of them relays it too.
 
 ## Calendar
 
-`READ_CALENDAR`, for the Garmin calendar glance: read only while answering a watch that asked,
-behind a per-watch toggle that is off by default.
+`READ_CALENDAR`, for the Garmin calendar glance and a Huawei band's calendar, behind a per-watch
+toggle that is off by default: read only while answering a Garmin watch that asked, and for a
+Huawei band the coming days of the calendar while its link is held, after each change and every
+six hours. Cancelled and declined events are left out for both.
+
+## Camera
+
+`CAMERA`, for a Huawei band's remote shutter: asked for when the band's camera screen first
+opens, from the band's panel or by the band. The camera runs only while that screen is open, and
+a picture goes to the phone's gallery (Pictures/OpenWatch), nowhere else.
 
 ## Foreground Service Permissions
 
 `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`, for the scale's 45-second
-listening service. `POST_NOTIFICATIONS` goes with it. `WAKE_LOCK` keeps the phone awake for a
+listening service, and `FOREGROUND_SERVICE_LOCATION`, for a Huawei band's workout GPS while the
+band asks for it (see Location). `POST_NOTIFICATIONS` goes with them. `WAKE_LOCK` keeps the phone awake for a
 watch sync no scheduled job holds awake (one you tap, one another app asks for over OpenLink, one
 the watch starts by announcing a recording), never for more than 30 minutes.
 

@@ -67,18 +67,36 @@
         android:usesPermissionFlags="neverForLocation"
         tools:targetApi="s" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- A Bluetooth scan on Android 11 and older needs location; the scale's broadcast is heard by a scan. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_FINE_LOCATION"
-        android:maxSdkVersion="30" />
     <!--
-        Garmin watch calendar glance (devices/garmin/GarminCalendarSource.kt).
-        Read only while answering a watch that asked, gated behind a per-watch
-        toggle that is off by default; events go to the wrist over BLE and are
-        never stored or sent anywhere else (the app has no INTERNET permission
-        to send them with).
+        Location. A Bluetooth scan on Android 11 and older needs it (the scale's broadcast is
+        heard by a scan). On every release, a Huawei band's workout may ask for the phone's GPS
+        (devices/huawei/HuaweiGpsRelay.kt): only for a band whose switch is on, off by default,
+        asked for when it is switched on, and read only while the band's workout asks, by
+        HuaweiGpsService, a location foreground service. Background location lets a workout
+        started with the phone locked have it. Fixes go to the band over Bluetooth and are
+        never kept or sent anywhere else.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!--
+        Garmin watch calendar glance (devices/garmin/GarminCalendarSource.kt) and
+        a Huawei band's calendar (devices/huawei/HuaweiCalendarRelay.kt). Read
+        only for a watch whose per-watch toggle is on, off by default; events go
+        to the wrist over Bluetooth and are never sent anywhere else (the app has
+        no INTERNET permission to send them with).
     -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!--
+        A Huawei band's remote shutter (feature/watches-huawei/BandCameraActivity.kt).
+        Asked for only when its camera screen first opens; the camera runs only while
+        that screen is open, and a picture goes to the phone's gallery, nowhere else.
+    -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <!--
         Watch onboarding (devices/core/pairing/CompanionDevicePairing.kt).
         The companion association is what lets the OS keep this app's process
@@ -285,13 +303,28 @@
             </intent-filter>
         </activity-alias>
 
+        <!--
+            The camera a Huawei band's camera app works as a remote shutter
+            (feature/watches-huawei/BandCameraActivity.kt). Not exported: only the app
+            opens it, from the band's panel or when the band asks (HuaweiCameraRelay).
+        -->
+        <activity
+            android:name="tech.mmarca.openwatch.features.watches.huawei.BandCameraActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OpenWatch">
+            <intent-filter>
+                <action android:name="tech.mmarca.openwatch.action.BAND_CAMERA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- The primary companion service, OpenWatchCompanionDeviceService, the
              notification listener, OpenWatchNotificationListenerService, and the weather
              receiver, GenericWeatherReceiver, are declared by :devices:core
              (devices/core/src/main/AndroidManifest.xml) and merged in. -->
 
-        <!-- The Garmin find-my-phone stop receiver, GarminFindPhoneStopReceiver, is declared by
-             :devices:garmin (devices/garmin/src/main/AndroidManifest.xml) and merged in. -->
+        <!-- The find-my-phone stop receiver, FindPhoneStopReceiver, is declared by
+             :devices:core (devices/core/src/main/AndroidManifest.xml) and merged in. -->
 
         <!-- The bathroom scale's receiver and listening service, ScaleScanReceiver and
              ScaleListeningService, are declared by :devices:xiaomi

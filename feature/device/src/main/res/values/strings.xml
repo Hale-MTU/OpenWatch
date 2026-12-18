@@ -57,6 +57,10 @@
         <item quantity="one">%1$d reading synced</item>
         <item quantity="other">%1$d readings synced</item>
     </plurals>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d workout synced</item>
+        <item quantity="other">%1$d workouts synced</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d file synced</item>
         <item quantity="other">%1$d files synced</item>

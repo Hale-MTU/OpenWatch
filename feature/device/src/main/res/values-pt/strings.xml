@@ -137,4 +137,9 @@
     <string name="settings_watch_notifications_hide_sensitive">Ocultar conteúdo sensível</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Quando as definições de notificações do Android ocultam o conteúdo sensível de uma aplicação no ecrã de bloqueio, o relógio recebe apenas o título.</string>
     <string name="settings_watch_notifications_apps_empty">Nenhuma aplicação encontrada.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d treino sincronizado</item>
+        <item quantity="many">%1$d treinos sincronizados</item>
+        <item quantity="other">%1$d treinos sincronizados</item>
+    </plurals>
 </resources>

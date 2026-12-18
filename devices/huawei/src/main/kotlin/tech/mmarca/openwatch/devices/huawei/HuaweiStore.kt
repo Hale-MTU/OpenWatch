@@ -1,0 +1,158 @@
+package tech.mmarca.openwatch.devices.huawei
+
+import javax.inject.Inject
+import javax.inject.Singleton
+import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
+import tech.mmarca.openwatch.wearlink.SecretSeal
+
+/**
+ * What the family keeps for a band, in the device's own state, so it goes with the device when
+ * the device is removed: how the phone named itself to it, the key its pairing left (sealed),
+ * which radio it is reached on, what it is and what it can do. The keys are stored: do not
+ * rename them.
+ */
+@Singleton
+class HuaweiStore @Inject constructor(
+    private val state: DeviceStateRepository,
+    private val seal: SecretSeal,
+) {
+
+    /** How the phone named itself to the band when it paired; null for a band never paired. */
+    fun identity(deviceId: String): HuaweiIdentity? {
+        val parts = state.get(deviceId, KEY_IDENTITY)?.split('|') ?: return null
+        if (parts.size != 3) return null
+        return runCatching { HuaweiIdentity(parts[0], parts[1], parts[2]) }.getOrNull()
+    }
+
+    fun putIdentity(deviceId: String, identity: HuaweiIdentity) =
+        state.put(deviceId, KEY_IDENTITY, listOf(identity.androidId, identity.address, identity.model.replace('|', ' ')).joinToString("|"))
+
+    /** The key a pairing left, or null when none is kept or the one kept can no longer be opened. */
+    fun key(deviceId: String): ByteArray? {
+        val stored = state.get(deviceId, KEY_AUTH) ?: return null
+        val hex = seal.open(stored) ?: return null
+        return runCatching { hex.hexToByteArray() }.getOrNull()?.takeIf { it.isNotEmpty() }
+    }
+
+    /** Keeps [key], sealed where the platform gives a key to seal with. A new key is one the band has not refused. */
+    fun putKey(deviceId: String, key: ByteArray) {
+        val hex = key.toHexString()
+        state.put(deviceId, KEY_AUTH, seal.seal(hex) ?: hex)
+        putRefused(deviceId, false)
+    }
+
+    /** Whether the band refused the key kept for it at its last session: it was reset or paired elsewhere. */
+    fun isRefused(deviceId: String): Boolean = state.get(deviceId, KEY_REFUSED) != null
+
+    fun putRefused(deviceId: String, refused: Boolean) = state.put(deviceId, KEY_REFUSED, "1".takeIf { refused })
+
+    /** Whether the band is reached over Bluetooth Classic's serial channel, not its GATT service. */
+    fun isClassic(deviceId: String): Boolean = state.get(deviceId, KEY_TRANSPORT) != TRANSPORT_LE
+
+    fun putClassic(deviceId: String, classic: Boolean) = state.put(deviceId, KEY_TRANSPORT, if (classic) TRANSPORT_BR else TRANSPORT_LE)
+
+    /** What the band said it is at its last session. */
+    fun bandInfo(deviceId: String): HuaweiBandInfo? {
+        val model = state.get(deviceId, KEY_MODEL) ?: return null
+        val software = state.get(deviceId, KEY_SOFTWARE) ?: return null
+        return HuaweiBandInfo(model, software, hardwareVersion = null, name = state.get(deviceId, KEY_NAME))
+    }
+
+    fun putBandInfo(deviceId: String, info: HuaweiBandInfo) {
+        state.put(deviceId, KEY_MODEL, info.model)
+        state.put(deviceId, KEY_SOFTWARE, info.softwareVersion)
+        state.put(deviceId, KEY_NAME, info.name)
+    }
+
+    /** What the band can do, as it said for the software it had then; [HuaweiCapabilities.NONE] before it was asked. */
+    fun capabilities(deviceId: String): HuaweiCapabilities =
+        state.get(deviceId, KEY_CAPABILITIES)?.let(HuaweiCapabilities::decode) ?: HuaweiCapabilities.NONE
+
+    /** The software the kept capabilities were asked under: another one is asked again. */
+    fun capabilitiesSoftware(deviceId: String): String? = state.get(deviceId, KEY_CAPABILITIES_SOFTWARE)
+
+    fun putCapabilities(deviceId: String, capabilities: HuaweiCapabilities, software: String) {
+        state.put(deviceId, KEY_CAPABILITIES, capabilities.encode())
+        state.put(deviceId, KEY_CAPABILITIES_SOFTWARE, software)
+    }
+
+    /** Whether the band was charging when it last said. */
+    fun charging(deviceId: String): Boolean? = state.get(deviceId, KEY_CHARGING)?.let { it == "1" }
+
+    fun putCharging(deviceId: String, charging: Boolean?) = state.put(deviceId, KEY_CHARGING, charging?.let { if (it) "1" else "0" })
+
+    /** The start of the newest minute of the band's day data that was written, in epoch seconds. */
+    fun dayCursor(deviceId: String): Long? = state.get(deviceId, KEY_DAY_CURSOR)?.toLongOrNull()
+
+    fun putDayCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_DAY_CURSOR, epochSecond.toString())
+
+    /** The end of the newest night written, in epoch seconds. */
+    fun sleepCursor(deviceId: String): Long? = state.get(deviceId, KEY_SLEEP_CURSOR)?.toLongOrNull()
+
+    fun putSleepCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_SLEEP_CURSOR, epochSecond.toString())
+
+    /** The newest change of a dictionary series taken, in milliseconds since 1970. */
+    fun dictionaryCursor(deviceId: String, dictionaryClass: Int): Long? = state.get(deviceId, KEY_DICTIONARY_CURSOR + dictionaryClass)?.toLongOrNull()
+
+    fun putDictionaryCursor(deviceId: String, dictionaryClass: Int, millis: Long) =
+        state.put(deviceId, KEY_DICTIONARY_CURSOR + dictionaryClass, millis.toString())
+
+    /** The start of the newest workout written, in epoch seconds. */
+    fun workoutCursor(deviceId: String): Long? = state.get(deviceId, KEY_WORKOUT_CURSOR)?.toLongOrNull()
+
+    fun putWorkoutCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_WORKOUT_CURSOR, epochSecond.toString())
+
+    /** Whether the phone's notifications go to the band: so, unless switched off for it. */
+    fun showsNotifications(deviceId: String): Boolean = state.get(deviceId, KEY_NOTIFICATIONS) != OFF
+
+    fun putShowsNotifications(deviceId: String, on: Boolean) = state.put(deviceId, KEY_NOTIFICATIONS, OFF.takeIf { !on })
+
+    /** The band's settings as the wearer chose them on the phone. */
+    fun choices(deviceId: String): HuaweiChoices = HuaweiChoices.decode(state.get(deviceId, KEY_CHOICES))
+
+    /** Keeps [choices], to be sent at the band's next link unless [sent]. */
+    fun putChoices(deviceId: String, choices: HuaweiChoices, sent: Boolean) {
+        state.put(deviceId, KEY_CHOICES, choices.encode())
+        putChoicesSent(deviceId, sent)
+    }
+
+    /** Whether the band has the phone's choices; a band just paired has not. */
+    fun choicesSent(deviceId: String): Boolean = state.get(deviceId, KEY_CHOICES_SENT) == "1"
+
+    fun putChoicesSent(deviceId: String, sent: Boolean) = state.put(deviceId, KEY_CHOICES_SENT, "1".takeIf { sent })
+
+    /** Whether the phone's calendar goes to the band: off until the wearer switches it on. */
+    fun calendar(deviceId: String): Boolean = state.get(deviceId, KEY_CALENDAR) == "1"
+
+    fun putCalendar(deviceId: String, on: Boolean) = state.put(deviceId, KEY_CALENDAR, "1".takeIf { on })
+
+    /** Whether the band's workouts get the phone's GPS: off until the wearer switches it on. */
+    fun phoneGps(deviceId: String): Boolean = state.get(deviceId, KEY_PHONE_GPS) == "1"
+
+    fun putPhoneGps(deviceId: String, on: Boolean) = state.put(deviceId, KEY_PHONE_GPS, "1".takeIf { on })
+
+    private companion object {
+        const val KEY_PHONE_GPS = "huawei.phone_gps"
+        const val KEY_CALENDAR = "huawei.calendar"
+        const val KEY_CHOICES = "huawei.choices"
+        const val KEY_CHOICES_SENT = "huawei.choices_sent"
+        const val KEY_NOTIFICATIONS = "huawei.notifications"
+        const val OFF = "0"
+        const val KEY_WORKOUT_CURSOR = "huawei.cursor.workout"
+        const val KEY_DICTIONARY_CURSOR = "huawei.cursor.dictionary."
+        const val KEY_SLEEP_CURSOR = "huawei.cursor.sleep"
+        const val KEY_DAY_CURSOR = "huawei.cursor.day"
+        const val KEY_IDENTITY = "huawei.identity"
+        const val KEY_AUTH = "huawei.key"
+        const val KEY_REFUSED = "huawei.refused"
+        const val KEY_TRANSPORT = "huawei.transport"
+        const val KEY_MODEL = "huawei.model"
+        const val KEY_SOFTWARE = "huawei.software"
+        const val KEY_NAME = "huawei.name"
+        const val KEY_CAPABILITIES = "huawei.capabilities"
+        const val KEY_CAPABILITIES_SOFTWARE = "huawei.capabilities_software"
+        const val KEY_CHARGING = "huawei.charging"
+        const val TRANSPORT_BR = "br"
+        const val TRANSPORT_LE = "le"
+    }
+}

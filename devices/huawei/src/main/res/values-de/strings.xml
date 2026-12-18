@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Das Armband kennt dieses Telefon nicht mehr. Entferne es hier und füge es erneut hinzu.</string>
+    <string name="huawei_gps_channel">GPS für Armband-Trainings</string>
+    <string name="huawei_gps_notification">Sende den Standort des Telefons an das Training auf dem Armband</string>
+</resources>

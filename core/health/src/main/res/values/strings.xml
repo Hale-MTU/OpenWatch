@@ -2,6 +2,7 @@
 <resources>
     <string name="health_data_section_garmin">Written from a Garmin watch</string>
     <string name="health_data_section_wearos">Written from a Wear OS watch</string>
+    <string name="health_data_section_huawei">Written from a Huawei band or watch</string>
     <string name="health_data_section_scale">Written from the scale</string>
     <string name="health_data_section_omron">Written from an Omron blood pressure monitor</string>
     <string name="health_data_note_omron_blood_pressure">Each reading taken since the monitor was added, when you sync it.</string>

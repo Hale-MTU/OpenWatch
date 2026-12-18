@@ -129,4 +129,7 @@
     <string name="settings_watch_notifications_hide_sensitive">隐藏敏感内容</string>
     <string name="settings_watch_notifications_hide_sensitive_body">如果 Android 的通知设置在锁屏上隐藏某应用的敏感内容，手表只会收到标题。</string>
     <string name="settings_watch_notifications_apps_empty">未找到应用。</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="other">已同步 %1$d 次锻炼</item>
+    </plurals>
 </resources>

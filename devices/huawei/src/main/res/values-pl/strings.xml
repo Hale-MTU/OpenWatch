@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Opaska nie rozpoznaje już tego telefonu. Usuń ją tutaj i dodaj ponownie.</string>
+    <string name="huawei_gps_channel">GPS do treningów opaski</string>
+    <string name="huawei_gps_notification">Wysyłanie lokalizacji telefonu do treningu na opasce</string>
+</resources>

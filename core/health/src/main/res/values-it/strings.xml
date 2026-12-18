@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">Di notte solo da un orologio Samsung, con «SpO2 ogni ora di notte» attiva per quell\'orologio; e un valore di ossigeno nel sangue che registri o misuri sull\'orologio.</string>
     <string name="health_data_note_wearos_vo2">Una stima da una camminata o una corsa che registri sull\'orologio con il suo percorso, quando il tuo profilo corporeo contiene una frequenza cardiaca a riposo.</string>
     <string name="health_data_watch_spo2_spot">Solo su un orologio Samsung: quando attivi la SpO2 di notte e quando misuri l\'ossigeno nel sangue sull\'orologio.</string>
+    <string name="health_data_section_huawei">Scritti da un braccialetto o un orologio Huawei</string>
 </resources>

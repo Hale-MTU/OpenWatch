@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The add-a-watch flow, pairing a Huawei band. -->
+    <string name="huawei_pair_title">Pair this band</string>
+    <string name="huawei_pair_body">OpenWatch pairs with the band itself, then asks it what it can do. Keep the band close and awake. No code needs typing.</string>
+    <string name="huawei_step_bonding">Pairing with Android</string>
+    <string name="huawei_step_connecting">Connecting to the band</string>
+    <string name="huawei_step_pairing">Pairing with the band</string>
+    <string name="huawei_step_reading">Checking what the band supports</string>
+    <string name="huawei_step_associating">Asking Android for access</string>
+    <string name="huawei_step_associating_hint">Optional. Allowing this lets syncing continue reliably in the background.</string>
+    <string name="huawei_pair_bond_refused">Android did not pair with the band. Try again and accept the pairing request.</string>
+    <string name="huawei_pair_unreachable">Could not reach the band. Wake it up and keep it close, and make sure no other app is connected to it, then try again.</string>
+    <string name="huawei_pair_refused">The band refused the pairing. If it was paired with another phone, reset it on the band (Settings, System, Reset) and try again.</string>
+    <string name="huawei_pair_busy">The band is busy. Wait a moment and try again.</string>
+
+    <!-- The band's panel in its device screen. -->
+    <string name="huawei_sync_body">A sync copies the band\'s steps, distance, calories, heart rate, oxygen saturation, resting heart rate and sleep to Health Connect, reads its battery and sets its clock.</string>
+    <string name="huawei_sync_now">Sync now</string>
+    <string name="huawei_syncing">Syncing…</string>
+    <string name="huawei_band_section">Band</string>
+    <string name="huawei_band_model">Model: %1$s</string>
+    <string name="huawei_band_software">Software: %1$s</string>
+    <string name="huawei_band_charging">Charging</string>
+    <string name="huawei_band_data">Band data</string>
+    <string name="huawei_notifications_title">Phone notifications</string>
+    <string name="huawei_notifications_body">Shows the phone\'s notifications and calls on the band while it is connected. Replies and a call\'s buttons on the band act on the phone.</string>
+    <string name="huawei_notifications_apps">Apps that notify</string>
+    <string name="huawei_gps_title">Phone GPS for workouts</string>
+    <string name="huawei_gps_body">An outdoor workout started on the band records its route with the phone\'s GPS. The phone\'s location is read only while the band\'s workout asks for it, and goes only to the band.</string>
+    <string name="huawei_gps_all_time">For a workout started with the phone locked, Android must let OpenWatch use the location all the time.</string>
+    <string name="huawei_gps_allow_all_time">Allow all the time</string>
+    <string name="huawei_calendar_title">Calendar on the band</string>
+    <string name="huawei_calendar_body">Sends the coming week of the phone\'s calendar to the band\'s calendar, and keeps it up to date while the band is connected. Cancelled and declined events are left out.</string>
+    <string name="huawei_find">Find band</string>
+    <string name="huawei_find_stop">Stop</string>
+    <string name="huawei_find_alerting">The band alerts for a minute, until you stop it here or on the band.</string>
+    <string name="huawei_find_failed">The band did not answer. Bring it closer and try again.</string>
+
+    <!-- The band's alarms. -->
+    <string name="huawei_alarms">Alarms</string>
+    <string name="huawei_alarms_intro">The band\'s alarms. Changes stay on the phone until you send them, and sending replaces every alarm on the band.</string>
+    <string name="huawei_alarms_unlisted">This band does not say which alarms it has. Sending replaces them all with the ones here.</string>
+    <string name="huawei_alarms_empty">No alarms.</string>
+    <string name="huawei_alarms_add">Add alarm</string>
+    <string name="huawei_alarms_limit">A band keeps up to five alarms.</string>
+    <string name="huawei_alarms_send">Send to band</string>
+    <string name="huawei_alarms_unsent">Changes not sent yet.</string>
+    <string name="huawei_alarms_sending">Sending…</string>
+    <string name="huawei_alarms_sent">Sent. The band has these alarms now.</string>
+    <string name="huawei_alarms_failed">The band did not take the alarms. Bring it closer and try again.</string>
+    <string name="huawei_alarms_read_failed">The band\'s alarms could not be read. Bring it closer and try again.</string>
+    <string name="huawei_alarms_retry">Try again</string>
+    <string name="huawei_alarms_new">New alarm</string>
+    <string name="huawei_alarms_edit">Edit alarm</string>
+    <string name="huawei_alarms_time">Time</string>
+    <string name="huawei_alarms_repeat">Repeat</string>
+    <string name="huawei_alarms_once">Once</string>
+    <string name="huawei_alarms_every_day">Every day</string>
+    <string name="huawei_alarms_smart">Smart wake-up</string>
+    <string name="huawei_alarms_smart_body">Wakes you in light sleep, up to the chosen time before the alarm.</string>
+    <string name="huawei_alarms_window">Wake up to</string>
+    <plurals name="huawei_alarms_window_minutes">
+        <item quantity="one">%d minute early</item>
+        <item quantity="other">%d minutes early</item>
+    </plurals>
+
+    <!-- The band's own settings. -->
+    <string name="huawei_settings">Band settings</string>
+    <string name="huawei_settings_intro">Your height, weight, age, step goal, units, language and date format follow OpenWatch and go to the band each time it connects. The settings here are the band\'s own: a change made on the band stays until you change it here.</string>
+    <string name="huawei_settings_sent">Sent to the band.</string>
+    <string name="huawei_settings_kept">Saved. The band gets the change when it next connects.</string>
+    <string name="huawei_settings_measuring">Measuring</string>
+    <string name="huawei_settings_heart_rate">Continuous heart rate</string>
+    <string name="huawei_settings_heart_rate_body">Measures your heart rate through the day. Off, the band measures it only when you ask.</string>
+    <string name="huawei_settings_trusleep">Detailed sleep</string>
+    <string name="huawei_settings_trusleep_body">Sleep stages and breathing quality through the night, at some cost to the battery.</string>
+    <string name="huawei_settings_spo2">Automatic blood oxygen</string>
+    <string name="huawei_settings_spo2_body">Measures oxygen saturation through the day.</string>
+    <string name="huawei_settings_alerts">Alerts</string>
+    <string name="huawei_settings_high_hr">High heart rate at rest</string>
+    <string name="huawei_settings_low_hr">Low heart rate</string>
+    <string name="huawei_settings_low_spo2">Low blood oxygen</string>
+    <string name="huawei_settings_off">Off</string>
+    <string name="huawei_settings_bpm">%1$d bpm</string>
+    <string name="huawei_settings_percent">%1$d%%</string>
+    <string name="huawei_settings_disconnect">Phone out of reach</string>
+    <string name="huawei_settings_disconnect_body">The band vibrates when its link to the phone drops.</string>
+    <string name="huawei_settings_sitting">Move reminder</string>
+    <string name="huawei_settings_sitting_body">Reminds you to move after sitting still.</string>
+    <string name="huawei_settings_sitting_after">After sitting still for</string>
+    <plurals name="huawei_settings_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="huawei_settings_from">From %1$s</string>
+    <string name="huawei_settings_until">Until %1$s</string>
+    <string name="huawei_settings_wearing">Wearing</string>
+    <string name="huawei_settings_raise">Raise to wake</string>
+    <string name="huawei_settings_left">Worn on the left wrist</string>
+
+    <!-- The band's watch faces. -->
+    <string name="huawei_faces">Watch faces</string>
+    <string name="huawei_faces_intro">The faces on the band. A new face is installed from a watch face file (.hwt) made for the band\'s screen.</string>
+    <string name="huawei_faces_current">On the band now</string>
+    <string name="huawei_faces_use">Use</string>
+    <string name="huawei_faces_delete">Delete</string>
+    <string name="huawei_faces_install">Install from a file</string>
+    <string name="huawei_faces_installing">Sending the face… %1$d%%</string>
+    <string name="huawei_faces_installed">Installed. The band shows the new face.</string>
+    <string name="huawei_faces_not_a_face">That file is not a watch face.</string>
+    <string name="huawei_faces_wrong_screen">That face is made for another screen.</string>
+    <string name="huawei_faces_refused">The band did not take the face.</string>
+    <string name="huawei_faces_failed">The band did not answer. Bring it closer and try again.</string>
+    <string name="huawei_faces_read_failed">The band\'s faces could not be read. Bring it closer and try again.</string>
+
+    <!-- The band's remote shutter for the phone's camera. -->
+    <string name="huawei_camera">Camera</string>
+    <string name="huawei_camera_hint">Press the shutter on the band, or here. Pictures go to the phone\'s gallery.</string>
+    <string name="huawei_camera_shoot">Take a picture</string>
+    <string name="huawei_camera_saved">Saved to the gallery.</string>
+    <string name="huawei_camera_failed">The picture could not be taken.</string>
+    <string name="huawei_camera_none">This phone has no camera to use.</string>
+
+    <!-- The band's data screen: what it measures that Health Connect has no type for. -->
+    <string name="huawei_data_title">Band data</string>
+    <string name="huawei_data_empty">Nothing yet. Stress, a night\'s score and mood appear here after a sync, once the band has measured them.</string>
+    <string name="huawei_data_unreadable">The band\'s data could not be read.</string>
+    <string name="huawei_data_measured_at">Measured %1$s</string>
+    <string name="huawei_data_stress">Stress</string>
+    <string name="huawei_data_stress_latest">Latest</string>
+    <string name="huawei_data_stress_value_level">%1$d, %2$s</string>
+    <plurals name="huawei_data_stress_today">
+        <item quantity="one">Today, %d reading</item>
+        <item quantity="other">Today, %d readings</item>
+    </plurals>
+    <string name="huawei_data_stress_today_value">average %1$d, highest %2$d</string>
+    <string name="huawei_data_stress_relaxed">relaxed</string>
+    <string name="huawei_data_stress_mild">mild</string>
+    <string name="huawei_data_stress_moderate">moderate</string>
+    <string name="huawei_data_stress_high">high</string>
+    <string name="huawei_data_night">Last night</string>
+    <string name="huawei_data_night_ended">Ended %1$s</string>
+    <string name="huawei_data_sleep_score">Sleep score</string>
+    <string name="huawei_data_sleep_efficiency">Asleep while in bed</string>
+    <string name="huawei_data_sleep_latency">Time to fall asleep</string>
+    <string name="huawei_data_wake_count">Times awake</string>
+    <string name="huawei_data_breathing_disturbances">Breathing disturbances</string>
+    <string name="huawei_data_apnea">Sleep apnea risk</string>
+    <string name="huawei_data_apnea_low">low</string>
+    <string name="huawei_data_apnea_mild">mild</string>
+    <string name="huawei_data_apnea_moderate">moderate</string>
+    <string name="huawei_data_apnea_high">high</string>
+    <string name="huawei_data_percent">%1$d%%</string>
+    <string name="huawei_data_per_hour">%1$d an hour</string>
+    <plurals name="huawei_data_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="huawei_data_mood">Mood</string>
+    <string name="huawei_data_mood_latest">Latest reading</string>
+    <string name="huawei_data_mood_unpleasant">unpleasant</string>
+    <string name="huawei_data_mood_calm">calm</string>
+    <string name="huawei_data_mood_pleasant">pleasant</string>
+    <string name="huawei_data_mood_unknown">not known</string>
+</resources>

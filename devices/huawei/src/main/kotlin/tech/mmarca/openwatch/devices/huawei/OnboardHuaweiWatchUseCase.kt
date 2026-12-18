@@ -1,0 +1,169 @@
+package tech.mmarca.openwatch.devices.huawei
+
+import android.os.Build
+import java.security.SecureRandom
+import java.time.Instant
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
+import tech.mmarca.openwatch.devices.core.DeviceLog
+import tech.mmarca.openwatch.devices.core.RadioLeaseBusyException
+import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
+import tech.mmarca.openwatch.devices.core.pairing.CompanionFilter
+import tech.mmarca.openwatch.devices.core.pairing.WatchBondResult
+import tech.mmarca.openwatch.devices.core.pairing.WatchPairingPort
+import tech.mmarca.openwatch.domain.model.BleDeviceKind
+import tech.mmarca.openwatch.domain.model.BleDiscoveredDevice
+import tech.mmarca.openwatch.domain.model.BleSensorDevice
+
+/** The steps a band's pairing shows, in order. */
+enum class HuaweiOnboardStep { BONDING, CONNECTING, PAIRING, READING, ASSOCIATING }
+
+/** Why a band was not added. */
+enum class HuaweiOnboardFailure {
+    /** Android's pairing dialog was declined or failed. */
+    BOND_REFUSED,
+
+    /** The band did not answer: out of range, off, or held by another phone. */
+    UNREACHABLE,
+
+    /** The band refused to pair: it may want a reset, or the wearer declined on the band. */
+    REFUSED,
+
+    /** The band is busy with something else (an update), or another part of the app holds its radio. */
+    BUSY,
+}
+
+sealed interface HuaweiOnboardOutcome {
+    data class Succeeded(val device: BleSensorDevice, val associated: Boolean) : HuaweiOnboardOutcome
+
+    data class Failed(val reason: HuaweiOnboardFailure) : HuaweiOnboardOutcome
+}
+
+/**
+ * Turns a scanned band into a registered `(WATCH, HUAWEI)` device.
+ *
+ * A band whose bond lists its serial channel is reached over Bluetooth Classic, which needs the
+ * Android bond (made here when missing); any other over its GATT service, with no bond. The
+ * pairing is the band's own handshake under a name the phone makes up for the band and keeps;
+ * the band hands over its PIN on the link, so the wearer types nothing. The session it opens is
+ * used at once to ask the band what it is and can do and to set its clock. The companion
+ * association comes last and is optional: it lets the app reach the band from the background,
+ * and a band added without it still syncs while the app is open.
+ */
+@Singleton
+class OnboardHuaweiWatchUseCase(
+    private val registry: DeviceRegistry,
+    private val store: HuaweiStore,
+    private val sessions: HuaweiSessions,
+    private val radio: HuaweiRadio,
+    private val pairing: WatchPairingPort,
+    private val now: () -> Instant,
+    private val zone: () -> ZoneId,
+    private val phoneModel: String,
+) {
+    @Inject
+    constructor(
+        registry: DeviceRegistry,
+        store: HuaweiStore,
+        sessions: HuaweiSessions,
+        radio: HuaweiRadio,
+        pairing: WatchPairingPort,
+    ) : this(registry, store, sessions, radio, pairing, Instant::now, ZoneId::systemDefault, Build.MODEL ?: "Android")
+
+    private val log = DeviceLog("Huawei")
+
+    suspend operator fun invoke(
+        device: BleDiscoveredDevice,
+        displayName: String,
+        kind: BleDeviceKind = BleDeviceKind.WATCH,
+        onStep: (HuaweiOnboardStep) -> Unit = {},
+    ): HuaweiOnboardOutcome {
+        // A band found by a Classic inquiry is reached over Classic too: it is bonded first, and its serial channel found then.
+        val classic = HuaweiWatches.SERIAL_SERVICE in device.classicServiceUuids || device.foundOverClassic || radio.offersSerialChannel(device.address)
+        if (classic) {
+            onStep(HuaweiOnboardStep.BONDING)
+            when (pairing.bond(device.address)) {
+                WatchBondResult.ALREADY_BONDED, WatchBondResult.BONDED -> Unit
+                WatchBondResult.REFUSED -> return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.BOND_REFUSED)
+                WatchBondResult.UNREACHABLE -> return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.UNREACHABLE)
+            }
+        }
+        // A band added again keeps the name the phone gave itself: the band knows the phone by it.
+        val earlier = registry.devices.firstOrNull { it.address.equals(device.address, ignoreCase = true) && it.integration == HuaweiWatches.INTEGRATION }
+        val identity = earlier?.let { store.identity(it.id) } ?: HuaweiIdentity.create(SecureRandom(), phoneModel)
+        onStep(HuaweiOnboardStep.CONNECTING)
+        val paired = try {
+            sessions.pair(
+                device.address,
+                classic,
+                identity,
+                RadioLeaseOwner.SYNC,
+                onStep = { step ->
+                    when (step) {
+                        HuaweiHandshakeStep.GREETING -> Unit
+                        HuaweiHandshakeStep.PAIRING, HuaweiHandshakeStep.OPENING -> onStep(HuaweiOnboardStep.PAIRING)
+                    }
+                },
+            ) { link, start ->
+                onStep(HuaweiOnboardStep.READING)
+                val config = HuaweiDeviceConfig(link)
+                val info = config.bandInfo()
+                val now = now()
+                config.setClock(now.epochSecond, zone().rules.getOffset(now))
+                val battery = config.battery()
+                val capabilities = config.capabilities()
+                // Off its first-run screen: a band not told it is set up measures nothing.
+                HuaweiBandSetup(link, capabilities, log::log).complete(device.name ?: displayName, now.toEpochMilli())
+                Paired(start.authKey, info, capabilities, battery)
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: RadioLeaseBusyException) {
+            return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.BUSY)
+        } catch (_: HuaweiBandBusyException) {
+            return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.BUSY)
+        } catch (error: HuaweiUnreachableException) {
+            log.log("pairing: band out of reach")
+            return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.UNREACHABLE)
+        } catch (error: HuaweiLinkLostException) {
+            log.log("pairing: link dropped")
+            return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.UNREACHABLE)
+        } catch (error: HuaweiTimeoutException) {
+            log.log("pairing: the band went silent")
+            return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.UNREACHABLE)
+        } catch (error: HuaweiProtocolException) {
+            log.log("pairing refused: ${error::class.simpleName}")
+            return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.REFUSED)
+        }
+        val row = registry.addDevice(
+            displayName = displayName,
+            address = device.address,
+            bluetoothName = device.name,
+            capabilities = emptySet(),
+            kind = kind,
+            integration = HuaweiWatches.INTEGRATION,
+        )
+        store.putIdentity(row.id, identity)
+        store.putKey(row.id, paired.key)
+        store.putClassic(row.id, classic)
+        store.putBandInfo(row.id, paired.info)
+        store.putCapabilities(row.id, paired.capabilities, paired.info.softwareVersion)
+        paired.battery.percent?.let { registry.updateBatteryLevel(row.id, it) }
+        store.putCharging(row.id, paired.battery.charging)
+        onStep(HuaweiOnboardStep.ASSOCIATING)
+        val associated = try {
+            pairing.associateCompanion(device.address, displayName, if (classic) CompanionFilter.BLE_OR_CLASSIC else CompanionFilter.BLE)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            false
+        }
+        log.log("paired over ${if (classic) "Classic" else "BLE"}, associated: $associated")
+        return HuaweiOnboardOutcome.Succeeded(row, associated)
+    }
+
+    private class Paired(val key: ByteArray, val info: HuaweiBandInfo, val capabilities: HuaweiCapabilities, val battery: HuaweiBattery)
+}

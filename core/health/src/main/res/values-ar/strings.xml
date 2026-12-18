@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">ليلًا فقط من ساعة Samsung، مع تفعيل «قياس SpO2 كل ساعة ليلًا» لتلك الساعة؛ إضافةً إلى مستوى الأكسجين في الدم الذي تسجّله أو تقيسه على الساعة.</string>
     <string name="health_data_note_wearos_vo2">تقدير من مشي أو جري تسجّله على الساعة مع مساره، عندما يحتوي ملفك الجسدي على معدل نبض القلب أثناء الراحة.</string>
     <string name="health_data_watch_spo2_spot">فقط على ساعة Samsung: عند تفعيل SpO2 ليلًا، وعند قياس الأكسجين في الدم على الساعة.</string>
+    <string name="health_data_section_huawei">يُكتب من سوار أو ساعة Huawei</string>
 </resources>

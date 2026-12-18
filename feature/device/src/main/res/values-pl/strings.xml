@@ -149,4 +149,10 @@
     <string name="settings_watch_notifications_hide_sensitive">Ukrywaj poufne treści</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Gdy ustawienia powiadomień Androida ukrywają poufne treści aplikacji na ekranie blokady, zegarek dostaje tylko tytuł.</string>
     <string name="settings_watch_notifications_apps_empty">Nie znaleziono aplikacji.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">Zsynchronizowano %1$d trening</item>
+        <item quantity="few">Zsynchronizowano %1$d treningi</item>
+        <item quantity="many">Zsynchronizowano %1$d treningów</item>
+        <item quantity="other">Zsynchronizowano %1$d treningu</item>
+    </plurals>
 </resources>

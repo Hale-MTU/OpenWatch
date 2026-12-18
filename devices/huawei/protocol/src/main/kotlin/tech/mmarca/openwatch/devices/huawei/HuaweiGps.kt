@@ -1,0 +1,91 @@
+package tech.mmarca.openwatch.devices.huawei
+
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+/** What a band takes of a phone's location fix, as it says when asked. */
+public data class HuaweiGpsSupport(
+    val speed: Boolean = false,
+    val distance: Boolean = false,
+    val altitude: Boolean = false,
+    val latLon: Boolean = false,
+    val bearing: Boolean = false,
+    val accuracy: Boolean = false,
+)
+
+/** One location fix of the phone's, as the band is sent it during its workout. */
+public class HuaweiGpsFix(
+    public val timeMillis: Long,
+    public val latitude: Double,
+    public val longitude: Double,
+    /** Metres above sea level, or null. */
+    public val altitude: Double? = null,
+    /** Metres a second, or null. */
+    public val speed: Float? = null,
+    /** Degrees from north, or null. */
+    public val bearing: Float? = null,
+    /** Metres, or null. */
+    public val accuracy: Float? = null,
+)
+
+/**
+ * Service 0x18, the phone's GPS for a band's workout: the band asks the phone to start or stop
+ * sending its location ([STATUS], answered "done"), says what it takes of a fix ([PARAMS]), and
+ * is sent each fix ([DATA]) with the time it covers since the one before and the distance moved.
+ */
+public object HuaweiGps {
+    public const val SERVICE: Int = 0x18
+    public const val PARAMS: Int = 0x01
+    public const val STATUS: Int = 0x02
+    public const val DATA: Int = 0x03
+
+    private const val OK = 0x186A0
+
+    public fun available(capabilities: HuaweiCapabilities): Boolean =
+        capabilities.supports(SERVICE, STATUS) && capabilities.supports(SERVICE, DATA)
+
+    /** Whether the band asks the phone to start sending its location (else to stop). */
+    public fun asksToStart(body: HuaweiTlv): Boolean = body.byte(0x01) == 1
+
+    public fun ok(): HuaweiTlv = huaweiTlv { int(0x7F, OK) }
+
+    public fun askParams(): HuaweiTlv = huaweiTlv { empty(0x81) }
+
+    public fun support(body: HuaweiTlv): HuaweiGpsSupport {
+        val bits = body.child(0x81)?.byte(0x02) ?: 0
+        return HuaweiGpsSupport(
+            speed = bits and 0x01 != 0,
+            distance = bits and 0x02 != 0,
+            altitude = bits and 0x04 != 0,
+            latLon = bits and 0x10 != 0,
+            bearing = bits and 0x40 != 0,
+            accuracy = bits and 0x80 != 0,
+        )
+    }
+
+    /** [fix] as the band takes it, with the time since [previous] (a second for the first) and [metresMoved]. */
+    public fun data(fix: HuaweiGpsFix, previous: HuaweiGpsFix?, metresMoved: Float, support: HuaweiGpsSupport): HuaweiTlv = huaweiTlv {
+        val span = previous?.let { fix.timeMillis - it.timeMillis }?.takeIf { it > 0 } ?: DEFAULT_SPAN_MILLIS
+        child(0x81) {
+            child(0x82) {
+                if (support.speed) fix.speed?.let { short(0x03, it.toInt()) }
+                if (support.distance) int(0x04, metresMoved.toInt())
+                if (support.altitude) fix.altitude?.let { short(0x05, it.toInt()) }
+                int(0x07, ((fix.timeMillis - span) / MILLIS).toInt())
+                int(0x08, (fix.timeMillis / MILLIS).toInt())
+                if (support.latLon) {
+                    bytes(0x09, littleEndian(fix.latitude))
+                    bytes(0x0A, littleEndian(fix.longitude))
+                }
+                if (support.bearing) fix.bearing?.let { bytes(0x0D, littleEndian(it.toDouble())) }
+                if (support.accuracy) fix.accuracy?.let { bytes(0x0E, littleEndian(it.toDouble())) }
+            }
+        }
+    }
+
+    /** A double as the band reads one: eight bytes, least significant first. */
+    internal fun littleEndian(value: Double): ByteArray = ByteBuffer.allocate(Double.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN).putDouble(value).array()
+
+    private const val DEFAULT_SPAN_MILLIS = 1_000L
+    private const val MILLIS = 1_000L
+}

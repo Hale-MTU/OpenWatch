@@ -141,4 +141,9 @@
     <string name="settings_watch_notifications_hide_sensitive">Masquer le contenu sensible</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Lorsque les paramètres de notification d\'Android masquent le contenu sensible d\'une application sur l\'écran de verrouillage, la montre ne reçoit que le titre.</string>
     <string name="settings_watch_notifications_apps_empty">Aucune application trouvée.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d entraînement synchronisé</item>
+        <item quantity="many">%1$d entraînements synchronisés</item>
+        <item quantity="other">%1$d entraînements synchronisés</item>
+    </plurals>
 </resources>

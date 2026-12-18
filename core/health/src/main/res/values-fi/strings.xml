@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">Yöllä vain Samsung-kellosta, kun ”SpO2 tunnin välein yöllä” on kytketty päälle kyseiselle kellolle; sekä veren happipitoisuus, jonka kirjaat tai mittaat kellossa.</string>
     <string name="health_data_note_wearos_vo2">Arvio kellolla reitin kanssa tallentamastasi kävelystä tai juoksusta, kun kehoprofiilissasi on leposyke.</string>
     <string name="health_data_watch_spo2_spot">Vain Samsung-kellossa: kun kytket SpO2-mittauksen päälle yöksi ja kun mittaat veren happipitoisuuden kellossa.</string>
+    <string name="health_data_section_huawei">Kirjoitetaan Huawei-rannekkeesta tai -kellosta</string>
 </resources>

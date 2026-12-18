@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Браслет больше не распознаёт этот телефон. Удалите браслет здесь и добавьте его снова.</string>
+    <string name="huawei_gps_channel">GPS для тренировок браслета</string>
+    <string name="huawei_gps_notification">Передача местоположения телефона для тренировки на браслете</string>
+</resources>

@@ -91,7 +91,19 @@ object OpenWatchMigrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    /** What a Huawei band measures that Health Connect has no type for: a table of its own, empty. */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `huawei_wellness_samples` (`device_id` TEXT NOT NULL, `metric` TEXT NOT NULL, " +
+                    "`time_millis` INTEGER NOT NULL, `end_millis` INTEGER NOT NULL, `value` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`device_id`, `metric`, `time_millis`), " +
+                    "FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
     /** A key cannot change in place in SQLite: a new table, the rows copied, the old one dropped. */
     private fun SupportSQLiteDatabase.rebuild(table: String, create: String, columns: String) {

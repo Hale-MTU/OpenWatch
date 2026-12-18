@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">In der Nacht nur von einer Samsung-Uhr, wenn „SpO2 stündlich in der Nacht“ für diese Uhr eingeschaltet ist; und ein Blutsauerstoff, den du auf der Uhr einträgst oder misst.</string>
     <string name="health_data_note_wearos_vo2">Eine Schätzung aus einem Gang oder Lauf, den du mit Route auf der Uhr aufzeichnest, wenn dein Körperprofil eine Ruheherzfrequenz enthält.</string>
     <string name="health_data_watch_spo2_spot">Nur auf einer Samsung-Uhr: wenn du SpO2 in der Nacht einschaltest und wenn du deinen Blutsauerstoff auf der Uhr misst.</string>
+    <string name="health_data_section_huawei">Von einem Huawei-Armband oder einer Huawei-Uhr geschrieben</string>
 </resources>
