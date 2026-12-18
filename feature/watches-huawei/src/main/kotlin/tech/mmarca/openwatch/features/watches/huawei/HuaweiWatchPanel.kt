@@ -75,7 +75,7 @@ fun HuaweiWatchPanelRoute(
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
             viewModel.setPhoneGps(true)
-            if (!context.hasBackgroundLocation()) askBackground.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+            if (!context.hasBackgroundLocation()) askBackground.askAllTime()
         }
     }
     LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) { viewModel.refresh() }
@@ -98,11 +98,11 @@ fun HuaweiWatchPanelRoute(
                         askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                     else -> {
                         viewModel.setPhoneGps(true)
-                        if (!context.hasBackgroundLocation()) askBackground.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                        if (!context.hasBackgroundLocation()) askBackground.askAllTime()
                     }
                 }
             },
-            onAllowGpsAllTime = { askBackground.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
+            onAllowGpsAllTime = { askBackground.askAllTime() },
             onCalendarChange = { on ->
                 when {
                     !on -> viewModel.setCalendar(false)
@@ -304,6 +304,11 @@ private fun HuaweiBandCard(band: HuaweiBandRow) {
             }
         }
     }
+}
+
+/** Asks for the location all the time, which exists from Android 10; below it every location grant is. */
+private fun androidx.activity.compose.ManagedActivityResultLauncher<String, Boolean>.askAllTime() {
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
 }
 
 /** Location all the time: granted below Android 10, where every location grant is. */
