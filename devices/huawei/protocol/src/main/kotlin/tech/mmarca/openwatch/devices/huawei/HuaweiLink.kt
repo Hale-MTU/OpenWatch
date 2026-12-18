@@ -1,0 +1,221 @@
+package tech.mmarca.openwatch.devices.huawei
+
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** The band did not answer in the time a request allows. */
+public class HuaweiTimeoutException(message: String) : HuaweiProtocolException(message)
+
+/** The link to the band dropped. */
+public class HuaweiLinkLostException(cause: Throwable? = null) : HuaweiProtocolException("the link to the band dropped", cause)
+
+/**
+ * The byte pipe to a band, whichever radio carries it: the serial channel of Bluetooth Classic
+ * or the band's GATT service. A port, so the protocol is tested without a radio.
+ */
+public interface HuaweiTransport {
+
+    /**
+     * Whether this is Bluetooth Classic. The handshake differs a little by radio: over Classic
+     * the band is first asked whether it is free, and the plain handshake ends at the proof.
+     */
+    public val classic: Boolean
+
+    /** What the band sends, in the pieces the radio delivers. Closed, with its cause, when the link drops. */
+    public val incoming: ReceiveChannel<ByteArray>
+
+    /** Sends one frame, cut as the radio needs. */
+    public suspend fun write(frame: ByteArray)
+
+    /** Told the most the band takes in one write, once it has said; a radio with a smaller limit keeps its own. */
+    public fun limitWrites(bytes: Int) {}
+}
+
+/**
+ * A link's messages: frames out, frames in, and each answer matched to its request.
+ *
+ * The band's protocol has no request ids: an answer is known by its service and command alone.
+ * So one request waits at a time ([request] takes its turn), and it stops waiting when its time
+ * is up: an answer that comes after that is handed on as unasked-for ([unsolicited]) and can be
+ * taken for no later request's. What the band sends of its own accord arrives there too, once
+ * the session is sealed; before that it is dropped, as nothing a stranger says is acted on.
+ *
+ * [pump] must run for answers to arrive: [withHuaweiLink] does both.
+ */
+public class HuaweiLink(
+    private val transport: HuaweiTransport,
+    /** Each message's direction, command and size; never a value. */
+    private val log: (String) -> Unit = {},
+) {
+    public val classic: Boolean get() = transport.classic
+
+    /** The most one frame holds, which the band says in its first answer. */
+    @Volatile
+    public var sliceSize: Int = HuaweiFrames.DEFAULT_SLICE_SIZE
+        internal set
+
+    @Volatile
+    internal var cipher: HuaweiSessionCipher? = null
+
+    /** Whether the handshake is done and messages travel sealed. */
+    public val isSealed: Boolean get() = cipher != null
+
+    private val turn = Mutex()
+    private val sending = Mutex()
+
+    @Volatile
+    private var waiting: Waiter? = null
+
+    @Volatile
+    private var lost: Throwable? = null
+
+    private val unasked = MutableSharedFlow<HuaweiPacket>(extraBufferCapacity = 256, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** What the band sends that no request was waiting for. */
+    public val unsolicited: SharedFlow<HuaweiPacket> = unasked
+
+    /** Reads the band's messages until the link drops, which it reports by throwing [HuaweiLinkLostException]. */
+    public suspend fun pump() {
+        val reader = HuaweiFrameReader()
+        var cause: Throwable? = null
+        try {
+            for (bytes in transport.incoming) {
+                val packets = try {
+                    reader.feed(bytes)
+                } catch (malformed: HuaweiProtocolException) {
+                    log("in: unreadable frame dropped")
+                    continue
+                }
+                for (packet in packets) route(packet)
+            }
+        } catch (dropped: kotlinx.coroutines.CancellationException) {
+            throw dropped
+        } catch (dropped: Exception) {
+            cause = dropped
+        }
+        val gone = HuaweiLinkLostException(cause)
+        lost = gone
+        waiting?.answer?.completeExceptionally(gone)
+        throw gone
+    }
+
+    private fun route(received: HuaweiPacket) {
+        val packet = try {
+            opened(received)
+        } catch (refused: HuaweiProtocolException) {
+            log("in: ${name(received)} (${received.body.size}) does not open")
+            return
+        }
+        val waiter = waiting
+        if (waiter != null && packet.isOf(waiter.serviceId, waiter.commandId)) {
+            waiting = null
+            log("in: ${name(packet)} (${packet.body.size})")
+            waiter.answer.complete(packet)
+            return
+        }
+        if (!isSealed) {
+            log("in: ${name(packet)} (${packet.body.size}) before the session, dropped")
+            return
+        }
+        log("in: ${name(packet)} (${packet.body.size}) unasked")
+        unasked.tryEmit(packet)
+    }
+
+    /** [packet] with its body opened, when it came sealed. */
+    private fun opened(packet: HuaweiPacket): HuaweiPacket {
+        if (packet.isRaw || packet.body.firstOrNull() != HuaweiSessionCipher.TAG_SEALED.toByte()) return packet
+        val sealed = packet.tlv()
+        if (sealed.byte(HuaweiSessionCipher.TAG_SEALED) != 1) return packet
+        val key = cipher ?: throw HuaweiProtocolException("a sealed message before the session")
+        return HuaweiPacket(packet.serviceId, packet.commandId, key.open(sealed))
+    }
+
+    /**
+     * Sends [body] under [serviceId] and [commandId] and returns the band's answer to that
+     * command. [sealed] is false only for the handshake's own messages.
+     */
+    public suspend fun request(
+        serviceId: Int,
+        commandId: Int,
+        body: HuaweiTlv,
+        sealed: Boolean = true,
+        timeout: Duration = REPLY,
+    ): HuaweiPacket = turn.withLock {
+        lost?.let { throw HuaweiLinkLostException(it) }
+        val waiter = Waiter(serviceId, commandId)
+        waiting = waiter
+        try {
+            write(serviceId, commandId, body, sealed)
+            withTimeoutOrNull(timeout) { waiter.answer.await() }
+                ?: throw HuaweiTimeoutException("no answer to ${name(serviceId, commandId)}")
+        } finally {
+            if (waiting === waiter) waiting = null
+        }
+    }
+
+    /** Sends a message that has no answer, or whose answer the caller takes from [unsolicited]. */
+    public suspend fun send(serviceId: Int, commandId: Int, body: HuaweiTlv, sealed: Boolean = true) {
+        lost?.let { throw HuaweiLinkLostException(it) }
+        write(serviceId, commandId, body, sealed)
+    }
+
+    private suspend fun write(serviceId: Int, commandId: Int, body: HuaweiTlv, sealed: Boolean) {
+        val plain = body.encode()
+        val bytes = if (sealed) {
+            (cipher ?: throw HuaweiProtocolException("a sealed message before the session")).seal(plain).encode()
+        } else {
+            plain
+        }
+        // One message's frames go out together: another's between them would be read as part of it.
+        sending.withLock {
+            log("out: ${name(serviceId, commandId)} (${plain.size})")
+            for (frame in HuaweiFrames.encode(serviceId, commandId, bytes, sliceSize)) transport.write(frame)
+        }
+    }
+
+    internal fun limitWrites(bytes: Int) = transport.limitWrites(bytes)
+
+    private class Waiter(val serviceId: Int, val commandId: Int) {
+        val answer = CompletableDeferred<HuaweiPacket>()
+    }
+
+    public companion object {
+        /** How long the band has for an answer, unless the request says otherwise. */
+        public val REPLY: Duration = 5.seconds
+
+        private fun name(packet: HuaweiPacket): String = name(packet.serviceId, packet.commandId)
+
+        private fun name(serviceId: Int, commandId: Int): String = "%02x/%02x".format(serviceId, commandId)
+    }
+}
+
+/**
+ * Runs [body] with a [HuaweiLink] over this transport, reading the band's messages meanwhile.
+ * A drop of the link fails the request that waits and every one after it.
+ */
+public suspend fun <T> HuaweiTransport.withHuaweiLink(log: (String) -> Unit = {}, body: suspend (HuaweiLink) -> T): T =
+    coroutineScope {
+        val link = HuaweiLink(this@withHuaweiLink, log)
+        // The reader's end is the link's: what waits on it is failed there, so nothing is thrown here.
+        val reader = launch {
+            try {
+                link.pump()
+            } catch (_: HuaweiLinkLostException) {
+            }
+        }
+        try {
+            body(link)
+        } finally {
+            reader.cancel()
+        }
+    }
