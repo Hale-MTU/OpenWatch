@@ -93,7 +93,7 @@ Where the copied code met an OpenVitals class that did not come along, it meets 
 
 ## Device Layer
 
-`devices/` is a layer, not a feature. It owns everything that talks to a physical device over Bluetooth and exposes ports that features consume. It has no Compose code and no navigation. The user-facing screens are the screen modules: the generic ones in `:feature:device`, a family's own in `:feature:watches-garmin`, `:feature:watches-wearos`, `:feature:scales-xiaomi` and `:feature:monitors-omron` ([Phone modules](#phone-modules)).
+`devices/` is a layer, not a feature. It owns everything that talks to a physical device over Bluetooth and exposes ports that features consume. It has no Compose code and no navigation. The user-facing screens are the screen modules: the generic ones in `:feature:device`, a family's own in `:feature:watches-garmin`, `:feature:watches-huawei`, `:feature:watches-wearos`, `:feature:scales-xiaomi` and `:feature:monitors-omron` ([Phone modules](#phone-modules)).
 
 ### `devices/core`
 
@@ -292,6 +292,34 @@ Its platform half is the module `:devices:omron` (`devices/omron`, an Android li
 Its screens are `:feature:monitors-omron`: the panel in the device screen, with the sync card, the monitor's last readings, each with its flags (which Health Connect has no place for) and why it was not written when it was not, the offer to save the readings from before the monitor was added, and in the Device section the switch for the sync a reading starts.
 
 The tests run a session, a pairing and a sync against a monitor simulated from the protocol's description (`FakeMonitor`, a test fixture of the protocol module) into the real `DeviceMeasurementSink`. They hold the port to itself and to the layouts; that the bytes are a monitor's was checked on the one X2+ Connect above, and on no M2+ Connect. Of the reading watch, that monitor showed this much (2026-12-14, the app closed but for its process): the scan armed, a moved count heard within a second, and the background sync it queued run four seconds later, which the monitor refused by ending the link: it had been paired with the vendor's app a quarter of an hour before, and kept that app's key. Under the vendor's app its advertisement kept the same layout, no user registered, and its count went on to 5 with the reading taken then. A reading read by a sync it started itself has not been seen yet, nor has the count been watched past sixteen readings or with the phone idle. The vendor's app sets nothing on this monitor that is not set here: its screen for it holds a name, a switch for transferring readings as they are taken, a transfer of everything in the memory, and unpairing, all the app's own. Not read: byte 2 of the advertisement, which was `08` before the monitor was paired, `0a` after, and `02` once it no longer kept the key; if a bit of it says the monitor holds readings no host has acknowledged, nothing here acknowledges them.
+
+### `devices/huawei`
+
+The Huawei and Honor bands and watches of Huawei's own protocol, as one family, `HUAWEI`, ported from Gadgetbridge. Claimed by name (23 prefixes in `HuaweiWatches`), by the serial channel a bond lists, or by the GATT service `FE86` an advertisement carries.
+
+What a HUAWEI Band 11 does, which the code follows:
+
+- It talks Bluetooth Classic: RFCOMM on its serial channel (SDP `82FF3820-8411-400C-B85A-55BDB32CF060`), slices of 1,022 bytes. While bonded it takes no BLE dial, and in pairing mode it advertises nothing a filtered BLE scan takes: the add-a-watch scan runs a Classic inquiry beside it (`BleSensorCoordinator`), and a band found so is bonded first.
+- Its link parameters say HiChain 3 (`deviceSupportType` 4): a PIN read from the band, HiChain's pairing (operation 1) that leaves a token, and a bind (operation 2) that derives the session key; then AES-GCM with a random IV for every message. Its JSON ends with a zero byte.
+- It stays on its first-run screen, recording nothing, until the phone says it is set up (`HuaweiBandSetup`: no account, the agreements, the phone's abilities, this phone as its main one, the connection), as the vendor's app does at every connection.
+- It answers the supported-commands question for any id asked; the capabilities kept are the table Gadgetbridge asks about, the expand bits and the file bits.
+
+Trust: the key HiChain leaves, sealed (`SecretSeal`) in `device_state`. A band that refuses it is marked so and not dialled again until it is added again.
+
+The protocol module, `:devices:huawei:protocol`, is plain Kotlin with `explicitApi()`: `HuaweiFrame` and `HuaweiTlv` (the frames, slicing, CRC-16 XMODEM, base-128 lengths), `HuaweiCipher` and `HuaweiAuth` (the JCA primitives, the digests, the session cipher), `HuaweiLink` (requests one at a time under a mutex with a timeout each, unasked messages as a flow, raw sends for files), `HuaweiLinkParams`, `HuaweiHiChain` and `HuaweiHandshake`, `HuaweiCapabilities` and `HuaweiDeviceConfig`, and a file per service: `HuaweiFitnessData`, `HuaweiFileDownload` (0x2C) and `HuaweiFileUpload` (0x28), `HuaweiSleepFile`, `HuaweiStressFile`, `HuaweiP2P` and `HuaweiDictionarySync`, `HuaweiWorkouts`, `HuaweiNotifications`, `HuaweiPhoneAnswers`, `HuaweiPhoneControls`, `HuaweiWeather`, `HuaweiDataSync` (find band), `HuaweiAlarms`, `HuaweiBandSettings`, `HuaweiBandSetup`, `HuaweiWatchFaces`, `HuaweiCalendar`, `HuaweiCameraRemote` and `HuaweiGps`. Its test fixtures simulate a band (`FakeHuaweiBand`, with a Band 11's answers and fake files, workouts, alarms, faces, calendar and uploads); the live answers were checked on the developer's Band 11.
+
+The platform module, `:devices:huawei`, depends on `:devices:core` and its protocol and on no other family:
+
+| File | What it holds |
+|---|---|
+| `HuaweiRadio`, `HuaweiSessions` | The transport (RFCOMM or `GattLink`) under the radio lease, a held transport that yields to whoever asks for the radio, and sessions: the held link when there is one, else a dial, the handshake and the setup |
+| `HuaweiLinkHub`, `HuaweiHeldLinks`, `HuaweiBandResponder` | The link held while a band is added and switched on (a startup actor), dialled again after a drop or when Android says the band is near; the band's unasked messages answered, and each `HuaweiBandListener` run while the link is held |
+| `HuaweiSyncService` and the `*Sync`/`*Import` files | The family's `DeviceSyncPort`: the day minutes, sleep, stress, the dictionary (HRV to Health Connect; mood and apnea to `huawei_wellness_samples`) and workouts, each with its cursor |
+| `HuaweiNotificationRelay`, `HuaweiPhoneControlsListener`, `HuaweiWeatherRelay`, `HuaweiSettingsService`, `HuaweiCalendarRelay`, `HuaweiCameraRelay`, `HuaweiGpsRelay` | The listeners: the phone's notifications and the band's replies and call buttons, music and find phone, the weather (sent on each link, after each report and when asked), the settings (what follows the app on each link, the wearer's choices when changed and once after pairing), the calendar, the camera's shutter, and the phone's GPS for a workout |
+| `HuaweiGpsService` | The location foreground service, started when a band's workout asks and stopped when none does |
+| `HuaweiAlarmsService`, `HuaweiBandFinder`, `HuaweiWatchFacesService` | What the panel's screens do over the held link |
+| `HuaweiStore`, `HuaweiChoices` | What is kept per band in `device_state` |
+| `HuaweiDeviceFamily`, `HuaweiWatches`, `OnboardHuaweiWatchUseCase`, `HuaweiModule` | The family, its classifier and pairing, and its bindings |
 
 ### `devices/notifications`
 

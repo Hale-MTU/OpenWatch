@@ -1,7 +1,7 @@
 # OpenWatch
 
 The devices half of [OpenVitals](https://github.com/Hale-MTU/OpenVitals): a Wear OS
-watch app, the phone-to-watch link, and a phone app that pairs a Garmin or Wear OS watch,
+watch app, the phone-to-watch link, and a phone app that pairs a Garmin, Huawei or Wear OS watch,
 a Xiaomi S400 scale and an Omron blood pressure monitor, copies what they record into Health
 Connect, and manages them. OpenVitals stays the dashboard that shows the data; OpenWatch is
 where it comes from.
@@ -20,6 +20,16 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   Notifications go to the watch from every app or only the ones you choose, and what Android
   hides on the lock screen stays hidden. A sync says what it could not bring, and its steps
   (no readings, dates or names) can be copied from the watch's screen into a report.
+- **Huawei bands and watches**, over Huawei's own Bluetooth protocol, with no Huawei app or
+  account: steps, distance, calories and heart rate by the minute, resting heart rate, blood
+  oxygen, sleep with its stages, heart rate variability, and workouts recorded on the band with
+  their route, written to Health Connect; stress, a night's sleep score, mood and sleep apnea risk
+  on the band's data screen. While the band is near, the phone keeps a link to it for
+  notifications (with replies and a call's buttons), weather, music controls, find my phone and
+  find my band. The band's alarms, watch faces, settings (continuous heart rate, detailed sleep,
+  blood oxygen, alerts, the move reminder), the phone's calendar, the phone's GPS for an outdoor
+  workout and a remote shutter for the phone's camera are set from the phone. Tried on a
+  HUAWEI Band 11; the other models of the same protocol are expected to work.
 - **Wear OS watches**, through the OpenWatch watch app in `wear/`: heart rate, steps and
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an
   estimated sleep session per night, naps as their own sessions and the night's resting heart

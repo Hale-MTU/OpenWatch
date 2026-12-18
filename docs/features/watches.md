@@ -2,7 +2,7 @@
 
 > **Status:** Current implemented behavior. Experimental.
 > **Audience:** Users and contributors.
-> **Implementation:** `devices/core`, `devices/garmin`, `devices/wearos`, `devices/notifications`, `features/watches`.
+> **Implementation:** `devices/core`, `devices/garmin`, `devices/huawei`, `devices/wearos`, `devices/notifications`, `features/watches`, `feature/watches-huawei`.
 > **Navigation:** the typed routes `Home`, `DeviceDetail`, `WatchData`, `WatchNotifications`, `WatchSettings`, `WatchAlarms` and `WatchSendPoint` in `navigation/Routes.kt`.
 > **Related:** [Supported devices](devices.md), [Permissions](../app/permissions.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md).
 
@@ -13,6 +13,7 @@ OpenWatch has experimental support for wrist devices. The home screen pairs a wa
 Support differs sharply by make:
 
 - **Garmin** watches are read over Garmin's own Bluetooth protocol. Sync, the watch-only data screen, the watch's settings tree, and find-my-watch are Garmin features; notification forwarding reaches Garmin and Wear OS watches.
+- **Huawei** bands and watches are read over Huawei's own Bluetooth protocol (see Huawei Bands below).
 - **WearOS** watches run the OpenWatch Wear OS companion app (`:wear`). The phone app checks whether the watch is paired and whether the watch app answers, and syncs the heart rate and steps the watch app recorded into Health Connect, plus a sleep session per night estimated from the movement and heart rate the watch app recorded. Switched on for it, the watch shows the phone's notifications. No vendor app is needed on the phone once the watch is paired.
 
 ## Wear OS Companion App
@@ -171,6 +172,26 @@ The watch's Recording screen and the phone's *Watch settings* card (on the watch
 
 On a Galaxy Watch7 a night with the Samsung heart rate and a wake lock cost about 4.7% battery an hour, one with the sensor's heart rate and a wake lock about 8%; the debug build's measurement protocol is there to compare the settings.
 
+## Huawei Bands
+
+A Huawei or Honor band or watch of Huawei's own protocol, ported from Gadgetbridge, with no Huawei app or account. Tried on a HUAWEI Band 11; the models it is expected to work on are in [Supported devices](devices.md).
+
+**Pairing.** A band in pairing mode (a new or reset one shows it) is found by a Classic Bluetooth search in the add-a-watch list, or listed when it is already paired with Android. Picking it pairs it with Android, then with the band itself (Huawei's HiChain, with no code to type), reads what it is and what it can do, and tells it it is set up with this phone: no account, the agreements accepted, this phone as its main one. A band that is never told this stays on its first-run screen and records nothing. The band keeps one phone app; the Huawei app must not run beside OpenWatch.
+
+**The held link.** While a band is added and switched on, the phone keeps a Bluetooth link to it, dialled again after a drop (30 seconds at first, five minutes at most while dials fail). On each link the band is sent what follows the app (your height, weight, age and sex from the body profile, the step goal the connected apps share, the units, the phone's language and date and time formats) and the weather, and it can reach the phone of its own accord: its battery, the phone's notifications and calls (with replies and a call's buttons on the band), its music screen, finding the phone, the weather, the camera's shutter and the GPS for a workout. A sync uses the held link.
+
+**Sync.** On a tap or the watch's schedule: the day's minutes (steps, distance, active calories, heart rate) and resting heart rate, blood oxygen, sleep with its stages (light, deep, REM, awake) from the band's sleep file, heart rate variability, stress and, where the band measures them, a night's score, mood and sleep apnea risk; workouts recorded on the band with their heart rate, speed, route and the band's VO2 max. What Health Connect has no type for is on the band's data screen. The first sync reads the last 30 days.
+
+**From the band's panel:** Band data; Alarms (the band's five alarms read from it, edited and sent as a whole, and its smart alarm where it has one); Find band (it alerts for a minute, until stopped here or on the band); Watch faces (the band's faces, another made current, one deleted, a `.hwt` face file made for the band's screen installed); Camera (a remote shutter, below); Band settings (continuous heart rate, detailed sleep, automatic blood oxygen, heart rate and blood oxygen alerts, the out-of-reach alert, the move reminder, raise to wake and the wear side, each where the band takes it; sent when changed and once after pairing, never at every link, so a change made on the band stays until it is changed here); the phone's notifications, Phone GPS for workouts and Calendar on the band switches.
+
+**Phone GPS for workouts.** Off by default. Switched on, it asks for the location and then for "Allow all the time". When an outdoor workout started on the band asks for the phone's GPS, a location foreground service reads it once a second and sends each fix to the band, until the band says stop or its link drops.
+
+**Camera.** On Android 10 and later the band's camera app is a remote shutter for the phone's back camera while OpenWatch's camera screen is open; the band can open the screen itself. Pictures go to the gallery under Pictures/OpenWatch.
+
+**Calendar on the band.** Off by default. Switched on, with calendar access, the coming days of the phone's calendar go to the band's calendar while it is connected, without cancelled or declined events, then only what changed, after each change and every six hours.
+
+**Not done for a Huawei band:** a firmware update, live heart rate for an app recording over OpenLink, skin temperature on the Band 11 (it has none), do not disturb, raise to wake and the wear side on the Band 11 (it keeps them on the band), and stress where the band needs the vendor app's calibration.
+
 ## Experimental Status
 
 Watch support is developed and verified against a single Garmin model. It is offered as useful and honest about its limits, not as a substitute for the vendor's own app.
@@ -232,7 +253,7 @@ The device screen has a **Large Bluetooth packets** switch, on by default and ke
 
 ### Automatic Sync
 
-"Automatic sync", on the device screen of a Garmin or Wear OS watch, syncs the watch on its own every 30 minutes, hour, or two hours. Off by default, and set per watch, so two paired watches can be on different schedules or only one of them on a schedule at all.
+"Automatic sync", on the device screen of a Garmin, Huawei or Wear OS watch, syncs the watch on its own every 30 minutes, hour, or two hours. Off by default, and set per watch, so two paired watches can be on different schedules or only one of them on a schedule at all.
 
 A scheduled sync runs while the app is closed. Health Connect then lets OpenWatch read other apps' records only with its "Access data in the background" grant. Without it the watch's data is still saved, but what needs other apps' records is skipped for that run: a Wear OS sync writes no walking-calorie estimate and no resting heart rate, because it cannot see the weight, the workouts or another app's value for the day. (A scale weigh-in heard with the app closed is affected the same way: it uses the body profile typed in OpenWatch instead of the newest height and weight in Health Connect.) So switching Automatic sync on asks for that grant when it is missing, and the card keeps a line and an "Allow background access" button for as long as it is.
 
@@ -573,7 +594,7 @@ See [Privacy](../../PRIVACY.md) and [Permissions](../app/permissions.md) for the
 
 ## Known Limitations
 
-- Verified end to end against one Garmin model. Other recent models are expected to work, but are untested.
+- Verified end to end against one Garmin model and one Huawei band (a HUAWEI Band 11). Other recent models are expected to work, but are untested.
 - Garmin Connect connected to the same watch is not supported: the two apps take each other's files, and a recording Garmin Connect took first never reaches Health Connect. See Garmin Connect Beside OpenWatch.
 - Older single-link transport watches cannot sync.
 - The Connected and Not connected labels reflect whether the watch is switched on in OpenWatch, not whether a Bluetooth link is open right now.

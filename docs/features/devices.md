@@ -4,7 +4,7 @@
 > **Audience:** Users choosing or checking a device, and testers.
 > **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md).
 
-OpenWatch talks to five kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
+OpenWatch talks to six kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
 
 **Status:**
 
@@ -60,6 +60,21 @@ OpenWatch speaks Garmin's own Bluetooth protocol and asks each watch what it can
 | Garmin Venu SQ | Reported | Syncs; the watch records no sleep stages of its own | [Watches](watches.md) |
 | Garmin Instinct (first generation) | Reported | Syncs; reports no settings tree, so only its alarms can be changed | [Watches](watches.md) |
 | Garmin Edge bike computers | Expected | Recognised as a bike computer: live sensor readings during a ride | [Watches](watches.md) |
+
+## Huawei bands and watches
+
+OpenWatch speaks Huawei's own Bluetooth protocol (ported from Gadgetbridge) and asks each band what it can do, so a band or watch of the same protocol is expected to pair and sync; what a model offers (sleep stages, stress, HRV, watch faces, the phone's GPS) depends on the band. No Huawei app or account is used, and none may run beside OpenWatch: a band keeps one phone app.
+
+| Band or watch | Status | What was checked | Source |
+|---|---|---|---|
+| HUAWEI Band 11 | Tested | Pairing over Classic Bluetooth (found in pairing mode or already paired with Android), the setup the band waits for, the held link, notifications, weather, settings | Developer |
+| HUAWEI Band 2, 2 Pro, 3, 3 Pro, 3e, 4, 4 Pro, 4e, 6, 7, 8, 9, 10, 11 Pro | Expected | Recognised by name; untried | |
+| HUAWEI WATCH FIT, WATCH GT, WATCH GT 2e | Expected | Recognised by name; untried | |
+| Honor Band 3, 4, 5, 6, Honor Watch | Expected | Recognised by name; untried | |
+
+Not supported: Honor Band 7, 9 and 10 (another service and pairing), Huawei earbuds, and a firmware update of the band.
+
+To add one: put the band in pairing mode (a new or reset band shows it on its screen), then in OpenWatch, Home, Add a watch, pick it. OpenWatch pairs it with Android and then with the band; nothing needs typing. A band paired with another phone or with the Huawei app must be reset first (on the band: Settings, System, Reset).
 
 ## Scales
 
