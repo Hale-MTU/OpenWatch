@@ -37,11 +37,19 @@ class HuaweiWatchPanelViewModelTest {
     private var stops = mutableListOf<Deferred<Unit>>()
     private var reachable = true
 
-    private fun viewModel() = HuaweiWatchPanelViewModel(routeHandle(DeviceDetail("band")), store, mainDispatcherRule.dispatcherProvider) { _, stop ->
-        stops += stop
-        if (reachable) stop.await()
-        reachable
-    }
+    private var calendarAsked = 0
+
+    private fun viewModel() = HuaweiWatchPanelViewModel(
+        routeHandle(DeviceDetail("band")),
+        store,
+        mainDispatcherRule.dispatcherProvider,
+        findBand = { _, stop ->
+            stops += stop
+            if (reachable) stop.await()
+            reachable
+        },
+        calendarSwitchedOn = { calendarAsked++ },
+    )
 
     private val device = BleSensorDevice(
         id = "band", displayName = "Band", address = "64:79:24:8A:A3:F7", bluetoothName = null, capabilities = emptySet(),
@@ -90,5 +98,20 @@ class HuaweiWatchPanelViewModelTest {
         viewModel.toggleFind(device)
         assertFalse(viewModel.find.value.alerting)
         assertTrue(viewModel.find.value.failed)
+    }
+
+    @Test
+    fun `the calendar switch shows where the band has the app, and switched on sends the calendar at once`() {
+        store.putCapabilities("band", Band11.CAPABILITIES, Band11.SOFTWARE)
+        val viewModel = viewModel()
+        assertTrue(viewModel.band.value.hasCalendar)
+        assertFalse(viewModel.band.value.calendar)
+
+        viewModel.setCalendar(true)
+        assertTrue(store.calendar("band"))
+        assertEquals(1, calendarAsked)
+        viewModel.setCalendar(false)
+        assertFalse(store.calendar("band"))
+        assertEquals(1, calendarAsked)
     }
 }

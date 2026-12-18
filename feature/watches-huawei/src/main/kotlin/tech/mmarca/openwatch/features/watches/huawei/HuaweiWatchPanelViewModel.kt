@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.devices.huawei.HuaweiAlarms
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandFinder
+import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarRelay
+import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarSync
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFaces
@@ -38,6 +40,10 @@ data class HuaweiBandRow(
     val hasAlarms: Boolean = false,
     /** Whether the band said it has watch faces to manage. */
     val hasFaces: Boolean = false,
+    /** Whether the band has a calendar app the phone fills. */
+    val hasCalendar: Boolean = false,
+    /** Whether the phone's calendar goes to the band. */
+    val calendar: Boolean = false,
 )
 
 /** Finding the band: whether it is alerting, and whether the last try could not reach it. */
@@ -51,6 +57,7 @@ class HuaweiWatchPanelViewModel internal constructor(
     private val store: HuaweiStore,
     private val dispatchers: DispatcherProvider,
     private val findBand: suspend (BleSensorDevice, Deferred<Unit>) -> Boolean,
+    private val calendarSwitchedOn: () -> Unit = {},
 ) : ViewModel() {
 
     @Inject
@@ -59,7 +66,8 @@ class HuaweiWatchPanelViewModel internal constructor(
         store: HuaweiStore,
         dispatchers: DispatcherProvider,
         finder: HuaweiBandFinder,
-    ) : this(savedStateHandle, store, dispatchers, finder::find)
+        calendar: HuaweiCalendarRelay,
+    ) : this(savedStateHandle, store, dispatchers, finder::find, calendar::syncNow)
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
 
@@ -70,6 +78,15 @@ class HuaweiWatchPanelViewModel internal constructor(
     val find: StateFlow<HuaweiFindState> = _find.asStateFlow()
 
     private var stopFind: CompletableDeferred<Unit>? = null
+
+    /** The band's calendar switch; on, the calendar goes at once over the held link. The screen asks for the permission first. */
+    fun setCalendar(on: Boolean) {
+        _band.value = _band.value.copy(calendar = on)
+        viewModelScope.launch(dispatchers.io) {
+            store.putCalendar(deviceId, on)
+            if (on) calendarSwitchedOn()
+        }
+    }
 
     /** Has the band alert, or stops it: one control for both, as the band alerts for a minute unless stopped. */
     fun toggleFind(device: BleSensorDevice) {
@@ -108,6 +125,8 @@ class HuaweiWatchPanelViewModel internal constructor(
             canFind = HuaweiFindBand.available(store.capabilities(deviceId)),
             hasAlarms = store.capabilities(deviceId).supports(HuaweiAlarms.SERVICE, HuaweiAlarms.EVENT_ALARMS),
             hasFaces = store.capabilities(deviceId).supports(HuaweiWatchFaces.SERVICE, HuaweiWatchFaces.PARAMS),
+            hasCalendar = HuaweiCalendarSync.availableOn(store.capabilities(deviceId)),
+            calendar = store.calendar(deviceId),
         )
     }
 }

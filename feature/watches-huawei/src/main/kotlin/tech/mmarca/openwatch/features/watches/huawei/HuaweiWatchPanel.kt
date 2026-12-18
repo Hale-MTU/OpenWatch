@@ -1,5 +1,9 @@
 package tech.mmarca.openwatch.features.watches.huawei
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -60,6 +65,9 @@ fun HuaweiWatchPanelRoute(
 ) {
     val band by viewModel.band.collectAsStateWithLifecycle()
     val find by viewModel.find.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // The calendar goes to the band only with the permission: switching on asks for it first.
+    val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) viewModel.setCalendar(true) }
     LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) { viewModel.refresh() }
     content(
         huaweiWatchPanel(
@@ -69,6 +77,13 @@ fun HuaweiWatchPanelRoute(
             onOpenAlarms = onOpenAlarms,
             onOpenSettings = onOpenSettings,
             onOpenFaces = onOpenFaces,
+            onCalendarChange = { on ->
+                when {
+                    !on -> viewModel.setCalendar(false)
+                    context.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED -> viewModel.setCalendar(true)
+                    else -> askCalendar.launch(Manifest.permission.READ_CALENDAR)
+                }
+            },
         ),
     )
 }
@@ -88,6 +103,7 @@ internal fun huaweiWatchPanel(
     onOpenAlarms: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenFaces: () -> Unit = {},
+    onCalendarChange: (Boolean) -> Unit = {},
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
@@ -130,6 +146,14 @@ internal fun huaweiWatchPanel(
             Icon(imageVector = Icons.Outlined.Notifications, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
             Spacer(modifier = Modifier.width(Spacing.sm))
             Text(stringResource(R.string.huawei_notifications_apps))
+        }
+        if (band.hasCalendar) {
+            SwitchCard(
+                title = stringResource(R.string.huawei_calendar_title),
+                checked = band.calendar,
+                onCheckedChange = onCalendarChange,
+                body = stringResource(R.string.huawei_calendar_body),
+            )
         }
     },
 )

@@ -121,7 +121,13 @@ class HuaweiStore @Inject constructor(
 
     fun putChoicesSent(deviceId: String, sent: Boolean) = state.put(deviceId, KEY_CHOICES_SENT, "1".takeIf { sent })
 
+    /** Whether the phone's calendar goes to the band: off until the wearer switches it on. */
+    fun calendar(deviceId: String): Boolean = state.get(deviceId, KEY_CALENDAR) == "1"
+
+    fun putCalendar(deviceId: String, on: Boolean) = state.put(deviceId, KEY_CALENDAR, "1".takeIf { on })
+
     private companion object {
+        const val KEY_CALENDAR = "huawei.calendar"
         const val KEY_CHOICES = "huawei.choices"
         const val KEY_CHOICES_SENT = "huawei.choices_sent"
         const val KEY_NOTIFICATIONS = "huawei.notifications"

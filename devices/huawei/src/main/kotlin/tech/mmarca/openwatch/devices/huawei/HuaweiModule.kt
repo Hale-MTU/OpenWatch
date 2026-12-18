@@ -64,6 +64,10 @@ abstract class HuaweiModule {
     @IntoSet
     abstract fun bindHuaweiSettings(impl: HuaweiSettingsService): HuaweiBandListener
 
+    @Binds
+    @IntoSet
+    abstract fun bindHuaweiCalendar(impl: HuaweiCalendarRelay): HuaweiBandListener
+
     companion object {
         @Provides
         @IntoSet

@@ -60,6 +60,11 @@ public class HuaweiP2P(private val link: HuaweiLink) {
         answer.data
     }
 
+    /** Sends [data] from the phone module [module] to the app [destination], waiting for nothing back. */
+    public suspend fun send(module: String, destination: String, localFingerprint: String, destinationFingerprint: String, data: ByteArray) {
+        send(DATA, nextSequence(), module, destination, localFingerprint, destinationFingerprint, data, null)
+    }
+
     /** Acknowledges [message] with [code], from where it was sent to back to where it came from. */
     public suspend fun acknowledge(message: HuaweiP2PMessage, code: Int) {
         send(ACK, message.sequence, message.destination, message.source, null, null, null, code)
