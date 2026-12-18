@@ -37,6 +37,9 @@ interface GarminRadioLease {
     /** Who holds [address], or null when it is free. Diagnostic. */
     fun owner(address: String): String?
 
+    /** Who is asking for [address] while another holds it, or null. Diagnostic. */
+    fun waiter(address: String): String? = null
+
     companion object {
         /** Lease lifetime without renewal. Short, so a killed holder cannot wedge the radio. */
         val ttl: Duration = 15.seconds
@@ -74,6 +77,8 @@ class RegistryGarminRadioLease(private val leases: RadioLeaseRegistry) : GarminR
         leases.release(address, owner)
 
     override fun owner(address: String): String? = leases.owner(address)
+
+    override fun waiter(address: String): String? = leases.waiter(address)
 }
 
 /**
@@ -372,7 +377,8 @@ class GarminNotificationForwarder(
                     "[GARMIN-NOTIFY] the radio was requested by something the user " +
                         "started; yielding",
                 )
-                note("link given up for a sync")
+                // Who asked, as its fixed tag: a sync, the settings link or a find.
+                note("link given up for ${lease.waiter(address) ?: "another task"}")
                 closeLink(reconnect = true, after = yieldRetryDelay)
                 break
             }
