@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.WifiTethering
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,8 +53,15 @@ fun HuaweiWatchPanelRoute(
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val band by viewModel.band.collectAsStateWithLifecycle()
+    val find by viewModel.find.collectAsStateWithLifecycle()
     LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) { viewModel.refresh() }
-    content(huaweiWatchPanel(device, sync, band, onSync, onAllowSyncGrants, onOpenData, onOpenNotifications, viewModel::setNotifications))
+    content(
+        huaweiWatchPanel(
+            device, sync, band, onSync, onAllowSyncGrants, onOpenData, onOpenNotifications, viewModel::setNotifications,
+            find = find,
+            onToggleFind = { viewModel.toggleFind(device) },
+        ),
+    )
 }
 
 /** The panel: the sync under the header, and what the band is after it. */
@@ -65,6 +74,8 @@ internal fun huaweiWatchPanel(
     onOpenData: () -> Unit,
     onOpenNotifications: () -> Unit = {},
     onNotificationsChange: (Boolean) -> Unit = {},
+    find: HuaweiFindState = HuaweiFindState(),
+    onToggleFind: () -> Unit = {},
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
@@ -74,6 +85,7 @@ internal fun huaweiWatchPanel(
             Spacer(modifier = Modifier.width(Spacing.sm))
             Text(stringResource(R.string.huawei_band_data))
         }
+        if (band.canFind) HuaweiFindButton(find, onToggleFind)
         HuaweiBandCard(band)
     },
     afterSchedule = {
@@ -135,6 +147,27 @@ private fun HuaweiSyncCard(
                 }
             }
         }
+    }
+}
+
+/** Finding the band: one button that starts the alert and stops it, and what the band does meanwhile. */
+@Composable
+private fun HuaweiFindButton(find: HuaweiFindState, onToggle: () -> Unit) {
+    OpenWatchOutlinedButton(onClick = onToggle, modifier = Modifier.fillMaxWidth()) {
+        Icon(
+            imageVector = if (find.alerting) Icons.Outlined.Stop else Icons.Outlined.WifiTethering,
+            contentDescription = null,
+            modifier = Modifier.size(ButtonIconSize),
+        )
+        Spacer(modifier = Modifier.width(Spacing.sm))
+        Text(stringResource(if (find.alerting) R.string.huawei_find_stop else R.string.huawei_find))
+    }
+    if (find.alerting || find.failed) {
+        Text(
+            text = stringResource(if (find.alerting) R.string.huawei_find_alerting else R.string.huawei_find_failed),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (find.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        )
     }
 }
 

@@ -7,12 +7,17 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.devices.huawei.HuaweiBandFinder
+import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
+import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.navigation.DeviceDetail
 
 /** What the panel says of the band: what it is, as it said at its last session. */
@@ -25,20 +30,55 @@ data class HuaweiBandRow(
     val refused: Boolean,
     /** Whether the phone's notifications go to the band. */
     val notifications: Boolean = true,
+    /** Whether the band said it can be found from the phone. */
+    val canFind: Boolean = false,
 )
+
+/** Finding the band: whether it is alerting, and whether the last try could not reach it. */
+@Immutable
+data class HuaweiFindState(val alerting: Boolean = false, val failed: Boolean = false)
 
 /** The Huawei panel's state, read from what the family keeps for the band. */
 @HiltViewModel
-class HuaweiWatchPanelViewModel @Inject constructor(
+class HuaweiWatchPanelViewModel internal constructor(
     savedStateHandle: SavedStateHandle,
     private val store: HuaweiStore,
     private val dispatchers: DispatcherProvider,
+    private val findBand: suspend (BleSensorDevice, Deferred<Unit>) -> Boolean,
 ) : ViewModel() {
+
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        store: HuaweiStore,
+        dispatchers: DispatcherProvider,
+        finder: HuaweiBandFinder,
+    ) : this(savedStateHandle, store, dispatchers, finder::find)
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
 
     private val _band = MutableStateFlow(read())
     val band: StateFlow<HuaweiBandRow> = _band.asStateFlow()
+
+    private val _find = MutableStateFlow(HuaweiFindState())
+    val find: StateFlow<HuaweiFindState> = _find.asStateFlow()
+
+    private var stopFind: CompletableDeferred<Unit>? = null
+
+    /** Has the band alert, or stops it: one control for both, as the band alerts for a minute unless stopped. */
+    fun toggleFind(device: BleSensorDevice) {
+        if (_find.value.alerting) {
+            stopFind?.complete(Unit)
+            return
+        }
+        val stop = CompletableDeferred<Unit>()
+        stopFind = stop
+        _find.value = HuaweiFindState(alerting = true)
+        viewModelScope.launch(dispatchers.io) {
+            val reached = findBand(device, stop)
+            _find.value = HuaweiFindState(alerting = false, failed = !reached)
+        }
+    }
 
     /** Reads what is kept again: a sync started or ended. */
     fun refresh() {
@@ -59,6 +99,7 @@ class HuaweiWatchPanelViewModel @Inject constructor(
             charging = store.charging(deviceId),
             refused = store.isRefused(deviceId),
             notifications = store.showsNotifications(deviceId),
+            canFind = HuaweiFindBand.available(store.capabilities(deviceId)),
         )
     }
 }

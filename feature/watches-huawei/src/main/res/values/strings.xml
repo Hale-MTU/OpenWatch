@@ -26,6 +26,10 @@
     <string name="huawei_notifications_title">Phone notifications</string>
     <string name="huawei_notifications_body">Shows the phone\'s notifications and calls on the band while it is connected. Replies and a call\'s buttons on the band act on the phone.</string>
     <string name="huawei_notifications_apps">Apps that notify</string>
+    <string name="huawei_find">Find band</string>
+    <string name="huawei_find_stop">Stop</string>
+    <string name="huawei_find_alerting">The band alerts for a minute, until you stop it here or on the band.</string>
+    <string name="huawei_find_failed">The band did not answer. Bring it closer and try again.</string>
 
     <!-- The band's data screen: what it measures that Health Connect has no type for. -->
     <string name="huawei_data_title">Band data</string>

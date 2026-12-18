@@ -1,6 +1,9 @@
 package tech.mmarca.openwatch.features.watches.huawei
 
 import android.app.Application
+import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,8 +15,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
+import tech.mmarca.openwatch.devices.huawei.Band11
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandInfo
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
+import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.navigation.DeviceDetail
 import tech.mmarca.openwatch.navigation.routeHandle
 import tech.mmarca.openwatch.util.MainDispatcherRule
@@ -28,7 +33,20 @@ class HuaweiWatchPanelViewModelTest {
 
     private val store = HuaweiStore(FakeDeviceStateRepository(), testSeal())
 
-    private fun viewModel() = HuaweiWatchPanelViewModel(routeHandle(DeviceDetail("band")), store, mainDispatcherRule.dispatcherProvider)
+    /** What the find was told, and its answer: whether the band could be reached. */
+    private var stops = mutableListOf<Deferred<Unit>>()
+    private var reachable = true
+
+    private fun viewModel() = HuaweiWatchPanelViewModel(routeHandle(DeviceDetail("band")), store, mainDispatcherRule.dispatcherProvider) { _, stop ->
+        stops += stop
+        if (reachable) stop.await()
+        reachable
+    }
+
+    private val device = BleSensorDevice(
+        id = "band", displayName = "Band", address = "64:79:24:8A:A3:F7", bluetoothName = null, capabilities = emptySet(),
+        enabled = true, wheelCircumferenceMm = null, addedAt = Instant.EPOCH,
+    )
 
     @Test
     fun `a band never asked shows nothing of itself`() {
@@ -53,5 +71,24 @@ class HuaweiWatchPanelViewModelTest {
         assertEquals("6.0.0.125(SP7C00M02)", band.software)
         assertEquals(true, band.charging)
         assertTrue(band.refused)
+    }
+
+    @Test
+    fun `a band that can be found alerts until the same control stops it, and one out of reach says so`() {
+        store.putCapabilities("band", Band11.CAPABILITIES, Band11.SOFTWARE)
+        val viewModel = viewModel()
+        assertTrue(viewModel.band.value.canFind)
+
+        viewModel.toggleFind(device)
+        assertTrue(viewModel.find.value.alerting)
+        viewModel.toggleFind(device)
+        assertTrue((stops.single() as CompletableDeferred).isCompleted)
+        assertFalse(viewModel.find.value.alerting)
+        assertFalse(viewModel.find.value.failed)
+
+        reachable = false
+        viewModel.toggleFind(device)
+        assertFalse(viewModel.find.value.alerting)
+        assertTrue(viewModel.find.value.failed)
     }
 }
