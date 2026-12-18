@@ -32,6 +32,7 @@ class HuaweiSessions @Inject constructor(
         return radio.withTransport(device.address, store.isClassic(device.id), owner) { transport ->
             transport.withHuaweiLink(log::log) { link ->
                 handshake(device, link, identity, key)
+                settle(device, link)
                 body(link)
             }
         }
@@ -47,9 +48,15 @@ class HuaweiSessions @Inject constructor(
         return radio.withHeldTransport(device.address, store.isClassic(device.id), RadioLeaseOwner.NOTIFICATIONS) { transport ->
             transport.withHuaweiLink(log::log) { link ->
                 handshake(device, link, identity, key)
+                settle(device, link)
                 body(link)
             }
         }
+    }
+
+    /** Tells the band, as the vendor's app does at every connection, that it is set up with this phone. */
+    private suspend fun settle(device: BleSensorDevice, link: HuaweiLink) {
+        HuaweiBandSetup(link, store.capabilities(device.id), log::log).complete(device.bluetoothName ?: device.displayName, System.currentTimeMillis())
     }
 
     private fun credentials(device: BleSensorDevice): Pair<HuaweiIdentity, ByteArray> {

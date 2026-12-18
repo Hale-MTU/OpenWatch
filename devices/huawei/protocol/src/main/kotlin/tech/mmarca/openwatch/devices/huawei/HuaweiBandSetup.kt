@@ -1,0 +1,91 @@
+package tech.mmarca.openwatch.devices.huawei
+
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * What the vendor's app tells a band at every connection to say that it is set up with this
+ * phone: no account, the agreements accepted, what the phone's app can do, this phone as the
+ * band's main one, and that it is connected. A band never told stays on its first-run screen,
+ * and measures nothing meanwhile. Each is sent only where the band has it; an answer that does
+ * not come is not waited for past [WAIT], and the device-status one is never answered.
+ */
+public class HuaweiBandSetup(
+    private val link: HuaweiLink,
+    private val capabilities: HuaweiCapabilities,
+    private val log: (String) -> Unit = {},
+) {
+
+    /** Tells the band it is set up; [bandName] is the band's own Bluetooth name, as the vendor's app sends it. */
+    public suspend fun complete(bandName: String, nowMillis: Long) {
+        if (has(ACCOUNT, SEND_ACCOUNT) && has(ACCOUNT, SWITCH_ACCOUNT)) {
+            answer(ACCOUNT, SEND_ACCOUNT, account(optimizedPairing = capabilities.expands(ACCOUNT_PAIRING_BIT)))
+        }
+        if (has(CONFIG, AGREEMENTS)) answer(CONFIG, AGREEMENTS, agreements(nowMillis))
+        if (capabilities.expands(REVERSE_CAPABILITIES_BIT)) answer(CONFIG, REVERSE_CAPABILITIES, reverseCapabilities())
+        if (capabilities.expands(MULTI_DEVICE_BIT)) link.send(CONFIG, DEVICE_STATUS, deviceStatus(bandName))
+        if (has(CONFIG, CONNECT_STATUS)) answer(CONFIG, CONNECT_STATUS, huaweiTlv { byte(0x01, 1) })
+    }
+
+    private fun has(serviceId: Int, commandId: Int): Boolean = capabilities.supports(serviceId, commandId)
+
+    private suspend fun answer(serviceId: Int, commandId: Int, body: HuaweiTlv) {
+        try {
+            link.request(serviceId, commandId, body, timeout = WAIT)
+        } catch (_: HuaweiTimeoutException) {
+            log("setup: no answer to %02x/%02x".format(serviceId, commandId))
+        }
+    }
+
+    public companion object {
+        public const val CONFIG: Int = 0x01
+        public const val AGREEMENTS: Int = 0x30
+        public const val CONNECT_STATUS: Int = 0x35
+        public const val DEVICE_STATUS: Int = 0x3E
+        public const val REVERSE_CAPABILITIES: Int = 0x3F
+        public const val ACCOUNT: Int = 0x1A
+        public const val SEND_ACCOUNT: Int = 0x05
+        public const val SWITCH_ACCOUNT: Int = 0x06
+
+        public const val MULTI_DEVICE_BIT: Int = 109
+        public const val ACCOUNT_PAIRING_BIT: Int = 0xAC
+        public const val REVERSE_CAPABILITIES_BIT: Int = 182
+
+        private val WAIT: Duration = 2.seconds
+
+        /** The agreements the vendor's app has the wearer accept, and the version Gadgetbridge accepts them at. */
+        private val AGREEMENT_NAMES = listOf("software_update_service_statement", "device_information_management", "user_license_agreement")
+        private const val AGREEMENT_VERSION = "20230508-20230508-0-0"
+
+        /** What the phone's app says it can do, as Gadgetbridge says it. */
+        private val PHONE_CAPABILITIES = byteArrayOf(0xFD.toByte(), 0xF7.toByte(), 0x33, 0xFA.toByte(), 0x29, 0x37)
+
+        /** No vendor account: the band is the phone's alone. */
+        public fun account(optimizedPairing: Boolean): HuaweiTlv = huaweiTlv {
+            byte(0x01, 0)
+            if (optimizedPairing) byte(0x03, 1)
+        }
+
+        public fun agreements(nowMillis: Long): HuaweiTlv = huaweiTlv {
+            child(0x81) {
+                for (name in AGREEMENT_NAMES) {
+                    child(0x82) {
+                        string(0x03, name)
+                        byte(0x04, 1)
+                        string(0x05, AGREEMENT_VERSION)
+                        string(0x06, nowMillis.toString())
+                    }
+                }
+            }
+        }
+
+        public fun reverseCapabilities(): HuaweiTlv = huaweiTlv { bytes(0x01, PHONE_CAPABILITIES) }
+
+        /** This phone as the band's main one. */
+        public fun deviceStatus(bandName: String): HuaweiTlv = huaweiTlv {
+            byte(0x01, 1)
+            string(0x02, bandName)
+            byte(0x03, 0)
+        }
+    }
+}

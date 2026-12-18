@@ -113,7 +113,10 @@ class OnboardHuaweiWatchUseCase(
                 val now = now()
                 config.setClock(now.epochSecond, zone().rules.getOffset(now))
                 val battery = config.battery()
-                Paired(start.authKey, info, config.capabilities(), battery)
+                val capabilities = config.capabilities()
+                // Off its first-run screen: a band not told it is set up measures nothing.
+                HuaweiBandSetup(link, capabilities, log::log).complete(device.name ?: displayName, now.toEpochMilli())
+                Paired(start.authKey, info, capabilities, battery)
             }
         } catch (error: CancellationException) {
             throw error

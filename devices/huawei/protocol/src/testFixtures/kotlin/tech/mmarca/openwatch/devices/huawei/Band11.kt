@@ -64,6 +64,8 @@ public fun FakeHuaweiBand.answerAsBand11(battery: Int = 87) {
     }
     commands[0x01 to 0x05] = { asked -> huaweiTlv { bytes(0x01, asked.bytes(0x01)!!) } }
     commands[0x01 to 0x08] = { huaweiTlv { byte(0x01, battery) } }
+    // Being told it is set up: each answered "done" (0x3E, the device status, never is).
+    for (setup in listOf(0x01 to 0x30, 0x01 to 0x35, 0x01 to 0x3F, 0x1A to 0x05)) commands[setup] = { huaweiTlv { int(0x7F, 0x186A0) } }
     commands[0x01 to 0x02] = { asked ->
         val services = asked.bytes(0x01)!!
         huaweiTlv { bytes(0x02, ByteArray(services.size) { if ((services[it].toInt() and 0xFF) in Band11.COMMANDS) 1 else 0 }) }
