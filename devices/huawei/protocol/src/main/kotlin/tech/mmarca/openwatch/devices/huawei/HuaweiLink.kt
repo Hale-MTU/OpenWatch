@@ -119,7 +119,9 @@ public class HuaweiLink(
         val packet = try {
             opened(received)
         } catch (refused: HuaweiProtocolException) {
-            log("in: ${name(received)} (${received.body.size}) does not open")
+            // Its layout, never its bytes: the tags and their sizes.
+            val layout = runCatching { received.tlv().entries.joinToString(",") { "%02x:%d".format(it.tag, it.value.size) } }.getOrDefault("unreadable")
+            log("in: ${name(received)} (${received.body.size}) does not open [$layout]")
             return
         }
         val waiter = waiting
