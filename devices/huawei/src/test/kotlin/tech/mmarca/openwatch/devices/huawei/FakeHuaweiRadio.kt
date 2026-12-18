@@ -41,6 +41,8 @@ class FakeHuaweiRadio(
         }
         // A band with no day data to hand over, unless a test gives it some.
         band.commands[0x07 to 0x0A] = { huaweiTlv { child(0x81) { short(0x02, 0) } } }
+        // No workouts.
+        band.commands[0x17 to 0x07] = { huaweiTlv { child(0x81) { short(0x02, 0) } } }
         // And no files.
         band.serveFiles({ _, _ -> null })
         configure(band)

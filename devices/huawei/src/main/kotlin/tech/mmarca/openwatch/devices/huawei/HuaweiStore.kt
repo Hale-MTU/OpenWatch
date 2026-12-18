@@ -97,7 +97,13 @@ class HuaweiStore @Inject constructor(
     fun putDictionaryCursor(deviceId: String, dictionaryClass: Int, millis: Long) =
         state.put(deviceId, KEY_DICTIONARY_CURSOR + dictionaryClass, millis.toString())
 
+    /** The start of the newest workout written, in epoch seconds. */
+    fun workoutCursor(deviceId: String): Long? = state.get(deviceId, KEY_WORKOUT_CURSOR)?.toLongOrNull()
+
+    fun putWorkoutCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_WORKOUT_CURSOR, epochSecond.toString())
+
     private companion object {
+        const val KEY_WORKOUT_CURSOR = "huawei.cursor.workout"
         const val KEY_DICTIONARY_CURSOR = "huawei.cursor.dictionary."
         const val KEY_SLEEP_CURSOR = "huawei.cursor.sleep"
         const val KEY_DAY_CURSOR = "huawei.cursor.day"

@@ -43,7 +43,9 @@ class HuaweiSyncTest {
     private val sleep = HuaweiSleepSync(store, records, reads, wellness, { clock }, { zone })
     private val stress = HuaweiStressSync(store, wellness) { clock }
     private val dictionary = HuaweiDictionaryPass(store, records, reads, wellness, { clock }, { zone })
-    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, dictionary, { clock }, { zone })
+    private val activities = RecordingActivities()
+    private val workoutSync = HuaweiWorkoutSync(store, activities, records, reads, { clock }, { zone })
+    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, dictionary, workoutSync, { clock }, { zone })
 
     private suspend fun paired(): BleSensorDevice {
         val onboard = OnboardHuaweiWatchUseCase(
@@ -234,6 +236,38 @@ class HuaweiSyncTest {
         assertEquals(listOf(2L), wellness.of(HuaweiWellnessMetric.EMOTION_VALENCE))
         assertEquals(listOf(1L), wellness.of(HuaweiWellnessMetric.SLEEP_APNEA))
         assertEquals(at + 60_000, store.dictionaryCursor(device.id, HuaweiDictionarySync.HRV_CLASS))
+    }
+
+    @Test
+    fun `a band's workouts are written as sessions with their series, each once`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val run = FakeWorkout(4, start, start + 1800, 1, 310, 5021, 5400, listOf(Triple(120, 28, 160), Triple(130, 30, 165)))
+        radio.configure = { band -> band.answerWorkouts(listOf(run)) }
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+        sync.sync(device)
+
+        assertEquals(1, result.written[SyncTally.WORKOUTS])
+        val written = activities.written.single()
+        assertEquals(androidx.health.connect.client.records.ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, written.exerciseType)
+        assertEquals(listOf(120L, 130L), written.bleSamples.heartRateSamples.map { it.beatsPerMinute })
+        assertEquals(start, store.workoutCursor(device.id))
+        assertTrue(records.stored.values.any { it is androidx.health.connect.client.records.Vo2MaxRecord })
+    }
+
+    @Test
+    fun `a workout held back for a missing grant is not passed by`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        radio.configure = { band -> band.answerWorkouts(listOf(FakeWorkout(4, start, start + 1800, 1, 310, 5021, 5400, listOf(Triple(120, 28, 160))))) }
+        granted = granted - HuaweiDayTestData.write(androidx.health.connect.client.records.ExerciseSessionRecord::class)
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(setOf(HealthSeries.WORKOUTS), result.skipped.map { it.series }.toSet())
+        assertTrue(activities.written.isEmpty())
+        assertEquals(null, store.workoutCursor(device.id))
     }
 
     @Test

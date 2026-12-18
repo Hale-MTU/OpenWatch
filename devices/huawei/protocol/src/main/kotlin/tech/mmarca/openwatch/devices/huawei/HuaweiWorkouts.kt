@@ -137,10 +137,10 @@ public class HuaweiWorkouts(private val link: HuaweiLink) {
 
     public companion object {
         public const val SERVICE: Int = 0x17
-        internal const val COUNT = 0x07
+        public const val COUNT: Int = 0x07
         internal const val TOTALS = 0x08
         internal const val SAMPLES = 0x0A
-        internal const val CAPABILITY = 0x15
+        public const val CAPABILITY: Int = 0x15
         private const val MAX_HALVINGS = 5
         private const val DECI = 10.0
         private const val MET_ML = 3.5
