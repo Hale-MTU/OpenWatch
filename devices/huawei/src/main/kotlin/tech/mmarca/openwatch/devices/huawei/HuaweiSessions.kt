@@ -35,8 +35,10 @@ class HuaweiSessions @Inject constructor(
         return radio.withTransport(device.address, store.isClassic(device.id), owner) { transport ->
             transport.withHuaweiLink(log::log) { link ->
                 handshake(device, link, identity, key)
-                settle(device, link)
-                body(link)
+                answeringCloud(link) {
+                    settle(device, link)
+                    body(link)
+                }
             }
         }
     }
@@ -57,16 +59,41 @@ class HuaweiSessions @Inject constructor(
         return radio.withHeldTransport(device.address, store.isClassic(device.id), RadioLeaseOwner.NOTIFICATIONS) { transport ->
             transport.withHuaweiLink(log::log) { link ->
                 handshake(device, link, identity, key)
-                coroutineScope {
-                    val answering = launch { answer(link) }
-                    try {
-                        settle(device, link)
-                        body(link)
-                    } finally {
-                        answering.cancel()
+                answeringCloud(link) {
+                    coroutineScope {
+                        val answering = launch { answer(link) }
+                        try {
+                            settle(device, link)
+                            body(link)
+                        } finally {
+                            answering.cancel()
+                        }
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Runs [body] while the band's requests to the vendor's cloud are answered on the phone
+     * ([HuaweiHttpProxy]), as the vendor's app answers them, on every session and from its start.
+     */
+    private suspend fun <T> answeringCloud(link: HuaweiLink, body: suspend () -> T): T = coroutineScope {
+        val answering = launch {
+            link.unsolicited.collect { packet ->
+                val request = HuaweiHttpProxy.request(packet) ?: return@collect
+                try {
+                    link.send(HuaweiDataSync.SERVICE, HuaweiHttpProxy.COMMAND, HuaweiHttpProxy.answer(request))
+                    log.log("cloud request answered on the phone")
+                } catch (error: HuaweiProtocolException) {
+                    log.log("cloud request not answered: ${error::class.simpleName}")
+                }
+            }
+        }
+        try {
+            body()
+        } finally {
+            answering.cancel()
         }
     }
 
@@ -105,7 +132,7 @@ class HuaweiSessions @Inject constructor(
         transport.withHuaweiLink(log::log) { link ->
             val start = HuaweiHandshake(link, identity, address, storedKey = null, mayPair = true, onStep = onStep).run()
             log.log("paired by handshake ${start.params.deviceSupportType}")
-            body(link, start)
+            answeringCloud(link) { body(link, start) }
         }
     }
 }

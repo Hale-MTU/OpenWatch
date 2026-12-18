@@ -83,7 +83,8 @@ public class HuaweiLink(
 
     /**
      * Whether the band has revoked this link's session: it refused a sealed question in plain
-     * ([REVOKED]), where a refusal within a session comes sealed. Nothing goes through after.
+     * with [REVOKED]. Within a session the band answers sealed, or in plain with "done" or a
+     * code of its own (100003 for one it does not take). Nothing goes through after.
      */
     @Volatile
     public var isRevoked: Boolean = false

@@ -134,6 +134,34 @@ class HuaweiLinkHubTest {
     }
 
     @Test
+    fun `the band's request to the vendor's cloud is answered on the phone`() = runTest {
+        paired()
+        hub().start()
+        runCurrent()
+        val band = radio.sessions.last().first
+
+        band.push(
+            0x37,
+            0x02,
+            huaweiTlv {
+                string(0x01, "hw.wearable.httpProxy")
+                string(0x02, "hw.unitedevice.httpProxy")
+                int(0x03, 800_100_011)
+                byte(0x04, 0)
+                child(0x05) {
+                    long(0x01, 10_001)
+                    string(0x02, "/healthAlgorithm/v1/algorithm/algorithmParams?type=600001")
+                }
+            },
+        )
+        runCurrent()
+
+        val answer = band.received.single { it.isOf(0x37, 0x02) }.tlv()
+        assertEquals(800_100_012, answer.int(0x03))
+        assertEquals(10_001L, HuaweiTlv.parse(answer.bytes(0x05)!!).long(0x01))
+    }
+
+    @Test
     fun `a band that refused its key is not dialled again`() = runTest {
         val device = paired()
         radio.tokens.clear()
