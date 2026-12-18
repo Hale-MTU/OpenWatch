@@ -41,6 +41,7 @@ import tech.mmarca.openwatch.features.device.WatchOnboardResult
 import tech.mmarca.openwatch.features.device.WatchOnboarding
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
 import tech.mmarca.openwatch.features.watches.WatchOnboardNotice
+import tech.mmarca.openwatch.navigation.HuaweiBandAlarms
 import tech.mmarca.openwatch.navigation.HuaweiBandData
 import tech.mmarca.openwatch.navigation.WatchNotifications
 import tech.mmarca.openwatch.ui.theme.Spacing
@@ -61,6 +62,7 @@ class HuaweiDevicePanel @Inject constructor() : DevicePanelContribution {
             onAllowSyncGrants = actions.onAllowSyncGrants,
             onOpenData = { actions.host.navigate(HuaweiBandData(device.id)) },
             onOpenNotifications = { actions.host.navigate(WatchNotifications(device.id)) },
+            onOpenAlarms = { actions.host.navigate(HuaweiBandAlarms(device.id)) },
             content = content,
         )
     }

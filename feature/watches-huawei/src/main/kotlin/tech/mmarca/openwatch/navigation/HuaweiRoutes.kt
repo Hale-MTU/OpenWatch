@@ -10,3 +10,7 @@ import kotlinx.serialization.Serializable
 /** What the band measures that Health Connect has no type for. */
 @Serializable
 data class HuaweiBandData(val deviceId: String)
+
+/** The band's alarms. */
+@Serializable
+data class HuaweiBandAlarms(val deviceId: String)

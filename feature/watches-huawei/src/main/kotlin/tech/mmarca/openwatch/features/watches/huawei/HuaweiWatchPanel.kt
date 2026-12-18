@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Stop
@@ -49,6 +50,7 @@ fun HuaweiWatchPanelRoute(
     onAllowSyncGrants: (Set<String>) -> Unit,
     onOpenData: () -> Unit,
     onOpenNotifications: () -> Unit,
+    onOpenAlarms: () -> Unit,
     viewModel: HuaweiWatchPanelViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
@@ -60,6 +62,7 @@ fun HuaweiWatchPanelRoute(
             device, sync, band, onSync, onAllowSyncGrants, onOpenData, onOpenNotifications, viewModel::setNotifications,
             find = find,
             onToggleFind = { viewModel.toggleFind(device) },
+            onOpenAlarms = onOpenAlarms,
         ),
     )
 }
@@ -76,6 +79,7 @@ internal fun huaweiWatchPanel(
     onNotificationsChange: (Boolean) -> Unit = {},
     find: HuaweiFindState = HuaweiFindState(),
     onToggleFind: () -> Unit = {},
+    onOpenAlarms: () -> Unit = {},
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
@@ -84,6 +88,13 @@ internal fun huaweiWatchPanel(
             Icon(imageVector = Icons.Outlined.Insights, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
             Spacer(modifier = Modifier.width(Spacing.sm))
             Text(stringResource(R.string.huawei_band_data))
+        }
+        if (band.hasAlarms) {
+            OpenWatchOutlinedButton(onClick = onOpenAlarms, modifier = Modifier.fillMaxWidth()) {
+                Icon(imageVector = Icons.Outlined.Alarm, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+                Spacer(modifier = Modifier.width(Spacing.sm))
+                Text(stringResource(R.string.huawei_alarms))
+            }
         }
         if (band.canFind) HuaweiFindButton(find, onToggleFind)
         HuaweiBandCard(band)

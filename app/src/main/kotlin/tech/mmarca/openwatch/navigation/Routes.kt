@@ -48,6 +48,7 @@ private val routeTitles: List<Pair<KClass<*>, Int>> = listOf(
     ConnectedApps::class to SettingsR.string.connected_apps_title,
     WatchData::class to GarminR.string.settings_watch_data_title,
     HuaweiBandData::class to HuaweiR.string.huawei_data_title,
+    HuaweiBandAlarms::class to HuaweiR.string.huawei_alarms,
     WatchNotifications::class to R.string.screen_watch_notifications,
     WatchAlarms::class to GarminR.string.settings_watch_action_alarms,
     WatchSettings::class to GarminR.string.settings_watch_on_device_settings,
@@ -63,6 +64,7 @@ fun NavBackStackEntry.deviceId(): String? = when {
     destination.hasRoute(DeviceDetail::class) -> toRoute<DeviceDetail>().deviceId
     destination.hasRoute(WatchData::class) -> toRoute<WatchData>().deviceId
     destination.hasRoute(HuaweiBandData::class) -> toRoute<HuaweiBandData>().deviceId
+    destination.hasRoute(HuaweiBandAlarms::class) -> toRoute<HuaweiBandAlarms>().deviceId
     destination.hasRoute(WatchNotifications::class) -> toRoute<WatchNotifications>().deviceId
     destination.hasRoute(WatchAlarms::class) -> toRoute<WatchAlarms>().deviceId
     destination.hasRoute(WatchSettings::class) -> toRoute<WatchSettings>().deviceId

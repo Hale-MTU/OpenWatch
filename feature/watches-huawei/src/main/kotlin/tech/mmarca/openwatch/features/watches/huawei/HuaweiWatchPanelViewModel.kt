@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.devices.huawei.HuaweiAlarms
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandFinder
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
@@ -32,6 +33,8 @@ data class HuaweiBandRow(
     val notifications: Boolean = true,
     /** Whether the band said it can be found from the phone. */
     val canFind: Boolean = false,
+    /** Whether the band said it takes alarms. */
+    val hasAlarms: Boolean = false,
 )
 
 /** Finding the band: whether it is alerting, and whether the last try could not reach it. */
@@ -100,6 +103,7 @@ class HuaweiWatchPanelViewModel internal constructor(
             refused = store.isRefused(deviceId),
             notifications = store.showsNotifications(deviceId),
             canFind = HuaweiFindBand.available(store.capabilities(deviceId)),
+            hasAlarms = store.capabilities(deviceId).supports(HuaweiAlarms.SERVICE, HuaweiAlarms.EVENT_ALARMS),
         )
     }
 }

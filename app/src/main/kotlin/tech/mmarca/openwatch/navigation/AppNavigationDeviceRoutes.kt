@@ -10,12 +10,13 @@ import tech.mmarca.openwatch.features.watches.WatchDataRoute
 import tech.mmarca.openwatch.features.watches.WatchNotificationAppsRoute
 import tech.mmarca.openwatch.features.watches.WatchSendPointRoute
 import tech.mmarca.openwatch.features.watches.WatchSettingsRoute
+import tech.mmarca.openwatch.features.watches.huawei.HuaweiAlarmsRoute
 import tech.mmarca.openwatch.features.watches.huawei.HuaweiBandDataRoute
 
 /**
  * A paired device and the screens its family opens from it. Plain pushed screens: a family's
  * panel or screen names its own routes (the Garmin watch's data, notifications, settings tree,
- * point and alarms, the Huawei band's data), and they are declared here, where the graph is.
+ * point and alarms, the Huawei band's data and alarms), and they are declared here, where the graph is.
  */
 internal fun NavGraphBuilder.deviceRoutes(
     navController: NavHostController,
@@ -36,6 +37,10 @@ internal fun NavGraphBuilder.deviceRoutes(
 
     composable<HuaweiBandData> {
         HuaweiBandDataRoute()
+    }
+
+    composable<HuaweiBandAlarms> {
+        HuaweiAlarmsRoute()
     }
 
     composable<WatchNotifications> {
