@@ -25,8 +25,8 @@ import tech.mmarca.openwatch.healthconnect.isHealthConnectRateLimit
 /**
  * A band's sync: a session under the key its pairing left, the band's clock set, its battery
  * and what it is read, and what it can do asked again when its software changed
- * ([HuaweiBandCheckIn]), then its data part by part. A Band 11 revokes a session about 25
- * seconds in: a sync that outlasts one goes on in a new session, from where it stopped.
+ * ([HuaweiBandCheckIn]), then its data part by part. A sync whose session the
+ * band revokes part-way ([HuaweiLink.isRevoked]) goes on in a new one, from where it stopped.
  */
 @Singleton
 class HuaweiSyncService(
@@ -153,7 +153,7 @@ class HuaweiSyncService(
     }
 
     private companion object {
-        /** Sessions one sync may take: a Band 11 grants each about 25 seconds. */
+        /** Sessions one sync may take, where the band revokes them. */
         const val MAX_ROUNDS = 6
         val PAIR_AGAIN = SyncFailure.Described(R.string.huawei_sync_pair_again)
     }

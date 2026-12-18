@@ -13,9 +13,8 @@ public class HuaweiBandInfo(
 )
 
 /**
- * The band answered a question with a refusal ([code]) instead of its answer. A Band 11 refuses
- * everything (100004) once it has revoked a session, about 25 seconds into a link
- * ([HuaweiLink.REVOKED]).
+ * The band answered a question with a refusal ([code]) instead of its answer. A band refuses
+ * everything (100004) once it has revoked a session ([HuaweiLink.REVOKED]).
  */
 public class HuaweiRefusedException(public val code: Int) : HuaweiProtocolException("the band refused ($code)")
 

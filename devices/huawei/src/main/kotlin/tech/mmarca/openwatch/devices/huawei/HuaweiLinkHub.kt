@@ -29,7 +29,7 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
  *
  * A link that drops is dialled again after a pause that grows while dials fail (30 seconds to
  * 5 minutes), or at once when Android says the band is near; one retired because the band
- * revoked its session ([HuaweiSessions.heldLink]) is dialled again at once. The radio is given
+ * revoked its session ([HuaweiHeldLinks.grantedLink]) is dialled again at once. The radio is given
  * up whenever another part of the app asks for it, and taken again after. A band that refused
  * its key is not dialled until it is added again.
  */

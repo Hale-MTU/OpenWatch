@@ -5,11 +5,17 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * What the vendor's app tells a band at every connection to say that it is set up with this
- * phone: no account, the agreements accepted, what the phone's app can do, this phone as the
- * band's main one, its wear status asked, and that it is connected. A band never told stays on
- * its first-run screen, and measures nothing meanwhile. Each is sent only where the band has it;
- * an answer that does not come is not waited for past [WAIT], and the device-status one is never
- * answered.
+ * phone: the band's newer abilities asked, then no account, the agreements accepted, what the
+ * phone's app can do, this phone as the band's main one, its wear status asked, and that it is
+ * connected. A band never told stays on its first-run screen, and measures nothing meanwhile.
+ *
+ * The question comes first, as in the vendor's app, and its place matters: a Band 11 told the
+ * rest without having been asked its abilities on that session revokes the session half a minute
+ * in ([HuaweiLink.REVOKED]). Found by taking the vendor app's setup apart on the band; the
+ * services, the commands and the file bits asked instead do not do it, nor does an account.
+ *
+ * Each is sent only where the band has it; an answer that does not come is not waited for past
+ * [WAIT], and the device-status one is never answered.
  */
 public class HuaweiBandSetup(
     private val link: HuaweiLink,
@@ -19,6 +25,7 @@ public class HuaweiBandSetup(
 
     /** Tells the band it is set up; [bandName] is the band's own Bluetooth name, as the vendor's app sends it. */
     public suspend fun complete(bandName: String, nowMillis: Long) {
+        if (has(CONFIG, HuaweiDeviceConfig.EXPAND)) answer(CONFIG, HuaweiDeviceConfig.EXPAND, huaweiTlv { empty(0x01) })
         if (has(ACCOUNT, SEND_ACCOUNT) && has(ACCOUNT, SWITCH_ACCOUNT)) {
             answer(ACCOUNT, SEND_ACCOUNT, account(optimizedPairing = capabilities.expands(ACCOUNT_PAIRING_BIT)))
         }

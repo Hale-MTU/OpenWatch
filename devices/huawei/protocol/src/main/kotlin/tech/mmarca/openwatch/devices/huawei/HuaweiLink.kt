@@ -245,9 +245,10 @@ public class HuaweiLink(
 
     public companion object {
         /**
-         * The refusal of a revoked session. A Band 11 revokes a session about 25 seconds into a
-         * link, whatever the phone sends or answers, and from then refuses every message with this
-         * code, in plain, while the link stays up. Only a new link opens a new session: the band
+         * The refusal of a revoked session: from then the band refuses every message with this
+         * code, in plain, while the link stays up. A Band 11 revokes, about half a minute in, a
+         * session set up without its abilities asked first ([HuaweiBandSetup]); its account
+         * check ends one the same way at once. Only a new link opens a new session: the band
          * does not answer a second handshake on the same one.
          */
         public const val REVOKED: Int = 100004

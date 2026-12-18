@@ -17,8 +17,8 @@ import tech.mmarca.openwatch.devices.core.DeviceLog
  * The links held open to bands, by device id: [HuaweiLinkHub] puts them here, and a sync or a
  * screen that would dial a band uses the held one instead, as a band takes one link at a time.
  *
- * A link is kept with the time its session began, as a Band 11 revokes a session about 25
- * seconds in ([grantedLink]); one found revoked is retired, and the hub dials the next at once.
+ * A link is kept with the time its session began, as a band may revoke a session while the
+ * link stays up ([grantedLink]); one found revoked is retired, and the hub dials the next at once.
  */
 @Singleton
 class HuaweiHeldLinks(private val clockMillis: () -> Long) {
@@ -55,9 +55,10 @@ class HuaweiHeldLinks(private val clockMillis: () -> Long) {
 
     /**
      * The link held to [deviceId], with a session the band still grants, or null with none held.
-     * A Band 11 revokes a session about 25 seconds into a link ([HuaweiLink.isRevoked]), so a
-     * link held longer than [TRUSTED_MILLIS] is asked the band's battery first: one revoked is
-     * retired, and the hub's next link, dialled at once, is waited for.
+     * A band can revoke a session and keep the link ([HuaweiLink.isRevoked]; a Band 11 did so half
+     * a minute in, until its setup was put right, [HuaweiBandSetup]), so a link held longer than
+     * [TRUSTED_MILLIS] is asked the band's battery first: one revoked is retired, and the hub's
+     * next link, dialled at once, is waited for.
      */
     suspend fun grantedLink(deviceId: String): HuaweiLink? {
         val link = linkFor(deviceId) ?: return null
@@ -101,7 +102,7 @@ class HuaweiHeldLinks(private val clockMillis: () -> Long) {
     private companion object {
         const val NANOS_PER_MILLI = 1_000_000L
 
-        /** How long a session is used without asking: well inside the 25 seconds a Band 11 grants. */
+        /** How long a session is used without asking. */
         const val TRUSTED_MILLIS = 15_000L
 
         /** How long the hub's next link is waited for: a dial, the handshake and the setup. */
