@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.9.4 - 2026-12-18
+
+### English
+
+- **Wear OS: a run after a walk or a ride the watch started by itself is found.** With Start workouts by itself on, eight minutes of running end the walk, and three at a run's cadence end the ride, where the run began, and the run is recorded on its own. A run at the end of a walk already offered is offered on its own.
+- **Wear OS: a stroll counts.** A walk minute needs 80 steps, not 90.
+- **Wear OS: a detected workout has no sweat loss estimate,** as it would start late.
+
+### Espanol
+
+- **Wear OS: se detecta la carrera que sigue a una caminata o a una salida en bici que el reloj inicio por si mismo.** Con Iniciar entrenamientos automaticamente activado, ocho minutos de carrera terminan la caminata, y tres a ritmo de carrera la salida en bici, donde empezo la carrera, y la carrera se registra por separado. Una carrera al final de una caminata ya ofrecida se ofrece por separado.
+- **Wear OS: un paseo cuenta.** Un minuto de caminata necesita 80 pasos, no 90.
+- **Wear OS: un entrenamiento detectado no tiene estimacion de perdida de sudor,** porque empezaria tarde.
+
+### Deutsch
+
+- **Wear OS: ein Lauf nach einem Gehen oder einer Radfahrt, die die Uhr selbst gestartet hat, wird erkannt.** Mit Trainings selbst starten beenden acht Minuten Laufen das Gehen und drei im Lauftakt die Radfahrt, dort, wo der Lauf begann, und der Lauf wird eigens aufgezeichnet. Ein Lauf am Ende eines schon angebotenen Gehens wird eigens angeboten.
+- **Wear OS: ein Spaziergang zaehlt.** Eine Minute Gehen braucht 80 Schritte, nicht 90.
+- **Wear OS: ein erkanntes Training hat keine Schaetzung des Schweissverlusts,** da sie zu spaet begaenne.
+
+### Italiano
+
+- **Wear OS: si riconosce la corsa dopo una camminata o un giro in bici che l'orologio ha avviato da solo.** Con Avvia gli allenamenti da solo attivo, otto minuti di corsa chiudono la camminata, e tre a ritmo di corsa il giro in bici, dove e iniziata la corsa, e la corsa viene registrata a parte. Una corsa alla fine di una camminata gia proposta viene proposta a parte.
+- **Wear OS: una passeggiata conta.** Un minuto di camminata richiede 80 passi, non 90.
+- **Wear OS: un allenamento rilevato non ha la stima della perdita di sudore,** perche partirebbe in ritardo.
+
+### Eesti
+
+- **Wear OS: jooks parast kondi voi rattasoitu, mille kell ise alustas, leitakse.** Kui Alustab treeninguid ise on sees, lopetavad kaheksa minutit jooksu kondi ja kolm jooksutempos rattasoidu seal, kus jooks algas, ning jooks salvestatakse eraldi. Jooks juba pakutud kondi lopus pakutakse eraldi.
+- **Wear OS: jalutuskaik loeb.** Kondi minut vajab 80 sammu, mitte 90.
+- **Wear OS: tuvastatud treeningul pole higikao hinnangut,** sest see algaks hiljaks.
+
+### Portugues
+
+- **Wear OS: a corrida depois de uma caminhada ou de um passeio de bicicleta que o relogio iniciou sozinho e detetada.** Com Iniciar treinos automaticamente ligado, oito minutos de corrida terminam a caminhada, e tres a ritmo de corrida o passeio de bicicleta, onde a corrida comecou, e a corrida e registada a parte. Uma corrida no fim de uma caminhada ja proposta e proposta a parte.
+- **Wear OS: um passeio a pe conta.** Um minuto de caminhada precisa de 80 passos, nao 90.
+- **Wear OS: um treino detetado nao tem estimativa da perda de suor,** porque comecaria tarde.
+
 ## 0.9.3 - 2026-12-17
 
 ### English
