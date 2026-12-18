@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.devices.garmin
+package tech.mmarca.openwatch.devices.core.findphone
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -22,14 +22,15 @@ import kotlinx.coroutines.plus
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.devices.core.R
 
 /**
- * Rings the phone when the watch asks. The default alarm sound on the
+ * Rings the phone when a watch or a band asks, whichever family it is. The default alarm sound on the
  * alarm stream, looping, with a stop notification. Stops on the watch's
  * cancel, the button, or the duration running out.
  */
 @Singleton
-class GarminFindPhoneRinger @Inject constructor(
+class FindPhoneRinger @Inject constructor(
     @ApplicationContext private val context: Context,
     @ApplicationScope appScope: CoroutineScope,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
@@ -102,7 +103,7 @@ class GarminFindPhoneRinger @Inject constructor(
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                context.getString(R.string.garmin_find_phone_channel),
+                context.getString(R.string.find_phone_channel),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 // The MediaPlayer is the sound; a channel sound would double up.
@@ -112,18 +113,18 @@ class GarminFindPhoneRinger @Inject constructor(
         val stopIntent = PendingIntent.getBroadcast(
             context,
             0,
-            Intent(context, GarminFindPhoneStopReceiver::class.java)
-                .setAction(GarminFindPhoneStopReceiver.ACTION_STOP),
+            Intent(context, FindPhoneStopReceiver::class.java)
+                .setAction(FindPhoneStopReceiver.ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(tech.mmarca.openwatch.devices.core.R.drawable.ic_stat_activity_recording)
-            .setContentTitle(context.getString(R.string.garmin_find_phone_title))
-            .setContentText(context.getString(R.string.garmin_find_phone_body))
+            .setSmallIcon(R.drawable.ic_stat_activity_recording)
+            .setContentTitle(context.getString(R.string.find_phone_title))
+            .setContentText(context.getString(R.string.find_phone_body))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setOngoing(true)
-            .addAction(0, context.getString(R.string.garmin_find_phone_stop), stopIntent)
+            .addAction(0, context.getString(R.string.find_phone_stop), stopIntent)
                 // Tapping anywhere stops the noise.
             .setContentIntent(stopIntent)
             .build()
@@ -133,10 +134,10 @@ class GarminFindPhoneRinger @Inject constructor(
 
 /** The notification's stop button. */
 @AndroidEntryPoint
-class GarminFindPhoneStopReceiver : BroadcastReceiver() {
+class FindPhoneStopReceiver : BroadcastReceiver() {
 
     @Inject
-    lateinit var ringer: GarminFindPhoneRinger
+    lateinit var ringer: FindPhoneRinger
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_STOP) return

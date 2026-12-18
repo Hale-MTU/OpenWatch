@@ -62,15 +62,15 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   the phone's sources a watch relays, each in its own package: the notification listener, its
   filter and the wrist actions every family carries out on the phone (`devices/notifications`,
   with `WatchNotificationPrefsStore`), the media sessions
-  (`devices/media`), the weather broadcasts (`devices/weather`) and the CoMaps guidance feed
+  (`devices/media`), the weather broadcasts (`devices/weather`), the phone's ringing for a watch
+  that looks for it (`devices/core/findphone`) and the CoMaps guidance feed
   (`comaps`); the BLE discovery scan the add-a-device flows share (`sensors/ble`); the FIT activity file import (`activityimport`) and the app's foreground gate
   (`core/performance/AppForegroundGate`). Its test fixtures are `FakeSharedPreferences`,
   `testSeal()` and `activityimport/FitTestFiles`, which the device modules' tests and the app's
   share.
 - `devices/garmin` (`:devices:garmin`) — the Garmin watches' platform half, a device module: the
   GATT client over `GattLink`, the radio, notification and settings links, the relays, the
-  stores, the file import into Health Connect, the onboarding, the family, the find-phone
-  notification's strings and receiver, and `GarminModule`, which binds its family, sync port,
+  stores, the file import into Health Connect, the onboarding, the family, and `GarminModule`, which binds its family, sync port,
   radio, notification bridge and stores. Its tables' contracts (`GarminWellnessRepository`,
   `GarminSleepMinuteRepository`) and its one preference (`GarminActivityPreferences`) are its
   own; the app implements them.

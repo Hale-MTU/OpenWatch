@@ -6,9 +6,9 @@ import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
-import kotlin.time.TimeSource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -20,14 +20,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
+import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
+import tech.mmarca.openwatch.devices.core.findphone.FindPhoneRinger
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPhase
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncProgress
 import tech.mmarca.openwatch.devices.weather.WeatherStore
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
-import tech.mmarca.openwatch.core.performance.runSuspendCatching
-import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
-import tech.mmarca.openwatch.core.performance.DispatcherProvider
 
 /** What a pull landed, and why it stopped early if it did. */
 data class GarminPullResult(
@@ -73,7 +74,7 @@ class GarminGattRadio @Inject constructor(
     private val bleDeviceRepository: DeviceRegistry,
     private val stateStore: GarminDeviceStateStore,
     private val fileStore: GarminFileStore,
-    private val findPhoneRinger: GarminFindPhoneRinger,
+    private val findPhoneRinger: FindPhoneRinger,
     private val weatherStore: WeatherStore,
     private val locationSource: GarminPhoneLocationSource,
     private val agpsStore: GarminAgpsStore,

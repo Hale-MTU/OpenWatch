@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">Gewichtheben</string>
     <string name="hc_exercise_type_yoga">Yoga</string>
     <string name="hc_segment_squat">Kniebeuge</string>
+    <string name="find_phone_channel">Mein Telefon finden</string>
+    <string name="find_phone_title">Deine Uhr sucht dieses Telefon</string>
+    <string name="find_phone_body">Tippen, um das Klingeln zu beenden.</string>
+    <string name="find_phone_stop">Stopp</string>
 </resources>
