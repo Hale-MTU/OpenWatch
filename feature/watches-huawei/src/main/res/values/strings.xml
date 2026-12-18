@@ -23,6 +23,9 @@
     <string name="huawei_band_software">Software: %1$s</string>
     <string name="huawei_band_charging">Charging</string>
     <string name="huawei_band_data">Band data</string>
+    <string name="huawei_notifications_title">Phone notifications</string>
+    <string name="huawei_notifications_body">Shows the phone\'s notifications and calls on the band while it is connected. Replies and a call\'s buttons on the band act on the phone.</string>
+    <string name="huawei_notifications_apps">Apps that notify</string>
 
     <!-- The band's data screen: what it measures that Health Connect has no type for. -->
     <string name="huawei_data_title">Band data</string>

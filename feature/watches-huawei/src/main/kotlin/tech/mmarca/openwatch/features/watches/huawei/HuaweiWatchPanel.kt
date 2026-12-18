@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -33,6 +34,7 @@ import tech.mmarca.openwatch.features.watches.toScreenError
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.OpenWatchOutlinedButton
 import tech.mmarca.openwatch.ui.components.SectionHeader
+import tech.mmarca.openwatch.ui.components.SwitchCard
 import tech.mmarca.openwatch.ui.components.formatDeviceTime
 import tech.mmarca.openwatch.ui.theme.Spacing
 
@@ -44,12 +46,13 @@ fun HuaweiWatchPanelRoute(
     onSync: () -> Unit,
     onAllowSyncGrants: (Set<String>) -> Unit,
     onOpenData: () -> Unit,
+    onOpenNotifications: () -> Unit,
     viewModel: HuaweiWatchPanelViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val band by viewModel.band.collectAsStateWithLifecycle()
     LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) { viewModel.refresh() }
-    content(huaweiWatchPanel(device, sync, band, onSync, onAllowSyncGrants, onOpenData))
+    content(huaweiWatchPanel(device, sync, band, onSync, onAllowSyncGrants, onOpenData, onOpenNotifications, viewModel::setNotifications))
 }
 
 /** The panel: the sync under the header, and what the band is after it. */
@@ -60,6 +63,8 @@ internal fun huaweiWatchPanel(
     onSync: () -> Unit,
     onAllowSyncGrants: (Set<String>) -> Unit,
     onOpenData: () -> Unit,
+    onOpenNotifications: () -> Unit = {},
+    onNotificationsChange: (Boolean) -> Unit = {},
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
@@ -70,6 +75,19 @@ internal fun huaweiWatchPanel(
             Text(stringResource(R.string.huawei_band_data))
         }
         HuaweiBandCard(band)
+    },
+    afterSchedule = {
+        SwitchCard(
+            title = stringResource(R.string.huawei_notifications_title),
+            checked = band.notifications,
+            onCheckedChange = onNotificationsChange,
+            body = stringResource(R.string.huawei_notifications_body),
+        )
+        OpenWatchOutlinedButton(onClick = onOpenNotifications, modifier = Modifier.fillMaxWidth()) {
+            Icon(imageVector = Icons.Outlined.Notifications, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+            Spacer(modifier = Modifier.width(Spacing.sm))
+            Text(stringResource(R.string.huawei_notifications_apps))
+        }
     },
 )
 

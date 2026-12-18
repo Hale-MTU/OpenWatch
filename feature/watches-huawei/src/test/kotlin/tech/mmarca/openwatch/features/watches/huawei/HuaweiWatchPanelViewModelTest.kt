@@ -28,7 +28,7 @@ class HuaweiWatchPanelViewModelTest {
 
     private val store = HuaweiStore(FakeDeviceStateRepository(), testSeal())
 
-    private fun viewModel() = HuaweiWatchPanelViewModel(routeHandle(DeviceDetail("band")), store)
+    private fun viewModel() = HuaweiWatchPanelViewModel(routeHandle(DeviceDetail("band")), store, mainDispatcherRule.dispatcherProvider)
 
     @Test
     fun `a band never asked shows nothing of itself`() {

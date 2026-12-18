@@ -14,6 +14,7 @@ import tech.mmarca.openwatch.StartupActor
 import tech.mmarca.openwatch.devices.core.DeviceFamily
 import tech.mmarca.openwatch.devices.core.pairing.CompanionPresenceObserver
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
+import tech.mmarca.openwatch.devices.notifications.NotificationSink
 
 /** The Huawei family's bindings, installed by the app's graph from this module: its family, its sync, its radio and the link it holds open. */
 @Module
@@ -42,6 +43,14 @@ abstract class HuaweiModule {
     // What answers a band's own messages on a held link besides the battery and the phone's questions.
     @Multibinds
     abstract fun huaweiBandListeners(): Set<HuaweiBandListener>
+
+    @Binds
+    @IntoSet
+    abstract fun bindHuaweiNotificationSink(impl: HuaweiNotificationRelay): NotificationSink
+
+    @Binds
+    @IntoSet
+    abstract fun bindHuaweiNotificationAnswers(impl: HuaweiNotificationRelay): HuaweiBandListener
 
     companion object {
         @Provides

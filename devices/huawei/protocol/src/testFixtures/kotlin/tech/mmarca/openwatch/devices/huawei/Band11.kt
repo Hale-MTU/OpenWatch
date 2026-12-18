@@ -88,6 +88,27 @@ public fun FakeHuaweiBand.answerAsBand11(battery: Int = 87) {
         }
     }
     commands[0x01 to 0x37] = { huaweiTlv { bytes(0x01, Band11.EXPAND) } }
+    // What it shows of a notification: 100 characters of text, and a call's number apart.
+    commands[0x02 to 0x02] = {
+        huaweiTlv {
+            child(0x81) {
+                child(0x82) {
+                    child(0x90) {
+                        child(0x91) {
+                            byte(0x12, 0x01)
+                            byte(0x13, 0x02)
+                            short(0x14, 100)
+                        }
+                        child(0x91) {
+                            byte(0x12, 0x07)
+                            byte(0x13, 0x02)
+                            short(0x14, 30)
+                        }
+                    }
+                }
+            }
+        }
+    }
     commands[0x01 to 0x31] = {
         huaweiTlv {
             byte(0x01, 0x0F)

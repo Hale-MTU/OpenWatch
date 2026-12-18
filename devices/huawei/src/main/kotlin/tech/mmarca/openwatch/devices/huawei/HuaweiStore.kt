@@ -102,7 +102,14 @@ class HuaweiStore @Inject constructor(
 
     fun putWorkoutCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_WORKOUT_CURSOR, epochSecond.toString())
 
+    /** Whether the phone's notifications go to the band: so, unless switched off for it. */
+    fun showsNotifications(deviceId: String): Boolean = state.get(deviceId, KEY_NOTIFICATIONS) != OFF
+
+    fun putShowsNotifications(deviceId: String, on: Boolean) = state.put(deviceId, KEY_NOTIFICATIONS, OFF.takeIf { !on })
+
     private companion object {
+        const val KEY_NOTIFICATIONS = "huawei.notifications"
+        const val OFF = "0"
         const val KEY_WORKOUT_CURSOR = "huawei.cursor.workout"
         const val KEY_DICTIONARY_CURSOR = "huawei.cursor.dictionary."
         const val KEY_SLEEP_CURSOR = "huawei.cursor.sleep"
