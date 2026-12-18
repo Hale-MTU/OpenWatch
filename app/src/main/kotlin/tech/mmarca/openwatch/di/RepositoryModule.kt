@@ -13,6 +13,7 @@ import tech.mmarca.openwatch.data.repository.GarminActivityPreferencesStore
 import tech.mmarca.openwatch.comaps.CoMapsNavigationRepositoryImpl
 import tech.mmarca.openwatch.data.repository.GarminSleepMinuteRepositoryImpl
 import tech.mmarca.openwatch.data.repository.GarminWellnessRepositoryImpl
+import tech.mmarca.openwatch.data.repository.HuaweiWellnessRepositoryImpl
 import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.data.repository.ScaleWeighInRepositoryImpl
 import tech.mmarca.openwatch.data.repository.WearOsEcgRepositoryImpl
@@ -30,6 +31,7 @@ import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.comaps.CoMapsNavigationRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminSleepMinuteRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminWellnessRepository
+import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
 import tech.mmarca.openwatch.data.repository.contract.ScaleWeighInRepository
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.ImportedRecordRepository
@@ -55,6 +57,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindGarminWellnessRepository(impl: GarminWellnessRepositoryImpl): GarminWellnessRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHuaweiWellnessRepository(impl: HuaweiWellnessRepositoryImpl): HuaweiWellnessRepository
 
     @Binds
     @Singleton

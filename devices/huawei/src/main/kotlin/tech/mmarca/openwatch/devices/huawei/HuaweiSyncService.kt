@@ -5,6 +5,7 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import tech.mmarca.openwatch.core.presentation.isPermissionFailure
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.RadioLeaseBusyException
@@ -19,7 +20,6 @@ import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectSyncDisabledException
 import tech.mmarca.openwatch.healthconnect.isHealthConnectRateLimit
-import tech.mmarca.openwatch.core.presentation.isPermissionFailure
 
 /**
  * A band's sync: a session under the key its pairing left, the band's clock set, its battery
@@ -32,13 +32,20 @@ class HuaweiSyncService(
     private val sessions: HuaweiSessions,
     private val day: HuaweiDaySync,
     private val sleep: HuaweiSleepSync,
+    private val stress: HuaweiStressSync,
     private val now: () -> Instant,
     private val zone: () -> ZoneId,
 ) : DeviceSyncPort {
 
     @Inject
-    constructor(registry: DeviceRegistry, store: HuaweiStore, sessions: HuaweiSessions, day: HuaweiDaySync, sleep: HuaweiSleepSync) :
-        this(registry, store, sessions, day, sleep, Instant::now, ZoneId::systemDefault)
+    constructor(
+        registry: DeviceRegistry,
+        store: HuaweiStore,
+        sessions: HuaweiSessions,
+        day: HuaweiDaySync,
+        sleep: HuaweiSleepSync,
+        stress: HuaweiStressSync,
+    ) : this(registry, store, sessions, day, sleep, stress, Instant::now, ZoneId::systemDefault)
 
     private val log = DeviceLog("Huawei")
 
@@ -108,6 +115,7 @@ class HuaweiSyncService(
             HuaweiDayOutcome(emptyMap(), emptySet())
         }
         val nights = if (sleep.applies(capabilities)) sleep.sync(device, link, capabilities) else HuaweiDayOutcome(emptyMap(), emptySet())
+        if (stress.applies(capabilities)) stress.sync(device, link)
         registry.markSynced(device.id, now())
         return DeviceSyncResult.Succeeded(written = dayData.written + nights.written, skipped = dayData.skipped + nights.skipped)
     }

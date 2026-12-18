@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.devices.huawei
 
+import io.mockk.coEvery
+import io.mockk.mockk
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
@@ -7,22 +9,21 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import io.mockk.coEvery
-import io.mockk.mockk
-import tech.mmarca.openwatch.data.repository.FakeHealthRecordStore
-import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.core.security.testSeal
+import tech.mmarca.openwatch.data.repository.FakeHealthRecordStore
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
 import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
 import tech.mmarca.openwatch.devices.core.pairing.WatchBondResult
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncResult
-import tech.mmarca.openwatch.devices.core.sync.SyncFailure
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
+import tech.mmarca.openwatch.devices.core.sync.SyncFailure
 import tech.mmarca.openwatch.devices.core.sync.SyncTally
 import tech.mmarca.openwatch.domain.model.BleDiscoveredDevice
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
+import tech.mmarca.openwatch.domain.model.HuaweiWellnessMetric
+import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
 /** A paired band's sync, against the simulated Band 11. */
 class HuaweiSyncTest {
@@ -38,8 +39,10 @@ class HuaweiSyncTest {
     private var granted = HuaweiDayTestData.ALL_WRITES
     private val reads = mockk<HealthConnectReads> { coEvery { grantedPermissions() } answers { granted } }
     private val day = HuaweiDaySync(store, records, reads, { clock }, { zone })
-    private val sleep = HuaweiSleepSync(store, records, reads, { clock }, { zone })
-    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, { clock }, { zone })
+    private val wellness = FakeHuaweiWellnessRepository()
+    private val sleep = HuaweiSleepSync(store, records, reads, wellness, { clock }, { zone })
+    private val stress = HuaweiStressSync(store, wellness) { clock }
+    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, { clock }, { zone })
 
     private suspend fun paired(): BleSensorDevice {
         val onboard = OnboardHuaweiWatchUseCase(
@@ -168,6 +171,7 @@ class HuaweiSyncTest {
                         SleepFiles.long(HuaweiSleepFile.FALL_ASLEEP, bed + 1200L),
                         SleepFiles.int(HuaweiSleepFile.VALID_DATA, 1),
                         SleepFiles.int(HuaweiSleepFile.AVERAGE_BREATH, 14),
+                        SleepFiles.int(HuaweiSleepFile.SLEEP_SCORE, 77),
                     ),
                     runs = listOf(1200 to 4, 3600 to 1, 1800 to 3),
                 ),
@@ -185,6 +189,24 @@ class HuaweiSyncTest {
         assertEquals(bed + 8 * 3600L, store.sleepCursor(device.id))
         val asked = radio.sessions.last().first.received.first { it.isOf(0x2C, 0x01) }.tlv()
         assertEquals(700013, asked.int(0x0C))
+        // The score has no Health Connect type: it is kept in the band's own table.
+        assertEquals(listOf(77L), wellness.of(HuaweiWellnessMetric.SLEEP_SCORE))
+    }
+
+    @Test
+    fun `a band's stress readings are kept in its own table, and asked for again from the newest`() = runTest {
+        val device = paired()
+        val file = StressFiles.file(listOf(HuaweiStressReading(1_766_000_000, 1_766_001_800, 35, 2), HuaweiStressReading(1_766_002_000, 1_766_003_800, 64, 3)))
+        radio.configure = { band -> band.serveFiles({ type, _ -> file.takeIf { type == HuaweiFileType.RRI } }) }
+
+        sync.sync(device)
+        sync.sync(device)
+
+        assertEquals(listOf(35L, 64L), wellness.of(HuaweiWellnessMetric.STRESS))
+        assertEquals(listOf(2L, 3L), wellness.of(HuaweiWellnessMetric.STRESS_LEVEL))
+        val asked = radio.sessions.last().first.received.first { it.isOf(0x2C, 0x01) && it.tlv().byte(0x02) == 0x10 }.tlv()
+        assertEquals("rrisqi_data.bin", asked.string(0x01))
+        assertEquals(1_766_003_800 - 3600, asked.int(0x05))
     }
 
     @Test

@@ -41,7 +41,7 @@ OpenWatch seams noted.
 - UI stack: Jetpack Compose + Material 3 + Navigation Compose + `ViewModel` + coroutines.
 - Health data backend: the Health Connect AndroidX client, behind
   [`HealthConnectGateway`](../../core/health/src/main/kotlin/tech/mmarca/openwatch/healthconnect/HealthConnectGateway.kt).
-- Room is at version 4, with eight tables: `devices` (the registry) and `device_state` (what an
+- Room is at version 5, with nine tables: `devices` (the registry) and `device_state` (what an
   integration keeps per device, gone with its device), and `garmin_wellness_samples`,
   `garmin_sleep_minutes`, `scale_weigh_ins`, each keyed by the device's id salt as well
   (`OpenWatchMigrations.MIGRATION_1_2`; a family's first device has the empty salt, so the rows
@@ -53,6 +53,10 @@ OpenWatch seams noted.
   sample and gone with the device, which no Health Connect type holds either and OpenLink hands on
   for the last 90 days (`link/LinkEcgRecordings`, OpenLink version 5, capability `ecg`), holding a
   recording back while its trace has not all come.
+  Since `MIGRATION_4_5`, `huawei_wellness_samples`: what a Huawei band measures that no Health
+  Connect type holds (its stress readings, a night's score and figures), a metric, a start and an
+  end and a value a row, keyed by the device's id, the metric and the start and gone with the
+  device (`HuaweiWellnessRepository`, `:devices:huawei`'s contract, the app's implementation).
 
 ### Top-Level Package Map
 
@@ -391,7 +395,7 @@ Its one dependency is health-calculations (`api`: `WorkoutMetrics` takes its bod
 ## Module `:core:data`
 
 The data the phone keeps, an Android library in the app's packages: the Room database
-(`data/local`: `OpenWatchDatabase`, its migrations, the entities and DAOs of the six tables),
+(`data/local`: `OpenWatchDatabase`, its migrations, the entities and DAOs of the nine tables),
 the registry over it (`BleDeviceRepository`), the per-device state (`DeviceStateStore`),
 `OpenWatchPreferences` and `BodyProfileProvider`. The database name, version, migrations and
 the exported schemas are the ones the app has always had; the schemas moved with the

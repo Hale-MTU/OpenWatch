@@ -10,6 +10,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.RecordWrite
+import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
 import tech.mmarca.openwatch.data.repository.insertNewer
 import tech.mmarca.openwatch.data.repository.partitionByWriteGrant
 import tech.mmarca.openwatch.devices.core.DeviceLog
@@ -18,6 +19,8 @@ import tech.mmarca.openwatch.devices.core.sync.SkipReason
 import tech.mmarca.openwatch.devices.core.sync.SkippedSeries
 import tech.mmarca.openwatch.devices.core.sync.SyncTally
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
+import tech.mmarca.openwatch.domain.model.HuaweiWellnessMetric
+import tech.mmarca.openwatch.domain.model.HuaweiWellnessSample
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
 /**
@@ -30,12 +33,13 @@ class HuaweiSleepSync(
     private val store: HuaweiStore,
     private val records: HealthRecordStore,
     private val healthConnect: HealthConnectReads,
+    private val wellness: HuaweiWellnessRepository,
     private val now: () -> Instant,
     private val zone: () -> ZoneId,
 ) {
     @Inject
-    constructor(store: HuaweiStore, records: HealthRecordStore, healthConnect: HealthConnectReads) :
-        this(store, records, healthConnect, Instant::now, ZoneId::systemDefault)
+    constructor(store: HuaweiStore, records: HealthRecordStore, healthConnect: HealthConnectReads, wellness: HuaweiWellnessRepository) :
+        this(store, records, healthConnect, wellness, Instant::now, ZoneId::systemDefault)
 
     private val log = DeviceLog("Huawei")
 
@@ -55,6 +59,7 @@ class HuaweiSleepSync(
         )
         val nights = HuaweiSleepFile.nights(file, bedTimeFirst = capabilities.expands(BED_TIME))
         if (nights.isEmpty()) return HuaweiDayOutcome(emptyMap(), emptySet())
+        wellness.upsert(device.id, nights.flatMap(::figures))
         val all = HuaweiSleepImport.records(nights, zone(), device.idSalt, HuaweiDayImport.device(device.bluetoothName, store.bandInfo(device.id)?.name))
         val (allowed, withheld) = partitionByWriteGrant(all, healthConnect.grantedPermissions())
         val writes = if (allowed.isEmpty()) emptyList() else records.insertNewer(allowed)
@@ -71,6 +76,19 @@ class HuaweiSleepSync(
                 }
             },
         )
+    }
+
+    /** The night's figures Health Connect has no type for, over the night's record. */
+    private fun figures(night: HuaweiSleepNight): List<HuaweiWellnessSample> {
+        val start = Instant.ofEpochSecond(night.recordStart)
+        val end = Instant.ofEpochSecond(night.recordEnd)
+        return listOfNotNull(
+            night.sleepScore?.let { HuaweiWellnessMetric.SLEEP_SCORE to it },
+            night.sleepEfficiency?.let { HuaweiWellnessMetric.SLEEP_EFFICIENCY to it },
+            night.sleepLatencyMinutes?.let { HuaweiWellnessMetric.SLEEP_LATENCY to it },
+            night.wakeCount?.let { HuaweiWellnessMetric.SLEEP_WAKE_COUNT to it },
+            night.disturbanceIndex?.let { HuaweiWellnessMetric.SLEEP_BREATHING_DISTURBANCES to it },
+        ).map { (metric, value) -> HuaweiWellnessSample(metric, start, end, value.toLong()) }
     }
 
     private companion object {
