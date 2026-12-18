@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">バンドがこのスマートフォンを認識しなくなりました。ここで削除して、もう一度追加してください。</string>
+    <string name="huawei_gps_channel">バンドのワークアウト GPS</string>
+    <string name="huawei_gps_notification">スマートフォンの位置情報をバンドのワークアウトに送信中</string>
+</resources>

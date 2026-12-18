@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">夜間は Samsung ウォッチで、そのウォッチの「夜間の SpO2（1 時間ごと）」をオンにしている場合のみ。ウォッチで記録または測定した血中酸素も含みます。</string>
     <string name="health_data_note_wearos_vo2">ウォッチでルート付きで記録したウォーキングやランニングからの推定値。体のプロフィールに安静時心拍数がある場合。</string>
     <string name="health_data_watch_spo2_spot">Samsung ウォッチのみ。夜間の SpO2 をオンにしたときと、ウォッチで血中酸素を測定するとき。</string>
+    <string name="health_data_section_huawei">Huawei のバンドまたはウォッチから書き込み</string>
 </resources>

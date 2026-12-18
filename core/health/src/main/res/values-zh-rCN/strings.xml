@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">夜间数据仅来自 Samsung 手表，且需为该手表开启“夜间每小时 SpO2”；另有你在手表上记录或测量的血氧。</string>
     <string name="health_data_note_wearos_vo2">根据你在手表上记录的带路线的步行或跑步估算，前提是你的身体档案中有静息心率。</string>
     <string name="health_data_watch_spo2_spot">仅限 Samsung 手表：在你开启夜间 SpO2 时，以及在手表上测量血氧时。</string>
+    <string name="health_data_section_huawei">从 Huawei 手环或手表写入</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">La pulsera ya no reconoce este teléfono. Quítala aquí y vuelve a añadirla.</string>
+    <string name="huawei_gps_channel">GPS de entrenamientos de la pulsera</string>
+    <string name="huawei_gps_notification">Enviando la ubicación del teléfono al entrenamiento de la pulsera</string>
+</resources>

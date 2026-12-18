@@ -149,4 +149,10 @@
     <string name="settings_watch_notifications_hide_sensitive">Скрывать конфиденциальное содержимое</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Если настройки уведомлений Android скрывают конфиденциальное содержимое приложения на заблокированном экране, на часы приходит только заголовок.</string>
     <string name="settings_watch_notifications_apps_empty">Приложения не найдены.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">Синхронизирована %1$d тренировка</item>
+        <item quantity="few">Синхронизировано %1$d тренировки</item>
+        <item quantity="many">Синхронизировано %1$d тренировок</item>
+        <item quantity="other">Синхронизировано %1$d тренировки</item>
+    </plurals>
 </resources>

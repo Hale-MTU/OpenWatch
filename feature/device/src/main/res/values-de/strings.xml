@@ -133,4 +133,8 @@
     <string name="settings_watch_notifications_hide_sensitive">Sensible Inhalte ausblenden</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Wenn die Benachrichtigungseinstellungen von Android die sensiblen Inhalte einer App auf dem Sperrbildschirm ausblenden, erhält die Uhr nur den Titel.</string>
     <string name="settings_watch_notifications_apps_empty">Keine Apps gefunden.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d Training synchronisiert</item>
+        <item quantity="other">%1$d Trainings synchronisiert</item>
+    </plurals>
 </resources>

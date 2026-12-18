@@ -141,4 +141,9 @@
     <string name="settings_watch_notifications_hide_sensitive">הסתרת תוכן רגיש</string>
     <string name="settings_watch_notifications_hide_sensitive_body">כשהגדרות ההתראות של Android מסתירות תוכן רגיש של אפליקציה במסך הנעילה, השעון מקבל רק את הכותרת.</string>
     <string name="settings_watch_notifications_apps_empty">לא נמצאו אפליקציות.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d אימון סונכרן</item>
+        <item quantity="two">%1$d אימונים סונכרנו</item>
+        <item quantity="other">%1$d אימונים סונכרנו</item>
+    </plurals>
 </resources>

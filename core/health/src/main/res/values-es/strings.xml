@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">De noche, solo desde un reloj Samsung, con «SpO2 cada hora por la noche» activada para ese reloj; y un oxígeno en sangre que registras o mides en el reloj.</string>
     <string name="health_data_note_wearos_vo2">Una estimación a partir de una caminata o carrera que grabas en el reloj con su ruta, cuando tu perfil corporal tiene una frecuencia cardiaca en reposo.</string>
     <string name="health_data_watch_spo2_spot">Solo en un reloj Samsung: cuando activas la SpO2 por la noche y cuando mides tu oxígeno en sangre en el reloj.</string>
+    <string name="health_data_section_huawei">Escritos desde una pulsera o un reloj Huawei</string>
 </resources>

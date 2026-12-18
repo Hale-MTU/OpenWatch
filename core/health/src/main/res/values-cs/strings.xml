@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">V noci jen z hodinek Samsung se zapnutou volbou „SpO2 každou hodinu v noci“ pro tyto hodinky; a okysličení krve, které na hodinkách zapíšete nebo změříte.</string>
     <string name="health_data_note_wearos_vo2">Odhad z chůze nebo běhu, který zaznamenáte na hodinkách i s trasou, pokud váš tělesný profil obsahuje klidový tep.</string>
     <string name="health_data_watch_spo2_spot">Jen na hodinkách Samsung: když zapnete SpO2 v noci a když si na hodinkách změříte okysličení krve.</string>
+    <string name="health_data_section_huawei">Zapisuje se z náramku nebo hodinek Huawei</string>
 </resources>

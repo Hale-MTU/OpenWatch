@@ -149,4 +149,10 @@
     <string name="settings_watch_notifications_hide_sensitive">Skrýt citlivý obsah</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Pokud nastavení oznámení v Androidu skrývá citlivý obsah aplikace na obrazovce uzamčení, hodinky dostanou jen nadpis.</string>
     <string name="settings_watch_notifications_apps_empty">Nebyly nalezeny žádné aplikace.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d trénink synchronizován</item>
+        <item quantity="few">%1$d tréninky synchronizovány</item>
+        <item quantity="many">%1$d tréninku synchronizováno</item>
+        <item quantity="other">%1$d tréninků synchronizováno</item>
+    </plurals>
 </resources>

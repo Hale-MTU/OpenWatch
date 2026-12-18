@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">Pola noite só desde un reloxo Samsung, con «SpO2 cada hora pola noite» activado para ese reloxo; e un osíxeno en sangue que rexistres ou midas no reloxo.</string>
     <string name="health_data_note_wearos_vo2">Unha estimación a partir dunha camiñada ou carreira que gravas no reloxo coa súa ruta, cando o teu perfil corporal ten unha frecuencia cardíaca en repouso.</string>
     <string name="health_data_watch_spo2_spot">Só nun reloxo Samsung: cando activas a SpO2 pola noite e cando medes o osíxeno en sangue no reloxo.</string>
+    <string name="health_data_section_huawei">Escrito desde unha pulseira ou un reloxo Huawei</string>
 </resources>

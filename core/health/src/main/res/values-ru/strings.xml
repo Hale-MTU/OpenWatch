@@ -39,4 +39,5 @@
     <string name="health_data_note_wearos_spo2_measured">Ночью — только с часов Samsung, если для этих часов включён параметр «SpO2 каждый час ночью»; а также кислород в крови, который вы записываете или измеряете на часах.</string>
     <string name="health_data_note_wearos_vo2">Оценка по ходьбе или бегу, записанным на часах с маршрутом, если в вашем профиле тела есть пульс в покое.</string>
     <string name="health_data_watch_spo2_spot">Только на часах Samsung: когда вы включаете SpO2 ночью и когда измеряете кислород в крови на часах.</string>
+    <string name="health_data_section_huawei">Записывается с браслета или часов Huawei</string>
 </resources>
