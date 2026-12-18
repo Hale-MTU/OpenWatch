@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The add-a-watch flow, pairing a Huawei band. -->
+    <string name="huawei_pair_title">Pair this band</string>
+    <string name="huawei_pair_body">OpenWatch pairs with the band itself, then asks it what it can do. Keep the band close and awake. No code needs typing.</string>
+    <string name="huawei_step_bonding">Pairing with Android</string>
+    <string name="huawei_step_connecting">Connecting to the band</string>
+    <string name="huawei_step_pairing">Pairing with the band</string>
+    <string name="huawei_step_reading">Checking what the band supports</string>
+    <string name="huawei_step_associating">Asking Android for access</string>
+    <string name="huawei_step_associating_hint">Optional. Allowing this lets syncing continue reliably in the background.</string>
+    <string name="huawei_pair_bond_refused">Android did not pair with the band. Try again and accept the pairing request.</string>
+    <string name="huawei_pair_unreachable">Could not reach the band. Wake it up and keep it close, and make sure no other app is connected to it, then try again.</string>
+    <string name="huawei_pair_refused">The band refused the pairing. If it was paired with another phone, reset it on the band (Settings, System, Reset) and try again.</string>
+    <string name="huawei_pair_busy">The band is busy. Wait a moment and try again.</string>
+
+    <!-- The band's panel in its device screen. -->
+    <string name="huawei_sync_body">A sync reads the band\'s battery and sets its clock.</string>
+    <string name="huawei_sync_now">Sync now</string>
+    <string name="huawei_syncing">Syncing…</string>
+    <string name="huawei_band_section">Band</string>
+    <string name="huawei_band_model">Model: %1$s</string>
+    <string name="huawei_band_software">Software: %1$s</string>
+    <string name="huawei_band_charging">Charging</string>
+</resources>

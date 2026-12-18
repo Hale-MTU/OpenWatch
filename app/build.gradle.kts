@@ -140,6 +140,7 @@ dependencies {
     implementation(project(":feature:watches-wearos"))
     // The Omron monitors' screens, bound into the device screen's contributions.
     implementation(project(":feature:monitors-omron"))
+    implementation(project(":feature:watches-huawei"))
     // The screens every device family shares, and the contributions a family's screens plug in through.
     implementation(project(":feature:device"))
     // Home's frame; the app's HomeRoute fills its sections.
@@ -297,6 +298,7 @@ tasks.withType<Test>().configureEach {
         ":feature:scales-xiaomi:testCiUnitTest",
         ":feature:watches-wearos:testCiUnitTest",
         ":feature:monitors-omron:testCiUnitTest",
+        ":feature:watches-huawei:testCiUnitTest",
         ":feature:device:testCiUnitTest",
         ":feature:home:testCiUnitTest",
         ":feature:settings:testCiUnitTest",
@@ -334,6 +336,7 @@ tasks.withType<Test>().configureEach {
         "scannedFeatureScalesXiaomiMain" to "feature/scales-xiaomi/src/main",
         "scannedFeatureWatchesWearosMain" to "feature/watches-wearos/src/main",
         "scannedFeatureMonitorsOmronMain" to "feature/monitors-omron/src/main",
+        "scannedFeatureWatchesHuaweiMain" to "feature/watches-huawei/src/main",
         "scannedFeatureDeviceMain" to "feature/device/src/main",
         "scannedFeatureHomeMain" to "feature/home/src/main",
         "scannedFeatureSettingsMain" to "feature/settings/src/main",
@@ -361,6 +364,7 @@ tasks.withType<Test>().configureEach {
         "scannedFeatureDeviceBuild" to "feature/device/build.gradle.kts",
         "scannedFeatureWatchesWearosBuild" to "feature/watches-wearos/build.gradle.kts",
         "scannedFeatureMonitorsOmronBuild" to "feature/monitors-omron/build.gradle.kts",
+        "scannedFeatureWatchesHuaweiBuild" to "feature/watches-huawei/build.gradle.kts",
         "scannedFeatureScalesXiaomiBuild" to "feature/scales-xiaomi/build.gradle.kts",
         "scannedFeatureWatchesGarminBuild" to "feature/watches-garmin/build.gradle.kts",
         "scannedPrivacyPolicy" to "PRIVACY.md",

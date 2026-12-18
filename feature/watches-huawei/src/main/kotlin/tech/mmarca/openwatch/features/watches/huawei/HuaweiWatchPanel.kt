@@ -1,0 +1,145 @@
+package tech.mmarca.openwatch.features.watches.huawei
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import tech.mmarca.openwatch.core.presentation.resolve
+import tech.mmarca.openwatch.devices.core.sync.DeviceSyncUiState
+import tech.mmarca.openwatch.domain.model.BleSensorDevice
+import tech.mmarca.openwatch.devices.huawei.R as HuaweiDeviceR
+import tech.mmarca.openwatch.features.device.R as DeviceR
+import tech.mmarca.openwatch.features.watches.SyncOutcomeSummary
+import tech.mmarca.openwatch.features.watches.WatchDevicePanel
+import tech.mmarca.openwatch.features.watches.toScreenError
+import tech.mmarca.openwatch.ui.components.OpenWatchCard
+import tech.mmarca.openwatch.ui.components.OpenWatchOutlinedButton
+import tech.mmarca.openwatch.ui.components.SectionHeader
+import tech.mmarca.openwatch.ui.components.formatDeviceTime
+import tech.mmarca.openwatch.ui.theme.Spacing
+
+/** The Huawei half of the device destination: the only place that knows the panel's ViewModel. */
+@Composable
+fun HuaweiWatchPanelRoute(
+    device: BleSensorDevice,
+    sync: DeviceSyncUiState,
+    onSync: () -> Unit,
+    onAllowSyncGrants: (Set<String>) -> Unit,
+    viewModel: HuaweiWatchPanelViewModel = hiltViewModel(),
+    content: @Composable (WatchDevicePanel) -> Unit,
+) {
+    val band by viewModel.band.collectAsStateWithLifecycle()
+    LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) { viewModel.refresh() }
+    content(huaweiWatchPanel(device, sync, band, onSync, onAllowSyncGrants))
+}
+
+/** The panel: the sync under the header, and what the band is after it. */
+internal fun huaweiWatchPanel(
+    device: BleSensorDevice,
+    sync: DeviceSyncUiState,
+    band: HuaweiBandRow,
+    onSync: () -> Unit,
+    onAllowSyncGrants: (Set<String>) -> Unit,
+) = WatchDevicePanel(
+    saysNeverSynced = device.lastSyncedAt == null,
+    afterHeader = {
+        HuaweiSyncCard(device, sync, band.refused, onSync, onAllowSyncGrants)
+        HuaweiBandCard(band)
+    },
+)
+
+@Composable
+private fun HuaweiSyncCard(
+    device: BleSensorDevice,
+    sync: DeviceSyncUiState,
+    refused: Boolean,
+    onSync: () -> Unit,
+    onAllowGrants: (Set<String>) -> Unit,
+) {
+    val syncingThis = sync.isSyncingDevice(device.id)
+    OpenWatchCard {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Text(text = stringResource(R.string.huawei_sync_body), style = MaterialTheme.typography.bodyMedium)
+            val syncedAt = device.lastSyncedAt
+            Text(
+                text = if (syncedAt == null) {
+                    stringResource(DeviceR.string.settings_watch_never_synced)
+                } else {
+                    stringResource(DeviceR.string.settings_watch_last_synced, formatDeviceTime(syncedAt))
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            sync.lastFor(device.id)?.let { SyncOutcomeSummary(it, onAllowGrants) }
+            // The band refused the kept key at its last session, in this process or an earlier one.
+            val failure = sync.failureFor(device.id)?.toScreenError().resolve()
+                ?: if (refused) stringResource(HuaweiDeviceR.string.huawei_sync_pair_again) else null
+            failure?.let { message ->
+                Text(text = message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+            OpenWatchOutlinedButton(onClick = onSync, enabled = !syncingThis, modifier = Modifier.fillMaxWidth()) {
+                if (syncingThis) {
+                    CircularProgressIndicator(modifier = Modifier.size(ButtonIconSize), strokeWidth = ProgressStroke)
+                    Spacer(modifier = Modifier.width(Spacing.sm))
+                    Text(stringResource(R.string.huawei_syncing))
+                } else {
+                    Icon(imageVector = Icons.Outlined.Sync, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+                    Spacer(modifier = Modifier.width(Spacing.sm))
+                    Text(stringResource(R.string.huawei_sync_now))
+                }
+            }
+        }
+    }
+}
+
+/** The band's model and software, as it said at its last session, and whether it was charging. */
+@Composable
+private fun HuaweiBandCard(band: HuaweiBandRow) {
+    if (band.model == null && band.software == null) return
+    SectionHeader(stringResource(R.string.huawei_band_section))
+    OpenWatchCard {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            band.model?.let { Text(stringResource(R.string.huawei_band_model, it), style = MaterialTheme.typography.bodyMedium) }
+            band.software?.let {
+                Text(
+                    stringResource(R.string.huawei_band_software, it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (band.charging == true) {
+                Text(
+                    stringResource(R.string.huawei_band_charging),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+private val ButtonIconSize = 18.dp
+private val ProgressStroke = 2.dp
