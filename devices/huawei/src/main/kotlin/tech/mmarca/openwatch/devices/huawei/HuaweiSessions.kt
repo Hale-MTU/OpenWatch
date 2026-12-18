@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.devices.huawei
 import javax.inject.Inject
 import javax.inject.Singleton
 import tech.mmarca.openwatch.devices.core.DeviceLog
+import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /** A band that has no key kept, or that refused the one kept: it must be added again. */
@@ -17,27 +18,56 @@ class HuaweiNotPairedException(cause: Throwable? = null) : HuaweiProtocolExcepti
 class HuaweiSessions @Inject constructor(
     private val radio: HuaweiRadio,
     private val store: HuaweiStore,
+    private val held: HuaweiHeldLinks,
 ) {
     private val log = DeviceLog("Huawei")
 
-    /** A session with a registered band, under the key its pairing left. A band that refuses the key is marked so. */
+    /**
+     * A session with a registered band, under the key its pairing left: the link held open to it
+     * when there is one, a link of its own otherwise. A band that refuses the key is marked so.
+     */
     suspend fun <T> open(device: BleSensorDevice, owner: String, body: suspend (HuaweiLink) -> T): T {
-        val identity = store.identity(device.id)
-        val key = store.key(device.id)
-        if (identity == null || key == null) throw HuaweiNotPairedException()
+        held.linkFor(device.id)?.let { return body(it) }
+        val (identity, key) = credentials(device)
         return radio.withTransport(device.address, store.isClassic(device.id), owner) { transport ->
             transport.withHuaweiLink(log::log) { link ->
-                try {
-                    HuaweiHandshake(link, identity, device.address, storedKey = key, mayPair = false).run()
-                } catch (lost: HuaweiPairingLostException) {
-                    log.log("the band refused the kept key")
-                    store.putRefused(device.id, true)
-                    throw HuaweiNotPairedException(lost)
-                }
-                if (store.isRefused(device.id)) store.putRefused(device.id, false)
+                handshake(device, link, identity, key)
                 body(link)
             }
         }
+    }
+
+    /**
+     * Holds a session with a registered band open for [body], which lasts as long as it likes;
+     * the radio is given up as soon as another part of the app asks for it. Null when the radio
+     * was busy, or was asked for.
+     */
+    suspend fun <T> hold(device: BleSensorDevice, body: suspend (HuaweiLink) -> T): T? {
+        val (identity, key) = credentials(device)
+        return radio.withHeldTransport(device.address, store.isClassic(device.id), RadioLeaseOwner.NOTIFICATIONS) { transport ->
+            transport.withHuaweiLink(log::log) { link ->
+                handshake(device, link, identity, key)
+                body(link)
+            }
+        }
+    }
+
+    private fun credentials(device: BleSensorDevice): Pair<HuaweiIdentity, ByteArray> {
+        val identity = store.identity(device.id)
+        val key = store.key(device.id)
+        if (identity == null || key == null) throw HuaweiNotPairedException()
+        return identity to key
+    }
+
+    private suspend fun handshake(device: BleSensorDevice, link: HuaweiLink, identity: HuaweiIdentity, key: ByteArray) {
+        try {
+            HuaweiHandshake(link, identity, device.address, storedKey = key, mayPair = false).run()
+        } catch (lost: HuaweiPairingLostException) {
+            log.log("the band refused the kept key")
+            store.putRefused(device.id, true)
+            throw HuaweiNotPairedException(lost)
+        }
+        if (store.isRefused(device.id)) store.putRefused(device.id, false)
     }
 
     /** Pairs with the band at [address] as [identity], and runs [body] on the session it opens. */

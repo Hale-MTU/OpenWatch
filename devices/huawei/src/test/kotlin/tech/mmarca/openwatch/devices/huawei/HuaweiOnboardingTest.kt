@@ -27,7 +27,7 @@ class HuaweiOnboardingTest {
     private val pairing = FakeWatchPairing().apply { bondResult = WatchBondResult.ALREADY_BONDED }
     private val clock = Instant.parse("2026-12-18T16:00:00Z")
     private val onboard = OnboardHuaweiWatchUseCase(
-        registry, store, HuaweiSessions(radio, store), radio, pairing, { clock }, { ZoneId.of("Europe/Madrid") }, "Pixel 6 Pro",
+        registry, store, HuaweiSessions(radio, store, HuaweiHeldLinks()), radio, pairing, { clock }, { ZoneId.of("Europe/Madrid") }, "Pixel 6 Pro",
     )
     private val band = BleDiscoveredDevice(
         address = "64:79:24:8A:A3:F7",

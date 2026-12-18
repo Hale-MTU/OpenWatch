@@ -27,6 +27,9 @@ class FakeHuaweiRadio(
 
     override fun offersSerialChannel(address: String): Boolean = serialChannel
 
+    override suspend fun <T> withHeldTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T? =
+        withTransport(address, classic, owner, body)
+
     override suspend fun <T> withTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T {
         if (unreachable) throw HuaweiUnreachableException("away")
         val band = FakeHuaweiBand(handshake, classic = classic, address = address)

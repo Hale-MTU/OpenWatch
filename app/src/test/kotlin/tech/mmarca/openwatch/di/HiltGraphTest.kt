@@ -61,7 +61,7 @@ class HiltGraphTest {
         assertThat(syncPorts.map { it::class.simpleName })
             .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService", "OmronSyncService", "HuaweiSyncService")
         assertThat(presenceObservers.map { it::class.simpleName })
-            .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector")
+            .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector", "HuaweiLinkHub")
         // Each family that mirrors the phone's notifications, as its own module binds it into the
         // set the listener hands every message to.
         assertThat(notificationSinks.map { it::class.simpleName }).containsExactly("GarminNotificationBridge", "WearOsNotificationRelay")
@@ -96,6 +96,7 @@ class HiltGraphTest {
             "garmin navigation",
             "garmin notifications",
             "garmin pruning",
+            "huawei link",
             "omron reading watch",
             "openlink publisher",
             "pending measurements",

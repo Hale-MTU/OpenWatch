@@ -79,6 +79,11 @@ public class HuaweiLink(
     @Volatile
     private var lost: Throwable? = null
 
+    private val lostSignal = CompletableDeferred<HuaweiLinkLostException>()
+
+    /** Waits until the link drops, and returns why. */
+    public suspend fun awaitLost(): HuaweiLinkLostException = lostSignal.await()
+
     private val unasked = MutableSharedFlow<HuaweiPacket>(extraBufferCapacity = 256, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /** What the band sends that no request was waiting for. */
@@ -106,6 +111,7 @@ public class HuaweiLink(
         val gone = HuaweiLinkLostException(cause)
         lost = gone
         waiting?.answer?.completeExceptionally(gone)
+        lostSignal.complete(gone)
         throw gone
     }
 

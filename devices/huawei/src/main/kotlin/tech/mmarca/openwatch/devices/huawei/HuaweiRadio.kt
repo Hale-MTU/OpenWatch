@@ -16,6 +16,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -42,6 +43,13 @@ interface HuaweiRadio {
      * closes it however [body] ends. A band out of reach throws [HuaweiUnreachableException].
      */
     suspend fun <T> withTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T
+
+    /**
+     * As [withTransport], for a link held open with no end of its own: the lease is taken only
+     * when it is free (null at once otherwise), and given up, ending [body], as soon as another
+     * part of the app asks for the radio. Null too when [body] was ended so.
+     */
+    suspend fun <T> withHeldTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T?
 }
 
 /** [HuaweiRadio] over the platform's Bluetooth: a secure RFCOMM socket, or the shared [GattLink]. */
@@ -65,6 +73,36 @@ class AndroidHuaweiRadio @Inject constructor(
         leases.withRadioLease(address, owner) {
             if (classic) overSerialChannel(address, body) else overGatt(address, body)
         }
+
+    override suspend fun <T> withHeldTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T? {
+        if (!leases.acquire(address, owner, HELD_TTL_MILLIS)) return null
+        var yielded = false
+        try {
+            return coroutineScope {
+                val work = async { if (classic) overSerialChannel(address, body) else overGatt(address, body) }
+                val renewals = launch {
+                    while (true) {
+                        delay(HELD_RENEW_MILLIS)
+                        // A held link yields to whatever asks for the radio: it has no end to wait for.
+                        if (!leases.renew(address, owner, HELD_TTL_MILLIS, yieldToWaiter = true)) {
+                            yielded = true
+                            work.cancel()
+                            break
+                        }
+                    }
+                }
+                try {
+                    work.await()
+                } catch (cancelled: CancellationException) {
+                    if (yielded) null else throw cancelled
+                } finally {
+                    renewals.cancel()
+                }
+            }
+        } finally {
+            leases.release(address, owner)
+        }
+    }
 
     @SuppressLint("MissingPermission")
     private fun adapterDevice(address: String): BluetoothDevice {
@@ -233,5 +271,7 @@ class AndroidHuaweiRadio @Inject constructor(
         const val READ_BUFFER = 4096
         const val DESIRED_MTU = 247
         const val ATT_OVERHEAD = 3
+        const val HELD_TTL_MILLIS = 15_000L
+        const val HELD_RENEW_MILLIS = 5_000L
     }
 }

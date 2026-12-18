@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.devices.huawei
 
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
 import tech.mmarca.openwatch.devices.core.DeviceFamily
@@ -18,6 +19,7 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
 class HuaweiDeviceFamily @Inject constructor(
     private val state: DeviceStateRepository,
     private val pairingPort: WatchPairingPort,
+    private val held: HuaweiHeldLinks,
 ) : DeviceFamily {
 
     override val id: String = HuaweiWatches.FAMILY_ID
@@ -25,6 +27,9 @@ class HuaweiDeviceFamily @Inject constructor(
     override fun owns(device: BleSensorDevice): Boolean = device.integration == HuaweiWatches.INTEGRATION
 
     override fun features(device: BleSensorDevice): Set<DeviceFeature> = setOf(DeviceFeature.SYNC, DeviceFeature.SCHEDULED_SYNC)
+
+    /** Up while a link is held open to the band. */
+    override val connections: Flow<Map<String, Boolean>> = held.connected
 
     /**
      * The row is gone already: its key and what else was kept, and the association. The Android

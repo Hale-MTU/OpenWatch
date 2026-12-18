@@ -32,7 +32,7 @@ class HuaweiSyncTest {
     private val state = FakeDeviceStateRepository()
     private val store = HuaweiStore(state, testSeal())
     private val radio = FakeHuaweiRadio()
-    private val sessions = HuaweiSessions(radio, store)
+    private val sessions = HuaweiSessions(radio, store, HuaweiHeldLinks())
     private val clock = Instant.parse("2026-12-18T16:00:00Z")
     private val zone = ZoneId.of("Europe/Madrid")
     private val records = FakeHealthRecordStore()
