@@ -31,6 +31,7 @@ import tech.mmarca.openwatch.devices.core.sync.DeviceSyncUiState
 import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardFailure
 import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardOutcome
 import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardStep
+import tech.mmarca.openwatch.devices.huawei.HuaweiWatches
 import tech.mmarca.openwatch.devices.huawei.OnboardHuaweiWatchUseCase
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleDiscoveredDevice
@@ -39,6 +40,7 @@ import tech.mmarca.openwatch.features.device.DevicePanelActions
 import tech.mmarca.openwatch.features.device.DevicePanelContribution
 import tech.mmarca.openwatch.features.device.WatchOnboardResult
 import tech.mmarca.openwatch.features.device.WatchOnboarding
+import tech.mmarca.openwatch.features.device.WatchPairingField
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
 import tech.mmarca.openwatch.features.watches.WatchOnboardNotice
 import tech.mmarca.openwatch.navigation.HuaweiBandAlarms
@@ -72,17 +74,29 @@ class HuaweiDevicePanel @Inject constructor() : DevicePanelContribution {
     }
 }
 
-/** A Huawei band's pairing for the add-a-watch flow: the bond where its radio needs one, the band's own handshake, the association. */
+/**
+ * A Huawei band's pairing for the add-a-watch flow: the bond where its radio needs one, the band's
+ * own handshake, the association. Its one field is the wearer's Huawei ID, for a band still tied
+ * to it by the vendor's app: named, the band pairs without a reset.
+ */
 class HuaweiWatchOnboarding @Inject constructor(
     private val onboardHuaweiWatch: OnboardHuaweiWatchUseCase,
 ) : WatchOnboarding {
+
+    override val pairingField: WatchPairingField = WatchPairingField(
+        label = R.string.huawei_pair_account_label,
+        supporting = R.string.huawei_pair_account_hint,
+        digitsOnly = true,
+        maxLength = HuaweiWatches.ACCOUNT_MAX_LENGTH,
+    )
 
     override suspend fun onboard(
         device: BleDiscoveredDevice,
         displayName: String,
         kind: BleDeviceKind,
+        pairingInput: String,
         onStep: (Int) -> Unit,
-    ): WatchOnboardResult = when (val outcome = onboardHuaweiWatch(device, displayName, kind) { onStep(it.ordinal) }) {
+    ): WatchOnboardResult = when (val outcome = onboardHuaweiWatch(device, displayName, kind, account = pairingInput.ifEmpty { null }) { onStep(it.ordinal) }) {
         is HuaweiOnboardOutcome.Succeeded ->
             WatchOnboardResult.Paired(notice = if (outcome.associated) null else WatchOnboardNotice.NO_COMPANION)
 

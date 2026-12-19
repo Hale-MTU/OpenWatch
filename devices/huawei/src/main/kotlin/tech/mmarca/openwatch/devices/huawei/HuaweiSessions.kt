@@ -97,9 +97,10 @@ class HuaweiSessions @Inject constructor(
         }
     }
 
-    /** Tells the band, as the vendor's app does at every connection, that it is set up with this phone. */
+    /** Tells the band, as the vendor's app does at every connection, that it is set up with this phone, under the account named for it. */
     private suspend fun settle(device: BleSensorDevice, link: HuaweiLink) {
-        HuaweiBandSetup(link, store.capabilities(device.id), log::log).complete(device.bluetoothName ?: device.displayName, System.currentTimeMillis())
+        HuaweiBandSetup(link, store.capabilities(device.id), log::log)
+            .complete(device.bluetoothName ?: device.displayName, System.currentTimeMillis(), store.account(device.id))
     }
 
     private fun credentials(device: BleSensorDevice): Pair<HuaweiIdentity, ByteArray> {

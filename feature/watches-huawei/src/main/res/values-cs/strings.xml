@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">K náramku se nepodařilo připojit. Probuďte ho, mějte ho poblíž, ověřte, že k němu není připojená žádná jiná aplikace, a zkuste to znovu.</string>
     <string name="huawei_pair_refused">Náramek spárování odmítl. Pokud byl spárovaný s jiným telefonem, resetujte ho přímo v náramku (Nastavení, Systém, Resetovat) a zkuste to znovu.</string>
     <string name="huawei_pair_busy">Náramek je zaneprázdněný. Chvíli počkejte a zkuste to znovu.</string>
+    <string name="huawei_pair_account_label">Huawei ID (nepovinné)</string>
+    <string name="huawei_pair_account_hint">Pro náramek používaný s aplikací Huawei Health: 17místné číslo vašeho Huawei ID umožní spárování bez resetu. U nového nebo resetovaného náramku nechte pole prázdné.</string>
     <string name="huawei_sync_body">Synchronizace zkopíruje z náramku do Health Connect kroky, vzdálenost, kalorie, srdeční tep, saturaci kyslíkem, klidový tep a spánek, přečte stav jeho baterie a nastaví v něm čas.</string>
     <string name="huawei_sync_now">Synchronizovat nyní</string>
     <string name="huawei_syncing">Synchronizace…</string>
