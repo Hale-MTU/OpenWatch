@@ -24,9 +24,10 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
 /**
  * A band's dictionary series, each where the band says it has it: its heart rate variability
- * (RMSSD, which Health Connect holds) and its reading of the wearer's mood and of a night's sleep
- * apnea risk (which it does not, so they go to the band's own table). Each class is asked for
- * from just after the newest entry taken, or [HuaweiDaySync.FIRST_SYNC] back.
+ * (RMSSD, which Health Connect holds) and its reading of the wearer's mood, of a night's sleep
+ * apnea risk and of the altitude through the day (which it does not hold, so they go to the
+ * band's own table: Health Connect keeps an altitude only on a workout's route). Each class is
+ * asked for from just after the newest entry taken, or [HuaweiDaySync.FIRST_SYNC] back.
  */
 @Singleton
 class HuaweiDictionaryPass(
@@ -50,6 +51,7 @@ class HuaweiDictionaryPass(
             HuaweiDictionarySync.HRV_CLASS.takeIf { capabilities.expands(HRV_BIT) },
             HuaweiDictionarySync.EMOTION_CLASS.takeIf { capabilities.expands(EMOTION_BIT) },
             HuaweiDictionarySync.APNEA_CLASS.takeIf { capabilities.expands(APNEA_BIT) },
+            HuaweiDictionarySync.ALTITUDE_CLASS.takeIf { capabilities.expands(ALTITUDE_BIT) },
         )
     }
 
@@ -114,6 +116,12 @@ class HuaweiDictionaryPass(
             HuaweiDictionarySync.APNEA_CLASS -> listOf(
                 HuaweiWellnessMetric.SLEEP_APNEA to entry.numbers[HuaweiDictionarySync.APNEA_LEVEL]?.takeIf { it in 1.0..4.0 },
             )
+            // Kept in centimetres; a reading outside what a barometer on the Earth could give is left out.
+            HuaweiDictionarySync.ALTITUDE_CLASS -> listOf(
+                HuaweiWellnessMetric.ALTITUDE to entry.numbers[HuaweiDictionarySync.ALTITUDE_METRES]
+                    ?.takeIf { it in ALTITUDE_METRES_RANGE }
+                    ?.let { Math.round(it * CENTIMETRES_A_METRE).toDouble() },
+            )
             else -> emptyList()
         }
         return values.mapNotNull { (metric, value) -> value?.let { HuaweiWellnessSample(metric, start, end, it.toLong()) } }
@@ -124,6 +132,9 @@ class HuaweiDictionaryPass(
         private const val HRV_BIT = 235
         private const val EMOTION_BIT = 206
         private const val APNEA_BIT = 107
+        private const val ALTITUDE_BIT = 72
+        private val ALTITUDE_METRES_RANGE = -1_000.0..10_000.0
+        private const val CENTIMETRES_A_METRE = 100
         private val HRV_WRITE = HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class)
     }
 }

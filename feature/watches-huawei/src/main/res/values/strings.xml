@@ -166,4 +166,9 @@
     <string name="huawei_data_mood_calm">calm</string>
     <string name="huawei_data_mood_pleasant">pleasant</string>
     <string name="huawei_data_mood_unknown">not known</string>
+    <string name="huawei_data_altitude">Altitude</string>
+    <string name="huawei_data_altitude_range">lowest %1$s, highest %2$s</string>
+    <string name="huawei_data_altitude_note">From the band\'s barometer, which the weather moves too: a reading can change by some metres with no step taken.</string>
+    <string name="huawei_data_metres">%1$d m</string>
+    <string name="huawei_data_feet">%1$d ft</string>
 </resources>

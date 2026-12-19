@@ -153,4 +153,9 @@
     <string name="huawei_data_mood_calm">ruhig</string>
     <string name="huawei_data_mood_pleasant">angenehm</string>
     <string name="huawei_data_mood_unknown">unbekannt</string>
+    <string name="huawei_data_altitude">Höhe</string>
+    <string name="huawei_data_altitude_range">niedrigste %1$s, höchste %2$s</string>
+    <string name="huawei_data_altitude_note">Vom Barometer des Armbands, auf das auch das Wetter wirkt: Ein Wert kann sich um einige Meter ändern, ohne dass du einen Schritt gehst.</string>
+    <string name="huawei_data_metres">%1$d m</string>
+    <string name="huawei_data_feet">%1$d ft</string>
 </resources>

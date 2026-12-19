@@ -169,4 +169,9 @@
     <string name="huawei_data_mood_calm">هادئة</string>
     <string name="huawei_data_mood_pleasant">سارّة</string>
     <string name="huawei_data_mood_unknown">غير معروفة</string>
+    <string name="huawei_data_altitude">الارتفاع</string>
+    <string name="huawei_data_altitude_range">الأدنى %1$s، الأعلى %2$s</string>
+    <string name="huawei_data_altitude_note">من مقياس الضغط في السوار، الذي يتأثر بالطقس أيضًا: قد تتغير القراءة بضعة أمتار دون أي حركة.</string>
+    <string name="huawei_data_metres">%1$d م</string>
+    <string name="huawei_data_feet">%1$d قدم</string>
 </resources>

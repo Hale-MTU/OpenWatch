@@ -161,4 +161,9 @@
     <string name="huawei_data_mood_calm">klidná</string>
     <string name="huawei_data_mood_pleasant">příjemná</string>
     <string name="huawei_data_mood_unknown">neznámá</string>
+    <string name="huawei_data_altitude">Nadmořská výška</string>
+    <string name="huawei_data_altitude_range">nejnižší %1$s, nejvyšší %2$s</string>
+    <string name="huawei_data_altitude_note">Z barometru náramku, který ovlivňuje i počasí: údaj se může změnit o několik metrů, aniž byste udělali krok.</string>
+    <string name="huawei_data_metres">%1$d m</string>
+    <string name="huawei_data_feet">%1$d ft</string>
 </resources>

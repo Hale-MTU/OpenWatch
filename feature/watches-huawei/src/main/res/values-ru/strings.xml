@@ -161,4 +161,9 @@
     <string name="huawei_data_mood_calm">спокойное</string>
     <string name="huawei_data_mood_pleasant">приятное</string>
     <string name="huawei_data_mood_unknown">неизвестно</string>
+    <string name="huawei_data_altitude">Высота</string>
+    <string name="huawei_data_altitude_range">минимум %1$s, максимум %2$s</string>
+    <string name="huawei_data_altitude_note">По барометру браслета, на который влияет и погода: показание может измениться на несколько метров без единого шага.</string>
+    <string name="huawei_data_metres">%1$d м</string>
+    <string name="huawei_data_feet">%1$d фт</string>
 </resources>

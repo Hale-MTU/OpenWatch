@@ -35,6 +35,9 @@ enum class HuaweiWellnessMetric(val storageName: String) {
 
     /** A night's sleep apnea risk, 1 (low) to 4 (high). */
     SLEEP_APNEA("sleep_apnea"),
+
+    /** The altitude the band's barometer read, outside a workout: centimetres above sea level. */
+    ALTITUDE("altitude"),
     ;
 
     companion object {

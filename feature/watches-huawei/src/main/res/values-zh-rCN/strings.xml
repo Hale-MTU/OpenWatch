@@ -149,4 +149,9 @@
     <string name="huawei_data_mood_calm">平静</string>
     <string name="huawei_data_mood_pleasant">愉快</string>
     <string name="huawei_data_mood_unknown">未知</string>
+    <string name="huawei_data_altitude">海拔</string>
+    <string name="huawei_data_altitude_range">最低 %1$s，最高 %2$s</string>
+    <string name="huawei_data_altitude_note">来自手环的气压计，天气也会影响它：即使没有走动，读数也可能变化几米。</string>
+    <string name="huawei_data_metres">%1$d 米</string>
+    <string name="huawei_data_feet">%1$d 英尺</string>
 </resources>

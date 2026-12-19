@@ -16,6 +16,7 @@ import org.robolectric.annotation.Config
 import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
 import tech.mmarca.openwatch.domain.model.HuaweiWellnessMetric
 import tech.mmarca.openwatch.domain.model.HuaweiWellnessSample
+import tech.mmarca.openwatch.domain.preferences.UnitSystem
 import tech.mmarca.openwatch.navigation.HuaweiBandData
 import tech.mmarca.openwatch.navigation.routeHandle
 import tech.mmarca.openwatch.util.MainDispatcherRule
@@ -44,12 +45,12 @@ class HuaweiBandDataViewModelTest {
     private fun sample(metric: HuaweiWellnessMetric, at: String, value: Long, minutes: Long = 30) =
         "band" to HuaweiWellnessSample(metric, Instant.parse(at), Instant.parse(at).plusSeconds(minutes * 60), value)
 
-    private fun viewModel(rows: List<Pair<String, HuaweiWellnessSample>>) = HuaweiBandDataViewModel(
+    private fun viewModel(rows: List<Pair<String, HuaweiWellnessSample>>, units: UnitSystem = UnitSystem.METRIC) = HuaweiBandDataViewModel(
         routeHandle(HuaweiBandData("band")),
         Table(rows),
         mainDispatcherRule.dispatcherProvider,
         clock,
-    )
+    ) { units }
 
     @Test
     fun `a band that measured nothing shows nothing`() = runTest {
@@ -96,5 +97,25 @@ class HuaweiBandDataViewModelTest {
         assertEquals(1L, night.apneaRisk)
         assertNull(night.wakeCount)
         assertEquals(3L, state.mood!!.state)
+    }
+
+    @Test
+    fun `the newest altitude, today's lowest and highest, and the units to show them in`() = runTest {
+        val rows = listOf(
+            sample(HuaweiWellnessMetric.ALTITUDE, "2026-12-17T20:00:00Z", 90_000, minutes = 0),
+            sample(HuaweiWellnessMetric.ALTITUDE, "2026-12-18T09:00:00Z", 65_725, minutes = 0),
+            sample(HuaweiWellnessMetric.ALTITUDE, "2026-12-18T12:00:00Z", 71_040, minutes = 0),
+            sample(HuaweiWellnessMetric.ALTITUDE, "2026-12-18T15:00:00Z", 66_150, minutes = 0),
+        )
+
+        val altitude = viewModel(rows).uiState.value.altitude!!
+
+        assertEquals(66_150L, altitude.latestCentimetres)
+        assertEquals(Instant.parse("2026-12-18T15:00:00Z"), altitude.at)
+        assertEquals(3, altitude.todayCount)
+        assertEquals(65_725L, altitude.todayLowest)
+        assertEquals(71_040L, altitude.todayHighest)
+        assertEquals(false, altitude.imperial)
+        assertTrue(viewModel(rows, UnitSystem.IMPERIAL).uiState.value.altitude!!.imperial)
     }
 }

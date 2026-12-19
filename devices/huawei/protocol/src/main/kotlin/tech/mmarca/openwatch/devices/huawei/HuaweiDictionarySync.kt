@@ -5,13 +5,13 @@ public class HuaweiDictionaryEntry(
     public val startMillis: Long,
     public val endMillis: Long,
     public val modifiedMillis: Long,
-    /** Each value the entry holds, a number (from eight bytes of a double) or text. */
+    /** Each value the entry holds, a number (from eight bytes of a double, or four of a float) or text. */
     public val numbers: Map<Int, Double>,
     public val texts: Map<Int, String>,
 )
 
 /**
- * The band's dictionary series (HRV, emotions, sleep apnea and the like), asked for one class at
+ * The band's dictionary series (HRV, emotions, sleep apnea, altitude and the like), asked for one class at
  * a time over P2P from the band's file-sync app: entries changed from a time on, a batch at a
  * time, until a batch comes back empty.
  */
@@ -54,6 +54,10 @@ public class HuaweiDictionarySync(private val p2p: HuaweiP2P) {
         public const val APNEA_CLASS: Int = 500002
         public const val APNEA_LEVEL: Int = 500002847
 
+        /** The barometer's altitude through the day, in metres, as Gadgetbridge found it (its pull request 6579). */
+        public const val ALTITUDE_CLASS: Int = 200003
+        public const val ALTITUDE_METRES: Int = 200003586
+
         private const val MAX_BATCHES = 100
 
         /** The request: a type byte (1, tagged values), then the class, the range and a flag the vendor's app sends. */
@@ -77,6 +81,16 @@ public class HuaweiDictionarySync(private val p2p: HuaweiP2P) {
             return ByteArray(bytes) { (value ushr (8 * (bytes - 1 - it))).toByte() }
         }
 
+        /** A big-endian double of eight bytes, or float of four (the altitude comes as either); null for another size. */
+        private fun number(bits: ByteArray): Double? {
+            val raw = bits.fold(0L) { n, b -> (n shl 8) or (b.toLong() and 0xFF) }
+            return when (bits.size) {
+                8 -> java.lang.Double.longBitsToDouble(raw)
+                4 -> java.lang.Float.intBitsToFloat(raw.toInt()).toDouble()
+                else -> null
+            }
+        }
+
         /** A batch of [dictionaryClass]: entries in containers, each its span and its values; null for an answer that is not one. */
         internal fun parse(answer: ByteArray, dictionaryClass: Int): List<HuaweiDictionaryEntry>? {
             if (answer.isEmpty() || answer[0].toInt() != 1) return null
@@ -91,9 +105,7 @@ public class HuaweiDictionarySync(private val p2p: HuaweiP2P) {
                     for (group in item.children(0x87)) {
                         for (value in group.children(0x88)) {
                             val id = value.int(0x09) ?: continue
-                            value.bytes(0x0A)?.takeIf { it.size == 8 }?.let { bits ->
-                                numbers[id] = java.lang.Double.longBitsToDouble(bits.fold(0L) { n, b -> (n shl 8) or (b.toLong() and 0xFF) })
-                            }
+                            value.bytes(0x0A)?.let(::number)?.let { numbers[id] = it }
                             value.string(0x0B)?.let { texts[id] = it }
                         }
                     }
