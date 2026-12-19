@@ -25,6 +25,12 @@ enum class DeviceFeature {
     /** Streams heart rate as it is measured. */
     LIVE_HEART_RATE,
 
+    /**
+     * Its live heart rate is in Health Connect already, written by another app as it is measured
+     * (earbuds whose own app writes each reading): an app over OpenLink shows it and writes no copy.
+     */
+    LIVE_HEART_RATE_STORED,
+
     /** Streams the day's steps as they are counted. */
     LIVE_STEPS,
 }

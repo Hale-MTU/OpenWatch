@@ -28,6 +28,7 @@ class OpenWatchLinkCapabilities @Inject constructor(
     private val elevation: LinkElevationTiles,
     private val runDynamics: LinkRunDynamics,
     private val ecgRecordings: LinkEcgRecordings,
+    private val healthReads: LinkHealthReads,
 ) : OpenLinkHostCapabilities {
 
     override fun profile(): OpenLinkProfile = profileSync.current()
@@ -74,8 +75,9 @@ class OpenWatchLinkCapabilities @Inject constructor(
 
     override fun resumeRecording(caller: OpenLinkCaller, sessionId: String, atMillis: Long) = recorded.resume(sessionId)
 
+    /** A device's readings that come out of Health Connect go only to an app that may read them there itself. */
     override fun subscribeLive(caller: OpenLinkCaller, subscription: OpenLinkLiveSubscription) =
-        sessions.subscribe(subscription)
+        sessions.subscribe(subscription, healthReads.of(caller))
 
     override fun unsubscribeLive(caller: OpenLinkCaller, sessionId: String) = sessions.unsubscribe(sessionId)
 

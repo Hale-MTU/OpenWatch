@@ -212,7 +212,8 @@ Do not break these without an explicit decision.
 - **Another app reaches OpenWatch through OpenLink only.** `link/OpenWatchLinkService` is
   the one exported entry for apps; every call is gated by `OpenLinkHostCore`'s trust store,
   answered from memory on the binder thread, and never carries a Health Connect record, a
-  notification or the scale's key. The library is the `openlink/` submodule; its spec is
+  notification or the scale's key. A live reading that comes out of Health Connect (earbuds
+  through LibrePods) goes only to an app that may read it there itself (`link/LinkHealthReads`). The library is the `openlink/` submodule; its spec is
   `openlink/docs/spec.md`.
 - **A missing permission is `ScreenError.PermissionDenied`.** Use `isPermissionFailure()` /
   `toScreenError()`; never pattern-match exception messages.
