@@ -74,6 +74,14 @@ data sends none.
 apps' weights, workouts and sleep with this grant. Without it the sync still writes the
 samples, but no estimate that depends on another app's data.
 
+What earbuds through LibrePods read: `READ_HEART_RATE`, for LibrePods' own heart rate records
+(`devices/librepods/LibrePodsHeartRate`), read back about every ten seconds while the earbuds'
+screen is open or an app records with them over OpenLink, and handed to that app as their live
+heart rate, never kept or written again. `READ_HEALTH_DATA_IN_BACKGROUND` lets that go on while
+OpenWatch is closed, which it is while another app records. The earbuds' screen asks for both.
+The heart rate goes over OpenLink only to an app that holds `READ_HEART_RATE` itself
+(`link/LinkHealthReads`).
+
 ## Every Health Permission, By Source
 
 The list the app itself shows (Settings, "What OpenWatch reads and writes"). It is
@@ -161,6 +169,13 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | --- | --- |
 | `WRITE_BLOOD_PRESSURE` | Each reading taken since the monitor was added, when you sync it. |
 | `WRITE_HEART_RATE` | The pulse the monitor measured with each reading. |
+
+**Read from LibrePods, for AirPods or Beats**
+
+| Permission | When, or what for |
+| --- | --- |
+| `READ_HEART_RATE` | The heart rate LibrePods writes as your earbuds measure it, read back while the earbuds' screen is open or an app you allowed records with them. Nothing is written again. |
+| `READ_HEALTH_DATA_IN_BACKGROUND` | So an app you allowed gets the earbuds' heart rate while it records and OpenWatch is closed. |
 
 **Read from Health Connect**
 

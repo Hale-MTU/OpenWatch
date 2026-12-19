@@ -138,6 +138,13 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   memory protocol those frames carry, a session from the token to the close over a transport
   port, the stored reading, the clock record and the model catalog (one entry: HEM-7188T1,
   the X2+ Connect and M2+ Connect). Ported from hass-omron (MIT, the module's `NOTICE`).
+- `devices/librepods` (`:devices:librepods`) — AirPods and Beats through LibrePods as one family,
+  `LIBREPODS`: no link of its own. Its pairing for the app's add flow takes a bond Android holds
+  that lists the service LibrePods reaches the earbuds on (`LibrePods.ACCESSORY_SERVICE`), once
+  LibrePods is installed, and makes no bond and no association; `LibrePodsHeartRate` reads the heart rate LibrePods
+  writes back from Health Connect every ten seconds while someone collects it, a live reading
+  each, keeps and writes nothing, and the family marks it `LIVE_HEART_RATE_STORED`, which OpenLink
+  sends as the device's `storedLiveSampleTypes`; `LibrePodsModule` binds it.
 - `devices/huawei` (`:devices:huawei`) — the Huawei and Honor bands and watches of Huawei's own
   protocol as one family, `HUAWEI`: its link (`AndroidHuaweiRadio`: a secure RFCOMM socket to the
   band's serial channel, or its GATT service over `GattLink`, under the radio lease), the pairing
