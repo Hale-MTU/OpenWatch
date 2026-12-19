@@ -62,6 +62,10 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
 - **Standard Bluetooth devices**: a heart rate strap (live heart rate, one record a minute
   while it is collected), and a weight scale, a blood pressure monitor and a glucose meter on
   the Bluetooth standard profiles, whose readings reach Health Connect when the device wakes.
+- **AirPods and Beats through [LibrePods](https://github.com/kavishdevar/librepods)**: the heart
+  rate LibrePods writes to Health Connect from earbuds that measure it (AirPods Pro 3), read back
+  as their live heart rate while another app records an activity. OpenWatch opens no link to the
+  earbuds and writes nothing.
 - **OpenVitals and other apps on the phone**, over
   [OpenLink](https://github.com/Hale-MTU/OpenLink): the body profile kept the same in both
   apps, the paired watches and the scale with battery and last sync, when and which kinds of data

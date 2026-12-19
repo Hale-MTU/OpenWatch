@@ -316,12 +316,18 @@ class BleSensorCoordinator @Inject constructor(
             }
         }
 
+    /**
+     * Every bond Android knows the radio of, Classic ones too: earbuds bonded for audio are often
+     * Classic only, and a family reads them by the services their bond lists. Listing one offers
+     * nothing by itself: a screen shows only what classifies as a watch or what a family claims.
+     */
     @SuppressLint("MissingPermission")
     private fun bondedDevices(): List<BluetoothDevice> =
         try {
             bluetoothAdapter?.bondedDevices?.filter {
                 it.type == BluetoothDevice.DEVICE_TYPE_LE ||
-                    it.type == BluetoothDevice.DEVICE_TYPE_DUAL
+                    it.type == BluetoothDevice.DEVICE_TYPE_DUAL ||
+                    it.type == BluetoothDevice.DEVICE_TYPE_CLASSIC
             }.orEmpty()
         } catch (error: SecurityException) {
             Log.w(TAG, "Bonded devices refused: ${error.message}")

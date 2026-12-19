@@ -178,6 +178,8 @@ dependencies {
     implementation(project(":devices:ble-standard"))
     // The Omron blood pressure monitors, which bind themselves (OmronModule); the protocol comes with them.
     implementation(project(":devices:omron"))
+    // AirPods and Beats through LibrePods, which bind themselves (LibrePodsModule).
+    implementation(project(":devices:librepods"))
     implementation(project(":devices:huawei"))
     implementation(project(":wearlink"))
     implementation(libs.androidx.core.ktx)
@@ -293,6 +295,7 @@ tasks.withType<Test>().configureEach {
         ":devices:huawei:protocol:test",
         ":devices:omron:testCiUnitTest",
         ":devices:omron:protocol:test",
+        ":devices:librepods:testCiUnitTest",
         ":link-host:testCiUnitTest",
         ":feature:watches-garmin:testCiUnitTest",
         ":feature:scales-xiaomi:testCiUnitTest",
@@ -331,6 +334,7 @@ tasks.withType<Test>().configureEach {
         "scannedHuaweiProtocolMain" to "devices/huawei/protocol/src/main",
         "scannedOmronMain" to "devices/omron/src/main",
         "scannedOmronProtocolMain" to "devices/omron/protocol/src/main",
+        "scannedLibrePodsMain" to "devices/librepods/src/main",
         "scannedLinkHostMain" to "link-host/src/main",
         "scannedFeatureWatchesGarminMain" to "feature/watches-garmin/src/main",
         "scannedFeatureScalesXiaomiMain" to "feature/scales-xiaomi/src/main",
@@ -355,6 +359,7 @@ tasks.withType<Test>().configureEach {
         "scannedXiaomiBuild" to "devices/xiaomi/build.gradle.kts",
         "scannedBleStandardBuild" to "devices/ble-standard/build.gradle.kts",
         "scannedOmronBuild" to "devices/omron/build.gradle.kts",
+        "scannedLibrePodsBuild" to "devices/librepods/build.gradle.kts",
         "scannedHuaweiBuild" to "devices/huawei/build.gradle.kts",
         // ...and which device modules a screen module depends on.
         "scannedFeatureHealthconnectBuild" to "feature/healthconnect/build.gradle.kts",

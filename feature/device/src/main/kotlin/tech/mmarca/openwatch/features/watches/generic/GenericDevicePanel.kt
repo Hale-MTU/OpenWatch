@@ -25,8 +25,10 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
@@ -86,6 +88,34 @@ class GenericDevicePanelViewModel @Inject constructor(
         .map { it[deviceId] }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(LIVE_STOP_TIMEOUT_MS), sink.backlog.value[deviceId])
 
+    private val _missingLiveGrants = MutableStateFlow<Set<String>>(emptySet())
+
+    /**
+     * The Health Connect grants the device's live readings need that the app lacks, for a family
+     * that reads them from Health Connect (earbuds through LibrePods); the panel asks for them.
+     */
+    val missingLiveGrants: StateFlow<Set<String>> = _missingLiveGrants.asStateFlow()
+
+    init {
+        refreshLiveGrants()
+    }
+
+    /** Asks the family again: on opening, and after a grant. */
+    fun refreshLiveGrants() {
+        val device = deviceRepository.devices.firstOrNull { it.id == deviceId } ?: return
+        val family = families.of(device) ?: return
+        viewModelScope.launch {
+            _missingLiveGrants.value = try {
+                family.missingLiveGrants(device)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                // Health Connect did not answer: nothing is asked for rather than a grant the app may hold.
+                emptySet()
+            }
+        }
+    }
+
     /** Tries the waiting measurements again: after a grant, or on a tap. */
     fun retry() {
         val device = deviceRepository.devices.firstOrNull { it.id == deviceId } ?: return
@@ -116,12 +146,15 @@ fun GenericDevicePanelRoute(
     val streams = DeviceFeature.LIVE_HEART_RATE in features
     val backlog by viewModel.backlog.collectAsStateWithLifecycle()
     val grantLauncher = rememberHealthConnectPermissionLauncher(onGranted = viewModel::retry)
+    val liveGrantLauncher = rememberHealthConnectPermissionLauncher(onResult = viewModel::refreshLiveGrants)
     content(
         WatchDevicePanel(
             afterHeader = {
                 if (streams) {
                     val bpm by viewModel.liveHeartRateBpm.collectAsStateWithLifecycle()
+                    val missing by viewModel.missingLiveGrants.collectAsStateWithLifecycle()
                     LiveHeartRateCard(bpm)
+                    if (missing.isNotEmpty()) LiveGrantCard(onGrant = { liveGrantLauncher.launch(missing) })
                 }
                 backlog?.let { waiting -> BacklogCard(waiting, onGrant = { grantLauncher.launch(waiting.withheld) }) }
             },
@@ -139,6 +172,20 @@ internal fun LiveHeartRateCard(bpm: Int?) {
             Text(
                 text = bpm?.let { stringResource(R.string.settings_watch_live_now, it) } ?: stringResource(R.string.device_live_waiting),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            )
+        }
+    }
+}
+
+/** The live heart rate comes from Health Connect, and a read it needs is not granted. */
+@Composable
+internal fun LiveGrantCard(onGrant: () -> Unit) {
+    OpenWatchCard {
+        Column(modifier = Modifier.fillMaxWidth().padding(Spacing.lg)) {
+            InlineGrantPrompt(
+                message = stringResource(R.string.device_live_grant),
+                actionLabel = stringResource(UiR.string.action_grant_permission),
+                onGrant = onGrant,
             )
         }
     }
@@ -177,6 +224,7 @@ private fun GenericDevicePanelPreview() {
     OpenWatchTheme {
         Column {
             LiveHeartRateCard(bpm = 128)
+            LiveGrantCard(onGrant = {})
             BacklogCard(MeasurementOutcome(pending = 3, withheld = setOf("android.permission.health.WRITE_HEART_RATE")), onGrant = {})
         }
     }

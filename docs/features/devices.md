@@ -4,7 +4,7 @@
 > **Audience:** Users choosing or checking a device, and testers.
 > **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md).
 
-OpenWatch talks to six kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
+OpenWatch talks to seven kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
 
 **Status:**
 
@@ -107,3 +107,16 @@ Devices on the Bluetooth standard health profiles are supported as one kind, wha
 | Blood pressure monitor | Expected | Each reading, when the monitor wakes |
 | Weight scale | Expected | Each weigh-in, when the scale wakes |
 | Glucose meter | Expected | Each reading, when the meter wakes |
+
+## AirPods and Beats through LibrePods
+
+Earbuds that measure heart rate, read through [LibrePods](https://github.com/kavishdevar/librepods), the free app that speaks Apple's accessory protocol on Android. OpenWatch makes no link to the earbuds: LibrePods holds it and writes each heart rate the earbuds measure to Health Connect, a reading a second while its heart rate is on, and OpenWatch reads those records back as the earbuds' live heart rate. It writes nothing: the records stay LibrePods'.
+
+| Earbuds | Status | What was checked | Source |
+|---|---|---|---|
+| AirPods Pro 3 | Expected | Heart rate as LibrePods writes it | [#166](https://github.com/Hale-MTU/OpenWatch/issues/166) |
+| Powerbeats Pro 2 | Expected | The same, if LibrePods reads their heart rate | |
+
+To add them: install LibrePods, connect the earbuds in it and turn on its heart rate and its Health Connect access. Then in OpenWatch, Home, Other devices, Add: earbuds already paired with the phone are listed by their name. Their screen shows the heart rate while it is open, and asks Health Connect for the heart rate read and the background read the first time.
+
+An app that records over OpenLink, such as OpenVitals, gets the earbuds' heart rate like a strap's, about ten seconds late, since OpenWatch reads Health Connect about every ten seconds. It shows it and counts it in the workout's figures, but writes no copy: the workout's heart rate in Health Connect is LibrePods' records. A strap or a watch that streams as it measures goes first. The heart rate reaches only an app that Health Connect lets read heart rate itself.

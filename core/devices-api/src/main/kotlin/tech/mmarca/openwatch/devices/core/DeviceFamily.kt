@@ -57,6 +57,13 @@ interface DeviceFamily {
     /** [device]'s readings as they are measured, while collected; the kinds its LIVE features name. */
     fun liveReadings(device: BleSensorDevice): Flow<LiveReading> = emptyFlow()
 
+    /**
+     * The Health Connect grants [device]'s live readings need that the app does not hold now, for
+     * a family that reads them from Health Connect; the device screen asks for them. Empty for the
+     * rest.
+     */
+    suspend fun missingLiveGrants(device: BleSensorDevice): Set<String> = emptySet()
+
     /** Whether each of the family's devices has its link up now, by device id; absent is not known. */
     val connections: Flow<Map<String, Boolean>> get() = flowOf(emptyMap())
 
