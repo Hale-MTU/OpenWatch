@@ -6,6 +6,7 @@ import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import java.time.Instant
 import java.time.ZoneId
+import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.domain.model.ActivityRecordSource
 import tech.mmarca.openwatch.domain.model.ActivityWriteRequest
@@ -18,15 +19,25 @@ import tech.mmarca.openwatch.domain.model.BleStepsCadenceSample
 
 /**
  * Maps a band's workout onto the activity write the app's other watches use: the session of the
- * kind the band named, its totals, and its samples as series (heart rate, speed, step and pedal
- * cadence, power). Its import key is the band's salt and the workout's start, so a workout
- * fetched again updates its records. Pure: no Android, so it is testable without a device.
+ * kind the band named, its totals, its samples as series (heart rate, speed, step and pedal
+ * cadence, power) and its route. Its import key is the band's salt and the workout's start, so a
+ * workout fetched again updates its records. Pure: no Android, so it is testable without a device.
  */
 object HuaweiWorkoutImport {
 
     const val VO2_PREFIX = "huawei_vo2_"
 
-    fun request(totals: HuaweiWorkoutTotals, samples: List<HuaweiWorkoutSample>, salt: String): ActivityWriteRequest? {
+    /**
+     * The workout's write: with [route] (see [routePoints]), and the ascent worked out from it
+     * ([routeAscentMeters]) in place of the band's where the route's altitudes were corrected.
+     */
+    fun request(
+        totals: HuaweiWorkoutTotals,
+        samples: List<HuaweiWorkoutSample>,
+        salt: String,
+        route: List<ExerciseRoutePoint> = emptyList(),
+        routeAscentMeters: Double? = null,
+    ): ActivityWriteRequest? {
         val start = Instant.ofEpochSecond(totals.startEpochSecond)
         val end = Instant.ofEpochSecond(totals.endEpochSecond)
         if (!end.isAfter(start)) return null
@@ -39,7 +50,8 @@ object HuaweiWorkoutImport {
             endTime = end,
             stepsCount = totals.steps?.toLong()?.takeIf { it > 0 && exerciseType !in NO_STEPS },
             distanceMeters = totals.distanceMeters?.toDouble()?.takeIf { it > 0 },
-            elevationGainedMeters = totals.elevationGainMeters?.takeIf { it > 0 },
+            routePoints = route,
+            elevationGainedMeters = (routeAscentMeters ?: totals.elevationGainMeters)?.takeIf { it > 0 },
             activeCaloriesKcal = totals.kilocalories?.toDouble()?.takeIf { it > 0 },
             bleSamples = BleRecordingSampleBuffer(
                 heartRateSamples = inside.mapNotNull { sample -> sample.heartRate?.let { BleHeartRateSample(time(sample), it.toLong()) } },
@@ -56,6 +68,27 @@ object HuaweiWorkoutImport {
             importKey = "huawei${salt.ifEmpty { "" }}_${totals.startEpochSecond}",
         )
     }
+
+    /**
+     * The points of a route file that fall within the workout, as Health Connect takes a route:
+     * none for fewer than two. An altitude no barometer or GPS on the Earth gives is dropped.
+     */
+    fun routePoints(totals: HuaweiWorkoutTotals, route: List<HuaweiRoutePoint>): List<ExerciseRoutePoint> {
+        val inside = route.filter { it.epochSecond >= totals.startEpochSecond && it.epochSecond < totals.endEpochSecond }.map { point ->
+            ExerciseRoutePoint(
+                time = Instant.ofEpochSecond(point.epochSecond),
+                latitude = point.latitude,
+                longitude = point.longitude,
+                altitudeMeters = point.altitudeMeters?.takeIf { it in ALTITUDES },
+                horizontalAccuracyMeters = null,
+                verticalAccuracyMeters = null,
+            )
+        }
+        return if (inside.size >= MIN_ROUTE_POINTS) inside else emptyList()
+    }
+
+    private val ALTITUDES = -1_000.0..10_000.0
+    private const val MIN_ROUTE_POINTS = 2
 
     /** The workout's VO2 max at its end, where the band gave one Health Connect takes. */
     fun vo2(totals: HuaweiWorkoutTotals, zone: ZoneId, salt: String, device: Device): Vo2MaxRecord? {

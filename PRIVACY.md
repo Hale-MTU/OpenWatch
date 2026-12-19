@@ -244,7 +244,7 @@ works only inside the phone. OpenVitals is the first. Nothing travels over a net
   minute each, which the app may read for the last 90 days. And, as a permission of its own, the ECGs you recorded on your Wear OS watch with their traces, heart rate and rhythm description, for the last 90 days.
 - A connected app can also be allowed to hand OpenWatch its elevation tiles: public terrain
   data, heights on a grid, which OpenVitals holds if you imported some there. OpenWatch keeps a
-  copy in its own storage and replaces the altitudes a Garmin watch recorded with the tiles'
+  copy in its own storage and replaces the altitudes a Garmin watch or a Huawei band recorded with the tiles'
   where they cover the whole route. The tiles say which regions you have tiles for, nothing
   else. They go one way, to OpenWatch, and the copy is deleted when the app stops sharing them,
   is removed, or you switch this off for it.

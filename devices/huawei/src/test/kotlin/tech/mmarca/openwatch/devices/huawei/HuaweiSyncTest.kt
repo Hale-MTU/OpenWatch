@@ -9,6 +9,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.openwatch.activityimport.RouteElevationCorrector
+import tech.mmarca.openwatch.core.geo.SharedElevationTiles
 import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.FakeHealthRecordStore
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
@@ -44,7 +46,13 @@ class HuaweiSyncTest {
     private val stress = HuaweiStressSync(store, wellness) { clock }
     private val dictionary = HuaweiDictionaryPass(store, records, reads, wellness, { clock }, { zone })
     private val activities = RecordingActivities()
-    private val workoutSync = HuaweiWorkoutSync(store, activities, records, reads, { clock }, { zone })
+    /** OpenVitals' elevation tiles as OpenWatch holds them: none until a test gives some. */
+    private var tileHeight: ((Double, Double) -> Double?)? = null
+    private val tiles = object : SharedElevationTiles {
+        override val hasTiles get() = tileHeight != null
+        override fun elevationAt(latitude: Double, longitude: Double) = tileHeight?.invoke(latitude, longitude)
+    }
+    private val workoutSync = HuaweiWorkoutSync(store, activities, records, reads, RouteElevationCorrector(tiles), { clock }, { zone })
     private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, dictionary, workoutSync, HuaweiBandCheckIn(store, registry, { clock }, { zone }), { clock })
 
     private suspend fun paired(): BleSensorDevice {
@@ -323,6 +331,70 @@ class HuaweiSyncTest {
         assertEquals(listOf(120L, 130L), written.bleSamples.heartRateSamples.map { it.beatsPerMinute })
         assertEquals(start, store.workoutCursor(device.id))
         assertTrue(records.stored.values.any { it is androidx.health.connect.client.records.Vo2MaxRecord })
+    }
+
+    @Test
+    fun `a workout's route is fetched from its file and written with it, only the points within it`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val walk = FakeWorkout(4, start, start + 1800, 2, 120, 1500, 2000, listOf(Triple(100, 14, 110)), hasRoute = true)
+        val route = huaweiRouteFile(
+            start,
+            latitude = 40.4168,
+            longitude = -3.7038,
+            steps = listOf(FakeRouteStep(1, 0f, 0f, 650), FakeRouteStep(5, 0f, 20f, 651), FakeRouteStep(5, 0f, 20f, 652), FakeRouteStep(3600, 0f, 20f, 653)),
+        )
+        val asked = mutableListOf<String?>()
+        radio.configure = { band ->
+            band.answerWorkouts(listOf(walk))
+            band.serveFiles({ type, request -> route.takeIf { type == HuaweiFileType.GPS }?.also { asked += request.string(0x01) } })
+        }
+
+        sync.sync(device)
+
+        assertEquals(listOf("4_gps.bin"), asked)
+        val written = activities.written.single()
+        // The point an hour after the workout's end is left out.
+        assertEquals(listOf(start + 1, start + 6, start + 11), written.routePoints.map { it.time.epochSecond })
+        assertEquals(listOf(650.0, 651.0, 652.0), written.routePoints.map { it.altitudeMeters })
+        assertTrue(written.routePoints.zipWithNext().all { (a, b) -> b.latitude > a.latitude })
+    }
+
+    @Test
+    fun `where OpenVitals' tiles cover the whole route, its altitudes and ascent are the tiles'`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val hike = FakeWorkout(4, start, start + 1800, 4, 300, 2000, 3000, listOf(Triple(110, 12, 100)), hasRoute = true)
+        val steps = listOf(FakeRouteStep(1, 0f, 0f)) + (1..59).map { FakeRouteStep(10, 0f, 20f) }
+        radio.configure = { band ->
+            band.answerWorkouts(listOf(hike))
+            band.serveFiles({ type, _ -> huaweiRouteFile(start, 40.4168, -3.7038, steps).takeIf { type == HuaweiFileType.GPS } })
+        }
+        // A slope: a metre up for each ten north.
+        tileHeight = { latitude, _ -> 600.0 + (latitude - 40.4168) * 11_100 }
+
+        sync.sync(device)
+
+        val written = activities.written.single()
+        assertEquals(600.0, written.routePoints.first().altitudeMeters!!, 0.5)
+        assertEquals(718.0, written.routePoints.last().altitudeMeters!!, 1.0)
+        assertTrue(written.elevationGainedMeters!! > 100)
+    }
+
+    @Test
+    fun `a workout the band kept no route for is written without one, and no file is asked`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        var askedForFile = false
+        radio.configure = { band ->
+            band.answerWorkouts(listOf(FakeWorkout(4, start, start + 1800, 1, 310, 5021, 5400, listOf(Triple(120, 28, 160)))))
+            band.serveFiles({ type, _ -> if (type == HuaweiFileType.GPS) askedForFile = true; null })
+        }
+
+        sync.sync(device)
+
+        assertTrue(activities.written.single().routePoints.isEmpty())
+        assertFalse(askedForFile)
     }
 
     @Test
