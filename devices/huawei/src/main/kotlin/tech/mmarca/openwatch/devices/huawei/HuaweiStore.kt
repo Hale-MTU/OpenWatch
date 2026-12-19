@@ -128,6 +128,11 @@ class HuaweiStore @Inject constructor(
 
     fun putChoicesSent(deviceId: String, sent: Boolean) = state.put(deviceId, KEY_CHOICES_SENT, "1".takeIf { sent })
 
+    /** What the band's stress measuring was last started from, or could be: the phone's calibration, or the band's newest reading since. */
+    fun stressCalibration(deviceId: String): HuaweiStressCalibration? = HuaweiStressCalibration.decode(state.get(deviceId, KEY_STRESS_CALIBRATION))
+
+    fun putStressCalibration(deviceId: String, calibration: HuaweiStressCalibration) = state.put(deviceId, KEY_STRESS_CALIBRATION, calibration.encode())
+
     /** Whether the phone's calendar goes to the band: off until the wearer switches it on. */
     fun calendar(deviceId: String): Boolean = state.get(deviceId, KEY_CALENDAR) == "1"
 
@@ -141,6 +146,7 @@ class HuaweiStore @Inject constructor(
     private companion object {
         const val KEY_PHONE_GPS = "huawei.phone_gps"
         const val KEY_CALENDAR = "huawei.calendar"
+        const val KEY_STRESS_CALIBRATION = "huawei.stress_calibration"
         const val KEY_CHOICES = "huawei.choices"
         const val KEY_CHOICES_SENT = "huawei.choices_sent"
         const val KEY_NOTIFICATIONS = "huawei.notifications"

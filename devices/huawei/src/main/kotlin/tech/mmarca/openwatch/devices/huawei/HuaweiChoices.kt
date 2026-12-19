@@ -11,6 +11,12 @@ data class HuaweiChoices(
     val autoHeartRate: Boolean = true,
     val truSleep: Boolean = true,
     val autoSpo2: Boolean = true,
+    /**
+     * The band's own stress measuring, which needs a calibration ([HuaweiStressCalibration]) and so
+     * is no plain setting ([settings] leaves it out); null until the wearer chooses, and the band
+     * is then told nothing, as one set up by the vendor's app may be measuring already.
+     */
+    val autoStress: Boolean? = null,
     /** Beats a minute at rest above which the band alerts; null for no alert. */
     val highHeartRateAlert: Int? = null,
     val lowHeartRateAlert: Int? = null,
@@ -40,6 +46,7 @@ data class HuaweiChoices(
         "hr" to autoHeartRate.flag(),
         "trusleep" to truSleep.flag(),
         "spo2" to autoSpo2.flag(),
+        "stress" to autoStress?.flag().orEmpty(),
         "hr_high" to highHeartRateAlert?.toString().orEmpty(),
         "hr_low" to lowHeartRateAlert?.toString().orEmpty(),
         "spo2_low" to lowSpo2Alert?.toString().orEmpty(),
@@ -66,6 +73,11 @@ data class HuaweiChoices(
                 autoHeartRate = flag("hr", defaults.autoHeartRate),
                 truSleep = flag("trusleep", defaults.truSleep),
                 autoSpo2 = flag("spo2", defaults.autoSpo2),
+                autoStress = when (values["stress"]) {
+                    "1" -> true
+                    "0" -> false
+                    else -> null
+                },
                 highHeartRateAlert = number("hr_high", defaults.highHeartRateAlert),
                 lowHeartRateAlert = number("hr_low", defaults.lowHeartRateAlert),
                 lowSpo2Alert = number("spo2_low", defaults.lowSpo2Alert),

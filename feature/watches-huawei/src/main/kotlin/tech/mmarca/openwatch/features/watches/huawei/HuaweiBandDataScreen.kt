@@ -155,7 +155,8 @@ private fun Note(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-private fun stressLevel(level: Long): Int = when (level) {
+/** The word for a stress level, 1 relaxed to 4 high. */
+internal fun stressLevel(level: Long): Int = when (level) {
     1L -> R.string.huawei_data_stress_relaxed
     2L -> R.string.huawei_data_stress_mild
     3L -> R.string.huawei_data_stress_moderate

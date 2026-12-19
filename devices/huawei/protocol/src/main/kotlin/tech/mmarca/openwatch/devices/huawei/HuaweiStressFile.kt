@@ -1,13 +1,26 @@
 package tech.mmarca.openwatch.devices.huawei
 
-/** One stress reading: its span in seconds since 1970, its score (1 to 99) and its level (1 relaxed to 4 high). */
-public class HuaweiStressReading(public val startEpochSecond: Long, public val endEpochSecond: Long, public val score: Int, public val level: Int)
+/**
+ * One stress reading: its span in seconds since 1970, its score (1 to 99), its level (1 relaxed
+ * to 4 high) and the twelve figures of the heart's rhythm the band worked the score out from.
+ */
+public class HuaweiStressReading(
+    public val startEpochSecond: Long,
+    public val endEpochSecond: Long,
+    public val score: Int,
+    public val level: Int,
+    public val features: List<Float> = emptyList(),
+) {
+    /** The reading as what the band's stress measuring can be started from again ([HuaweiStress.on]). */
+    public fun calibration(): HuaweiStressCalibration? =
+        if (features.size == HuaweiStressCalibration.FEATURES) HuaweiStressCalibration(score, features, endEpochSecond) else null
+}
 
 /**
  * The band's stress file (`rrisqi_data.bin`): a header (the file's size in eight bytes, a bitmap,
  * the version, all big-endian), and from byte 48 of a version-3 file a record of 66 bytes a
- * reading: its start and end, the algorithm, the score, the level, four flags and twelve
- * figures the score was worked out from, which are not read.
+ * reading: its start and end, the algorithm, the score, the level, four flags and the twelve
+ * figures the score was worked out from.
  */
 public object HuaweiStressFile {
 
@@ -22,9 +35,10 @@ public object HuaweiStressFile {
             val end = int(file, at + 4).toLong() and 0xFFFFFFFFL
             val score = file[at + 12].toInt() and 0xFF
             val level = file[at + 13].toInt() and 0xFF
+            val features = List(HuaweiStressCalibration.FEATURES) { Float.fromBits(int(file, at + FEATURES_AT + it * Float.SIZE_BYTES)) }
             at += RECORD
             if (start == 0L || end == 0L || score !in 1..99) continue
-            readings += HuaweiStressReading(start, end, score, level)
+            readings += HuaweiStressReading(start, end, score, level, features)
         }
         return readings
     }
@@ -35,5 +49,6 @@ public object HuaweiStressFile {
 
     private const val HEADER = 48
     private const val RECORD = 66
+    private const val FEATURES_AT = 18
     private const val SUPPORTED_VERSION = 3
 }

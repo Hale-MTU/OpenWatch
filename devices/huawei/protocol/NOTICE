@@ -2,7 +2,9 @@ The Huawei protocol in this module (the frames and their slices, the tagged valu
 handshakes and their keys, the sealed session, and each service's messages and file layouts) is a
 Kotlin port of the Huawei support of Gadgetbridge, https://codeberg.org/Freeyourgadget/Gadgetbridge,
 read at commit 7413fc897f, which is under the GNU Affero General Public License, version 3 or
-later, the licence of this repository (LICENSE).
+later, the licence of this repository (LICENSE). The stress calibration (`HuaweiStress`,
+`HuaweiStressHrv`, `HuaweiStressSpectrum`, `HuaweiStressScore`) is a port of its
+`devices/huawei/stress` package and stress requests, read at commit 0f4846a708.
 
 The files it was ported from are those under
 app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/huawei and

@@ -26,7 +26,7 @@ class HuaweiStressSync(
     private val log = DeviceLog("Huawei")
 
     /** Whether a band with [capabilities] measures stress on its own and hands it over as a file. */
-    fun applies(capabilities: HuaweiCapabilities): Boolean = capabilities.supports(STRESS, AUTO_STRESS) && capabilities.stressOnFileService
+    fun applies(capabilities: HuaweiCapabilities): Boolean = HuaweiStress.available(capabilities) && capabilities.stressOnFileService
 
     /** The number of readings kept. */
     suspend fun sync(device: BleSensorDevice, link: HuaweiLink): Int {
@@ -45,14 +45,17 @@ class HuaweiStressSync(
                 )
             },
         )
+        // The band's newest reading is what its measuring can be started from again, as Gadgetbridge keeps it.
+        readings.maxByOrNull { it.endEpochSecond }?.calibration()?.let { newest ->
+            val kept = store.stressCalibration(device.id)
+            if (kept == null || newest.endEpochSecond > kept.endEpochSecond) store.putStressCalibration(device.id, newest)
+        }
         log.log("${readings.size} stress reading(s)")
         return readings.size
     }
 
     private companion object {
         const val FILE_NAME = "rrisqi_data.bin"
-        const val STRESS = 0x20
-        const val AUTO_STRESS = 0x09
         val OVERLAP: Duration = Duration.ofHours(1)
     }
 }

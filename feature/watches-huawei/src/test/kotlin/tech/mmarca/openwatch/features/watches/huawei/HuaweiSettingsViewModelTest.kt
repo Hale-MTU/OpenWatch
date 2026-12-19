@@ -12,6 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandSettings
 import tech.mmarca.openwatch.devices.huawei.HuaweiChoices
+import tech.mmarca.openwatch.devices.huawei.HuaweiStressOutcome
 import tech.mmarca.openwatch.navigation.HuaweiSettings
 import tech.mmarca.openwatch.navigation.routeHandle
 import tech.mmarca.openwatch.util.MainDispatcherRule
@@ -27,6 +28,8 @@ class HuaweiSettingsViewModelTest {
     private val saved = mutableListOf<HuaweiChoices>()
     private var held = true
     private var account: String? = "12345678901234567"
+    private var calibrated = false
+    private var outcome: HuaweiStressOutcome = HuaweiStressOutcome.Calibrated(score = 42, level = 2)
 
     private fun viewModel() = HuaweiSettingsViewModel(
         routeHandle(HuaweiSettings("band")),
@@ -42,6 +45,15 @@ class HuaweiSettingsViewModelTest {
             account = value
             held
         },
+        stress = HuaweiStressSetting(
+            takes = { true },
+            calibrated = { calibrated },
+            calibrate = { _, onSecondsLeft ->
+                onSecondsLeft(60)
+                onSecondsLeft(0)
+                outcome
+            },
+        ),
     )
 
     @Test
@@ -79,5 +91,52 @@ class HuaweiSettingsViewModelTest {
         viewModel.saveAccount()
         assertNull(account)
         assertEquals(HuaweiSettingsSaved.KEPT, viewModel.state.value.accountSaved)
+    }
+
+    @Test
+    fun `stress switched on with no calibration kept opens the calibration, which switches it on when it ends well`() {
+        val viewModel = viewModel()
+        assertTrue(viewModel.state.value.takesStress)
+
+        viewModel.setStress(true)
+        assertEquals(HuaweiStressCalibrationUi.Intro, viewModel.state.value.calibration)
+        // Not on yet, and nothing saved: the band is told by the calibration itself.
+        assertNull(viewModel.state.value.choices.autoStress)
+        assertTrue(saved.isEmpty())
+
+        viewModel.startCalibration()
+        assertEquals(HuaweiStressCalibrationUi.Done(42, 2, kept = false), viewModel.state.value.calibration)
+        assertEquals(true, viewModel.state.value.choices.autoStress)
+        assertTrue(viewModel.state.value.stressCalibrated)
+
+        viewModel.closeCalibration()
+        assertNull(viewModel.state.value.calibration)
+
+        // Off is a plain choice, and on again goes from the calibration kept.
+        viewModel.setStress(false)
+        viewModel.setStress(true)
+        assertEquals(listOf(false, true), saved.map { it.autoStress })
+        assertNull(viewModel.state.value.calibration)
+    }
+
+    @Test
+    fun `a calibration that fails says why and leaves stress as it was`() {
+        val viewModel = viewModel()
+        outcome = HuaweiStressOutcome.Unsteady
+
+        viewModel.openCalibration()
+        viewModel.startCalibration()
+        assertEquals(HuaweiStressCalibrationUi.Failed(unsteady = true), viewModel.state.value.calibration)
+
+        outcome = HuaweiStressOutcome.Unreachable
+        viewModel.startCalibration()
+        assertEquals(HuaweiStressCalibrationUi.Failed(unsteady = false), viewModel.state.value.calibration)
+        assertNull(viewModel.state.value.choices.autoStress)
+
+        // Measured, but the band's link dropped before it was told: on, and kept for its next link.
+        outcome = HuaweiStressOutcome.Kept(score = 61, level = 3)
+        viewModel.startCalibration()
+        assertEquals(HuaweiStressCalibrationUi.Done(61, 3, kept = true), viewModel.state.value.calibration)
+        assertEquals(true, viewModel.state.value.choices.autoStress)
     }
 }

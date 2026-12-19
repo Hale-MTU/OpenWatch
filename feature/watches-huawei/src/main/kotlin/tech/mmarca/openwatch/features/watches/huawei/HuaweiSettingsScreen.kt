@@ -51,7 +51,16 @@ import tech.mmarca.openwatch.ui.theme.Spacing
 @Composable
 fun HuaweiSettingsRoute(viewModel: HuaweiSettingsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HuaweiSettingsScreen(state, onChange = viewModel::update, onAccountInput = viewModel::updateAccountInput, onSaveAccount = viewModel::saveAccount)
+    val stress = remember(viewModel) {
+        HuaweiStressActions(viewModel::setStress, viewModel::openCalibration, viewModel::startCalibration, viewModel::closeCalibration)
+    }
+    HuaweiSettingsScreen(
+        state,
+        onChange = viewModel::update,
+        onAccountInput = viewModel::updateAccountInput,
+        onSaveAccount = viewModel::saveAccount,
+        stress = stress,
+    )
 }
 
 /** A band's own settings, each shown only where the band takes it, each change saved at once. */
@@ -62,13 +71,15 @@ fun HuaweiSettingsScreen(
     modifier: Modifier = Modifier,
     onAccountInput: (String) -> Unit = {},
     onSaveAccount: () -> Unit = {},
+    stress: HuaweiStressActions = HuaweiStressActions(),
 ) {
     val choices = state.choices
     val takes = state.takes
     ScreenColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm), verticalPadding = Spacing.lg) {
         Hint(stringResource(R.string.huawei_settings_intro))
         Saved(state.saved)
-        Section(R.string.huawei_settings_measuring, takes, MEASURING) {
+        state.calibration?.let { StressCalibrationDialog(it, stress) }
+        Section(R.string.huawei_settings_measuring, state.takesStress || takes.any { it in MEASURING }) {
             Switch(HuaweiBandSettings.AUTO_HEART_RATE in takes, R.string.huawei_settings_heart_rate, R.string.huawei_settings_heart_rate_body, choices.autoHeartRate) { on ->
                 onChange { it.copy(autoHeartRate = on) }
             }
@@ -78,8 +89,9 @@ fun HuaweiSettingsScreen(
             Switch(HuaweiBandSettings.AUTO_SPO2 in takes, R.string.huawei_settings_spo2, R.string.huawei_settings_spo2_body, choices.autoSpo2) { on ->
                 onChange { it.copy(autoSpo2 = on) }
             }
+            if (state.takesStress) StressSetting(choices.autoStress == true, stress)
         }
-        Section(R.string.huawei_settings_alerts, takes, ALERTS) {
+        Section(R.string.huawei_settings_alerts, takes.any { it in ALERTS }) {
             if (HuaweiBandSettings.HIGH_HEART_RATE_ALERT in takes) {
                 Threshold(R.string.huawei_settings_high_hr, HIGH_HEART_RATES, choices.highHeartRateAlert, bpm = true) { value -> onChange { it.copy(highHeartRateAlert = value) } }
             }
@@ -94,7 +106,7 @@ fun HuaweiSettingsScreen(
             }
         }
         if (HuaweiBandSettings.ACTIVITY_REMINDER in takes) MoveReminder(choices.activityReminder) { reminder -> onChange { it.copy(activityReminder = reminder) } }
-        Section(R.string.huawei_settings_wearing, takes, WEARING) {
+        Section(R.string.huawei_settings_wearing, takes.any { it in WEARING }) {
             Switch(HuaweiBandSettings.RAISE_TO_WAKE in takes, R.string.huawei_settings_raise, null, choices.raiseToWake) { on -> onChange { it.copy(raiseToWake = on) } }
             Switch(HuaweiBandSettings.WEAR_SIDE in takes, R.string.huawei_settings_left, null, choices.wearLeft) { on -> onChange { it.copy(wearLeft = on) } }
         }
@@ -128,8 +140,8 @@ private fun Account(state: HuaweiSettingsUiState, onInput: (String) -> Unit, onS
 }
 
 @Composable
-private fun Section(title: Int, takes: Set<Int>, commands: Set<Int>, content: @Composable () -> Unit) {
-    if (takes.none { it in commands }) return
+private fun Section(title: Int, shown: Boolean, content: @Composable () -> Unit) {
+    if (!shown) return
     SectionHeader(stringResource(title))
     OpenWatchCard {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) { content() }

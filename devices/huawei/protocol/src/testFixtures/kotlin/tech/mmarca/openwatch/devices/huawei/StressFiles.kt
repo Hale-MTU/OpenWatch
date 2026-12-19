@@ -10,6 +10,7 @@ public object StressFiles {
             put(record, 8, 1)
             record[12] = reading.score.toByte()
             record[13] = reading.level.toByte()
+            reading.features.forEachIndexed { index, figure -> put(record, 18 + index * 4, figure.toRawBits()) }
             record
         }
         val header = ByteArray(48)

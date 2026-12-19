@@ -18,8 +18,25 @@ import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.devices.huawei.HuaweiChoices
 import tech.mmarca.openwatch.devices.huawei.HuaweiSettingsService
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
+import tech.mmarca.openwatch.devices.huawei.HuaweiStressCalibrator
+import tech.mmarca.openwatch.devices.huawei.HuaweiStressOutcome
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatches
 import tech.mmarca.openwatch.navigation.HuaweiSettings
+
+/** The stress calibration's sheet, step by step. */
+@Immutable
+sealed interface HuaweiStressCalibrationUi {
+    /** What to do before starting. */
+    data object Intro : HuaweiStressCalibrationUi
+
+    data class Measuring(val secondsLeft: Int) : HuaweiStressCalibrationUi
+
+    /** The first score and its level (1 relaxed to 4 high); [kept] when the band gets it at its next link. */
+    data class Done(val score: Int, val level: Int, val kept: Boolean) : HuaweiStressCalibrationUi
+
+    /** [unsteady]: the band's beats were not good enough; otherwise it could not be reached. */
+    data class Failed(val unsteady: Boolean) : HuaweiStressCalibrationUi
+}
 
 /** Where the last change went: to the band at once, or kept for its next link. */
 enum class HuaweiSettingsSaved { SENT, KEPT }
@@ -30,6 +47,12 @@ data class HuaweiSettingsUiState(
     /** The commands of the settings the band takes; one it does not take is not shown. */
     val takes: Set<Int> = emptySet(),
     val saved: HuaweiSettingsSaved? = null,
+    /** Whether the band measures stress on its own once calibrated: its switch is shown. */
+    val takesStress: Boolean = false,
+    /** Whether a calibration is kept: stress is switched on without a new one. */
+    val stressCalibrated: Boolean = false,
+    /** The calibration's sheet, while it is open. */
+    val calibration: HuaweiStressCalibrationUi? = null,
     /** The Huawei ID kept for the band; empty for none. */
     val account: String = "",
     /** The Huawei ID as it stands in its field. */
@@ -50,20 +73,40 @@ class HuaweiSettingsViewModel internal constructor(
     private val save: suspend (String, HuaweiChoices) -> Boolean,
     readAccount: (String) -> String? = { null },
     private val saveAccount: suspend (String, String?) -> Boolean = { _, _ -> false },
+    stress: HuaweiStressSetting = HuaweiStressSetting(),
 ) : ViewModel() {
 
     @Inject
-    constructor(savedStateHandle: SavedStateHandle, dispatchers: DispatcherProvider, store: HuaweiStore, service: HuaweiSettingsService) :
-        this(savedStateHandle, dispatchers, store::choices, service::takes, service::save, service::account, service::saveAccount)
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        dispatchers: DispatcherProvider,
+        store: HuaweiStore,
+        service: HuaweiSettingsService,
+        calibrator: HuaweiStressCalibrator,
+    ) : this(
+        savedStateHandle, dispatchers, store::choices, service::takes, service::save, service::account, service::saveAccount,
+        HuaweiStressSetting(service::takesStress, service::stressCalibrated, calibrator::calibrate),
+    )
 
     private val deviceId: String = savedStateHandle.toRoute<HuaweiSettings>().deviceId
+    private val calibrate = stress.calibrate
 
     private val _state = MutableStateFlow(
-        readAccount(deviceId).orEmpty().let { account -> HuaweiSettingsUiState(read(deviceId), takes(deviceId), account = account, accountInput = account) },
+        readAccount(deviceId).orEmpty().let { account ->
+            HuaweiSettingsUiState(
+                read(deviceId),
+                takes(deviceId),
+                takesStress = stress.takes(deviceId),
+                stressCalibrated = stress.calibrated(deviceId),
+                account = account,
+                accountInput = account,
+            )
+        },
     )
     val state: StateFlow<HuaweiSettingsUiState> = _state.asStateFlow()
 
     private var saving: Job? = null
+    private var calibrating: Job? = null
 
     /** Applies [change] and saves the result; a change made while one is sent replaces it, as it carries every choice. */
     fun update(change: (HuaweiChoices) -> HuaweiChoices) {
@@ -75,6 +118,46 @@ class HuaweiSettingsViewModel internal constructor(
             _state.update { it.copy(saved = if (sent) HuaweiSettingsSaved.SENT else HuaweiSettingsSaved.KEPT) }
         }
     }
+
+    /**
+     * The stress switch: off, or on from the calibration kept. With none kept, on opens the
+     * calibration, which switches it on when it ends well.
+     */
+    fun setStress(on: Boolean) {
+        if (on && !_state.value.stressCalibrated) openCalibration() else update { it.copy(autoStress = on) }
+    }
+
+    fun openCalibration() {
+        if (_state.value.calibration == null) _state.update { it.copy(calibration = HuaweiStressCalibrationUi.Intro) }
+    }
+
+    /** Measures for a minute on the band, and switches its stress measuring on from what came. */
+    fun startCalibration() {
+        if (calibrating?.isActive == true) return
+        _state.update { it.copy(calibration = HuaweiStressCalibrationUi.Measuring(CALIBRATION_SECONDS)) }
+        calibrating = viewModelScope.launch(dispatchers.io) {
+            val outcome = runSuspendCatching {
+                calibrate(deviceId) { left -> _state.update { it.copy(calibration = HuaweiStressCalibrationUi.Measuring(left)) } }
+            }.getOrDefault(HuaweiStressOutcome.Unreachable)
+            _state.update { state ->
+                when (outcome) {
+                    is HuaweiStressOutcome.Calibrated -> state.calibrated(HuaweiStressCalibrationUi.Done(outcome.score, outcome.level, kept = false))
+                    is HuaweiStressOutcome.Kept -> state.calibrated(HuaweiStressCalibrationUi.Done(outcome.score, outcome.level, kept = true))
+                    HuaweiStressOutcome.Unsteady -> state.copy(calibration = HuaweiStressCalibrationUi.Failed(unsteady = true))
+                    HuaweiStressOutcome.Unreachable -> state.copy(calibration = HuaweiStressCalibrationUi.Failed(unsteady = false))
+                }
+            }
+        }
+    }
+
+    /** Closes the calibration's sheet; a measurement under way is stopped, on the band too. */
+    fun closeCalibration() {
+        calibrating?.cancel()
+        _state.update { it.copy(calibration = null) }
+    }
+
+    private fun HuaweiSettingsUiState.calibrated(done: HuaweiStressCalibrationUi.Done) =
+        copy(choices = choices.copy(autoStress = true), stressCalibrated = true, calibration = done)
 
     /** The Huawei ID as typed: its digits, as many as an ID has at most. */
     fun updateAccountInput(value: String) {
@@ -92,3 +175,12 @@ class HuaweiSettingsViewModel internal constructor(
         }
     }
 }
+
+/** What the settings screen needs of a band's stress measuring: whether it has it, whether a calibration is kept, and the calibration itself. */
+class HuaweiStressSetting(
+    val takes: (String) -> Boolean = { false },
+    val calibrated: (String) -> Boolean = { false },
+    val calibrate: suspend (String, (Int) -> Unit) -> HuaweiStressOutcome = { _, _ -> HuaweiStressOutcome.Unreachable },
+)
+
+private const val CALIBRATION_SECONDS = 60

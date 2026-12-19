@@ -235,7 +235,8 @@ class HuaweiSyncTest {
     @Test
     fun `a band's stress readings are kept in its own table, and asked for again from the newest`() = runTest {
         val device = paired()
-        val file = StressFiles.file(listOf(HuaweiStressReading(1_766_000_000, 1_766_001_800, 35, 2), HuaweiStressReading(1_766_002_000, 1_766_003_800, 64, 3)))
+        val figures = List(12) { 1.5f + it }
+        val file = StressFiles.file(listOf(HuaweiStressReading(1_766_000_000, 1_766_001_800, 35, 2), HuaweiStressReading(1_766_002_000, 1_766_003_800, 64, 3, figures)))
         radio.configure = { band -> band.serveFiles({ type, _ -> file.takeIf { type == HuaweiFileType.RRI } }) }
 
         sync.sync(device)
@@ -246,6 +247,11 @@ class HuaweiSyncTest {
         val asked = radio.sessions.last().first.received.first { it.isOf(0x2C, 0x01) && it.tlv().byte(0x02) == 0x10 }.tlv()
         assertEquals("rrisqi_data.bin", asked.string(0x01))
         assertEquals(1_766_003_800 - 3600, asked.int(0x05))
+        // The newest reading is what the band's stress measuring can be started from again.
+        val calibration = store.stressCalibration(device.id)!!
+        assertEquals(64, calibration.score)
+        assertEquals(1_766_003_800L, calibration.endEpochSecond)
+        assertEquals(figures, calibration.features)
     }
 
     @Test
