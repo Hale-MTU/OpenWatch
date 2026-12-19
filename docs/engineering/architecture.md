@@ -317,7 +317,7 @@ The platform module, `:devices:huawei`, depends on `:devices:core` and its proto
 |---|---|
 | `HuaweiRadio`, `HuaweiSessions` | The transport (RFCOMM or `GattLink`) under the radio lease, a held transport that yields to whoever asks for the radio, and sessions: the held link when there is one, else a dial, the handshake and the setup |
 | `HuaweiLinkHub`, `HuaweiHeldLinks`, `HuaweiBandResponder` | The link held while a band is added and switched on (a startup actor), dialled again after a drop or when Android says the band is near, and at once when its session was revoked; the band's unasked messages answered, and each `HuaweiBandListener` run while the link is held |
-| `HuaweiSyncService` and the `*Sync`/`*Import` files | The family's `DeviceSyncPort`: the day minutes, sleep, stress, the dictionary (HRV to Health Connect; mood, apnea and the barometer's altitude, class 200003 where expand bit 72 says so, to `huawei_wellness_samples`) and workouts, each with its cursor |
+| `HuaweiSyncService` and the `*Sync`/`*Import` files | The family's `DeviceSyncPort`: the day minutes, sleep, stress, the dictionary (HRV to Health Connect; mood, apnea and the barometer's altitude, class 200003 where expand bit 72 says so, to `huawei_wellness_samples`) and workouts with their route (`<number>_gps.bin` on the newer file service, `HuaweiRouteFile`, through `RouteElevationCorrector`), each with its cursor |
 | `HuaweiNotificationRelay`, `HuaweiPhoneControlsListener`, `HuaweiWeatherRelay`, `HuaweiSettingsService`, `HuaweiCalendarRelay`, `HuaweiCameraRelay`, `HuaweiGpsRelay` | The listeners: the phone's notifications and the band's replies and call buttons, music and find phone, the weather (sent on each link, after each report and when asked), the settings (what follows the app on each link, the wearer's choices when changed and once after pairing), the calendar, the camera's shutter, and the phone's GPS for a workout |
 | `HuaweiGpsService` | The location foreground service, started when a band's workout asks and stopped when none does |
 | `HuaweiAlarmsService`, `HuaweiBandFinder`, `HuaweiWatchFacesService` | What the panel's screens do over the held link |
@@ -520,9 +520,10 @@ consent request and the notification open.
   copy is one set, the last client's (`openlink_elevation` holds whose), kept because a watch
   syncs with OpenVitals closed, and deleted once that client is removed, forgotten, blocked or
   has the capability taken back. `RouteElevationCorrector` reads it through `SharedElevationTiles`:
-  a Garmin activity whose every route point a tile covers takes the tiles' altitudes and an
-  ascent recomputed from them (`RouteElevation.routeElevationGain`, as OpenVitals does); one
-  uncovered point leaves the watch's values. A Wear OS workout's route is not corrected.
+  a Garmin activity or a Huawei workout whose every route point a tile covers takes the tiles'
+  altitudes and an ascent recomputed from them (`RouteElevation.routeElevationGain`, as OpenVitals
+  does; `correctedPoints` for a route that is not a file); one uncovered point leaves the watch's
+  values. A Wear OS workout's route is not corrected.
 - A recording session cannot start a workout on either watch; it keeps the watch's live
   readings flowing, from the device's family (`DeviceFamily.liveReadings`: a Garmin held link
   with its heart-rate and steps streams on, through `GarminNotificationBridge.holdLiveForSession`,

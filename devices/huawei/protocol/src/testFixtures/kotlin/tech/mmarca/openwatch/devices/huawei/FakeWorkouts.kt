@@ -1,6 +1,9 @@
 package tech.mmarca.openwatch.devices.huawei
 
-/** A workout the simulated band keeps: its totals' figures and its samples (heart rate, speed in dm/s, step rate). */
+/**
+ * A workout the simulated band keeps: its totals' figures and its samples (heart rate, speed in
+ * dm/s, step rate); [hasRoute] when its listing says it kept a route (served as a file, [serveFiles]).
+ */
 public class FakeWorkout(
     public val number: Int,
     public val start: Long,
@@ -11,6 +14,7 @@ public class FakeWorkout(
     public val steps: Int,
     public val samples: List<Triple<Int, Int, Int>>,
     public val interval: Int = 5,
+    public val hasRoute: Boolean = false,
 )
 
 /**
@@ -36,6 +40,7 @@ public fun FakeHuaweiBand.answerWorkouts(workouts: List<FakeWorkout>, perBlock: 
                             short(0x06, workout.number)
                             short(0x07, blocks(workout).size)
                             short(0x08, 0)
+                            if (workout.hasRoute) byte(0x0E, 1)
                         }
                     }
                 }

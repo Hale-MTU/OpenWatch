@@ -68,7 +68,7 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   OpenWatch wrote to Health Connect (never a value), a sync on request, and a
   watch's live heart rate while the other app records an activity, or a workout the watch
   records for it; a run's dynamics and the ECGs from a Wear OS watch; and, from OpenVitals, the elevation
-  tiles that correct a Garmin activity's altitudes. OpenVitals connects
+  tiles that correct a Garmin or Huawei workout's altitudes. OpenVitals connects
   without a prompt; any other app waits for your answer on the Connected apps screen, where
   each thing an app may do has its own switch.
 
@@ -142,7 +142,7 @@ OpenVitals and OpenWatch talk over [OpenLink](https://github.com/Hale-MTU/OpenLi
 phone: the body profile, the paired watches for OpenVitals' dashboard tile, a watch's live
 heart rate while OpenVitals records an activity, a run's dynamics from a Wear OS watch for
 OpenVitals' run detail, and the elevation tiles imported into OpenVitals, which OpenWatch
-corrects a Garmin activity's altitudes with. OpenWatch asks before it answers an app it
+corrects a Garmin or Huawei workout's altitudes with. OpenWatch asks before it answers an app it
 does not know, on its Connected apps screen.
 
 ## Privacy

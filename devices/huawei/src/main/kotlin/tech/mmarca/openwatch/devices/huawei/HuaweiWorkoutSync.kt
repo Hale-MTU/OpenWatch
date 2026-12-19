@@ -6,6 +6,9 @@ import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import tech.mmarca.healthcalculations.insights.RouteElevation
+import tech.mmarca.openwatch.activityimport.RouteElevationCorrector
+import tech.mmarca.openwatch.activityimport.RouteElevationOutcome
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.contract.ActivityRepository
 import tech.mmarca.openwatch.data.repository.insertNewer
@@ -30,12 +33,18 @@ class HuaweiWorkoutSync(
     private val activities: ActivityRepository,
     private val records: HealthRecordStore,
     private val healthConnect: HealthConnectReads,
+    private val elevation: RouteElevationCorrector,
     private val now: () -> Instant,
     private val zone: () -> ZoneId,
 ) {
     @Inject
-    constructor(store: HuaweiStore, activities: ActivityRepository, records: HealthRecordStore, healthConnect: HealthConnectReads) :
-        this(store, activities, records, healthConnect, Instant::now, ZoneId::systemDefault)
+    constructor(
+        store: HuaweiStore,
+        activities: ActivityRepository,
+        records: HealthRecordStore,
+        healthConnect: HealthConnectReads,
+        elevation: RouteElevationCorrector,
+    ) : this(store, activities, records, healthConnect, elevation, Instant::now, ZoneId::systemDefault)
 
     private val log = DeviceLog("Huawei")
 
@@ -57,7 +66,16 @@ class HuaweiWorkoutSync(
         val fetched = listed.mapNotNull { index ->
             val totals = workouts.totals(index.number) ?: return@mapNotNull null
             val samples = (0 until index.sampleBlocks).flatMap { block -> workouts.samples(index.number, block, newSteps) }
-            HuaweiWorkoutImport.request(totals, samples, device.idSalt)?.let { totals to it }
+            val route = HuaweiWorkoutImport.routePoints(totals, route(link, index, capabilities))
+            // Where OpenVitals' elevation tiles cover the whole route, its altitudes and ascent are the tiles', as for a Garmin watch.
+            val corrected = elevation.correctedPoints(route) { outcome -> if (outcome != RouteElevationOutcome.NOT_TRIED) log.log("route altitudes: $outcome") }
+            HuaweiWorkoutImport.request(
+                totals,
+                samples,
+                device.idSalt,
+                route = corrected ?: route,
+                routeAscentMeters = corrected?.let(RouteElevation::routeElevationGain),
+            )?.let { totals to it }
         }
         if (fetched.isEmpty()) return HuaweiDayOutcome(emptyMap(), emptySet())
         val missing = fetched.flatMapTo(sortedSetOf()) { (_, request) -> activities.activityWritePermissions(request) } - healthConnect.grantedPermissions()
@@ -77,7 +95,26 @@ class HuaweiWorkoutSync(
         return HuaweiDayOutcome(mapOf(SyncTally.WORKOUTS to fetched.size), skipped)
     }
 
+    /**
+     * The route the band kept for the workout at [index], from its file on the newer file
+     * service; none where the band kept none or the file could not be had. A session the band
+     * revoked, or a link that dropped, is not swallowed: the sync goes on in a new one.
+     */
+    private suspend fun route(link: HuaweiLink, index: HuaweiWorkoutIndex, capabilities: HuaweiCapabilities): List<HuaweiRoutePoint> {
+        if (!index.hasRoute || !capabilities.routesOnFileService) return emptyList()
+        return try {
+            HuaweiRouteFile.parse(HuaweiFileDownload(link).download(routeFileName(index.number), HuaweiFileType.GPS, 0, 0))
+                .also { log.log("route: ${it.size} point(s)") }
+        } catch (error: HuaweiProtocolException) {
+            if (link.isRevoked || error is HuaweiLinkLostException) throw error
+            log.log("route not read: ${error::class.simpleName}")
+            emptyList()
+        }
+    }
+
     private companion object {
+        fun routeFileName(number: Int) = "${number}_gps.bin"
+
         val OVERLAP: java.time.Duration = java.time.Duration.ofDays(1)
         val VO2_WRITE = HealthPermission.getWritePermission(Vo2MaxRecord::class)
     }
