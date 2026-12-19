@@ -153,4 +153,9 @@
     <string name="huawei_data_mood_calm">rauhallinen</string>
     <string name="huawei_data_mood_pleasant">miellyttävä</string>
     <string name="huawei_data_mood_unknown">ei tiedossa</string>
+    <string name="huawei_data_altitude">Korkeus</string>
+    <string name="huawei_data_altitude_range">alin %1$s, ylin %2$s</string>
+    <string name="huawei_data_altitude_note">Rannekkeen ilmanpainemittarista, johon myös sää vaikuttaa: lukema voi muuttua muutaman metrin ilman yhtään askelta.</string>
+    <string name="huawei_data_metres">%1$d m</string>
+    <string name="huawei_data_feet">%1$d ft</string>
 </resources>

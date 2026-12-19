@@ -161,4 +161,9 @@
     <string name="huawei_data_mood_calm">spokojny</string>
     <string name="huawei_data_mood_pleasant">przyjemny</string>
     <string name="huawei_data_mood_unknown">nieznany</string>
+    <string name="huawei_data_altitude">Wysokość</string>
+    <string name="huawei_data_altitude_range">najniżej %1$s, najwyżej %2$s</string>
+    <string name="huawei_data_altitude_note">Z barometru opaski, na który wpływa też pogoda: odczyt może zmienić się o kilka metrów bez jednego kroku.</string>
+    <string name="huawei_data_metres">%1$d m</string>
+    <string name="huawei_data_feet">%1$d ft</string>
 </resources>

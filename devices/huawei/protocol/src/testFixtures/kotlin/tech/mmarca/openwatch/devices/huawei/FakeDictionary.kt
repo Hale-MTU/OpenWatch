@@ -1,7 +1,12 @@
 package tech.mmarca.openwatch.devices.huawei
 
-/** One entry the simulated band keeps of a dictionary class: its span and its number values. */
-public class FakeDictionaryEntry(public val startMillis: Long, public val endMillis: Long, public val numbers: Map<Int, Double>)
+/** One entry the simulated band keeps of a dictionary class: its span and its number values, sent as doubles or, [asFloats], as floats. */
+public class FakeDictionaryEntry(
+    public val startMillis: Long,
+    public val endMillis: Long,
+    public val numbers: Map<Int, Double>,
+    public val asFloats: Boolean = false,
+)
 
 /**
  * Makes [this] band answer P2P as its file-sync app does: a ping with "listening" (unless not
@@ -56,7 +61,7 @@ private fun answer(dictionaryClass: Int, entries: List<FakeDictionaryEntry>) = h
                     for ((id, value) in entry.numbers) {
                         child(0x88) {
                             int(0x09, id)
-                            long(0x0A, java.lang.Double.doubleToLongBits(value))
+                            if (entry.asFloats) int(0x0A, java.lang.Float.floatToIntBits(value.toFloat())) else long(0x0A, java.lang.Double.doubleToLongBits(value))
                         }
                     }
                 }

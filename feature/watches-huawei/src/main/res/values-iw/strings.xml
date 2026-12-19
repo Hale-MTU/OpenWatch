@@ -157,4 +157,9 @@
     <string name="huawei_data_mood_calm">רגוע</string>
     <string name="huawei_data_mood_pleasant">נעים</string>
     <string name="huawei_data_mood_unknown">לא ידוע</string>
+    <string name="huawei_data_altitude">גובה</string>
+    <string name="huawei_data_altitude_range">הנמוך ביותר %1$s, הגבוה ביותר %2$s</string>
+    <string name="huawei_data_altitude_note">לפי הברומטר של הצמיד, שגם מזג האוויר משפיע עליו: קריאה יכולה להשתנות בכמה מטרים בלי לזוז.</string>
+    <string name="huawei_data_metres">%1$d מ׳</string>
+    <string name="huawei_data_feet">%1$d רגל</string>
 </resources>

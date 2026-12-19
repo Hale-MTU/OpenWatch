@@ -267,6 +267,47 @@ class HuaweiSyncTest {
     }
 
     @Test
+    fun `a band with a barometer has its altitude through the day kept in its own table, in centimetres`() = runTest {
+        // The Band 11's abilities, and the altitude's (bit 72, the lowest of the tenth byte).
+        val withBarometer = Band11.EXPAND.copyOf().also { it[9] = (it[9].toInt() or 0x01).toByte() }
+        val at = clock.toEpochMilli() - 3_600_000
+        radio.configure = { band ->
+            band.commands[0x01 to 0x37] = { huaweiTlv { bytes(0x01, withBarometer) } }
+            band.answerDictionary(
+                mapOf(
+                    HuaweiDictionarySync.ALTITUDE_CLASS to listOf(
+                        FakeDictionaryEntry(at, at, mapOf(HuaweiDictionarySync.ALTITUDE_METRES to 657.254)),
+                        FakeDictionaryEntry(at + 60_000, at + 60_000, mapOf(HuaweiDictionarySync.ALTITUDE_METRES to 661.5), asFloats = true),
+                        // No barometer on the Earth reads this: left out.
+                        FakeDictionaryEntry(at + 120_000, at + 120_000, mapOf(HuaweiDictionarySync.ALTITUDE_METRES to 40_000.0)),
+                    ),
+                ),
+            )
+        }
+        val device = paired()
+
+        sync.sync(device)
+
+        assertEquals(listOf(65_725L, 66_150L), wellness.of(HuaweiWellnessMetric.ALTITUDE))
+        assertEquals(at + 120_000, store.dictionaryCursor(device.id, HuaweiDictionarySync.ALTITUDE_CLASS))
+    }
+
+    @Test
+    fun `a band that does not say it has a barometer is not asked its altitude`() = runTest {
+        val device = paired()
+        radio.configure = { band -> band.answerDictionary(emptyMap()) }
+
+        sync.sync(device)
+
+        val asked = radio.sessions.last().first.received
+            .mapNotNull { HuaweiP2P.parse(it.tlv()) }
+            .filter { it.command == HuaweiP2P.DATA }
+            .map { HuaweiTlv.parse(it.data!!, 1).int(0x02) }
+        assertTrue(asked.isNotEmpty())
+        assertFalse(HuaweiDictionarySync.ALTITUDE_CLASS in asked)
+    }
+
+    @Test
     fun `a band's workouts are written as sessions with their series, each once`() = runTest {
         val device = paired()
         val start = clock.epochSecond - 7200

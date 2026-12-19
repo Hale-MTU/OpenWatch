@@ -19,9 +19,11 @@ import kotlinx.coroutines.withContext
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.core.presentation.ScreenError
+import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
 import tech.mmarca.openwatch.domain.model.HuaweiWellnessMetric
 import tech.mmarca.openwatch.domain.model.HuaweiWellnessSample
+import tech.mmarca.openwatch.domain.preferences.UnitSystem
 import tech.mmarca.openwatch.navigation.HuaweiBandData
 
 /** The band's stress: the newest reading, and today's readings in brief. */
@@ -51,6 +53,17 @@ data class HuaweiNightSummary(
 @Immutable
 data class HuaweiMoodSummary(val state: Long, val at: Instant)
 
+/** The band's altitude, in centimetres: the newest reading, and today's lowest and highest; shown in feet when [imperial]. */
+@Immutable
+data class HuaweiAltitudeSummary(
+    val latestCentimetres: Long,
+    val at: Instant,
+    val todayCount: Int,
+    val todayLowest: Long?,
+    val todayHighest: Long?,
+    val imperial: Boolean,
+)
+
 @Immutable
 data class HuaweiBandDataUiState(
     val isLoading: Boolean = true,
@@ -59,8 +72,9 @@ data class HuaweiBandDataUiState(
     val stress: HuaweiStressSummary? = null,
     val night: HuaweiNightSummary? = null,
     val mood: HuaweiMoodSummary? = null,
+    val altitude: HuaweiAltitudeSummary? = null,
 ) {
-    val isEmpty: Boolean get() = stress == null && night == null && mood == null
+    val isEmpty: Boolean get() = stress == null && night == null && mood == null && altitude == null
 }
 
 /** Loads what the route's band measured that Health Connect has no type for. */
@@ -70,11 +84,16 @@ class HuaweiBandDataViewModel(
     private val wellness: HuaweiWellnessRepository,
     private val dispatchers: DispatcherProvider,
     private val clock: Clock,
+    private val unitSystem: () -> UnitSystem,
 ) : ViewModel() {
 
     @Inject
-    constructor(savedStateHandle: SavedStateHandle, wellness: HuaweiWellnessRepository, dispatchers: DispatcherProvider) :
-        this(savedStateHandle, wellness, dispatchers, Clock.systemDefaultZone())
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        wellness: HuaweiWellnessRepository,
+        dispatchers: DispatcherProvider,
+        preferences: OpenWatchPreferences,
+    ) : this(savedStateHandle, wellness, dispatchers, Clock.systemDefaultZone(), { preferences.unitSystem })
 
     private val deviceId: String = savedStateHandle.toRoute<HuaweiBandData>().deviceId
 
@@ -90,7 +109,27 @@ class HuaweiBandDataViewModel(
 
     private suspend fun load(): HuaweiBandDataUiState {
         suspend fun latest(metric: HuaweiWellnessMetric) = wellness.latest(deviceId, metric)
-        return HuaweiBandDataUiState(isLoading = false, stress = stress(), night = night(::latest), mood = latest(HuaweiWellnessMetric.EMOTION)?.let { HuaweiMoodSummary(it.value, it.end) })
+        return HuaweiBandDataUiState(
+            isLoading = false,
+            stress = stress(),
+            night = night(::latest),
+            mood = latest(HuaweiWellnessMetric.EMOTION)?.let { HuaweiMoodSummary(it.value, it.end) },
+            altitude = altitude(),
+        )
+    }
+
+    private suspend fun altitude(): HuaweiAltitudeSummary? {
+        val latest = wellness.latest(deviceId, HuaweiWellnessMetric.ALTITUDE) ?: return null
+        val dayStart = LocalDate.now(clock).atStartOfDay(clock.zone).toInstant()
+        val today = wellness.samplesBetween(deviceId, HuaweiWellnessMetric.ALTITUDE, dayStart, dayStart.plus(Duration.ofDays(1))).map { it.value }
+        return HuaweiAltitudeSummary(
+            latestCentimetres = latest.value,
+            at = latest.end,
+            todayCount = today.size,
+            todayLowest = today.minOrNull(),
+            todayHighest = today.maxOrNull(),
+            imperial = unitSystem() == UnitSystem.IMPERIAL,
+        )
     }
 
     private suspend fun stress(): HuaweiStressSummary? {

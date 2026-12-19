@@ -153,4 +153,9 @@
     <string name="huawei_data_mood_calm">rahulik</string>
     <string name="huawei_data_mood_pleasant">meeldiv</string>
     <string name="huawei_data_mood_unknown">teadmata</string>
+    <string name="huawei_data_altitude">Kõrgus</string>
+    <string name="huawei_data_altitude_range">madalaim %1$s, kõrgeim %2$s</string>
+    <string name="huawei_data_altitude_note">Käevõru baromeetrist, mida mõjutab ka ilm: näit võib muutuda mõne meetri võrra ilma ühegi sammuta.</string>
+    <string name="huawei_data_metres">%1$d m</string>
+    <string name="huawei_data_feet">%1$d jalga</string>
 </resources>

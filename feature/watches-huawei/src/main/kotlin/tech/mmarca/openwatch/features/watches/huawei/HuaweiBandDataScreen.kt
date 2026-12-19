@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToLong
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.ScreenErrorContent
 import tech.mmarca.openwatch.ui.components.SectionHeader
@@ -33,7 +34,7 @@ fun HuaweiBandDataRoute(viewModel: HuaweiBandDataViewModel = hiltViewModel()) {
     HuaweiBandDataScreen(state)
 }
 
-/** What the band measures that Health Connect has no type for: its stress, its nights' figures, its reading of the mood. */
+/** What the band measures that Health Connect has no type for: its stress, its nights' figures, its reading of the mood, its altitude through the day. */
 @Composable
 fun HuaweiBandDataScreen(state: HuaweiBandDataUiState, modifier: Modifier = Modifier) {
     when {
@@ -54,6 +55,7 @@ fun HuaweiBandDataScreen(state: HuaweiBandDataUiState, modifier: Modifier = Modi
             state.stress?.let { StressCard(it) }
             state.night?.let { NightCard(it) }
             state.mood?.let { MoodCard(it) }
+            state.altitude?.let { AltitudeCard(it) }
         }
     }
 }
@@ -107,6 +109,38 @@ private fun MoodCard(mood: HuaweiMoodSummary) {
         }
     }
 }
+
+@Composable
+private fun AltitudeCard(altitude: HuaweiAltitudeSummary) {
+    SectionHeader(stringResource(R.string.huawei_data_altitude))
+    OpenWatchCard {
+        Column(Modifier.fillMaxWidth().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Figure(stringResource(R.string.huawei_data_stress_latest), height(altitude.latestCentimetres, altitude.imperial))
+            val lowest = altitude.todayLowest
+            val highest = altitude.todayHighest
+            if (altitude.todayCount > 0 && lowest != null && highest != null) {
+                Figure(
+                    pluralStringResource(R.plurals.huawei_data_stress_today, altitude.todayCount, altitude.todayCount),
+                    stringResource(R.string.huawei_data_altitude_range, height(lowest, altitude.imperial), height(highest, altitude.imperial)),
+                )
+            }
+            Note(stringResource(R.string.huawei_data_measured_at, formatDeviceTime(altitude.at)))
+            Note(stringResource(R.string.huawei_data_altitude_note))
+        }
+    }
+}
+
+/** [centimetres] in whole metres, or in whole feet when [imperial]. */
+@Composable
+private fun height(centimetres: Long, imperial: Boolean): String =
+    if (imperial) {
+        stringResource(R.string.huawei_data_feet, (centimetres / CENTIMETRES_A_FOOT).roundToLong())
+    } else {
+        stringResource(R.string.huawei_data_metres, (centimetres / CENTIMETRES_A_METRE).roundToLong())
+    }
+
+private const val CENTIMETRES_A_FOOT = 30.48
+private const val CENTIMETRES_A_METRE = 100.0
 
 @Composable
 private fun Figure(label: String, value: String) {

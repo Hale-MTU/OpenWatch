@@ -149,4 +149,9 @@
     <string name="huawei_data_mood_calm">穏やか</string>
     <string name="huawei_data_mood_pleasant">快適</string>
     <string name="huawei_data_mood_unknown">不明</string>
+    <string name="huawei_data_altitude">高度</string>
+    <string name="huawei_data_altitude_range">最低 %1$s、最高 %2$s</string>
+    <string name="huawei_data_altitude_note">バンドの気圧計による値で、天気によっても変わります。動いていなくても数メートル変わることがあります。</string>
+    <string name="huawei_data_metres">%1$d m</string>
+    <string name="huawei_data_feet">%1$d ft</string>
 </resources>

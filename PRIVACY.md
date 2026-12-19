@@ -200,7 +200,7 @@ The watch app records with the watch's own sensors and keeps what it records on 
 Health Connect is the source of truth for every record it has a type for. OpenWatch also keeps, in its private storage on your device:
 
 - App preferences: the paired devices, the sync schedule, the notification apps you chose, your body profile, the scale's key, and the acknowledged prompts.
-- A small database of the watch measurements Health Connect has no record type for (such as stress, Body Battery and sleep scores from a Garmin watch, and stress, sleep score, mood and sleep apnea risk from a Huawei band), shown on the watch's data screen.
+- A small database of the watch measurements Health Connect has no record type for (such as stress, Body Battery and sleep scores from a Garmin watch, and stress, sleep score, mood, sleep apnea risk and altitude from a Huawei band), shown on the watch's data screen.
 - The running dynamics your Wear OS watch worked out after a run (cadence, step-time variability, estimated ground contact and flight time, wrist impact, arm swing and carriage, left/right balance), a row per minute; Health Connect has no record type for them. They go with the watch when you remove it.
 - The ECGs you recorded on your Wear OS watch: each one's trace (30 seconds of voltage from your fingertip and wrist, its shape kept and its height scaled to draw, so it is not a calibrated measurement), its heart rate and the description of its rhythm; Health Connect has no record type for an ECG. They go with the watch when you remove it.
 - Sync cursors and file watermarks, so a sync fetches only what is new.

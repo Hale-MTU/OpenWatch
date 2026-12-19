@@ -157,4 +157,9 @@
     <string name="huawei_data_mood_calm">tranquilo</string>
     <string name="huawei_data_mood_pleasant">agradable</string>
     <string name="huawei_data_mood_unknown">desconocido</string>
+    <string name="huawei_data_altitude">Altitud</string>
+    <string name="huawei_data_altitude_range">mínima %1$s, máxima %2$s</string>
+    <string name="huawei_data_altitude_note">Del barómetro de la pulsera, en el que también influye el tiempo: una lectura puede cambiar unos metros sin dar un paso.</string>
+    <string name="huawei_data_metres">%1$d m</string>
+    <string name="huawei_data_feet">%1$d ft</string>
 </resources>

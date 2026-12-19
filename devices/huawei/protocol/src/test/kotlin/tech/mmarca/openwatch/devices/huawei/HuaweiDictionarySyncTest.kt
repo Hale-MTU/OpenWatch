@@ -39,6 +39,19 @@ class HuaweiDictionarySyncTest {
     }
 
     @Test
+    fun `a value sent as a float of four bytes reads as one sent as a double`() = runTest {
+        val altitude = listOf(
+            FakeDictionaryEntry(1_000, 1_000, mapOf(HuaweiDictionarySync.ALTITUDE_METRES to 657.25)),
+            FakeDictionaryEntry(2_000, 2_000, mapOf(HuaweiDictionarySync.ALTITUDE_METRES to 661.5), asFloats = true),
+        )
+        val band = FakeHuaweiBand().apply { answerDictionary(mapOf(HuaweiDictionarySync.ALTITUDE_CLASS to altitude)) }
+
+        val entries = session(band) { it.entries(HuaweiDictionarySync.ALTITUDE_CLASS, 0, 10_000) }
+
+        assertEquals(listOf(657.25, 661.5), entries.map { it.numbers[HuaweiDictionarySync.ALTITUDE_METRES] })
+    }
+
+    @Test
     fun `a band whose file-sync app does not listen is not asked`() = runTest {
         val band = FakeHuaweiBand().apply { answerDictionary(emptyMap(), listening = false) }
 

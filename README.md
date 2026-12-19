@@ -23,8 +23,8 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
 - **Huawei bands and watches**, over Huawei's own Bluetooth protocol, with no Huawei app or
   account: steps, distance, calories and heart rate by the minute, resting heart rate, blood
   oxygen, sleep with its stages, heart rate variability, and workouts recorded on the band with
-  their route, written to Health Connect; stress, a night's sleep score, mood and sleep apnea risk
-  on the band's data screen. While the band is near, the phone keeps a link to it for
+  their route, written to Health Connect; stress, a night's sleep score, mood, sleep apnea risk
+  and, from a band with a barometer, the altitude through the day on the band's data screen. While the band is near, the phone keeps a link to it for
   notifications (with replies and a call's buttons), weather, music controls, find my phone and
   find my band. The band's alarms, watch faces, settings (continuous heart rate, detailed sleep,
   blood oxygen, alerts, the move reminder), the phone's calendar, the phone's GPS for an outdoor

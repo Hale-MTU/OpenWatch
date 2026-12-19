@@ -157,4 +157,9 @@
     <string name="huawei_data_mood_calm">calme</string>
     <string name="huawei_data_mood_pleasant">agréable</string>
     <string name="huawei_data_mood_unknown">inconnue</string>
+    <string name="huawei_data_altitude">Altitude</string>
+    <string name="huawei_data_altitude_range">minimum %1$s, maximum %2$s</string>
+    <string name="huawei_data_altitude_note">D\'après le baromètre du bracelet, que la météo fait aussi varier : une mesure peut changer de quelques mètres sans un pas.</string>
+    <string name="huawei_data_metres">%1$d m</string>
+    <string name="huawei_data_feet">%1$d ft</string>
 </resources>
