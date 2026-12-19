@@ -142,6 +142,11 @@ class HuaweiOnboardingTest {
         assertEquals(HuaweiOnboardFailure.UNREACHABLE, (onboard(band, "Band") as HuaweiOnboardOutcome.Failed).reason)
 
         radio.unreachable = false
+        // An exception of the platform's that nothing mapped ends the pairing, never the scope that runs it.
+        radio.failure = java.io.IOException("read failed, socket might closed or timeout, read ret: -1")
+        assertEquals(HuaweiOnboardFailure.UNREACHABLE, (onboard(band, "Band") as HuaweiOnboardOutcome.Failed).reason)
+
+        radio.failure = null
         radio.configure = { it.hiChainError = 0x3004 }
         assertEquals(HuaweiOnboardFailure.REFUSED, (onboard(band, "Band") as HuaweiOnboardOutcome.Failed).reason)
 

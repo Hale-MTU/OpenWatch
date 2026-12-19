@@ -57,7 +57,10 @@ class HuaweiSleepSync(
             dictionary = HuaweiFileDownload.SLEEP_DICTIONARY,
         )
         val nights = HuaweiSleepFile.nights(file, bedTimeFirst = capabilities.expands(BED_TIME))
-        if (nights.isEmpty()) return HuaweiDayOutcome(emptyMap(), emptySet())
+        if (nights.isEmpty()) {
+            log.log("sleep: no night in the range asked, ${file.size} byte(s)")
+            return HuaweiDayOutcome(emptyMap(), emptySet())
+        }
         wellness.upsert(device.id, nights.flatMap(::figures))
         val all = HuaweiSleepImport.records(nights, zone(), device.idSalt, HuaweiDayImport.device(device.bluetoothName, store.bandInfo(device.id)?.name))
         val (allowed, withheld) = partitionByWriteGrant(all, healthConnect.grantedPermissions())

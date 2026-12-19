@@ -13,6 +13,9 @@ class FakeHuaweiRadio(
     /** The band is out of reach. */
     var unreachable = false
 
+    /** What a dial throws in place of connecting, such as an exception of the platform's that nothing mapped. */
+    var failure: Exception? = null
+
     /** The tokens the band holds, by the phone's id; cleared, it is a band reset. */
     val tokens = mutableMapOf<String, ByteArray>()
 
@@ -31,6 +34,7 @@ class FakeHuaweiRadio(
         withTransport(address, classic, owner, body)
 
     override suspend fun <T> withTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T {
+        failure?.let { throw it }
         if (unreachable) throw HuaweiUnreachableException("away")
         val band = FakeHuaweiBand(handshake, classic = classic, address = address)
         band.tokens += tokens

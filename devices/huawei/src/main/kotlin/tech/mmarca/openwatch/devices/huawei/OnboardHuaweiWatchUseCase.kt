@@ -151,6 +151,11 @@ class OnboardHuaweiWatchUseCase(
         } catch (error: HuaweiProtocolException) {
             log.log("pairing refused: ${error::class.simpleName}")
             return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.REFUSED)
+        } catch (error: Exception) {
+            // Whatever else the platform throws is a pairing that did not finish, with its lines to
+            // send: the add sheet's scope catches nothing, so it would end the app.
+            log.log("pairing failed: ${error::class.simpleName}")
+            return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.UNREACHABLE)
         }
         val row = registry.addDevice(
             displayName = displayName,

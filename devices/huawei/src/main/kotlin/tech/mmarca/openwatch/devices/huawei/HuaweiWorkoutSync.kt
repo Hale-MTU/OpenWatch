@@ -59,6 +59,7 @@ class HuaweiWorkoutSync(
             // ends), not the whole first window again, which a band with none refuses range by range.
             val dayBack = end.minus(OVERLAP).epochSecond
             if (dayBack > start) store.putWorkoutCursor(device.id, dayBack - 1)
+            log.log("workouts: none in the range asked")
             return HuaweiDayOutcome(emptyMap(), emptySet())
         }
         val newSteps = capabilities.supports(HuaweiWorkouts.SERVICE, HuaweiWorkouts.CAPABILITY) && workouts.countsStepsNewWay()

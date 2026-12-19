@@ -12,6 +12,7 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -49,6 +50,29 @@ interface HuaweiRadio {
      * part of the app asks for the radio. Null too when [body] was ended so.
      */
     suspend fun <T> withHeldTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T?
+}
+
+/**
+ * Runs [connect], which blocks and heeds no cancel, on [io] and waits for it at most [millis].
+ * [close] is what ends it, and is called however it fails. A connect that fails, or does not end
+ * in time, is a band out of reach ([HuaweiUnreachableException]).
+ *
+ * The failure is caught where the connect runs. Thrown out of the child coroutine, it would fail
+ * this scope with the socket's own exception whatever the waiter threw in its place, and a band
+ * out of reach would reach a sync as an unknown error and a pairing as one nothing catches.
+ */
+internal suspend fun connectWithin(io: CoroutineDispatcher, millis: Long, connect: () -> Unit, close: () -> Unit): Unit = coroutineScope {
+    val connecting = async(io) { runCatching(connect) }
+    val outcome = try {
+        withTimeout(millis) { connecting.await() }
+    } catch (error: CancellationException) {
+        runCatching(close)
+        throw if (error is TimeoutCancellationException) HuaweiUnreachableException("the band did not answer") else error
+    }
+    outcome.onFailure { error ->
+        runCatching(close)
+        throw if (error is IOException) HuaweiUnreachableException("the serial channel did not open", error) else error
+    }
 }
 
 /** [HuaweiRadio] over the platform's Bluetooth: a secure RFCOMM socket, or the shared [GattLink]. */
@@ -137,23 +161,12 @@ class AndroidHuaweiRadio @Inject constructor(
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun connect(socket: BluetoothSocket) = coroutineScope {
+    private suspend fun connect(socket: BluetoothSocket) {
         // A scan in progress slows a connect down a great deal.
         runCatching {
             (context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter?.cancelDiscovery()
         }
-        val connecting = async(dispatchers.io) { socket.connect() }
-        try {
-            withTimeout(CONNECT_MILLIS) { connecting.await() }
-        } catch (error: Throwable) {
-            runCatching { socket.close() }
-            when (error) {
-                is TimeoutCancellationException -> throw HuaweiUnreachableException("the band did not answer")
-                is CancellationException -> throw error
-                is IOException -> throw HuaweiUnreachableException("the serial channel did not open", error)
-                else -> throw error
-            }
-        }
+        connectWithin(dispatchers.io, CONNECT_MILLIS, connect = { socket.connect() }, close = { socket.close() })
     }
 
     private inner class SerialTransport(private val socket: BluetoothSocket) : HuaweiTransport {
