@@ -63,18 +63,22 @@ class HuaweiDictionaryPass(
             log.log("the band's file-sync app did not answer")
             return emptySet()
         }
+        log.log("dictionary classes: ${classes.joinToString(" ")}")
         val skipped = mutableSetOf<SkippedSeries>()
         val end = now()
         for (dictionaryClass in classes) {
             val from = store.dictionaryCursor(device.id, dictionaryClass)?.plus(1) ?: end.minus(HuaweiDaySync.FIRST_SYNC).toEpochMilli()
-            val entries = dictionary.entries(dictionaryClass, from, end.toEpochMilli())
-            if (entries.isEmpty()) continue
-            when (dictionaryClass) {
-                HuaweiDictionarySync.HRV_CLASS -> skipped += writeHrv(device, entries)
-                else -> wellness.upsert(device.id, entries.flatMap { samples(dictionaryClass, it) })
+            var taken = 0
+            // Each batch is kept as it comes, and the next sync goes on after it: a long series survives a link that drops.
+            val answered = dictionary.batches(dictionaryClass, from, end.toEpochMilli()) { entries ->
+                when (dictionaryClass) {
+                    HuaweiDictionarySync.HRV_CLASS -> skipped += writeHrv(device, entries)
+                    else -> wellness.upsert(device.id, entries.flatMap { samples(dictionaryClass, it) })
+                }
+                store.putDictionaryCursor(device.id, dictionaryClass, HuaweiDictionarySync.newest(entries))
+                taken += entries.size
             }
-            store.putDictionaryCursor(device.id, dictionaryClass, entries.maxOf { maxOf(it.endMillis, it.modifiedMillis, it.startMillis) })
-            log.log("class $dictionaryClass: ${entries.size} entr(ies)")
+            log.log("class $dictionaryClass: $taken entr(ies)" + if (answered) "" else ", then no answer")
         }
         return skipped
     }

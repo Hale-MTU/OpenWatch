@@ -11,9 +11,18 @@ public class FakeDictionaryEntry(
 /**
  * Makes [this] band answer P2P as its file-sync app does: a ping with "listening" (unless not
  * [listening]), and a dictionary request with the entries of [entries] for the class asked from
- * the time asked on, at most [batch] of them a time.
+ * the time asked on, at most [batch] of them a time. With [held], a batch is not sent but put
+ * there, for the test to send when it likes: a band that takes its time. With [silentAfter], the
+ * band sends that many batches of a class and then answers no more for it.
  */
-public fun FakeHuaweiBand.answerDictionary(entries: Map<Int, List<FakeDictionaryEntry>>, batch: Int = 2, listening: Boolean = true) {
+public fun FakeHuaweiBand.answerDictionary(
+    entries: Map<Int, List<FakeDictionaryEntry>>,
+    batch: Int = 2,
+    listening: Boolean = true,
+    held: MutableList<() -> Unit>? = null,
+    silentAfter: Int? = null,
+) {
+    val sent = HashMap<Int, Int>()
     commands[HuaweiP2P.SERVICE to HuaweiP2P.COMMAND] = { asked ->
         val message = HuaweiP2P.parse(asked)!!
         when (message.command) {
@@ -24,17 +33,24 @@ public fun FakeHuaweiBand.answerDictionary(entries: Map<Int, List<FakeDictionary
                 val dictionaryClass = request.int(0x02)!!
                 val from = request.long(0x05)!!
                 val batchEntries = entries[dictionaryClass].orEmpty().filter { it.startMillis >= from }.take(batch)
-                push(
-                    HuaweiP2P.SERVICE,
-                    HuaweiP2P.COMMAND,
-                    huaweiTlv {
-                        byte(0x01, HuaweiP2P.DATA)
-                        short(0x02, 77)
-                        string(0x03, message.destination)
-                        string(0x04, message.source)
-                        bytes(0x07, byteArrayOf(1) + answer(dictionaryClass, batchEntries).encode())
-                    },
-                )
+                val send = {
+                    push(
+                        HuaweiP2P.SERVICE,
+                        HuaweiP2P.COMMAND,
+                        huaweiTlv {
+                            byte(0x01, HuaweiP2P.DATA)
+                            short(0x02, 77)
+                            string(0x03, message.destination)
+                            string(0x04, message.source)
+                            bytes(0x07, byteArrayOf(1) + answer(dictionaryClass, batchEntries).encode())
+                        },
+                    )
+                }
+                when {
+                    silentAfter != null && sent.merge(dictionaryClass, 1, Int::plus)!! > silentAfter -> Unit
+                    held != null -> held += send
+                    else -> send()
+                }
             }
         }
         null

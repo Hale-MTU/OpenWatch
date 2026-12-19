@@ -1,5 +1,8 @@
 package tech.mmarca.openwatch.devices.huawei
 
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,6 +52,40 @@ class HuaweiDictionarySyncTest {
         val entries = session(band) { it.entries(HuaweiDictionarySync.ALTITUDE_CLASS, 0, 10_000) }
 
         assertEquals(listOf(657.25, 661.5), entries.map { it.numbers[HuaweiDictionarySync.ALTITUDE_METRES] })
+    }
+
+    @Test
+    fun `a batch the band takes its time over is waited for, and each is handed over as it comes`() = runTest {
+        val held = mutableListOf<() -> Unit>()
+        val band = FakeHuaweiBand().apply { answerDictionary(mapOf(HuaweiDictionarySync.HRV_CLASS to hrv), held = held) }
+        val batches = ArrayList<Int>()
+
+        val answered = session(band) { sync ->
+            coroutineScope {
+                // Longer than a request's usual wait of five seconds, as a band with a month of altitudes takes.
+                val sending = launch {
+                    while (true) {
+                        delay(12_000)
+                        held.removeFirstOrNull()?.invoke()
+                    }
+                }
+                sync.batches(HuaweiDictionarySync.HRV_CLASS, 0, 10_000) { batches += it.size }.also { sending.cancel() }
+            }
+        }
+
+        assertTrue(answered)
+        assertEquals(listOf(2, 2, 1), batches)
+    }
+
+    @Test
+    fun `a band that goes silent part-way leaves what came, and says so`() = runTest {
+        val band = FakeHuaweiBand().apply { answerDictionary(mapOf(HuaweiDictionarySync.HRV_CLASS to hrv), silentAfter = 1) }
+        val taken = ArrayList<HuaweiDictionaryEntry>()
+
+        val answered = session(band) { sync -> sync.batches(HuaweiDictionarySync.HRV_CLASS, 0, 10_000) { taken += it } }
+
+        assertFalse(answered)
+        assertEquals(listOf(40.0, 41.0), taken.map { it.numbers[HuaweiDictionarySync.HRV_RMSSD] })
     }
 
     @Test

@@ -76,10 +76,13 @@ public class HuaweiP2P(private val link: HuaweiLink) {
         val listening = launch(start = CoroutineStart.UNDISPATCHED) {
             link.unsolicited.filter { it.isOf(SERVICE, COMMAND) }.collect { packet -> parse(packet.tlv())?.let { incoming.send(it) } }
         }
+        // A link that drops ends the wait at once, with the drop as its failure: no answer will come.
+        val lost = launch(start = CoroutineStart.UNDISPATCHED) { throw link.awaitLost() }
         try {
             body(incoming)
         } finally {
             listening.cancel()
+            lost.cancel()
         }
     }
 

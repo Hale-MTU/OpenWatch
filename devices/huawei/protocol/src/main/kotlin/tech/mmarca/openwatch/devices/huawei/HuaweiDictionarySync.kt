@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.devices.huawei
 
+import kotlin.time.Duration.Companion.seconds
+
 /** One entry of a dictionary series: its span in milliseconds since 1970 and its values by their numbers. */
 public class HuaweiDictionaryEntry(
     public val startMillis: Long,
@@ -21,21 +23,34 @@ public class HuaweiDictionarySync(private val p2p: HuaweiP2P) {
     public suspend fun available(): Boolean = p2p.ping(PACKAGE) == HuaweiP2P.LISTENING
 
     /**
-     * The entries of [dictionaryClass] from [fromMillis] to [toMillis], every batch, oldest first.
-     * Stops at [MAX_BATCHES], or when the band goes silent, with what came.
+     * The entries of [dictionaryClass] from [fromMillis] to [toMillis], oldest first, handed to
+     * [onBatch] a batch at a time as the band sends them, so what came is kept when the link drops
+     * part-way. Stops at [MAX_BATCHES] or at an empty batch. False when the band went silent
+     * ([BATCH_WAIT]) or sent what is no batch.
      */
-    public suspend fun entries(dictionaryClass: Int, fromMillis: Long, toMillis: Long): List<HuaweiDictionaryEntry> {
-        val all = ArrayList<HuaweiDictionaryEntry>()
+    public suspend fun batches(
+        dictionaryClass: Int,
+        fromMillis: Long,
+        toMillis: Long,
+        onBatch: suspend (List<HuaweiDictionaryEntry>) -> Unit,
+    ): Boolean {
         var from = fromMillis
         repeat(MAX_BATCHES) {
-            val answer = p2p.request(MODULE, PACKAGE, LOCAL_FINGERPRINT, FINGERPRINT, request(dictionaryClass, from, toMillis)) ?: return all
-            val batch = parse(answer, dictionaryClass) ?: return all
-            if (batch.isEmpty()) return all
-            all += batch
-            val last = batch.maxOf { maxOf(it.endMillis, it.modifiedMillis, it.startMillis) }
-            if (last + 1 <= from) return all
+            val answer = p2p.request(MODULE, PACKAGE, LOCAL_FINGERPRINT, FINGERPRINT, request(dictionaryClass, from, toMillis), BATCH_WAIT) ?: return false
+            val batch = parse(answer, dictionaryClass) ?: return false
+            if (batch.isEmpty()) return true
+            onBatch(batch)
+            val last = newest(batch)
+            if (last + 1 <= from) return true
             from = last + 1
         }
+        return true
+    }
+
+    /** Every batch of [batches] as one list; what came before the band went silent, if it did. */
+    public suspend fun entries(dictionaryClass: Int, fromMillis: Long, toMillis: Long): List<HuaweiDictionaryEntry> {
+        val all = ArrayList<HuaweiDictionaryEntry>()
+        batches(dictionaryClass, fromMillis, toMillis) { all += it }
         return all
     }
 
@@ -59,6 +74,15 @@ public class HuaweiDictionarySync(private val p2p: HuaweiP2P) {
         public const val ALTITUDE_METRES: Int = 200003586
 
         private const val MAX_BATCHES = 100
+
+        /**
+         * How long a batch is waited for. A band gathers a batch before it answers, and the first
+         * one of a month of altitudes takes it longer than a request's usual wait.
+         */
+        private val BATCH_WAIT = 30.seconds
+
+        /** The newest moment [batch] holds: where the next one is asked from. */
+        public fun newest(batch: List<HuaweiDictionaryEntry>): Long = batch.maxOf { maxOf(it.endMillis, it.modifiedMillis, it.startMillis) }
 
         /** The request: a type byte (1, tagged values), then the class, the range and a flag the vendor's app sends. */
         internal fun request(dictionaryClass: Int, fromMillis: Long, toMillis: Long): ByteArray = byteArrayOf(1) + huaweiTlv {

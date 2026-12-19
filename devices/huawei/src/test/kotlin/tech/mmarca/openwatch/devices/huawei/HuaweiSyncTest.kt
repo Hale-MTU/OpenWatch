@@ -301,6 +301,29 @@ class HuaweiSyncTest {
     }
 
     @Test
+    fun `a band that goes silent part-way through its altitudes keeps what came, and the next sync goes on from there`() = runTest {
+        val withBarometer = Band11.EXPAND.copyOf().also { it[9] = (it[9].toInt() or 0x01).toByte() }
+        val at = clock.toEpochMilli() - 3_600_000
+        val altitudes = (0 until 4).map { FakeDictionaryEntry(at + it * 60_000L, at + it * 60_000L, mapOf(HuaweiDictionarySync.ALTITUDE_METRES to 600.0 + it)) }
+        var silentAfter: Int? = 1
+        radio.configure = { band ->
+            band.commands[0x01 to 0x37] = { huaweiTlv { bytes(0x01, withBarometer) } }
+            band.answerDictionary(mapOf(HuaweiDictionarySync.ALTITUDE_CLASS to altitudes), silentAfter = silentAfter)
+        }
+        val device = paired()
+
+        sync.sync(device)
+
+        assertEquals(listOf(60_000L, 60_100L), wellness.of(HuaweiWellnessMetric.ALTITUDE))
+        assertEquals(at + 60_000, store.dictionaryCursor(device.id, HuaweiDictionarySync.ALTITUDE_CLASS))
+
+        silentAfter = null
+        sync.sync(device)
+
+        assertEquals(listOf(60_000L, 60_100L, 60_200L, 60_300L), wellness.of(HuaweiWellnessMetric.ALTITUDE))
+    }
+
+    @Test
     fun `a band that does not say it has a barometer is not asked its altitude`() = runTest {
         val device = paired()
         radio.configure = { band -> band.answerDictionary(emptyMap()) }
