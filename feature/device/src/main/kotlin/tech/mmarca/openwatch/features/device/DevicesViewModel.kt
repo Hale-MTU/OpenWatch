@@ -188,4 +188,5 @@ private fun PairingFailure.message(): Int = when (this) {
     PairingFailure.UNREACHABLE -> R.string.devices_pair_unreachable
     PairingFailure.NOT_ASSOCIATED -> R.string.devices_pair_not_associated
     PairingFailure.NOT_IN_PAIRING_MODE -> R.string.devices_pair_not_pairing_mode
+    PairingFailure.APP_MISSING -> R.string.devices_pair_app_missing
 }

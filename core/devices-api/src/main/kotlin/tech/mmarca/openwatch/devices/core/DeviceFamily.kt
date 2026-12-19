@@ -25,6 +25,12 @@ enum class DeviceFeature {
     /** Streams heart rate as it is measured. */
     LIVE_HEART_RATE,
 
+    /**
+     * Its live heart rate is in Health Connect already, written by another app as it is measured
+     * (earbuds whose own app writes each reading): an app over OpenLink shows it and writes no copy.
+     */
+    LIVE_HEART_RATE_STORED,
+
     /** Streams the day's steps as they are counted. */
     LIVE_STEPS,
 }
@@ -50,6 +56,13 @@ interface DeviceFamily {
 
     /** [device]'s readings as they are measured, while collected; the kinds its LIVE features name. */
     fun liveReadings(device: BleSensorDevice): Flow<LiveReading> = emptyFlow()
+
+    /**
+     * The Health Connect grants [device]'s live readings need that the app does not hold now, for
+     * a family that reads them from Health Connect; the device screen asks for them. Empty for the
+     * rest.
+     */
+    suspend fun missingLiveGrants(device: BleSensorDevice): Set<String> = emptySet()
 
     /** Whether each of the family's devices has its link up now, by device id; absent is not known. */
     val connections: Flow<Map<String, Boolean>> get() = flowOf(emptyMap())

@@ -138,6 +138,13 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   memory protocol those frames carry, a session from the token to the close over a transport
   port, the stored reading, the clock record and the model catalog (one entry: HEM-7188T1,
   the X2+ Connect and M2+ Connect). Ported from hass-omron (MIT, the module's `NOTICE`).
+- `devices/librepods` (`:devices:librepods`) — AirPods and Beats through LibrePods as one family,
+  `LIBREPODS`: no link of its own. Its pairing for the app's add flow takes a bond Android holds
+  that lists the service LibrePods reaches the earbuds on (`LibrePods.ACCESSORY_SERVICE`), once
+  LibrePods is installed, and makes no bond and no association; `LibrePodsHeartRate` reads the heart rate LibrePods
+  writes back from Health Connect every ten seconds while someone collects it, a live reading
+  each, keeps and writes nothing, and the family marks it `LIVE_HEART_RATE_STORED`, which OpenLink
+  sends as the device's `storedLiveSampleTypes`; `LibrePodsModule` binds it.
 - `devices/huawei` (`:devices:huawei`) — the Huawei and Honor bands and watches of Huawei's own
   protocol as one family, `HUAWEI`: its link (`AndroidHuaweiRadio`: a secure RFCOMM socket to the
   band's serial channel, or its GATT service over `GattLink`, under the radio lease), the pairing
@@ -212,7 +219,8 @@ Do not break these without an explicit decision.
 - **Another app reaches OpenWatch through OpenLink only.** `link/OpenWatchLinkService` is
   the one exported entry for apps; every call is gated by `OpenLinkHostCore`'s trust store,
   answered from memory on the binder thread, and never carries a Health Connect record, a
-  notification or the scale's key. The library is the `openlink/` submodule; its spec is
+  notification or the scale's key. A live reading that comes out of Health Connect (earbuds
+  through LibrePods) goes only to an app that may read it there itself (`link/LinkHealthReads`). The library is the `openlink/` submodule; its spec is
   `openlink/docs/spec.md`.
 - **A missing permission is `ScreenError.PermissionDenied`.** Use `isPermissionFailure()` /
   `toScreenError()`; never pattern-match exception messages.
