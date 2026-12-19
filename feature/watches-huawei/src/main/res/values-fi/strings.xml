@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">Huawei Health -sovelluksen kanssa käytetty ranneke: Huawei ID:si 17-numeroinen tunnus mahdollistaa pariliitoksen ilman palautusta. Jätä tyhjäksi, jos ranneke on uusi tai palautettu.</string>
     <string name="huawei_sync_body">Synkronointi kopioi rannekkeen askeleet, matkan, kalorit, sykkeen, happisaturaation, leposykkeen ja unen Health Connectiin, lukee sen akun varauksen ja asettaa sen kellonajan.</string>
     <string name="huawei_sync_now">Synkronoi nyt</string>
+    <string name="huawei_sync_details_body">Mitä rannekkeen yhteydet ja synkronoinnit tekivät, vaihe vaiheelta: sen malli ja mitä se kertoo tarjoavansa, jokainen viesti komennon ja koon mukaan, montako merkintää kukin osa toi ja miten kukin synkronointi päättyi. Ei lukemia eikä mitään, mikä nimeäisi sinut tai rannekkeen. Lähetä se raportin mukana, kun jotain puuttuu, esimerkiksi korkeus.</string>
     <string name="huawei_syncing">Synkronoidaan…</string>
     <string name="huawei_band_section">Ranneke</string>
     <string name="huawei_band_model">Malli: %1$s</string>

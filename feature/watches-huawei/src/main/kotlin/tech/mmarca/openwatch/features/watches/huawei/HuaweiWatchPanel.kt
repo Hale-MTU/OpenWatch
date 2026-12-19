@@ -43,6 +43,7 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiCameraRelay
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.devices.huawei.R as HuaweiDeviceR
 import tech.mmarca.openwatch.features.device.R as DeviceR
+import tech.mmarca.openwatch.features.watches.SyncDetailsCard
 import tech.mmarca.openwatch.features.watches.SyncOutcomeSummary
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
 import tech.mmarca.openwatch.features.watches.toScreenError
@@ -70,6 +71,7 @@ fun HuaweiWatchPanelRoute(
 ) {
     val band by viewModel.band.collectAsStateWithLifecycle()
     val find by viewModel.find.collectAsStateWithLifecycle()
+    val syncDetails by viewModel.syncDetails.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // The calendar goes to the band only with the permission: switching on asks for it first.
     val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) viewModel.setCalendar(true) }
@@ -128,6 +130,7 @@ fun HuaweiWatchPanelRoute(
                     else -> askCalendar.launch(Manifest.permission.READ_CALENDAR)
                 }
             },
+            details = HuaweiSyncDetails(syncDetails, viewModel.appVersion, viewModel::showSyncDetails, viewModel::dismissSyncDetails),
         ),
     )
 }
@@ -152,6 +155,7 @@ internal fun huaweiWatchPanel(
     gpsAllTime: Boolean = true,
     onPhoneGpsChange: (Boolean) -> Unit = {},
     onAllowGpsAllTime: () -> Unit = {},
+    details: HuaweiSyncDetails = HuaweiSyncDetails(),
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
@@ -224,7 +228,23 @@ internal fun huaweiWatchPanel(
                 body = stringResource(R.string.huawei_calendar_body),
             )
         }
+        SyncDetailsCard(
+            body = stringResource(R.string.huawei_sync_details_body),
+            subject = "Huawei sync details",
+            appVersion = details.appVersion,
+            details = details.lines,
+            onShow = details.onShow,
+            onDismiss = details.onDismiss,
+        )
     },
+)
+
+/** The sync details card's state and actions: the lines while shown, the app's version for their first line. */
+internal class HuaweiSyncDetails(
+    val lines: List<String>? = null,
+    val appVersion: String = "",
+    val onShow: () -> Unit = {},
+    val onDismiss: () -> Unit = {},
 )
 
 @Composable

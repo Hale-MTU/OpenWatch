@@ -17,7 +17,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /** Starts and stops what reads the phone's location: the GPS foreground service in the app, a fake in a test. */
@@ -41,7 +40,7 @@ class HuaweiGpsRelay @Inject constructor(
     private val dispatchers: DispatcherProvider,
 ) : HuaweiBandListener {
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     private class Asking(val link: HuaweiLink, val support: HuaweiGpsSupport) {
         @Volatile

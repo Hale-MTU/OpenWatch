@@ -137,4 +137,12 @@
         <item quantity="one">%1$d treening sünkroonitud</item>
         <item quantity="other">%1$d treeningut sünkroonitud</item>
     </plurals>
+    <string name="settings_watch_sync_details_title">Sünkroonimise üksikasjad</string>
+    <string name="settings_watch_sync_details_show">Näita</string>
+    <string name="settings_watch_sync_details_none">Veel pole midagi. Sünkrooni kell ja ava see siis uuesti. Üksikasju hoitakse ainult seni, kuni rakendus töötab.</string>
+    <string name="settings_watch_sync_details_copy">Kopeeri</string>
+    <string name="settings_watch_sync_details_share">Jaga</string>
+    <string name="settings_watch_sync_details_close">Sulge</string>
+    <string name="settings_watch_pair_details_show">Näita, mis juhtus</string>
+    <string name="settings_watch_pair_details_title">Sidumise üksikasjad</string>
 </resources>

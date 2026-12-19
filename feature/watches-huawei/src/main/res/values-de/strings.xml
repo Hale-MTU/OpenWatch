@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">Für ein Armband, das mit der App Huawei Health genutzt wurde: Mit der 17-stelligen Nummer deiner Huawei ID lässt es sich ohne Zurücksetzen koppeln. Bei einem neuen oder zurückgesetzten Armband leer lassen.</string>
     <string name="huawei_sync_body">Eine Synchronisierung überträgt Schritte, Distanz, Kalorien, Herzfrequenz, Sauerstoffsättigung, Ruheherzfrequenz und Schlaf des Armbands in Health Connect, liest seinen Akkustand und stellt seine Uhrzeit.</string>
     <string name="huawei_sync_now">Jetzt synchronisieren</string>
+    <string name="huawei_sync_details_body">Was die Verbindungen und Synchronisierungen des Armbands getan haben, Schritt für Schritt: sein Modell und was es nach eigener Angabe anbietet, jede Nachricht nach Befehl und Größe, wie viele Einträge jeder Teil gebracht hat und wie jede Synchronisierung endete. Keine Messwerte und nichts, was dich oder das Armband nennt. Schick sie mit einem Fehlerbericht, wenn etwas fehlt, etwa die Höhe.</string>
     <string name="huawei_syncing">Wird synchronisiert…</string>
     <string name="huawei_band_section">Armband</string>
     <string name="huawei_band_model">Modell: %1$s</string>

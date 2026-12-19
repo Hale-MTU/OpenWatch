@@ -17,7 +17,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.pairing.CompanionPresenceObserver
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
@@ -45,7 +44,7 @@ class HuaweiLinkHub @Inject constructor(
     private val dispatchers: DispatcherProvider,
 ) : CompanionPresenceObserver {
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
     private val holders = HashMap<String, Job>()
     private val near = MutableSharedFlow<String>(extraBufferCapacity = 8)
 

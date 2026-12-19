@@ -22,6 +22,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -458,6 +461,7 @@ private fun AddWatchDialog(
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
+                    state.pairingDetails?.let { report -> PairingDetailsButton(report) }
                     if (state.companionRequired) {
                         Text(
                             text = stringResource(R.string.settings_watch_wearos_companion_required),
@@ -491,4 +495,12 @@ private fun AddWatchDialog(
         },
     )
 }
+/** What the family's log says of a pairing that did not finish, shown on a tap for the wearer to copy or share. */
+@Composable
+private fun PairingDetailsButton(report: String) {
+    var shown by remember { mutableStateOf(false) }
+    TextButton(onClick = { shown = true }) { Text(stringResource(R.string.settings_watch_pair_details_show)) }
+    if (shown) SyncDetailsDialog(stringResource(R.string.settings_watch_pair_details_title), report, onDismiss = { shown = false })
+}
+
 /** Gap between a row's leading icon and its text. */

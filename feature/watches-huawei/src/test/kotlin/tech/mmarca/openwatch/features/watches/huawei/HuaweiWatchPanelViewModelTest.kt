@@ -49,12 +49,31 @@ class HuaweiWatchPanelViewModelTest {
             reachable
         },
         calendarSwitchedOn = { calendarAsked++ },
+        appVersion = "1.2.3",
+        logLines = { logLines },
     )
+
+    private var logLines = listOf<String>()
 
     private val device = BleSensorDevice(
         id = "band", displayName = "Band", address = "64:79:24:8A:A3:F7", bluetoothName = null, capabilities = emptySet(),
         enabled = true, wheelCircumferenceMm = null, addedAt = Instant.EPOCH,
     )
+
+    @Test
+    fun `the sync details show the log as it stands when asked, until closed`() {
+        val viewModel = viewModel()
+        assertNull(viewModel.syncDetails.value)
+        logLines = listOf("12-19 10:00:00.000 sync start: requested")
+
+        viewModel.showSyncDetails()
+        logLines = logLines + "12-19 10:00:01.000 sync done"
+
+        assertEquals(listOf("12-19 10:00:00.000 sync start: requested"), viewModel.syncDetails.value)
+        assertEquals("1.2.3", viewModel.appVersion)
+        viewModel.dismissSyncDetails()
+        assertNull(viewModel.syncDetails.value)
+    }
 
     @Test
     fun `a band never asked shows nothing of itself`() {

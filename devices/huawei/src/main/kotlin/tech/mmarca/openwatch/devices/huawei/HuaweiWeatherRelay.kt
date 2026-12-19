@@ -8,7 +8,6 @@ import javax.inject.Singleton
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import tech.mmarca.openwatch.data.repository.contract.HuaweiPhonePreferences
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.weather.WeatherSnapshot
 import tech.mmarca.openwatch.devices.weather.WeatherStore
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
@@ -25,7 +24,7 @@ class HuaweiWeatherRelay @Inject constructor(
     private val preferences: HuaweiPhonePreferences,
 ) : HuaweiBandListener {
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     /** One push at a time: a band's request while a report goes out would interleave the two. */
     private val pushing = Mutex()

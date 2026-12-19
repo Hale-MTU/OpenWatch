@@ -26,8 +26,10 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import dagger.multibindings.StringKey
 import javax.inject.Inject
+import tech.mmarca.openwatch.core.presentation.AppVersionName
 import tech.mmarca.openwatch.core.presentation.ScreenError
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncUiState
+import tech.mmarca.openwatch.devices.huawei.HuaweiLog
 import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardFailure
 import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardOutcome
 import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardStep
@@ -43,6 +45,7 @@ import tech.mmarca.openwatch.features.device.WatchOnboarding
 import tech.mmarca.openwatch.features.device.WatchPairingField
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
 import tech.mmarca.openwatch.features.watches.WatchOnboardNotice
+import tech.mmarca.openwatch.features.watches.syncDetailsReport
 import tech.mmarca.openwatch.navigation.HuaweiBandAlarms
 import tech.mmarca.openwatch.navigation.HuaweiBandData
 import tech.mmarca.openwatch.navigation.HuaweiBandFaces
@@ -81,6 +84,7 @@ class HuaweiDevicePanel @Inject constructor() : DevicePanelContribution {
  */
 class HuaweiWatchOnboarding @Inject constructor(
     private val onboardHuaweiWatch: OnboardHuaweiWatchUseCase,
+    @param:AppVersionName private val versionName: String,
 ) : WatchOnboarding {
 
     override val pairingField: WatchPairingField = WatchPairingField(
@@ -96,20 +100,25 @@ class HuaweiWatchOnboarding @Inject constructor(
         kind: BleDeviceKind,
         pairingInput: String,
         onStep: (Int) -> Unit,
-    ): WatchOnboardResult = when (val outcome = onboardHuaweiWatch(device, displayName, kind, account = pairingInput.ifEmpty { null }) { onStep(it.ordinal) }) {
-        is HuaweiOnboardOutcome.Succeeded ->
-            WatchOnboardResult.Paired(notice = if (outcome.associated) null else WatchOnboardNotice.NO_COMPANION)
+    ): WatchOnboardResult {
+        // What the log says from here on is this attempt's: a failure hands it over.
+        val mark = HuaweiLog.mark()
+        return when (val outcome = onboardHuaweiWatch(device, displayName, kind, account = pairingInput.ifEmpty { null }) { onStep(it.ordinal) }) {
+            is HuaweiOnboardOutcome.Succeeded ->
+                WatchOnboardResult.Paired(notice = if (outcome.associated) null else WatchOnboardNotice.NO_COMPANION)
 
-        is HuaweiOnboardOutcome.Failed -> WatchOnboardResult.Failed(
-            ScreenError.Text(
-                when (outcome.reason) {
-                    HuaweiOnboardFailure.BOND_REFUSED -> R.string.huawei_pair_bond_refused
-                    HuaweiOnboardFailure.UNREACHABLE -> R.string.huawei_pair_unreachable
-                    HuaweiOnboardFailure.REFUSED -> R.string.huawei_pair_refused
-                    HuaweiOnboardFailure.BUSY -> R.string.huawei_pair_busy
-                },
-            ),
-        )
+            is HuaweiOnboardOutcome.Failed -> WatchOnboardResult.Failed(
+                ScreenError.Text(
+                    when (outcome.reason) {
+                        HuaweiOnboardFailure.BOND_REFUSED -> R.string.huawei_pair_bond_refused
+                        HuaweiOnboardFailure.UNREACHABLE -> R.string.huawei_pair_unreachable
+                        HuaweiOnboardFailure.REFUSED -> R.string.huawei_pair_refused
+                        HuaweiOnboardFailure.BUSY -> R.string.huawei_pair_busy
+                    },
+                ),
+                details = syncDetailsReport("Huawei pairing details", versionName, HuaweiLog.lines(since = mark)),
+            )
+        }
     }
 
     @Composable

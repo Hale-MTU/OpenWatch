@@ -155,4 +155,12 @@
         <item quantity="many">%1$d tréninku synchronizováno</item>
         <item quantity="other">%1$d tréninků synchronizováno</item>
     </plurals>
+    <string name="settings_watch_sync_details_title">Podrobnosti synchronizace</string>
+    <string name="settings_watch_sync_details_show">Zobrazit</string>
+    <string name="settings_watch_sync_details_none">Zatím nic. Synchronizujte hodinky a pak toto otevřete znovu. Podrobnosti se uchovávají jen po dobu běhu aplikace.</string>
+    <string name="settings_watch_sync_details_copy">Kopírovat</string>
+    <string name="settings_watch_sync_details_share">Sdílet</string>
+    <string name="settings_watch_sync_details_close">Zavřít</string>
+    <string name="settings_watch_pair_details_show">Zobrazit, co se stalo</string>
+    <string name="settings_watch_pair_details_title">Podrobnosti párování</string>
 </resources>

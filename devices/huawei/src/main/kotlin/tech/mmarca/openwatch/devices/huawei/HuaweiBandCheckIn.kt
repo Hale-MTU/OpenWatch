@@ -5,7 +5,6 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /**
@@ -23,7 +22,7 @@ class HuaweiBandCheckIn(
     @Inject
     constructor(store: HuaweiStore, registry: DeviceRegistry) : this(store, registry, Instant::now, ZoneId::systemDefault)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     suspend fun run(device: BleSensorDevice, link: HuaweiLink) {
         val config = HuaweiDeviceConfig(link)
@@ -39,6 +38,8 @@ class HuaweiBandCheckIn(
         refusable("band info") {
             val info = config.bandInfo()
             store.putBandInfo(device.id, info)
+            // The model and its software, as the vendor names them: nothing of this one band or its wearer.
+            log.log("band: ${info.model}${info.name?.let { " ($it)" }.orEmpty()}, software ${info.softwareVersion}")
             if (store.capabilitiesSoftware(device.id) != info.softwareVersion) {
                 store.putCapabilities(device.id, config.capabilities(), info.softwareVersion)
                 log.log("capabilities asked again for new software")

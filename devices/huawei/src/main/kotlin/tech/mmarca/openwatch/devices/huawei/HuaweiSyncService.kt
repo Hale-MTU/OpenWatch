@@ -1,12 +1,12 @@
 package tech.mmarca.openwatch.devices.huawei
 
 import java.time.Instant
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import tech.mmarca.openwatch.core.presentation.isPermissionFailure
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.RadioLeaseBusyException
 import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPhase
@@ -55,7 +55,7 @@ class HuaweiSyncService(
         checkIn: HuaweiBandCheckIn,
     ) : this(registry, store, sessions, day, sleep, stress, dictionary, workouts, checkIn, Instant::now)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     override fun canSync(device: BleSensorDevice): Boolean = device.integration == HuaweiWatches.INTEGRATION
 
@@ -64,6 +64,7 @@ class HuaweiSyncService(
         trigger: SyncTrigger,
         onProgress: ((DeviceSyncProgress) -> Unit)?,
     ): DeviceSyncResult = try {
+        log.log("sync start: ${trigger.name.lowercase(Locale.ROOT)}")
         onProgress?.invoke(DeviceSyncProgress(DeviceSyncPhase.HANDSHAKE))
         val tally = Tally()
         var round = 1
@@ -71,25 +72,32 @@ class HuaweiSyncService(
             round++
         }
         registry.markSynced(device.id, now())
+        log.log("sync done in $round session(s): ${tally.summary()}")
         DeviceSyncResult.Succeeded(written = tally.written, skipped = tally.skipped)
     } catch (error: CancellationException) {
+        log.log("sync stopped")
         throw error
     } catch (_: RadioLeaseBusyException) {
+        log.log("sync failed: the radio is busy with another part of the app")
         DeviceSyncResult.Failed(SyncFailure.RadioBusy)
     } catch (_: HuaweiNotPairedException) {
+        log.log("sync failed: the band must be paired again")
         DeviceSyncResult.Failed(PAIR_AGAIN)
     } catch (error: SecurityException) {
+        log.log("sync failed: a permission is missing")
         DeviceSyncResult.Failed(permissionFailure(error))
     } catch (error: HuaweiUnreachableException) {
-        log.log("sync: band out of reach")
+        log.log("sync failed: band out of reach")
         DeviceSyncResult.Failed(SyncFailure.Unreachable)
     } catch (error: HuaweiBandBusyException) {
+        log.log("sync failed: the band is busy")
         DeviceSyncResult.Failed(SyncFailure.Interrupted)
     } catch (error: HuaweiProtocolException) {
         // A dropped link, a band gone silent, or an answer that does not read: worth another try.
-        log.log("sync ended: ${error::class.simpleName}")
+        log.log("sync failed: ${error::class.simpleName}")
         DeviceSyncResult.Failed(SyncFailure.Interrupted)
     } catch (error: Exception) {
+        log.log("sync failed: ${error::class.simpleName}")
         when {
             error.isPermissionFailure() -> DeviceSyncResult.Failed(permissionFailure(error))
             error is HealthConnectSyncDisabledException -> DeviceSyncResult.Failed(SyncFailure.SyncPaused)
@@ -128,23 +136,39 @@ class HuaweiSyncService(
 
     private suspend fun run(device: BleSensorDevice, link: HuaweiLink, tally: Tally, onProgress: ((DeviceSyncProgress) -> Unit)?) {
         checkIn.run(device, link)
-        // A band that has the command, or one not asked yet what it has (asked at its pairing, so rarely).
         val capabilities = store.capabilities(device.id)
-        if (capabilities.supports(HuaweiFitnessData.SERVICE, HuaweiFitnessData.STEP_COUNT) || !capabilities.hasService(HuaweiFitnessData.SERVICE)) {
+        // A band that has the command, or one not asked yet what it has (asked at its pairing, so rarely).
+        val days = capabilities.supports(HuaweiFitnessData.SERVICE, HuaweiFitnessData.STEP_COUNT) || !capabilities.hasService(HuaweiFitnessData.SERVICE)
+        val nights = sleep.applies(capabilities)
+        val stressed = stress.applies(capabilities)
+        val trained = workouts.applies(capabilities)
+        log.log("capabilities: ${capabilities.summary()}")
+        log.log("parts: day ${asked(days)}, sleep ${asked(nights)}, stress ${asked(stressed)}, workouts ${asked(trained)}")
+        log.log(dictionary.describe(capabilities))
+        if (days) {
             tally += day.sync(device, link) { done, total ->
                 onProgress?.invoke(DeviceSyncProgress(DeviceSyncPhase.DOWNLOADING, total = total, done = done, unit = ProgressUnit.PAGES))
             }
         }
-        if (sleep.applies(capabilities)) tally += sleep.sync(device, link, capabilities)
-        if (stress.applies(capabilities)) stress.sync(device, link)
+        if (nights) tally += sleep.sync(device, link, capabilities)
+        if (stressed) stress.sync(device, link)
         tally.skipped += dictionary.sync(device, link, dictionary.classes(capabilities))
-        if (workouts.applies(capabilities)) tally += workouts.sync(device, link, capabilities)
+        if (trained) tally += workouts.sync(device, link, capabilities)
     }
+
+    private fun asked(part: Boolean): String = if (part) "asked" else "not offered"
 
     /** What a sync wrote and skipped, over every round. */
     private class Tally {
         val written = mutableMapOf<SyncTally, Int>()
         val skipped = mutableSetOf<SkippedSeries>()
+
+        /** Counts by kind, and the series left out with why, by name: a line for [HuaweiLog]. */
+        fun summary(): String {
+            val counts = written.entries.sortedBy { it.key.ordinal }.joinToString(", ") { (kind, count) -> "${kind.name.lowercase(Locale.ROOT)} $count" }
+            val left = skipped.joinToString(", ") { "${it.series.name.lowercase(Locale.ROOT)} (${it.reason.name.lowercase(Locale.ROOT)})" }
+            return "written ${counts.ifEmpty { "nothing" }}" + if (left.isEmpty()) "" else "; left out: $left"
+        }
 
         operator fun plusAssign(outcome: HuaweiDayOutcome) {
             for ((kind, count) in outcome.written) written[kind] = (written[kind] ?: 0) + count

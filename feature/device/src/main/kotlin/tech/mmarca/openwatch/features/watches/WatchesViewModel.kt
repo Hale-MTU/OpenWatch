@@ -48,6 +48,8 @@ data class WatchesUiState(
     val onboardNotice: WatchOnboardNotice? = null,
     /** Why the last pairing did not finish; translated when shown. */
     val error: ScreenError? = null,
+    /** What the family's log says of the last pairing that did not finish, for the wearer to copy; null for none. */
+    val pairingDetails: String? = null,
     /** The last WearOS onboarding ended without the companion association; nothing was added. */
     val companionRequired: Boolean = false,
     /** Android's own permissions for watch pairing and background sync. */
@@ -177,6 +179,7 @@ class WatchesViewModel @Inject constructor(
                 addDisplayName = "",
                 addPairingInput = "",
                 error = null,
+                pairingDetails = null,
                 companionRequired = false,
                 // Describes the last onboarding; cleared when a new flow starts.
                 onboardNotice = null,
@@ -194,6 +197,7 @@ class WatchesViewModel @Inject constructor(
                 selectedClassification = null,
                 addPairingInput = "",
                 error = null,
+                pairingDetails = null,
                 companionRequired = false,
             )
         }
@@ -224,6 +228,7 @@ class WatchesViewModel @Inject constructor(
                 addDisplayName = device.name ?: device.address,
                 addPairingInput = "",
                 error = null,
+                pairingDetails = null,
             )
         }
         stopScan()
@@ -259,7 +264,7 @@ class WatchesViewModel @Inject constructor(
             .ifBlank { selected.name ?: selected.address }
 
         localState.update {
-            it.copy(isOnboarding = true, onboardStep = null, error = null, companionRequired = false, onboardNotice = null)
+            it.copy(isOnboarding = true, onboardStep = null, error = null, pairingDetails = null, companionRequired = false, onboardNotice = null)
         }
         viewModelScope.launch {
             val result = onboarding.onboard(
@@ -283,7 +288,7 @@ class WatchesViewModel @Inject constructor(
                 }
 
                 is WatchOnboardResult.Failed -> localState.update {
-                    it.copy(isOnboarding = false, onboardStep = null, error = result.reason)
+                    it.copy(isOnboarding = false, onboardStep = null, error = result.reason, pairingDetails = result.details)
                 }
 
                 // The sheet stays open, so the user can try again and allow the request.

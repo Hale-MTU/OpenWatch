@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">Per un braccialetto usato con l\'app Huawei Health: il numero di 17 cifre del tuo Huawei ID permette di associarlo senza ripristinarlo. Lascia vuoto per un braccialetto nuovo o ripristinato.</string>
     <string name="huawei_sync_body">Una sincronizzazione copia in Health Connect passi, distanza, calorie, frequenza cardiaca, saturazione dell\'ossigeno, frequenza cardiaca a riposo e sonno del braccialetto, ne legge la batteria e ne regola l\'ora.</string>
     <string name="huawei_sync_now">Sincronizza ora</string>
+    <string name="huawei_sync_details_body">Cosa hanno fatto le connessioni e le sincronizzazioni del braccialetto, passo per passo: il suo modello e cosa dice di offrire, ogni messaggio per comando e dimensione, quante voci ha portato ogni parte e come è finita ogni sincronizzazione. Nessuna lettura e niente che nomini te o il braccialetto. Invialo con una segnalazione quando manca qualcosa, come l\'altitudine.</string>
     <string name="huawei_syncing">Sincronizzazione…</string>
     <string name="huawei_band_section">Braccialetto</string>
     <string name="huawei_band_model">Modello: %1$s</string>

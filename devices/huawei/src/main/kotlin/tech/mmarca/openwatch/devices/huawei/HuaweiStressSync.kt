@@ -5,7 +5,6 @@ import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.HuaweiWellnessMetric
 import tech.mmarca.openwatch.domain.model.HuaweiWellnessSample
@@ -23,7 +22,7 @@ class HuaweiStressSync(
     @Inject
     constructor(store: HuaweiStore, wellness: HuaweiWellnessRepository) : this(store, wellness, Instant::now)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     /** Whether a band with [capabilities] measures stress on its own and hands it over as a file. */
     fun applies(capabilities: HuaweiCapabilities): Boolean = HuaweiStress.available(capabilities) && capabilities.stressOnFileService
@@ -50,7 +49,7 @@ class HuaweiStressSync(
             val kept = store.stressCalibration(device.id)
             if (kept == null || newest.endEpochSecond > kept.endEpochSecond) store.putStressCalibration(device.id, newest)
         }
-        log.log("${readings.size} stress reading(s)")
+        log.log("stress: ${file.size} byte(s), ${readings.size} reading(s)")
         return readings.size
     }
 

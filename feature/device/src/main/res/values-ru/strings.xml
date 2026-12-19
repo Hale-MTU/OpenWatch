@@ -155,4 +155,12 @@
         <item quantity="many">Синхронизировано %1$d тренировок</item>
         <item quantity="other">Синхронизировано %1$d тренировки</item>
     </plurals>
+    <string name="settings_watch_sync_details_title">Сведения о синхронизации</string>
+    <string name="settings_watch_sync_details_show">Показать</string>
+    <string name="settings_watch_sync_details_none">Пока ничего. Синхронизируйте часы и откройте это снова. Сведения хранятся, только пока приложение запущено.</string>
+    <string name="settings_watch_sync_details_copy">Копировать</string>
+    <string name="settings_watch_sync_details_share">Поделиться</string>
+    <string name="settings_watch_sync_details_close">Закрыть</string>
+    <string name="settings_watch_pair_details_show">Показать, что произошло</string>
+    <string name="settings_watch_pair_details_title">Сведения о сопряжении</string>
 </resources>

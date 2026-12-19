@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">HUAWEI Health アプリで使っていたバンドの場合、HUAWEI ID の 17 桁の番号を入力すると、リセットせずにペアリングできます。新品またはリセット済みのバンドでは空欄のままにしてください。</string>
     <string name="huawei_sync_body">同期すると、バンドの歩数、距離、カロリー、心拍数、酸素飽和度、安静時心拍数、睡眠を Health Connect にコピーし、バッテリー残量を読み取り、時計を合わせます。</string>
     <string name="huawei_sync_now">今すぐ同期</string>
+    <string name="huawei_sync_details_body">バンドの接続と同期が行ったことを順に示します。モデルとバンドが提供すると伝える機能、コマンドとサイズ別の各メッセージ、各部分で届いた項目の数、各同期の終わり方です。測定値や、あなたやバンドを特定するものは含みません。高度などが欠けているときは、報告に添えて送ってください。</string>
     <string name="huawei_syncing">同期中…</string>
     <string name="huawei_band_section">バンド</string>
     <string name="huawei_band_model">モデル: %1$s</string>

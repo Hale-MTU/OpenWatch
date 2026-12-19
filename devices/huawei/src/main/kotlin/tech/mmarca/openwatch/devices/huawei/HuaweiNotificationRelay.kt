@@ -10,7 +10,6 @@ import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.notifications.NotificationActionRole
 import tech.mmarca.openwatch.devices.notifications.NotificationActions
 import tech.mmarca.openwatch.devices.notifications.NotificationFilter
@@ -36,7 +35,7 @@ class HuaweiNotificationRelay @Inject constructor(
     private val dispatchers: DispatcherProvider,
 ) : NotificationSink, HuaweiBandListener {
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
     private var messageId = 0
 
     /** What each band was last sent, by its key: a removal and a reply name it so. */

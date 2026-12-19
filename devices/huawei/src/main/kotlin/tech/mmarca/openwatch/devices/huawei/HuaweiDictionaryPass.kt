@@ -12,7 +12,6 @@ import javax.inject.Singleton
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
 import tech.mmarca.openwatch.data.repository.insertNewer
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.devices.core.sync.SkipReason
@@ -42,17 +41,23 @@ class HuaweiDictionaryPass(
     constructor(store: HuaweiStore, records: HealthRecordStore, healthConnect: HealthConnectReads, wellness: HuaweiWellnessRepository) :
         this(store, records, healthConnect, wellness, Instant::now, ZoneId::systemDefault)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     /** The classes a band with [capabilities] keeps, by the ability bit that says so. */
     fun classes(capabilities: HuaweiCapabilities): List<Int> {
         if (!capabilities.supports(HuaweiP2P.SERVICE, HuaweiP2P.COMMAND)) return emptyList()
-        return listOfNotNull(
-            HuaweiDictionarySync.HRV_CLASS.takeIf { capabilities.expands(HRV_BIT) },
-            HuaweiDictionarySync.EMOTION_CLASS.takeIf { capabilities.expands(EMOTION_BIT) },
-            HuaweiDictionarySync.APNEA_CLASS.takeIf { capabilities.expands(APNEA_BIT) },
-            HuaweiDictionarySync.ALTITUDE_CLASS.takeIf { capabilities.expands(ALTITUDE_BIT) },
-        )
+        return KNOWN.filter { capabilities.expands(it.bit) }.map { it.dictionaryClass }
+    }
+
+    /**
+     * Which series a band with [capabilities] offers and which it does not, by the bit that
+     * says so, as one line for [HuaweiLog]: what a wearer whose band shows no altitude can send.
+     */
+    fun describe(capabilities: HuaweiCapabilities): String {
+        if (!capabilities.supports(HuaweiP2P.SERVICE, HuaweiP2P.COMMAND)) return "series: none, the band has no P2P service"
+        return "series: " + KNOWN.joinToString(", ") { known ->
+            "${known.name} ${if (capabilities.expands(known.bit)) "offered" else "not offered"} (bit ${known.bit})"
+        }
     }
 
     /** What was left out for a missing grant. */
@@ -63,7 +68,7 @@ class HuaweiDictionaryPass(
             log.log("the band's file-sync app did not answer")
             return emptySet()
         }
-        log.log("dictionary classes: ${classes.joinToString(" ")}")
+        log.log("series asked for: ${classes.joinToString(", ") { nameOf(it) }}")
         val skipped = mutableSetOf<SkippedSeries>()
         val end = now()
         for (dictionaryClass in classes) {
@@ -78,7 +83,7 @@ class HuaweiDictionaryPass(
                 store.putDictionaryCursor(device.id, dictionaryClass, HuaweiDictionarySync.newest(entries))
                 taken += entries.size
             }
-            log.log("class $dictionaryClass: $taken entr(ies)" + if (answered) "" else ", then no answer")
+            log.log("${nameOf(dictionaryClass)}: $taken entr(ies)" + if (answered) "" else ", then no answer")
         }
         return skipped
     }
@@ -131,6 +136,9 @@ class HuaweiDictionaryPass(
         return values.mapNotNull { (metric, value) -> value?.let { HuaweiWellnessSample(metric, start, end, it.toLong()) } }
     }
 
+    /** A series the pass knows: its class, the ability bit that says a band keeps it, and its name in the log. */
+    private class KnownSeries(val dictionaryClass: Int, val bit: Int, val name: String)
+
     companion object {
         const val HRV_PREFIX = "huawei_hrv_"
         private const val HRV_BIT = 235
@@ -140,5 +148,15 @@ class HuaweiDictionaryPass(
         private val ALTITUDE_METRES_RANGE = -1_000.0..10_000.0
         private const val CENTIMETRES_A_METRE = 100
         private val HRV_WRITE = HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class)
+
+        private val KNOWN = listOf(
+            KnownSeries(HuaweiDictionarySync.HRV_CLASS, HRV_BIT, "hrv"),
+            KnownSeries(HuaweiDictionarySync.EMOTION_CLASS, EMOTION_BIT, "mood"),
+            KnownSeries(HuaweiDictionarySync.APNEA_CLASS, APNEA_BIT, "apnea"),
+            KnownSeries(HuaweiDictionarySync.ALTITUDE_CLASS, ALTITUDE_BIT, "altitude"),
+        )
+
+        private fun nameOf(dictionaryClass: Int): String =
+            KNOWN.firstOrNull { it.dictionaryClass == dictionaryClass }?.name ?: "class $dictionaryClass"
     }
 }

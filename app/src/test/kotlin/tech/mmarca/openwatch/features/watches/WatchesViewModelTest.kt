@@ -19,6 +19,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openwatch.core.permissions.OsPermissionsService
+import tech.mmarca.openwatch.core.presentation.ScreenError
 import tech.mmarca.openwatch.data.repository.BleDeviceRepository
 import tech.mmarca.openwatch.devices.FakeSharedPreferences
 import tech.mmarca.openwatch.devices.core.DeviceClassification
@@ -68,6 +69,7 @@ class WatchesViewModelTest {
     /** A family that asks one field, digits only and five at most, and keeps what its pairing was given. */
     private class FieldFamily : WatchOnboarding {
         val given = mutableListOf<String>()
+        var result: WatchOnboardResult = WatchOnboardResult.Paired(notice = null)
 
         override val pairingField = WatchPairingField(label = 1, supporting = 2, digitsOnly = true, maxLength = 5)
 
@@ -79,7 +81,7 @@ class WatchesViewModelTest {
             onStep: (Int) -> Unit,
         ): WatchOnboardResult {
             given += pairingInput
-            return WatchOnboardResult.Paired(notice = null)
+            return result
         }
     }
 
@@ -471,6 +473,22 @@ class WatchesViewModelTest {
 
         assertEquals(listOf("12345"), fieldFamily.given)
         assertEquals("", vm.uiState.value.addPairingInput)
+    }
+
+    @Test
+    fun `a failed pairing's details stay with its error, and go when the sheet is tried again`() = runTest {
+        classification = DeviceClassification(integration = DeviceIntegration("BAND"), kind = BleDeviceKind.WATCH)
+        fieldFamily.result = WatchOnboardResult.Failed(ScreenError.Text(1), details = "OpenWatch 1, Android API 36, Band pairing details\npairing: the band went silent")
+        val vm = viewModel()
+        vm.openAddFlow()
+        vm.selectDiscoveredDevice(watch)
+
+        vm.onboardSelectedWatch()
+
+        assertEquals("OpenWatch 1, Android API 36, Band pairing details\npairing: the band went silent", vm.uiState.value.pairingDetails)
+        fieldFamily.result = WatchOnboardResult.Paired(notice = null)
+        vm.onboardSelectedWatch()
+        assertNull(vm.uiState.value.pairingDetails)
     }
 
     @Test

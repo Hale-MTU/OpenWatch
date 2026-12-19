@@ -137,4 +137,12 @@
         <item quantity="one">%1$d adestramento sincronizado</item>
         <item quantity="other">%1$d adestramentos sincronizados</item>
     </plurals>
+    <string name="settings_watch_sync_details_title">Detalles da sincronización</string>
+    <string name="settings_watch_sync_details_show">Amosar</string>
+    <string name="settings_watch_sync_details_none">Aínda nada. Sincroniza o reloxo e volve abrir isto. Os detalles só se gardan mentres a app está en marcha.</string>
+    <string name="settings_watch_sync_details_copy">Copiar</string>
+    <string name="settings_watch_sync_details_share">Compartir</string>
+    <string name="settings_watch_sync_details_close">Fechar</string>
+    <string name="settings_watch_pair_details_show">Amosar que pasou</string>
+    <string name="settings_watch_pair_details_title">Detalles do emparellamento</string>
 </resources>

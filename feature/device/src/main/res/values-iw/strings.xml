@@ -146,4 +146,12 @@
         <item quantity="two">%1$d אימונים סונכרנו</item>
         <item quantity="other">%1$d אימונים סונכרנו</item>
     </plurals>
+    <string name="settings_watch_sync_details_title">פרטי הסנכרון</string>
+    <string name="settings_watch_sync_details_show">הצגה</string>
+    <string name="settings_watch_sync_details_none">עדיין אין כלום. יש לסנכרן את השעון ואז לפתוח את זה שוב. הפרטים נשמרים רק כל עוד האפליקציה פועלת.</string>
+    <string name="settings_watch_sync_details_copy">העתקה</string>
+    <string name="settings_watch_sync_details_share">שיתוף</string>
+    <string name="settings_watch_sync_details_close">סגירה</string>
+    <string name="settings_watch_pair_details_show">הצגת מה שקרה</string>
+    <string name="settings_watch_pair_details_title">פרטי הצימוד</string>
 </resources>

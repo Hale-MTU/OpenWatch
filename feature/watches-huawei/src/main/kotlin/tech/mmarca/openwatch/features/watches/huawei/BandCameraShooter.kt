@@ -20,7 +20,7 @@ import android.view.Surface
 import androidx.annotation.RequiresApi
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import tech.mmarca.openwatch.devices.core.DeviceLog
+import tech.mmarca.openwatch.devices.huawei.HuaweiLog
 
 /**
  * The phone's back camera for the band's remote shutter, on the platform camera API: a preview
@@ -30,7 +30,7 @@ import tech.mmarca.openwatch.devices.core.DeviceLog
 @RequiresApi(Build.VERSION_CODES.Q)
 internal class BandCameraShooter(private val context: Context, private val onSaved: (Boolean) -> Unit) {
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
     private val thread = HandlerThread("band-camera").apply { start() }
     private val handler = Handler(thread.looper)
     private var camera: CameraDevice? = null

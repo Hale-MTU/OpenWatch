@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /**
@@ -34,7 +33,7 @@ class HuaweiCalendarRelay @Inject constructor(
     private val store: HuaweiStore,
 ) : HuaweiBandListener {
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     override fun handles(packet: HuaweiPacket): Boolean = false
 

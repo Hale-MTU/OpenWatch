@@ -13,7 +13,6 @@ import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.openwatch.data.repository.contract.BodyProfileRepository
 import tech.mmarca.openwatch.data.repository.contract.HuaweiPhonePreferences
 import tech.mmarca.openwatch.devices.core.DailyGoal
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
@@ -48,7 +47,7 @@ class HuaweiSettingsService internal constructor(
         preferences: HuaweiPhonePreferences,
     ) : this(store, held, bodyProfile, goals, preferences, { phoneFormats(context) }, LocalDate::now)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     override fun handles(packet: HuaweiPacket): Boolean = false
 
@@ -56,10 +55,10 @@ class HuaweiSettingsService internal constructor(
 
     override suspend fun whileHeld(device: BleSensorDevice, link: HuaweiLink) {
         val capabilities = store.capabilities(device.id)
-        send(link, capabilities, followed(capabilities))
+        send(link, capabilities, followed(capabilities), "profile, goal and formats")
         if (!store.choicesSent(device.id)) {
             val choices = store.choices(device.id)
-            send(link, capabilities, choices.settings())
+            send(link, capabilities, choices.settings(), "choices not sent before")
             sendStress(link, capabilities, device.id, choices.autoStress)
             store.putChoicesSent(device.id, true)
         }
@@ -93,9 +92,9 @@ class HuaweiSettingsService internal constructor(
     /** [stress]: whether the stress choice goes too. It carries the calibration, so it goes only when it changed, not with every other choice. */
     private suspend fun save(deviceId: String, choices: HuaweiChoices, stress: Boolean): Boolean {
         store.putChoices(deviceId, choices, sent = false)
-        val link = held.grantedLink(deviceId) ?: return false
+        val link = held.grantedLink(deviceId) ?: return false.also { log.log("choices kept, sent at the band's next link") }
         val capabilities = store.capabilities(deviceId)
-        send(link, capabilities, choices.settings())
+        send(link, capabilities, choices.settings(), "choices")
         if (stress) sendStress(link, capabilities, deviceId, choices.autoStress)
         store.putChoicesSent(deviceId, true)
         return true
@@ -109,12 +108,16 @@ class HuaweiSettingsService internal constructor(
     private suspend fun sendStress(link: HuaweiLink, capabilities: HuaweiCapabilities, deviceId: String, on: Boolean?) {
         if (on == null || !HuaweiStress.available(capabilities)) return
         val calibration = store.stressCalibration(deviceId)
-        if (on && calibration == null) return
+        if (on && calibration == null) {
+            log.log("stress: not switched on, no calibration kept")
+            return
+        }
         val emotions = HuaweiStress.switchesEmotions(capabilities)
         if (emotions) link.send(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiStress.emotions(on))
+        log.log("stress: switched ${if (on) "on" else "off"}${if (emotions) ", mood with it" else ""}")
         when {
-            on && calibration != null -> send(link, capabilities, listOf(HuaweiStress.on(calibration)))
-            !on && !emotions -> send(link, capabilities, listOf(HuaweiStress.off()))
+            on && calibration != null -> send(link, capabilities, listOf(HuaweiStress.on(calibration)), "stress on")
+            !on && !emotions -> send(link, capabilities, listOf(HuaweiStress.off()), "stress off")
         }
     }
 
@@ -129,7 +132,8 @@ class HuaweiSettingsService internal constructor(
      */
     fun saveAccount(deviceId: String, account: String?): Boolean {
         store.putAccount(deviceId, account)
-        val link = held.linkFor(deviceId) ?: return false
+        val link = held.linkFor(deviceId) ?: return false.also { log.log("account ${if (account == null) "cleared" else "kept"}, told at the band's next link") }
+        log.log("account ${if (account == null) "cleared" else "kept"}, the held link let go to tell the band")
         held.retire(deviceId, link)
         return true
     }
@@ -151,15 +155,19 @@ class HuaweiSettingsService internal constructor(
         add(HuaweiBandSettings.dateFormat(phone.dateOrder, phone.hours24))
     }
 
-    private suspend fun send(link: HuaweiLink, capabilities: HuaweiCapabilities, settings: List<HuaweiSetting>) {
-        for (setting in settings) {
-            if (!HuaweiBandSettings.supported(setting, capabilities)) continue
+    /** Sends what of [settings] the band takes, and logs how many of [what] went and were answered. */
+    private suspend fun send(link: HuaweiLink, capabilities: HuaweiCapabilities, settings: List<HuaweiSetting>, what: String) {
+        val taken = settings.filter { HuaweiBandSettings.supported(it, capabilities) }
+        var answered = 0
+        for (setting in taken) {
             try {
                 link.request(setting.serviceId, setting.commandId, setting.body, timeout = WAIT)
+                answered++
             } catch (_: HuaweiTimeoutException) {
                 log.log("setting %02x/%02x not answered".format(setting.serviceId, setting.commandId))
             }
         }
+        log.log("settings ($what): ${taken.size} of ${settings.size} taken by the band, $answered answered")
     }
 
     private companion object {

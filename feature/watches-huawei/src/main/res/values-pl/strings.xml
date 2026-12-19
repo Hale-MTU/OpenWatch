@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">Dla opaski używanej z aplikacją Huawei Health: 17-cyfrowy numer Twojego Huawei ID pozwala sparować ją bez resetu. W przypadku nowej lub zresetowanej opaski zostaw puste.</string>
     <string name="huawei_sync_body">Synchronizacja kopiuje z opaski do Health Connect kroki, dystans, kalorie, tętno, nasycenie krwi tlenem, tętno spoczynkowe i sen, odczytuje stan jej baterii i ustawia jej zegar.</string>
     <string name="huawei_sync_now">Synchronizuj teraz</string>
+    <string name="huawei_sync_details_body">Co zrobiły połączenia i synchronizacje opaski, krok po kroku: jej model i to, co według niej oferuje, każda wiadomość według polecenia i rozmiaru, ile wpisów przyniosła każda część i jak zakończyła się każda synchronizacja. Bez odczytów i bez niczego, co wskazuje Ciebie lub opaskę. Wyślij to ze zgłoszeniem, gdy czegoś brakuje, na przykład wysokości.</string>
     <string name="huawei_syncing">Synchronizowanie…</string>
     <string name="huawei_band_section">Opaska</string>
     <string name="huawei_band_model">Model: %1$s</string>

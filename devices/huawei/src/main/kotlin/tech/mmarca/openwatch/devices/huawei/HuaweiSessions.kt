@@ -4,7 +4,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
@@ -13,8 +12,8 @@ class HuaweiNotPairedException(cause: Throwable? = null) : HuaweiProtocolExcepti
 
 /**
  * Opens sessions with a band: the link, the handshake with what the phone keeps for it, and
- * the body run on the sealed link. Each message's direction, command and size go to the debug
- * log, never a value.
+ * the body run on the sealed link. Each message's direction, command and size go to
+ * [HuaweiLog], never a value.
  */
 @Singleton
 class HuaweiSessions @Inject constructor(
@@ -22,7 +21,7 @@ class HuaweiSessions @Inject constructor(
     private val store: HuaweiStore,
     private val held: HuaweiHeldLinks,
 ) {
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     /**
      * A session with a registered band, under the key its pairing left: the link held open to it

@@ -108,8 +108,12 @@ sealed interface WatchOnboardResult {
     /** Registered; [notice] is what the list says once the sheet closes, if anything. */
     data class Paired(val notice: WatchOnboardNotice?) : WatchOnboardResult
 
-    /** Nothing was added, for [reason]; the sheet stays open to try again. */
-    data class Failed(val reason: ScreenError) : WatchOnboardResult
+    /**
+     * Nothing was added, for [reason]; the sheet stays open to try again. [details] is what the
+     * family's log says of the attempt, as a report the wearer can copy (see `syncDetailsReport`), where
+     * the family keeps one.
+     */
+    data class Failed(val reason: ScreenError, val details: String? = null) : WatchOnboardResult
 
     /** Nothing was added: the family needs the companion association, and it was not given. The sheet stays. */
     data object CompanionRequired : WatchOnboardResult

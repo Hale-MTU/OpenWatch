@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">לצמיד שהיה בשימוש עם אפליקציית Huawei Health: המספר בן 17 הספרות של ה-Huawei ID מאפשר להתאים אותו בלי איפוס. יש להשאיר ריק עבור צמיד חדש או מאופס.</string>
     <string name="huawei_sync_body">סנכרון מעתיק מהצמיד ל-Health Connect את הצעדים, המרחק, הקלוריות, הדופק, רוויית החמצן, הדופק במנוחה והשינה, קורא את רמת הסוללה שלו ומכוון את השעה בו.</string>
     <string name="huawei_sync_now">סנכרון עכשיו</string>
+    <string name="huawei_sync_details_body">מה עשו החיבורים והסנכרונים של הצמיד, שלב אחר שלב: הדגם שלו ומה הוא אומר שהוא מציע, כל הודעה לפי פקודה וגודל, כמה רשומות הביא כל חלק ואיך הסתיים כל סנכרון. בלי מדידות, ובלי שום דבר שנוקב בשמך או בשם הצמיד. אפשר לשלוח את זה עם דיווח כשמשהו חסר, למשל הגובה.</string>
     <string name="huawei_syncing">מסנכרן…</string>
     <string name="huawei_band_section">צמיד</string>
     <string name="huawei_band_model">דגם: %1$s</string>

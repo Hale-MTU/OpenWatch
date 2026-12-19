@@ -6,7 +6,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /** Something that answers what a band sends of its own accord on a held link: its finding the phone, its music buttons, its weather request. */
@@ -32,7 +31,7 @@ class HuaweiBandResponder @Inject constructor(
     private val held: HuaweiHeldLinks,
     private val listeners: Set<@JvmSuppressWildcards HuaweiBandListener>,
 ) {
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     /** Answers what the band sends on [link], until the link drops or this is cancelled. */
     suspend fun answer(device: BleSensorDevice, link: HuaweiLink) {

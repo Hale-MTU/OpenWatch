@@ -4,11 +4,11 @@ import android.os.Build
 import java.security.SecureRandom
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.RadioLeaseBusyException
 import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
 import tech.mmarca.openwatch.devices.core.pairing.CompanionFilter
@@ -75,7 +75,7 @@ class OnboardHuaweiWatchUseCase(
         pairing: WatchPairingPort,
     ) : this(registry, store, sessions, radio, pairing, Instant::now, ZoneId::systemDefault, Build.MODEL ?: "Android")
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     suspend operator fun invoke(
         device: BleDiscoveredDevice,
@@ -86,9 +86,15 @@ class OnboardHuaweiWatchUseCase(
     ): HuaweiOnboardOutcome {
         // A band found by a Classic inquiry is reached over Classic too: it is bonded first, and its serial channel found then.
         val classic = HuaweiWatches.SERIAL_SERVICE in device.classicServiceUuids || device.foundOverClassic || radio.offersSerialChannel(device.address)
+        log.log(
+            "pairing start over ${if (classic) "Classic" else "BLE"}: found over ${if (device.foundOverClassic) "Classic" else "BLE"}, " +
+                "serial channel listed ${HuaweiWatches.SERIAL_SERVICE in device.classicServiceUuids}, Huawei ID given ${account != null}",
+        )
         if (classic) {
             onStep(HuaweiOnboardStep.BONDING)
-            when (pairing.bond(device.address)) {
+            val bond = pairing.bond(device.address)
+            log.log("pairing: bond ${bond.name.lowercase(Locale.ROOT)}")
+            when (bond) {
                 WatchBondResult.ALREADY_BONDED, WatchBondResult.BONDED -> Unit
                 WatchBondResult.REFUSED -> return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.BOND_REFUSED)
                 WatchBondResult.UNREACHABLE -> return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.UNREACHABLE)
@@ -105,6 +111,7 @@ class OnboardHuaweiWatchUseCase(
                 identity,
                 RadioLeaseOwner.SYNC,
                 onStep = { step ->
+                    log.log("pairing: handshake ${step.name.lowercase(Locale.ROOT)}")
                     when (step) {
                         HuaweiHandshakeStep.GREETING -> Unit
                         HuaweiHandshakeStep.PAIRING, HuaweiHandshakeStep.OPENING -> onStep(HuaweiOnboardStep.PAIRING)
@@ -114,10 +121,12 @@ class OnboardHuaweiWatchUseCase(
                 onStep(HuaweiOnboardStep.READING)
                 val config = HuaweiDeviceConfig(link)
                 val info = config.bandInfo()
+                log.log("pairing: band ${info.model}${info.name?.let { " ($it)" }.orEmpty()}, software ${info.softwareVersion}")
                 val now = now()
                 config.setClock(now.epochSecond, zone().rules.getOffset(now))
                 val battery = config.battery()
                 val capabilities = config.capabilities()
+                log.log("pairing: capabilities ${capabilities.summary()}")
                 // Off its first-run screen: a band not told it is set up measures nothing.
                 HuaweiBandSetup(link, capabilities, log::log).complete(device.name ?: displayName, now.toEpochMilli(), account)
                 Paired(start.authKey, info, capabilities, battery)
@@ -125,8 +134,10 @@ class OnboardHuaweiWatchUseCase(
         } catch (error: CancellationException) {
             throw error
         } catch (_: RadioLeaseBusyException) {
+            log.log("pairing: the radio is busy with another part of the app")
             return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.BUSY)
         } catch (_: HuaweiBandBusyException) {
+            log.log("pairing: the band is busy")
             return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.BUSY)
         } catch (error: HuaweiUnreachableException) {
             log.log("pairing: band out of reach")

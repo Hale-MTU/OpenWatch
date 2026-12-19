@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">Pro náramek používaný s aplikací Huawei Health: 17místné číslo vašeho Huawei ID umožní spárování bez resetu. U nového nebo resetovaného náramku nechte pole prázdné.</string>
     <string name="huawei_sync_body">Synchronizace zkopíruje z náramku do Health Connect kroky, vzdálenost, kalorie, srdeční tep, saturaci kyslíkem, klidový tep a spánek, přečte stav jeho baterie a nastaví v něm čas.</string>
     <string name="huawei_sync_now">Synchronizovat nyní</string>
+    <string name="huawei_sync_details_body">Co udělala spojení a synchronizace náramku, krok za krokem: jeho model a co podle sebe nabízí, každá zpráva podle příkazu a velikosti, kolik záznamů každá část přinesla a jak každá synchronizace skončila. Žádná měření a nic, co by uvádělo vaše jméno nebo jméno náramku. Pošlete to s hlášením, když něco chybí, třeba nadmořská výška.</string>
     <string name="huawei_syncing">Synchronizace…</string>
     <string name="huawei_band_section">Náramek</string>
     <string name="huawei_band_model">Model: %1$s</string>

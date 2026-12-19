@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">Käevõrule, mida on kasutatud rakendusega Huawei Health: sinu Huawei ID 17-kohaline number laseb selle siduda ilma lähtestamata. Uue või lähtestatud käevõru puhul jäta tühjaks.</string>
     <string name="huawei_sync_body">Sünkroonimine kopeerib käevõru sammud, vahemaa, kalorid, pulsi, hapnikuküllastuse, puhkeoleku pulsi ja une Health Connecti, loeb selle akutaseme ja seab selle kellaaja.</string>
     <string name="huawei_sync_now">Sünkrooni kohe</string>
+    <string name="huawei_sync_details_body">Mida käevõru ühendused ja sünkroonimised tegid, samm-sammult: selle mudel ja mida see enda sõnul pakub, iga sõnum käsu ja suuruse järgi, mitu kirjet iga osa tõi ja kuidas iga sünkroonimine lõppes. Ei sisalda näite ega midagi, mis sind või käevõru nimetaks. Saada see koos teatega, kui midagi puudub, näiteks kõrgus.</string>
     <string name="huawei_syncing">Sünkroonimine…</string>
     <string name="huawei_band_section">Käevõru</string>
     <string name="huawei_band_model">Mudel: %1$s</string>

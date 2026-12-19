@@ -12,7 +12,6 @@ import tech.mmarca.openwatch.activityimport.RouteElevationOutcome
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.contract.ActivityRepository
 import tech.mmarca.openwatch.data.repository.insertNewer
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.devices.core.sync.SkipReason
 import tech.mmarca.openwatch.devices.core.sync.SkippedSeries
@@ -46,7 +45,7 @@ class HuaweiWorkoutSync(
         elevation: RouteElevationCorrector,
     ) : this(store, activities, records, healthConnect, elevation, Instant::now, ZoneId::systemDefault)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     fun applies(capabilities: HuaweiCapabilities): Boolean = capabilities.supports(HuaweiWorkouts.SERVICE, HuaweiWorkouts.COUNT)
 
@@ -80,7 +79,7 @@ class HuaweiWorkoutSync(
         if (fetched.isEmpty()) return HuaweiDayOutcome(emptyMap(), emptySet())
         val missing = fetched.flatMapTo(sortedSetOf()) { (_, request) -> activities.activityWritePermissions(request) } - healthConnect.grantedPermissions()
         if (missing.isNotEmpty()) {
-            log.log("${fetched.size} workout(s) held back, ${missing.size} grant(s) missing")
+            log.log("workouts: ${fetched.size} held back, ${missing.size} grant(s) missing")
             return HuaweiDayOutcome(emptyMap(), setOf(SkippedSeries(HealthSeries.WORKOUTS, SkipReason.PERMISSION, missing)))
         }
         activities.writeActivityEntries(fetched.map { it.second })
@@ -91,7 +90,7 @@ class HuaweiWorkoutSync(
             if (VO2_WRITE in healthConnect.grantedPermissions()) records.insertNewer(vo2) else skipped += SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(VO2_WRITE))
         }
         store.putWorkoutCursor(device.id, fetched.maxOf { it.first.startEpochSecond })
-        log.log("${fetched.size} workout(s) written")
+        log.log("workouts: ${fetched.size} written")
         return HuaweiDayOutcome(mapOf(SyncTally.WORKOUTS to fetched.size), skipped)
     }
 

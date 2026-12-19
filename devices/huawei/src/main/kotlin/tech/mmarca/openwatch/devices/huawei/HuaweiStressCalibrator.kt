@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
 
 /** How a stress calibration ended. */
@@ -48,7 +47,7 @@ class HuaweiStressCalibrator internal constructor(
     constructor(registry: DeviceRegistry, sessions: HuaweiSessions, settings: HuaweiSettingsService) :
         this(registry, sessions, settings, System::currentTimeMillis)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     /**
      * Measures for [MEASURE_SECONDS] on the band [deviceId], telling [onSecondsLeft] each second,

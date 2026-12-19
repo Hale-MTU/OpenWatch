@@ -16,7 +16,6 @@ import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.RecordWrite
 import tech.mmarca.openwatch.data.repository.insertNewer
 import tech.mmarca.openwatch.data.repository.partitionByWriteGrant
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.devices.core.sync.SkipReason
 import tech.mmarca.openwatch.devices.core.sync.SkippedSeries
@@ -46,7 +45,7 @@ class HuaweiDaySync(
     constructor(store: HuaweiStore, records: HealthRecordStore, healthConnect: HealthConnectReads) :
         this(store, records, healthConnect, Instant::now, ZoneId::systemDefault)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     suspend fun sync(device: BleSensorDevice, link: HuaweiLink, onFrame: (Int, Int) -> Unit): HuaweiDayOutcome {
         val end = now()
@@ -58,7 +57,7 @@ class HuaweiDaySync(
         val writes = if (allowed.isEmpty()) emptyList() else records.insertNewer(allowed)
         val written = allowed.zip(writes).filter { it.second == RecordWrite.WRITTEN }.map { it.first }
         store.putDayCursor(device.id, minutes.maxOf { it.startEpochSecond })
-        log.log("${minutes.size} minute(s), ${written.size} record(s) written, ${withheld.size} grant(s) missing")
+        log.log("day: ${minutes.size} minute(s), ${written.size} record(s) written, ${withheld.size} grant(s) missing")
         return HuaweiDayOutcome(
             written = mapOf(
                 SyncTally.STEP_MINUTES to written.count { it is StepsRecord },

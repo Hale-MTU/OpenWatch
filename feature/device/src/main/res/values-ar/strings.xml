@@ -173,4 +173,12 @@
         <item quantity="many">تمت مزامنة %1$d تمرينًا</item>
         <item quantity="other">تمت مزامنة %1$d تمرين</item>
     </plurals>
+    <string name="settings_watch_sync_details_title">تفاصيل المزامنة</string>
+    <string name="settings_watch_sync_details_show">عرض</string>
+    <string name="settings_watch_sync_details_none">لا شيء بعد. زامِن الساعة ثم افتح هذا من جديد. تُحفظ التفاصيل فقط ما دام التطبيق يعمل.</string>
+    <string name="settings_watch_sync_details_copy">نسخ</string>
+    <string name="settings_watch_sync_details_share">مشاركة</string>
+    <string name="settings_watch_sync_details_close">إغلق</string>
+    <string name="settings_watch_pair_details_show">عرض ما حدث</string>
+    <string name="settings_watch_pair_details_title">تفاصيل الإقران</string>
 </resources>

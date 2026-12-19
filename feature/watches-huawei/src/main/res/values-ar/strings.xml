@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">لسوار استُخدم مع تطبيق Huawei Health: يتيح الرقم المكوّن من 17 خانة لحساب Huawei ID الخاص بك إقرانه دون إعادة ضبطه. اتركه فارغًا إذا كان السوار جديدًا أو أُعيد ضبطه.</string>
     <string name="huawei_sync_body">تنسخ المزامنة خطوات السوار والمسافة والسعرات الحرارية ومعدل نبض القلب وتشبّع الأكسجين ومعدل نبض القلب أثناء الراحة والنوم إلى Health Connect، وتقرأ مستوى بطاريته وتضبط الوقت عليه.</string>
     <string name="huawei_sync_now">مزامنة الآن</string>
+    <string name="huawei_sync_details_body">ما فعلته اتصالات السوار ومزامناته، خطوة بخطوة: طرازه وما يقول إنه يوفّره، وكل رسالة بأمرها وحجمها، وعدد الإدخالات التي جلبها كل جزء وكيف انتهت كل مزامنة. بلا قراءات، وبلا شيء يحمل اسمك أو اسم السوار. أرسلها مع بلاغ حين ينقص شيء، كالارتفاع.</string>
     <string name="huawei_syncing">جارٍ المزامنة…</string>
     <string name="huawei_band_section">السوار</string>
     <string name="huawei_band_model">الطراز: %1$s</string>

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.core.presentation.AppVersionName
 import tech.mmarca.openwatch.devices.huawei.HuaweiAlarms
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandFinder
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarRelay
@@ -22,6 +23,7 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiCameraRemote
 import tech.mmarca.openwatch.devices.huawei.HuaweiGps
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarSync
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
+import tech.mmarca.openwatch.devices.huawei.HuaweiLog
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFaces
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
@@ -67,6 +69,9 @@ class HuaweiWatchPanelViewModel internal constructor(
     private val dispatchers: DispatcherProvider,
     private val findBand: suspend (BleSensorDevice, Deferred<Unit>) -> Boolean,
     private val calendarSwitchedOn: () -> Unit = {},
+    /** The app's version, which the sync details' first line names. */
+    val appVersion: String = "",
+    private val logLines: () -> List<String> = { HuaweiLog.lines() },
 ) : ViewModel() {
 
     @Inject
@@ -76,7 +81,8 @@ class HuaweiWatchPanelViewModel internal constructor(
         dispatchers: DispatcherProvider,
         finder: HuaweiBandFinder,
         calendar: HuaweiCalendarRelay,
-    ) : this(savedStateHandle, store, dispatchers, finder::find, calendar::syncNow)
+        @AppVersionName versionName: String,
+    ) : this(savedStateHandle, store, dispatchers, finder::find, calendar::syncNow, versionName)
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
 
@@ -87,6 +93,20 @@ class HuaweiWatchPanelViewModel internal constructor(
     val find: StateFlow<HuaweiFindState> = _find.asStateFlow()
 
     private var stopFind: CompletableDeferred<Unit>? = null
+
+    private val _syncDetails = MutableStateFlow<List<String>?>(null)
+
+    /** The family's log as it stood when the wearer asked for it; null while it is not shown. */
+    val syncDetails: StateFlow<List<String>?> = _syncDetails.asStateFlow()
+
+    /** Shows what the bands' links and syncs did, as [HuaweiLog] holds it now. */
+    fun showSyncDetails() {
+        _syncDetails.value = logLines()
+    }
+
+    fun dismissSyncDetails() {
+        _syncDetails.value = null
+    }
 
     /** The band's calendar switch; on, the calendar goes at once over the held link. The screen asks for the permission first. */
     fun setCalendar(on: Boolean) {

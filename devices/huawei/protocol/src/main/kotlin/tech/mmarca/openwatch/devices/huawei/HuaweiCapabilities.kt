@@ -33,6 +33,20 @@ public class HuaweiCapabilities(
 
     public val routesOnFileService: Boolean get() = fileBits and 0x08 != 0
 
+    /**
+     * What the band offers, as one line for the family's log: each service with the commands it
+     * takes, the newer abilities' bits that are set, and the file bits. The model's abilities,
+     * nothing of the wearer's.
+     */
+    public fun summary(): String = buildString {
+        append("services ")
+        append(commands.toSortedMap().entries.joinToString(" ") { (service, ids) -> hex(service) + ":" + ids.sorted().joinToString(",", transform = ::hex) })
+        append("; expand bits ")
+        append((0 until expand.size * Byte.SIZE_BITS).filter(::expands).joinToString(" ").ifEmpty { "none" })
+        append("; file bits ")
+        append(hex(fileBits))
+    }
+
     /** One line of text that [decode] reads back. */
     public fun encode(): String = buildString {
         append(VERSION)

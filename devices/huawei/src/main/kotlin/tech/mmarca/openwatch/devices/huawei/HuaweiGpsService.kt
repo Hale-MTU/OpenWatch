@@ -20,7 +20,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.R as CoreR
 
 /** [HuaweiGpsDriver] as the app runs it: [HuaweiGpsService]. */
@@ -28,7 +27,7 @@ import tech.mmarca.openwatch.devices.core.R as CoreR
 class HuaweiGpsServiceDriver @Inject constructor(@param:ApplicationContext private val context: Context) : HuaweiGpsDriver {
     override fun start() {
         runCatching { context.startForegroundService(Intent(context, HuaweiGpsService::class.java)) }
-            .onFailure { DeviceLog("Huawei").log("gps service not started: ${it::class.simpleName}") }
+            .onFailure { HuaweiLog.log("gps service not started: ${it::class.simpleName}") }
     }
 
     override fun stop() {
@@ -74,14 +73,14 @@ class HuaweiGpsService : Service() {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         }
         if (started.isFailure || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            DeviceLog("Huawei").log("gps service could not start: ${started.exceptionOrNull()?.let { it::class.simpleName } ?: "no permission"}")
+            HuaweiLog.log("gps service could not start: ${started.exceptionOrNull()?.let { it::class.simpleName } ?: "no permission"}")
             stopSelf()
             return START_NOT_STICKY
         }
         val locations = getSystemService(LocationManager::class.java)
         runCatching { locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, INTERVAL_MILLIS, 0f, listener, Looper.getMainLooper()) }
             .onFailure {
-                DeviceLog("Huawei").log("gps updates refused: ${it::class.simpleName}")
+                HuaweiLog.log("gps updates refused: ${it::class.simpleName}")
                 stopSelf()
             }
         return START_NOT_STICKY

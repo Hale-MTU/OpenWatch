@@ -22,7 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.RadioLeaseRegistry
 import tech.mmarca.openwatch.devices.core.ble.GattLink
 import tech.mmarca.openwatch.devices.core.ble.GattLinkException
@@ -60,7 +59,7 @@ class AndroidHuaweiRadio @Inject constructor(
     private val dispatchers: DispatcherProvider,
 ) : HuaweiRadio {
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     @SuppressLint("MissingPermission")
     override fun offersSerialChannel(address: String): Boolean = runCatching {

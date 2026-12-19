@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">Pour un bracelet utilisé avec l\'application Huawei Health : le numéro à 17 chiffres de votre Huawei ID permet de l\'appairer sans le réinitialiser. Laissez vide pour un bracelet neuf ou réinitialisé.</string>
     <string name="huawei_sync_body">Une synchronisation copie dans Santé Connect les pas, la distance, les calories, la fréquence cardiaque, la saturation en oxygène, la fréquence cardiaque au repos et le sommeil du bracelet, lit sa batterie et règle son horloge.</string>
     <string name="huawei_sync_now">Synchroniser maintenant</string>
+    <string name="huawei_sync_details_body">Ce que les connexions et synchronisations du bracelet ont fait, étape par étape : son modèle et ce qu\'il dit proposer, chaque message par commande et taille, combien d\'entrées chaque partie a apportées et comment chaque synchronisation s\'est terminée. Aucune mesure, et rien qui vous nomme ou nomme le bracelet. Envoyez-le avec un signalement quand quelque chose manque, comme l\'altitude.</string>
     <string name="huawei_syncing">Synchronisation…</string>
     <string name="huawei_band_section">Bracelet</string>
     <string name="huawei_band_model">Modèle : %1$s</string>

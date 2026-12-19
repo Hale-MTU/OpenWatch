@@ -137,4 +137,12 @@
         <item quantity="one">%1$d Training synchronisiert</item>
         <item quantity="other">%1$d Trainings synchronisiert</item>
     </plurals>
+    <string name="settings_watch_sync_details_title">Synchronisierungsdetails</string>
+    <string name="settings_watch_sync_details_show">Anzeigen</string>
+    <string name="settings_watch_sync_details_none">Noch nichts. Synchronisiere die Uhr und öffne dies dann erneut. Die Details bleiben nur erhalten, solange die App läuft.</string>
+    <string name="settings_watch_sync_details_copy">Kopieren</string>
+    <string name="settings_watch_sync_details_share">Teilen</string>
+    <string name="settings_watch_sync_details_close">Schließen</string>
+    <string name="settings_watch_pair_details_show">Anzeigen, was passiert ist</string>
+    <string name="settings_watch_pair_details_title">Kopplungsdetails</string>
 </resources>

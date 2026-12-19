@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
-import tech.mmarca.openwatch.devices.core.DeviceLog
 
 /**
  * The links held open to bands, by device id: [HuaweiLinkHub] puts them here, and a sync or a
@@ -30,7 +29,7 @@ class HuaweiHeldLinks(private val clockMillis: () -> Long) {
         val retired = CompletableDeferred<Unit>()
     }
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
     private val links = MutableStateFlow<Map<String, Held>>(emptyMap())
     private val _connected = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 

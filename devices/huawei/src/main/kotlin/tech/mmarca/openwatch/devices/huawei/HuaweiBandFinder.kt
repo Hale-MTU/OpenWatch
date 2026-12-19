@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
@@ -25,7 +24,7 @@ class HuaweiBandFinder @Inject constructor(
     private val sessions: HuaweiSessions,
     private val store: HuaweiStore,
 ) {
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     /** Whether the band said, at its last session, that it can be found this way. */
     fun available(deviceId: String): Boolean = HuaweiFindBand.available(store.capabilities(deviceId))

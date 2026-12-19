@@ -141,4 +141,12 @@ class HuaweiDeviceConfigTest {
         }
         assertFalse(HuaweiCapabilities.NONE.supports(0x01, 0x07))
     }
+
+    @Test
+    fun `what a band can do reads as one line of services, set bits and file bits`() {
+        val capabilities = HuaweiCapabilities(mapOf(0x34 to setOf(0x01), 0x07 to setOf(0x0B, 0x0A)), byteArrayOf(0x05, 0x00, 0x01), 0x0E)
+
+        assertEquals("services 07:0A,0B 34:01; expand bits 0 2 16; file bits 0E", capabilities.summary())
+        assertEquals("services ; expand bits none; file bits 00", HuaweiCapabilities.NONE.summary())
+    }
 }

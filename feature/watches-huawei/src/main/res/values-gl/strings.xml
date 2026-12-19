@@ -16,6 +16,7 @@
     <string name="huawei_pair_account_hint">Para unha pulseira usada coa app Huawei Health: o número de 17 cifras do teu Huawei ID permite emparellala sen restablecela. Déixao baleiro se a pulseira é nova ou está restablecida.</string>
     <string name="huawei_sync_body">Unha sincronización copia en Health Connect os pasos, a distancia, as calorías, a frecuencia cardíaca, a saturación de osíxeno, a frecuencia cardíaca en repouso e o sono da pulseira, le a súa batería e axústalle a hora.</string>
     <string name="huawei_sync_now">Sincronizar agora</string>
+    <string name="huawei_sync_details_body">O que fixeron as conexións e sincronizacións da pulseira, paso a paso: o seu modelo e o que di ofrecer, cada mensaxe por comando e tamaño, cantas entradas trouxo cada parte e como rematou cada sincronización. Sen lecturas, e nada que leve o teu nome ou o da pulseira. Envíao cun informe cando falte algo, como a altitude.</string>
     <string name="huawei_syncing">Sincronizando…</string>
     <string name="huawei_band_section">Pulseira</string>
     <string name="huawei_band_model">Modelo: %1$s</string>

@@ -13,7 +13,6 @@ import tech.mmarca.openwatch.data.repository.RecordWrite
 import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
 import tech.mmarca.openwatch.data.repository.insertNewer
 import tech.mmarca.openwatch.data.repository.partitionByWriteGrant
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.devices.core.sync.SkipReason
 import tech.mmarca.openwatch.devices.core.sync.SkippedSeries
@@ -41,7 +40,7 @@ class HuaweiSleepSync(
     constructor(store: HuaweiStore, records: HealthRecordStore, healthConnect: HealthConnectReads, wellness: HuaweiWellnessRepository) :
         this(store, records, healthConnect, wellness, Instant::now, ZoneId::systemDefault)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
 
     /** Whether a band with [capabilities] keeps its nights as a sequence file. */
     fun applies(capabilities: HuaweiCapabilities): Boolean =
@@ -65,7 +64,7 @@ class HuaweiSleepSync(
         val writes = if (allowed.isEmpty()) emptyList() else records.insertNewer(allowed)
         val written = allowed.zip(writes).count { (record, write) -> record is SleepSessionRecord && write == RecordWrite.WRITTEN }
         nights.maxOf { it.recordEnd }.let { store.putSleepCursor(device.id, it) }
-        log.log("${nights.size} night(s), $written written, ${withheld.size} grant(s) missing")
+        log.log("sleep: ${nights.size} night(s), $written written, ${withheld.size} grant(s) missing")
         return HuaweiDayOutcome(
             written = mapOf(SyncTally.SLEEP_NIGHTS to written),
             skipped = withheld.mapNotNullTo(mutableSetOf()) { permission ->

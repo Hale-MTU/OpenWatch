@@ -132,4 +132,12 @@
     <plurals name="sync_written_workouts">
         <item quantity="other">%1$d 件のワークアウトを同期しました</item>
     </plurals>
+    <string name="settings_watch_sync_details_title">同期の詳細</string>
+    <string name="settings_watch_sync_details_show">表示</string>
+    <string name="settings_watch_sync_details_none">まだ何もありません。ウォッチを同期してから、もう一度開いてください。詳細はアプリの実行中のみ保持されます。</string>
+    <string name="settings_watch_sync_details_copy">コピー</string>
+    <string name="settings_watch_sync_details_share">共有</string>
+    <string name="settings_watch_sync_details_close">閉じる</string>
+    <string name="settings_watch_pair_details_show">何が起きたかを表示</string>
+    <string name="settings_watch_pair_details_title">ペアリングの詳細</string>
 </resources>

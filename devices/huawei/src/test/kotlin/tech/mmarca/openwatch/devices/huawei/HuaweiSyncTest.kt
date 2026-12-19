@@ -144,11 +144,13 @@ class HuaweiSyncTest {
     fun `a band out of reach is a failure worth another try`() = runTest {
         val device = paired()
         radio.unreachable = true
+        val mark = HuaweiLog.mark()
 
         val result = sync.sync(device) as DeviceSyncResult.Failed
 
         assertEquals(SyncFailure.Unreachable, result.failure)
         assertTrue(result.failure.transient)
+        assertTrue(HuaweiLog.lines(since = mark).last().endsWith("sync failed: band out of reach"))
     }
 
     @Test
@@ -317,10 +319,17 @@ class HuaweiSyncTest {
             band.answerDictionary(mapOf(HuaweiDictionarySync.ALTITUDE_CLASS to altitudes), silentAfter = silentAfter)
         }
         val device = paired()
+        val mark = HuaweiLog.mark()
 
         sync.sync(device)
 
         assertEquals(listOf(60_000L, 60_100L), wellness.of(HuaweiWellnessMetric.ALTITUDE))
+        // What a wearer whose band shows no altitude can send: that the band offers it, and where it stopped.
+        val log = HuaweiLog.lines(since = mark).joinToString("\n")
+        assertTrue(log, "sync start: requested" in log)
+        assertTrue(log, "altitude offered (bit 72)" in log)
+        assertTrue(log, "altitude: 2 entr(ies), then no answer" in log)
+        assertTrue(log, "sync done in 1 session(s)" in log)
         assertEquals(at + 60_000, store.dictionaryCursor(device.id, HuaweiDictionarySync.ALTITUDE_CLASS))
 
         silentAfter = null
@@ -333,8 +342,12 @@ class HuaweiSyncTest {
     fun `a band that does not say it has a barometer is not asked its altitude`() = runTest {
         val device = paired()
         radio.configure = { band -> band.answerDictionary(emptyMap()) }
+        val mark = HuaweiLog.mark()
 
         sync.sync(device)
+
+        val log = HuaweiLog.lines(since = mark).joinToString("\n")
+        assertTrue(log, "altitude not offered (bit 72)" in log)
 
         val asked = radio.sessions.last().first.received
             .mapNotNull { HuaweiP2P.parse(it.tlv()) }

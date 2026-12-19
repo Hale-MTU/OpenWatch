@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
-import tech.mmarca.openwatch.devices.core.DeviceLog
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /**
@@ -37,7 +36,7 @@ class HuaweiCameraRelay internal constructor(
         held: HuaweiHeldLinks,
     ) : this(context, registry, store, held, Build.VERSION.SDK_INT)
 
-    private val log = DeviceLog("Huawei")
+    private val log = HuaweiLog
     private val open = AtomicBoolean(false)
     private val _events = MutableSharedFlow<HuaweiCameraEvent>(extraBufferCapacity = 8)
 
