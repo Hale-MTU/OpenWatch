@@ -1,14 +1,17 @@
 package tech.mmarca.openwatch.devices.huawei
 
+import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
 import dagger.multibindings.StringKey
+import java.io.File
 import javax.inject.Singleton
 import tech.mmarca.openwatch.StartupActor
 import tech.mmarca.openwatch.devices.core.DeviceFamily
@@ -83,6 +86,12 @@ abstract class HuaweiModule {
     companion object {
         @Provides
         @IntoSet
-        fun provideLinkAtStart(hub: HuaweiLinkHub) = StartupActor("huawei link") { hub.start() }
+        fun provideLinkAtStart(hub: HuaweiLinkHub, @ApplicationContext context: Context) = StartupActor("huawei link") {
+            // First, so the lines of the dial that follows are kept: in the app's own storage, out of Android's backup.
+            HuaweiLog.keepIn(File(context.noBackupFilesDir, HUAWEI_LOG_FILE))
+            hub.start()
+        }
+
+        private const val HUAWEI_LOG_FILE = "huawei-log.txt"
     }
 }
