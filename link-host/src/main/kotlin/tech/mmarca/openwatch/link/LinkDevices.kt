@@ -101,6 +101,8 @@ internal fun linkDevices(
                 if (DeviceFeature.LIVE_STEPS in features) add(OpenLinkSampleType.STEPS)
                 if (DeviceFeature.LIVE_CADENCE in features) add(OpenLinkSampleType.CADENCE)
             },
+            // Earbuds whose own app writes each heart rate: the client shows them and writes no copy.
+            storedLiveSampleTypes = if (DeviceFeature.LIVE_HEART_RATE_STORED in features) setOf(OpenLinkSampleType.HEART_RATE) else emptySet(),
             recordingFeatures = when {
                 recordedExerciseTypes(device).isEmpty() -> emptySet()
                 recordsRoute(device) -> RECORDED_WORKOUT_FEATURES + OpenLinkRecordingFeature.GPS
