@@ -103,6 +103,10 @@
     <string name="huawei_settings_wearing">Wearing</string>
     <string name="huawei_settings_raise">Raise to wake</string>
     <string name="huawei_settings_left">Worn on the left wrist</string>
+    <string name="huawei_settings_account">Huawei ID</string>
+    <string name="huawei_settings_account_body">For a band also used with the Huawei Health app: the 17-digit number of your Huawei ID, so the band stays tied to it and goes back to that app without a reset. Leave it empty otherwise.</string>
+    <string name="huawei_settings_account_sent">Saved. The band asks you to confirm the change on its screen.</string>
+    <string name="huawei_settings_account_kept">Saved. When the band next connects, it asks you to confirm the change on its screen.</string>
 
     <!-- The band's watch faces. -->
     <string name="huawei_faces">Watch faces</string>

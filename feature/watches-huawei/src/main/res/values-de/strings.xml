@@ -96,6 +96,10 @@
     <string name="huawei_settings_wearing">Tragen</string>
     <string name="huawei_settings_raise">Zum Aktivieren anheben</string>
     <string name="huawei_settings_left">Am linken Handgelenk getragen</string>
+    <string name="huawei_settings_account">Huawei ID</string>
+    <string name="huawei_settings_account_body">Für ein Armband, das auch mit der App Huawei Health genutzt wird: die 17-stellige Nummer deiner Huawei ID, damit das Armband mit ihr verknüpft bleibt und ohne Zurücksetzen zu dieser App zurückkann. Sonst leer lassen.</string>
+    <string name="huawei_settings_account_sent">Gespeichert. Das Armband bittet dich auf seinem Display, die Änderung zu bestätigen.</string>
+    <string name="huawei_settings_account_kept">Gespeichert. Bei der nächsten Verbindung bittet dich das Armband auf seinem Display, die Änderung zu bestätigen.</string>
     <string name="huawei_faces">Zifferblätter</string>
     <string name="huawei_faces_intro">Die Zifferblätter auf dem Armband. Ein neues Zifferblatt wird aus einer Zifferblattdatei (.hwt) installiert, die für den Bildschirm des Armbands gemacht ist.</string>
     <string name="huawei_faces_current">Jetzt auf dem Armband</string>

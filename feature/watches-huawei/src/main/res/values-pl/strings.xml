@@ -100,6 +100,10 @@
     <string name="huawei_settings_wearing">Noszenie</string>
     <string name="huawei_settings_raise">Podnieś, aby wybudzić</string>
     <string name="huawei_settings_left">Noszona na lewym nadgarstku</string>
+    <string name="huawei_settings_account">Huawei ID</string>
+    <string name="huawei_settings_account_body">Dla opaski używanej także z aplikacją Huawei Health: 17-cyfrowy numer Twojego Huawei ID, aby opaska pozostała z nim powiązana i wróciła do tej aplikacji bez resetu. W innym przypadku zostaw puste.</string>
+    <string name="huawei_settings_account_sent">Zapisano. Opaska prosi o potwierdzenie zmiany na swoim ekranie.</string>
+    <string name="huawei_settings_account_kept">Zapisano. Przy następnym połączeniu opaska poprosi o potwierdzenie zmiany na swoim ekranie.</string>
     <string name="huawei_faces">Tarcze</string>
     <string name="huawei_faces_intro">Tarcze na opasce. Nową tarczę instaluje się z pliku tarczy (.hwt) przygotowanego dla ekranu opaski.</string>
     <string name="huawei_faces_current">Teraz na opasce</string>

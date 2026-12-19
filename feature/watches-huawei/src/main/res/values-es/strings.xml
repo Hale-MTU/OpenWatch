@@ -98,6 +98,10 @@
     <string name="huawei_settings_wearing">Uso</string>
     <string name="huawei_settings_raise">Levantar para activar</string>
     <string name="huawei_settings_left">Llevada en la muñeca izquierda</string>
+    <string name="huawei_settings_account">Huawei ID</string>
+    <string name="huawei_settings_account_body">Para una pulsera que también se usa con la app Huawei Health: el número de 17 cifras de tu Huawei ID, para que la pulsera siga vinculada a él y vuelva a esa app sin restablecerla. Si no, déjalo vacío.</string>
+    <string name="huawei_settings_account_sent">Guardado. La pulsera te pide confirmar el cambio en su pantalla.</string>
+    <string name="huawei_settings_account_kept">Guardado. La próxima vez que se conecte, la pulsera te pedirá confirmar el cambio en su pantalla.</string>
     <string name="huawei_faces">Esferas</string>
     <string name="huawei_faces_intro">Las esferas de la pulsera. Una esfera nueva se instala desde un archivo de esfera (.hwt) hecho para la pantalla de la pulsera.</string>
     <string name="huawei_faces_current">En la pulsera ahora</string>

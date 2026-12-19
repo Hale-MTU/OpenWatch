@@ -6,6 +6,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -108,6 +109,41 @@ class HuaweiSettingsServiceTest {
         assertFalse(service.save("other", choices))
         assertFalse(store.choicesSent("other"))
         assertTrue(0x24 in service.takes(device.id) && 0x09 !in service.takes(device.id))
+    }
+
+    @Test
+    fun `a Huawei ID named after pairing is kept, and the held link let go so the next session tells the band`() = runTest {
+        val (device, _) = held()
+        val link = held.linkFor(device.id)!!
+        val retired = async { held.awaitRetired(device.id, link) }
+
+        assertTrue(service.saveAccount(device.id, "12345678901234567"))
+        runCurrent()
+
+        assertEquals("12345678901234567", service.account(device.id))
+        assertTrue(retired.isCompleted)
+
+        // The next session's setup names it to the band.
+        held.remove(device.id, link)
+        sessions.open(device, "test") {}
+        assertEquals("12345678901234567", radio.sessions.last().first.sent(0x1A, 0x05).single().tlv().string(0x01))
+
+        // None again; a band with no link held hears at its next one.
+        assertFalse(service.saveAccount(device.id, null))
+        assertEquals(null, service.account(device.id))
+    }
+
+    @Test
+    fun `a band that switches account after its wearer agreed has its link let go, to be dialled again`() = runTest {
+        val (device, band) = held()
+        val retired = async { held.awaitRetired(device.id, held.linkFor(device.id)!!) }
+        runCurrent()
+        assertFalse(retired.isCompleted)
+
+        band.push(HuaweiBandSetup.ACCOUNT, HuaweiBandSetup.SWITCH_ACCOUNT, huaweiTlv { byte(0x01, 0) })
+        runCurrent()
+
+        assertTrue(retired.isCompleted)
     }
 
     @Test

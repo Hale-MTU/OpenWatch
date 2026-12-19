@@ -90,6 +90,11 @@ class HuaweiBandResponder @Inject constructor(
             }
             packet.isOf(HuaweiPhoneAnswers.SERVICE, HuaweiPhoneAnswers.PERMISSION_CHECK) ->
                 link.send(HuaweiPhoneAnswers.SERVICE, HuaweiPhoneAnswers.PERMISSION_CHECK, HuaweiPhoneAnswers.permission(packet.tlv()))
+            packet.isOf(HuaweiBandSetup.ACCOUNT, HuaweiBandSetup.SWITCH_ACCOUNT) -> {
+                // The wearer agreed to another account on the band: it drops the session with that, so the next is dialled at once.
+                log.log("the band switched account, dialling again")
+                held.retire(device.id, link)
+            }
             HuaweiFeatureConfigCheck.isAsked(packet) ->
                 link.send(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiFeatureConfigCheck.upToDate())
             else -> listeners.firstOrNull { it.handles(packet) }?.handle(device, link, packet)

@@ -100,6 +100,10 @@
     <string name="huawei_settings_wearing">Ношение</string>
     <string name="huawei_settings_raise">Активация экрана поднятием руки</string>
     <string name="huawei_settings_left">На левом запястье</string>
+    <string name="huawei_settings_account">Huawei ID</string>
+    <string name="huawei_settings_account_body">Для браслета, который используется и с приложением Huawei Health: 17-значный номер вашего Huawei ID, чтобы браслет оставался привязан к нему и возвращался в это приложение без сброса. В остальных случаях оставьте поле пустым.</string>
+    <string name="huawei_settings_account_sent">Сохранено. Браслет попросит подтвердить изменение на своём экране.</string>
+    <string name="huawei_settings_account_kept">Сохранено. При следующем подключении браслет попросит подтвердить изменение на своём экране.</string>
     <string name="huawei_faces">Циферблаты</string>
     <string name="huawei_faces_intro">Циферблаты на браслете. Новый циферблат устанавливается из файла циферблата (.hwt), созданного для экрана браслета.</string>
     <string name="huawei_faces_current">Сейчас на браслете</string>

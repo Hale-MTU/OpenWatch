@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -27,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.DayOfWeek
@@ -48,12 +51,18 @@ import tech.mmarca.openwatch.ui.theme.Spacing
 @Composable
 fun HuaweiSettingsRoute(viewModel: HuaweiSettingsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HuaweiSettingsScreen(state, onChange = viewModel::update)
+    HuaweiSettingsScreen(state, onChange = viewModel::update, onAccountInput = viewModel::updateAccountInput, onSaveAccount = viewModel::saveAccount)
 }
 
 /** A band's own settings, each shown only where the band takes it, each change saved at once. */
 @Composable
-fun HuaweiSettingsScreen(state: HuaweiSettingsUiState, onChange: ((HuaweiChoices) -> HuaweiChoices) -> Unit, modifier: Modifier = Modifier) {
+fun HuaweiSettingsScreen(
+    state: HuaweiSettingsUiState,
+    onChange: ((HuaweiChoices) -> HuaweiChoices) -> Unit,
+    modifier: Modifier = Modifier,
+    onAccountInput: (String) -> Unit = {},
+    onSaveAccount: () -> Unit = {},
+) {
     val choices = state.choices
     val takes = state.takes
     ScreenColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm), verticalPadding = Spacing.lg) {
@@ -88,6 +97,32 @@ fun HuaweiSettingsScreen(state: HuaweiSettingsUiState, onChange: ((HuaweiChoices
         Section(R.string.huawei_settings_wearing, takes, WEARING) {
             Switch(HuaweiBandSettings.RAISE_TO_WAKE in takes, R.string.huawei_settings_raise, null, choices.raiseToWake) { on -> onChange { it.copy(raiseToWake = on) } }
             Switch(HuaweiBandSettings.WEAR_SIDE in takes, R.string.huawei_settings_left, null, choices.wearLeft) { on -> onChange { it.copy(wearLeft = on) } }
+        }
+        Account(state, onAccountInput, onSaveAccount)
+    }
+}
+
+/** The band's Huawei ID: a field and its Save, as a change has the band ask its wearer. */
+@Composable
+private fun Account(state: HuaweiSettingsUiState, onInput: (String) -> Unit, onSave: () -> Unit) {
+    SectionHeader(stringResource(R.string.huawei_settings_account))
+    OpenWatchCard {
+        Column(modifier = Modifier.fillMaxWidth().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            OutlinedTextField(
+                value = state.accountInput,
+                onValueChange = onInput,
+                label = { Text(stringResource(R.string.huawei_pair_account_label)) },
+                supportingText = { Text(stringResource(R.string.huawei_settings_account_body)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextButton(onClick = onSave, enabled = state.accountChanged) { Text(stringResource(UiR.string.action_save)) }
+            when (state.accountSaved) {
+                HuaweiSettingsSaved.SENT -> Hint(stringResource(R.string.huawei_settings_account_sent))
+                HuaweiSettingsSaved.KEPT -> Hint(stringResource(R.string.huawei_settings_account_kept))
+                null -> Unit
+            }
         }
     }
 }

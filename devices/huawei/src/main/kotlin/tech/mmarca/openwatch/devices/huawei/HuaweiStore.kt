@@ -41,7 +41,7 @@ class HuaweiStore @Inject constructor(
         putRefused(deviceId, false)
     }
 
-    /** The Huawei ID the wearer named when pairing the band, told to it at every session; null for none. */
+    /** The Huawei ID the wearer named for the band, when pairing it or in its settings, told to it at every session; null for none. */
     fun account(deviceId: String): String? = state.get(deviceId, KEY_ACCOUNT)?.let(seal::open)?.takeIf { it.isNotEmpty() }
 
     /** Keeps [account], sealed where the platform gives a key to seal with; null or empty keeps none. */

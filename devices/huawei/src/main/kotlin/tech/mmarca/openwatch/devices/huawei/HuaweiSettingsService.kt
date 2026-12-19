@@ -80,6 +80,22 @@ class HuaweiSettingsService internal constructor(
         return true
     }
 
+    /** The Huawei ID named for the band; null for none. */
+    fun account(deviceId: String): String? = store.account(deviceId)
+
+    /**
+     * Keeps [account] as the band's Huawei ID, or none for null. A band is told its account as a
+     * session begins ([HuaweiBandSetup]), so a held link is let go and the next one, dialled at
+     * once, tells it; false where no link is held, and the band hears at its next one. A band
+     * told another account than it holds asks its wearer before it switches.
+     */
+    fun saveAccount(deviceId: String, account: String?): Boolean {
+        store.putAccount(deviceId, account)
+        val link = held.linkFor(deviceId) ?: return false
+        held.retire(deviceId, link)
+        return true
+    }
+
     /** The settings that follow the app, as the band takes them now. */
     internal fun followed(capabilities: HuaweiCapabilities): List<HuaweiSetting> = buildList {
         val profile = bodyProfile.declared()

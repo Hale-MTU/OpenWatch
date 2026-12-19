@@ -94,6 +94,10 @@
     <string name="huawei_settings_wearing">装着</string>
     <string name="huawei_settings_raise">手首を上げて画面をオン</string>
     <string name="huawei_settings_left">左手首に装着</string>
+    <string name="huawei_settings_account">HUAWEI ID</string>
+    <string name="huawei_settings_account_body">HUAWEI Health アプリでも使うバンドの場合：HUAWEI ID の 17 桁の番号を入力すると、バンドはその ID に紐づいたままになり、リセットせずにそのアプリへ戻せます。それ以外は空欄のままにしてください。</string>
+    <string name="huawei_settings_account_sent">保存しました。バンドの画面に変更の確認が表示されます。</string>
+    <string name="huawei_settings_account_kept">保存しました。バンドが次に接続したとき、画面に変更の確認が表示されます。</string>
     <string name="huawei_faces">ウォッチフェイス</string>
     <string name="huawei_faces_intro">バンドにあるウォッチフェイスです。新しいウォッチフェイスは、バンドの画面用に作られたウォッチフェイスファイル（.hwt）からインストールします。</string>
     <string name="huawei_faces_current">現在バンドに表示中</string>

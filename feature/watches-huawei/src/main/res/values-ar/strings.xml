@@ -104,6 +104,10 @@
     <string name="huawei_settings_wearing">الارتداء</string>
     <string name="huawei_settings_raise">الرفع لتنشيط الشاشة</string>
     <string name="huawei_settings_left">يُرتدى على المعصم الأيسر</string>
+    <string name="huawei_settings_account">Huawei ID</string>
+    <string name="huawei_settings_account_body">لسوار يُستخدم أيضًا مع تطبيق Huawei Health: الرقم المكوّن من 17 خانة لحساب Huawei ID الخاص بك، ليبقى السوار مرتبطًا به ويعود إلى ذلك التطبيق دون إعادة ضبط. اتركه فارغًا في غير ذلك.</string>
+    <string name="huawei_settings_account_sent">تم الحفظ. سيطلب منك السوار تأكيد التغيير على شاشته.</string>
+    <string name="huawei_settings_account_kept">تم الحفظ. عند اتصال السوار التالي سيطلب منك تأكيد التغيير على شاشته.</string>
     <string name="huawei_faces">واجهات الساعة</string>
     <string name="huawei_faces_intro">الواجهات الموجودة على السوار. تُثبَّت الواجهة الجديدة من ملف واجهة ساعة (.hwt) مصمَّم لشاشة السوار.</string>
     <string name="huawei_faces_current">على السوار الآن</string>

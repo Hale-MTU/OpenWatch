@@ -94,6 +94,10 @@
     <string name="huawei_settings_wearing">佩戴</string>
     <string name="huawei_settings_raise">抬腕亮屏</string>
     <string name="huawei_settings_left">佩戴在左手腕</string>
+    <string name="huawei_settings_account">华为帐号 ID</string>
+    <string name="huawei_settings_account_body">适用于同时与华为运动健康 App 配合使用的手环：填写你的华为帐号 ID（17 位数字），手环会保持与该帐号的绑定，无需重置即可回到该 App。否则请留空。</string>
+    <string name="huawei_settings_account_sent">已保存。手环会在屏幕上请你确认此更改。</string>
+    <string name="huawei_settings_account_kept">已保存。手环下次连接时，会在屏幕上请你确认此更改。</string>
     <string name="huawei_faces">表盘</string>
     <string name="huawei_faces_intro">手环上的表盘。新表盘需从为手环屏幕制作的表盘文件（.hwt）安装。</string>
     <string name="huawei_faces_current">手环当前显示</string>

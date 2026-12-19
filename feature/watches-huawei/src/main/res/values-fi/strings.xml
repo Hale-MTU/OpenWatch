@@ -96,6 +96,10 @@
     <string name="huawei_settings_wearing">Ranteessa</string>
     <string name="huawei_settings_raise">Herätä nostamalla</string>
     <string name="huawei_settings_left">Vasemmassa ranteessa</string>
+    <string name="huawei_settings_account">Huawei ID</string>
+    <string name="huawei_settings_account_body">Ranneke, jota käytetään myös Huawei Health -sovelluksen kanssa: Huawei ID:si 17-numeroinen tunnus, jotta ranneke pysyy siihen sidottuna ja palaa sovellukseen ilman palautusta. Jätä muuten tyhjäksi.</string>
+    <string name="huawei_settings_account_sent">Tallennettu. Ranneke pyytää vahvistamaan muutoksen näytöllään.</string>
+    <string name="huawei_settings_account_kept">Tallennettu. Kun ranneke seuraavan kerran yhdistyy, se pyytää vahvistamaan muutoksen näytöllään.</string>
     <string name="huawei_faces">Kellotaulut</string>
     <string name="huawei_faces_intro">Rannekkeen kellotaulut. Uusi kellotaulu asennetaan kellotaulutiedostosta (.hwt), joka on tehty rannekkeen näytölle.</string>
     <string name="huawei_faces_current">Nyt rannekkeessa</string>
