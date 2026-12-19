@@ -215,7 +215,7 @@ Watch support is developed and verified against a single Garmin model. It is off
 
 The home screen shows the paired watches, or "No watch paired" with a Pair a watch button.
 
-1. OpenWatch asks for nearby-device Bluetooth permission where Android requires it, then scans. The watch must be awake and close to the phone. Watches already bonded with the phone appear in the list even when they advertise nothing useful.
+1. OpenWatch asks for nearby-device Bluetooth permission where Android requires it, then scans. The watch must be awake and close to the phone. The scan hears everything that advertises and lists what a watch family claims, by a service it advertises or by its name. Watches already bonded with the phone appear in the list even when they advertise nothing useful.
 2. Picking a Garmin watch runs a short checklist: pairing with the watch, asking Android for access, and checking what the watch supports.
 3. Android shows its own pairing dialog. The code shown on the watch has to be confirmed.
 4. Android then asks separately whether OpenWatch may access this watch. This step is optional. Allowing it lets Android keep OpenWatch alive while the watch is nearby, so a sync that takes minutes is not interrupted. Declining still pairs the watch, and syncing then works while OpenWatch is open.

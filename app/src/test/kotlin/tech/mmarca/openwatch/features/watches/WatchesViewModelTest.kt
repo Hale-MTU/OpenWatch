@@ -125,7 +125,7 @@ class WatchesViewModelTest {
         probe = FakeProbe()
         coordinator = mockk<BleSensorCoordinator>().also { fake ->
             every { fake.discoveredDevices } returns MutableStateFlow(emptyList())
-            every { fake.startScan(any()) } just runs
+            every { fake.startScan(any(), any(), any()) } just runs
             every { fake.stopScan() } just runs
             every { fake.classifyDiscoveredDevice(any()) } answers { classification }
             io.mockk.coEvery { fake.discoverCapabilities(any()) } answers {

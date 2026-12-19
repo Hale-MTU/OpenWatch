@@ -205,7 +205,8 @@ class WatchesViewModel @Inject constructor(
 
     fun startScan() {
         localState.update { it.copy(isScanning = true, error = null) }
-        sensorCoordinator.startScan(showAllDevices = false)
+        // Every advertisement is heard, and what a watch family claims is listed: some watches are known by name alone.
+        sensorCoordinator.startScan(showAllDevices = false, claimed = true)
     }
 
     fun stopScan() {
