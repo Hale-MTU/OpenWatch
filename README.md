@@ -21,7 +21,7 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   hides on the lock screen stays hidden. A sync says what it could not bring, and its steps
   (no readings, dates or names) can be copied from the watch's screen into a report.
 - **Huawei bands and watches**, over Huawei's own Bluetooth protocol, with no Huawei app or
-  account: steps, distance, calories and heart rate by the minute, resting heart rate, blood
+  sign-in: steps, distance, calories and heart rate by the minute, resting heart rate, blood
   oxygen, sleep with its stages, heart rate variability, and workouts recorded on the band with
   their route, written to Health Connect; stress, a night's sleep score, mood and sleep apnea risk
   on the band's data screen. While the band is near, the phone keeps a link to it for

@@ -36,6 +36,9 @@ import tech.mmarca.openwatch.domain.model.OsPermissionRow
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleDiscoveredDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
+import tech.mmarca.openwatch.features.device.WatchOnboardResult
+import tech.mmarca.openwatch.features.device.WatchOnboarding
+import tech.mmarca.openwatch.features.device.WatchPairingField
 import tech.mmarca.openwatch.sensors.ble.BleSensorCoordinator
 import tech.mmarca.openwatch.util.MainDispatcherRule
 import tech.mmarca.openwatch.devices.garmin.isGarmin
@@ -61,6 +64,26 @@ class WatchesViewModelTest {
             services = emptyList(),
         )
     }
+
+    /** A family that asks one field, digits only and five at most, and keeps what its pairing was given. */
+    private class FieldFamily : WatchOnboarding {
+        val given = mutableListOf<String>()
+
+        override val pairingField = WatchPairingField(label = 1, supporting = 2, digitsOnly = true, maxLength = 5)
+
+        override suspend fun onboard(
+            device: BleDiscoveredDevice,
+            displayName: String,
+            kind: BleDeviceKind,
+            pairingInput: String,
+            onStep: (Int) -> Unit,
+        ): WatchOnboardResult {
+            given += pairingInput
+            return WatchOnboardResult.Paired(notice = null)
+        }
+    }
+
+    private val fieldFamily = FieldFamily()
 
     private lateinit var repo: BleDeviceRepository
     private lateinit var pairing: FakeWatchPairing
@@ -135,6 +158,7 @@ class WatchesViewModelTest {
         onboardings = mapOf(
             "GARMIN" to GarminWatchOnboarding(OnboardGarminWatchUseCase(pairing, repo, probe)),
             "WEAROS" to WearOsWatchOnboarding(OnboardWearOsWatchUseCase(pairing, repo)),
+            "BAND" to fieldFamily,
         ),
         osPermissionsService = os,
     )
@@ -432,5 +456,31 @@ class WatchesViewModelTest {
         vm.onboardSelectedWatch()
 
         assertEquals("vívoactive 5", repo.devices.single().displayName)
+    }
+
+    @Test
+    fun `a family's pairing field keeps what it takes, goes to its pairing, and is cleared with the sheet`() = runTest {
+        classification = DeviceClassification(integration = DeviceIntegration("BAND"), kind = BleDeviceKind.WATCH)
+        val vm = viewModel()
+        vm.openAddFlow()
+        vm.selectDiscoveredDevice(watch)
+
+        vm.updateAddPairingInput("12 34-5678")
+        assertEquals("12345", vm.uiState.value.addPairingInput)
+        vm.onboardSelectedWatch()
+
+        assertEquals(listOf("12345"), fieldFamily.given)
+        assertEquals("", vm.uiState.value.addPairingInput)
+    }
+
+    @Test
+    fun `a family that asks no field keeps nothing typed`() = runTest {
+        val vm = viewModel()
+        vm.openAddFlow()
+        vm.selectDiscoveredDevice(watch)
+
+        vm.updateAddPairingInput("123")
+
+        assertEquals("", vm.uiState.value.addPairingInput)
     }
 }

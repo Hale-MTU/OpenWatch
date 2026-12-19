@@ -7,6 +7,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.openwatch.core.security.testSeal
@@ -98,6 +99,28 @@ class HuaweiOnboardingTest {
         assertEquals(id, store.identity(second.device.id)!!.androidId)
         assertEquals(setOf(id), radio.tokens.keys)
     }
+
+    @Test
+    fun `a Huawei ID named at pairing is kept for the band and told to it at every session`() = runTest {
+        val outcome = onboard(band, "Band", account = "12345678901234567") as HuaweiOnboardOutcome.Succeeded
+
+        assertEquals("12345678901234567", store.account(outcome.device.id))
+        assertEquals(listOf("12345678901234567"), radio.sessions.single().first.accountsTold())
+
+        HuaweiSessions(radio, store, HuaweiHeldLinks()).open(outcome.device, "test") { }
+
+        assertEquals(listOf("12345678901234567"), radio.sessions.last().first.accountsTold())
+    }
+
+    @Test
+    fun `a band paired with no Huawei ID is told none`() = runTest {
+        val outcome = onboard(band, "Band") as HuaweiOnboardOutcome.Succeeded
+
+        assertNull(store.account(outcome.device.id))
+        assertEquals(0, radio.sessions.single().first.received.single { it.isOf(0x1A, 0x05) }.tlv().byte(0x01))
+    }
+
+    private fun FakeHuaweiBand.accountsTold() = received.filter { it.isOf(0x1A, 0x05) }.map { it.tlv().string(0x01) }
 
     @Test
     fun `a band that pairs without the association is added, and the list says so`() = runTest {

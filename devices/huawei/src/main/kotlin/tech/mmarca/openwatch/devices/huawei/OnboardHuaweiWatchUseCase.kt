@@ -49,7 +49,9 @@ sealed interface HuaweiOnboardOutcome {
  * Android bond (made here when missing); any other over its GATT service, with no bond. The
  * pairing is the band's own handshake under a name the phone makes up for the band and keeps;
  * the band hands over its PIN on the link, so the wearer types nothing. The session it opens is
- * used at once to ask the band what it is and can do and to set its clock. The companion
+ * used at once to ask the band what it is and can do and to set its clock. A band the vendor's
+ * app tied to a Huawei ID keeps it when the wearer names it ([account]), kept then for every
+ * later session; named none, such a band asks its wearer to switch. The companion
  * association comes last and is optional: it lets the app reach the band from the background,
  * and a band added without it still syncs while the app is open.
  */
@@ -79,6 +81,7 @@ class OnboardHuaweiWatchUseCase(
         device: BleDiscoveredDevice,
         displayName: String,
         kind: BleDeviceKind = BleDeviceKind.WATCH,
+        account: String? = null,
         onStep: (HuaweiOnboardStep) -> Unit = {},
     ): HuaweiOnboardOutcome {
         // A band found by a Classic inquiry is reached over Classic too: it is bonded first, and its serial channel found then.
@@ -116,7 +119,7 @@ class OnboardHuaweiWatchUseCase(
                 val battery = config.battery()
                 val capabilities = config.capabilities()
                 // Off its first-run screen: a band not told it is set up measures nothing.
-                HuaweiBandSetup(link, capabilities, log::log).complete(device.name ?: displayName, now.toEpochMilli())
+                HuaweiBandSetup(link, capabilities, log::log).complete(device.name ?: displayName, now.toEpochMilli(), account)
                 Paired(start.authKey, info, capabilities, battery)
             }
         } catch (error: CancellationException) {
@@ -148,6 +151,7 @@ class OnboardHuaweiWatchUseCase(
         )
         store.putIdentity(row.id, identity)
         store.putKey(row.id, paired.key)
+        store.putAccount(row.id, account)
         store.putClassic(row.id, classic)
         store.putBandInfo(row.id, paired.info)
         store.putCapabilities(row.id, paired.capabilities, paired.info.softwareVersion)

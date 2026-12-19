@@ -40,6 +40,8 @@ data class WatchesUiState(
     val selectedDevice: BleDiscoveredDevice? = null,
     val selectedClassification: DeviceClassification? = null,
     val addDisplayName: String = "",
+    /** What was typed in the family's pairing field, if it asks one. */
+    val addPairingInput: String = "",
     val isOnboarding: Boolean = false,
     /** The step of the family's pairing that runs, by its index in the family's checklist; null outside pairing. */
     val onboardStep: Int? = null,
@@ -173,6 +175,7 @@ class WatchesViewModel @Inject constructor(
                 selectedDevice = null,
                 selectedClassification = null,
                 addDisplayName = "",
+                addPairingInput = "",
                 error = null,
                 companionRequired = false,
                 // Describes the last onboarding; cleared when a new flow starts.
@@ -189,6 +192,7 @@ class WatchesViewModel @Inject constructor(
                 showAddFlow = false,
                 selectedDevice = null,
                 selectedClassification = null,
+                addPairingInput = "",
                 error = null,
                 companionRequired = false,
             )
@@ -217,6 +221,7 @@ class WatchesViewModel @Inject constructor(
                 selectedDevice = device,
                 selectedClassification = classification,
                 addDisplayName = device.name ?: device.address,
+                addPairingInput = "",
                 error = null,
             )
         }
@@ -225,6 +230,14 @@ class WatchesViewModel @Inject constructor(
 
     fun updateAddDisplayName(value: String) {
         localState.update { it.copy(addDisplayName = value) }
+    }
+
+    /** Keeps what the selected family's pairing field takes of [value]; nothing for a family that asks none. */
+    fun updateAddPairingInput(value: String) {
+        localState.update { state ->
+            val field = onboardingFor(state.addingIntegration)?.pairingField ?: return@update state
+            state.copy(addPairingInput = field.accept(value))
+        }
     }
 
     /** The pairing of [integration]'s family, which the add sheet runs and whose steps it shows. */
@@ -253,6 +266,7 @@ class WatchesViewModel @Inject constructor(
                 displayName = displayName,
                 // Registered as the classified kind: watch, or BIKE_COMPUTER for an Edge.
                 kind = state.selectedClassification?.kind ?: BleDeviceKind.WATCH,
+                pairingInput = state.addPairingInput.trim(),
                 onStep = { step ->
                     localState.update { current ->
                         if (current.isOnboarding) current.copy(onboardStep = step) else current

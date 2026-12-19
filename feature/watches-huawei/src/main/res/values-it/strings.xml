@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">Impossibile raggiungere il braccialetto. Riattivalo e tienilo vicino, controlla che nessun\'altra app vi sia connessa, poi riprova.</string>
     <string name="huawei_pair_refused">Il braccialetto ha rifiutato l\'associazione. Se era associato a un altro telefono, ripristinalo dal braccialetto (Impostazioni, Sistema, Ripristina) e riprova.</string>
     <string name="huawei_pair_busy">Il braccialetto è occupato. Attendi un momento e riprova.</string>
+    <string name="huawei_pair_account_label">Huawei ID (facoltativo)</string>
+    <string name="huawei_pair_account_hint">Per un braccialetto usato con l\'app Huawei Health: il numero di 17 cifre del tuo Huawei ID permette di associarlo senza ripristinarlo. Lascia vuoto per un braccialetto nuovo o ripristinato.</string>
     <string name="huawei_sync_body">Una sincronizzazione copia in Health Connect passi, distanza, calorie, frequenza cardiaca, saturazione dell\'ossigeno, frequenza cardiaca a riposo e sonno del braccialetto, ne legge la batteria e ne regola l\'ora.</string>
     <string name="huawei_sync_now">Sincronizza ora</string>
     <string name="huawei_syncing">Sincronizzazione…</string>

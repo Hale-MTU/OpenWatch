@@ -8,8 +8,8 @@ import tech.mmarca.openwatch.wearlink.SecretSeal
 /**
  * What the family keeps for a band, in the device's own state, so it goes with the device when
  * the device is removed: how the phone named itself to it, the key its pairing left (sealed),
- * which radio it is reached on, what it is and what it can do. The keys are stored: do not
- * rename them.
+ * the Huawei ID named for it (sealed), which radio it is reached on, what it is and what it can
+ * do. The keys are stored: do not rename them.
  */
 @Singleton
 class HuaweiStore @Inject constructor(
@@ -40,6 +40,13 @@ class HuaweiStore @Inject constructor(
         state.put(deviceId, KEY_AUTH, seal.seal(hex) ?: hex)
         putRefused(deviceId, false)
     }
+
+    /** The Huawei ID the wearer named when pairing the band, told to it at every session; null for none. */
+    fun account(deviceId: String): String? = state.get(deviceId, KEY_ACCOUNT)?.let(seal::open)?.takeIf { it.isNotEmpty() }
+
+    /** Keeps [account], sealed where the platform gives a key to seal with; null or empty keeps none. */
+    fun putAccount(deviceId: String, account: String?) =
+        state.put(deviceId, KEY_ACCOUNT, account?.takeIf { it.isNotEmpty() }?.let { seal.seal(it) ?: it })
 
     /** Whether the band refused the key kept for it at its last session: it was reset or paired elsewhere. */
     fun isRefused(deviceId: String): Boolean = state.get(deviceId, KEY_REFUSED) != null
@@ -144,6 +151,7 @@ class HuaweiStore @Inject constructor(
         const val KEY_DAY_CURSOR = "huawei.cursor.day"
         const val KEY_IDENTITY = "huawei.identity"
         const val KEY_AUTH = "huawei.key"
+        const val KEY_ACCOUNT = "huawei.account"
         const val KEY_REFUSED = "huawei.refused"
         const val KEY_TRANSPORT = "huawei.transport"
         const val KEY_MODEL = "huawei.model"

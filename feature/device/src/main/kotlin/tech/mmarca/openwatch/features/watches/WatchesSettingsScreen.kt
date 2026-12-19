@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -24,6 +25,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -35,6 +37,7 @@ import java.time.Instant
 import tech.mmarca.openwatch.core.presentation.resolve
 import tech.mmarca.openwatch.core.ui.R as UiR
 import tech.mmarca.openwatch.features.device.R
+import tech.mmarca.openwatch.features.device.WatchPairingField
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleDiscoveredDevice
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
@@ -116,6 +119,8 @@ fun WatchesSectionRoute(
         onPair = viewModel::onboardSelectedWatch,
         onCloseAddFlow = viewModel::closeAddFlow,
         pairSteps = { step -> viewModel.onboardingFor(state.addingIntegration)?.Steps(step) },
+        pairingField = viewModel.onboardingFor(state.addingIntegration)?.pairingField,
+        onPairingInputChange = viewModel::updateAddPairingInput,
     )
 }
 
@@ -141,6 +146,9 @@ fun WatchesSection(
     modifier: Modifier = Modifier,
     /** The checklist the selected watch's family shows while it pairs, for its step. */
     pairSteps: @Composable (step: Int?) -> Unit = {},
+    /** The optional field the selected watch's family asks before pairing. */
+    pairingField: WatchPairingField? = null,
+    onPairingInputChange: (String) -> Unit = {},
 ) {
     Column(
         modifier = modifier,
@@ -258,6 +266,8 @@ fun WatchesSection(
             onPair = onPair,
             onClose = onCloseAddFlow,
             pairSteps = pairSteps,
+            pairingField = pairingField,
+            onPairingInputChange = onPairingInputChange,
         )
     }
 }
@@ -374,6 +384,8 @@ private fun AddWatchDialog(
     onPair: () -> Unit,
     onClose: () -> Unit,
     pairSteps: @Composable (step: Int?) -> Unit,
+    pairingField: WatchPairingField?,
+    onPairingInputChange: (String) -> Unit,
 ) {
     AlertDialog(
         // Bonding cannot be taken back halfway.
@@ -426,6 +438,17 @@ private fun AddWatchDialog(
                         singleLine = true,
                         enabled = !state.isOnboarding,
                     )
+                    pairingField?.let { field ->
+                        OutlinedTextField(
+                            value = state.addPairingInput,
+                            onValueChange = onPairingInputChange,
+                            label = { Text(stringResource(field.label)) },
+                            supportingText = { Text(stringResource(field.supporting)) },
+                            singleLine = true,
+                            enabled = !state.isOnboarding,
+                            keyboardOptions = KeyboardOptions(keyboardType = if (field.digitsOnly) KeyboardType.Number else KeyboardType.Text),
+                        )
+                    }
                     // A watch picks no capabilities; its family's pairing shows its own steps, or none.
                     pairSteps(state.onboardStep)
                     state.error.resolve()?.let { message ->

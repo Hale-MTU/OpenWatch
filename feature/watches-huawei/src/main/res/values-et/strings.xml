@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">Käevõruga ei saadud ühendust. Ärata see, hoia lähedal ja veendu, et ükski teine rakendus pole sellega ühendatud, siis proovi uuesti.</string>
     <string name="huawei_pair_refused">Käevõru keeldus sidumisest. Kui see oli seotud teise telefoniga, lähtesta see käevõrul (Seaded, Süsteem, Lähtesta) ja proovi uuesti.</string>
     <string name="huawei_pair_busy">Käevõru on hõivatud. Oota hetk ja proovi uuesti.</string>
+    <string name="huawei_pair_account_label">Huawei ID (valikuline)</string>
+    <string name="huawei_pair_account_hint">Käevõrule, mida on kasutatud rakendusega Huawei Health: sinu Huawei ID 17-kohaline number laseb selle siduda ilma lähtestamata. Uue või lähtestatud käevõru puhul jäta tühjaks.</string>
     <string name="huawei_sync_body">Sünkroonimine kopeerib käevõru sammud, vahemaa, kalorid, pulsi, hapnikuküllastuse, puhkeoleku pulsi ja une Health Connecti, loeb selle akutaseme ja seab selle kellaaja.</string>
     <string name="huawei_sync_now">Sünkrooni kohe</string>
     <string name="huawei_syncing">Sünkroonimine…</string>

@@ -63,7 +63,7 @@ OpenWatch speaks Garmin's own Bluetooth protocol and asks each watch what it can
 
 ## Huawei bands and watches
 
-OpenWatch speaks Huawei's own Bluetooth protocol (ported from Gadgetbridge) and asks each band what it can do, so a band or watch of the same protocol is expected to pair and sync; what a model offers (sleep stages, stress, HRV, watch faces, the phone's GPS) depends on the band. No Huawei app or account is used, and none may run beside OpenWatch: a band keeps one phone app.
+OpenWatch speaks Huawei's own Bluetooth protocol (ported from Gadgetbridge) and asks each band what it can do, so a band or watch of the same protocol is expected to pair and sync; what a model offers (sleep stages, stress, HRV, watch faces, the phone's GPS) depends on the band. No Huawei app or sign-in is used, and no Huawei app may run beside OpenWatch: a band keeps one phone app.
 
 | Band or watch | Status | What was checked | Source |
 |---|---|---|---|
@@ -74,7 +74,7 @@ OpenWatch speaks Huawei's own Bluetooth protocol (ported from Gadgetbridge) and 
 
 Not supported: Honor Band 7, 9 and 10 (another service and pairing), Huawei earbuds, and a firmware update of the band.
 
-To add one: put the band in pairing mode (a new or reset band shows it on its screen), then in OpenWatch, Home, Add a watch, pick it. OpenWatch pairs it with Android and then with the band; nothing needs typing. A band paired with another phone or with the Huawei app must be reset first (on the band: Settings, System, Reset).
+To add one: put the band in pairing mode (a new or reset band shows it on its screen), then in OpenWatch, Home, Pair a watch, pick it. OpenWatch pairs it with Android and then with the band; nothing needs typing. A band paired with another phone must be reset first (on the band: Settings, System, Reset). One used with the Huawei app can be reset too, or keep what it holds: stop the Huawei app, then type your Huawei ID in the pairing's optional Huawei ID field (see [Watches](watches.md#huawei-bands)).
 
 ## Scales
 

@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">تعذّر الوصول إلى السوار. أيقظه وأبقِه قريبًا، وتأكّد من عدم اتصال أي تطبيق آخر به، ثم أعد المحاولة.</string>
     <string name="huawei_pair_refused">رفض السوار الإقران. إذا كان مقترنًا بهاتف آخر، فأعد ضبطه من السوار (الإعدادات، النظام، إعادة الضبط) ثم أعد المحاولة.</string>
     <string name="huawei_pair_busy">السوار مشغول. انتظر لحظة ثم أعد المحاولة.</string>
+    <string name="huawei_pair_account_label">Huawei ID (اختياري)</string>
+    <string name="huawei_pair_account_hint">لسوار استُخدم مع تطبيق Huawei Health: يتيح الرقم المكوّن من 17 خانة لحساب Huawei ID الخاص بك إقرانه دون إعادة ضبطه. اتركه فارغًا إذا كان السوار جديدًا أو أُعيد ضبطه.</string>
     <string name="huawei_sync_body">تنسخ المزامنة خطوات السوار والمسافة والسعرات الحرارية ومعدل نبض القلب وتشبّع الأكسجين ومعدل نبض القلب أثناء الراحة والنوم إلى Health Connect، وتقرأ مستوى بطاريته وتضبط الوقت عليه.</string>
     <string name="huawei_sync_now">مزامنة الآن</string>
     <string name="huawei_syncing">جارٍ المزامنة…</string>

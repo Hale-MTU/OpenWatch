@@ -17,6 +17,9 @@ object HuaweiWatches {
     /** The serial channel a band offers over Bluetooth Classic, as its service record names it. */
     const val SERIAL_SERVICE = "82ff3820-8411-400c-b85a-55bdb32cf060"
 
+    /** The longest Huawei ID a pairing takes; the vendor's are 17 digits. */
+    const val ACCOUNT_MAX_LENGTH = 20
+
     /** The band's GATT service, which it advertises over BLE, and its two characteristics. */
     const val GATT_SERVICE = "0000fe86-0000-1000-8000-00805f9b34fb"
     const val GATT_WRITE = "0000fe01-0000-1000-8000-00805f9b34fb"

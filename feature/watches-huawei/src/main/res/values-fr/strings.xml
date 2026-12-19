@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">Impossible de joindre le bracelet. Réveillez-le et gardez-le à proximité, vérifiez qu\'aucune autre application n\'y est connectée, puis réessayez.</string>
     <string name="huawei_pair_refused">Le bracelet a refusé l\'appairage. S\'il était appairé avec un autre téléphone, réinitialisez-le sur le bracelet (Paramètres, Système, Réinitialiser) et réessayez.</string>
     <string name="huawei_pair_busy">Le bracelet est occupé. Patientez un instant et réessayez.</string>
+    <string name="huawei_pair_account_label">Huawei ID (facultatif)</string>
+    <string name="huawei_pair_account_hint">Pour un bracelet utilisé avec l\'application Huawei Health : le numéro à 17 chiffres de votre Huawei ID permet de l\'appairer sans le réinitialiser. Laissez vide pour un bracelet neuf ou réinitialisé.</string>
     <string name="huawei_sync_body">Une synchronisation copie dans Santé Connect les pas, la distance, les calories, la fréquence cardiaque, la saturation en oxygène, la fréquence cardiaque au repos et le sommeil du bracelet, lit sa batterie et règle son horloge.</string>
     <string name="huawei_sync_now">Synchroniser maintenant</string>
     <string name="huawei_syncing">Synchronisation…</string>
