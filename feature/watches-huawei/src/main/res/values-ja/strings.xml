@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">バンドに接続できませんでした。バンドのスリープを解除して近くに置き、ほかのアプリが接続していないことを確認してから、もう一度お試しください。</string>
     <string name="huawei_pair_refused">バンドがペアリングを拒否しました。別のスマートフォンとペアリングされていた場合は、バンド本体でリセット（設定、システム、リセット）してから、もう一度お試しください。</string>
     <string name="huawei_pair_busy">バンドが処理中です。少し待ってからもう一度お試しください。</string>
+    <string name="huawei_pair_again">もう一度ペアリング</string>
+    <string name="huawei_pair_again_body">バンドをこのスマートフォンと、削除せずにもう一度ペアリングします。バンドを近くに置き、画面を点けたままにしてください。ここに保存されている設定、HUAWEI ID、履歴はそのまま残ります。</string>
     <string name="huawei_pair_account_label">HUAWEI ID（任意）</string>
     <string name="huawei_pair_account_hint">HUAWEI Health アプリで使っていたバンドの場合、HUAWEI ID の 17 桁の番号を入力すると、リセットせずにペアリングできます。新品またはリセット済みのバンドでは空欄のままにしてください。</string>
     <string name="huawei_sync_body">同期すると、バンドの歩数、距離、カロリー、心拍数、酸素飽和度、安静時心拍数、睡眠を Health Connect にコピーし、バッテリー残量を読み取り、時計を合わせます。</string>

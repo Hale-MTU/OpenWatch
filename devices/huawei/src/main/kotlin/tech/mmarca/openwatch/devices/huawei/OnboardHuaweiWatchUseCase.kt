@@ -86,9 +86,15 @@ class OnboardHuaweiWatchUseCase(
     ): HuaweiOnboardOutcome {
         // A band found by a Classic inquiry is reached over Classic too: it is bonded first, and its serial channel found then.
         val classic = HuaweiWatches.SERIAL_SERVICE in device.classicServiceUuids || device.foundOverClassic || radio.offersSerialChannel(device.address)
+        // A band added again keeps the name the phone gave itself: the band knows the phone by it.
+        val earlier = registry.devices.firstOrNull { it.address.equals(device.address, ignoreCase = true) && it.integration == HuaweiWatches.INTEGRATION }
+        // And the Huawei ID kept for it, where none is named now: told none, a band tied to one asks
+        // its wearer to switch account. Band settings is where it is cleared.
+        val named = account ?: earlier?.let { store.account(it.id) }
         log.log(
             "pairing start over ${if (classic) "Classic" else "BLE"}: found over ${if (device.foundOverClassic) "Classic" else "BLE"}, " +
-                "serial channel listed ${HuaweiWatches.SERIAL_SERVICE in device.classicServiceUuids}, Huawei ID given ${account != null}",
+                "serial channel listed ${HuaweiWatches.SERIAL_SERVICE in device.classicServiceUuids}, " +
+                "Huawei ID ${if (account != null) "given" else if (named != null) "kept" else "none"}, band ${if (earlier != null) "added before" else "new"}",
         )
         if (classic) {
             onStep(HuaweiOnboardStep.BONDING)
@@ -100,8 +106,6 @@ class OnboardHuaweiWatchUseCase(
                 WatchBondResult.UNREACHABLE -> return HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.UNREACHABLE)
             }
         }
-        // A band added again keeps the name the phone gave itself: the band knows the phone by it.
-        val earlier = registry.devices.firstOrNull { it.address.equals(device.address, ignoreCase = true) && it.integration == HuaweiWatches.INTEGRATION }
         val identity = earlier?.let { store.identity(it.id) } ?: HuaweiIdentity.create(SecureRandom(), phoneModel)
         onStep(HuaweiOnboardStep.CONNECTING)
         val paired = try {
@@ -128,7 +132,7 @@ class OnboardHuaweiWatchUseCase(
                 val capabilities = config.capabilities()
                 log.log("pairing: capabilities ${capabilities.summary()}")
                 // Off its first-run screen: a band not told it is set up measures nothing.
-                HuaweiBandSetup(link, capabilities, log::log).complete(device.name ?: displayName, now.toEpochMilli(), account)
+                HuaweiBandSetup(link, capabilities, log::log).complete(device.name ?: displayName, now.toEpochMilli(), named)
                 Paired(start.authKey, info, capabilities, battery)
             }
         } catch (error: CancellationException) {
@@ -167,7 +171,7 @@ class OnboardHuaweiWatchUseCase(
         )
         store.putIdentity(row.id, identity)
         store.putKey(row.id, paired.key)
-        store.putAccount(row.id, account)
+        store.putAccount(row.id, named)
         store.putClassic(row.id, classic)
         store.putBandInfo(row.id, paired.info)
         store.putCapabilities(row.id, paired.capabilities, paired.info.softwareVersion)
@@ -184,6 +188,25 @@ class OnboardHuaweiWatchUseCase(
         log.log("paired over ${if (classic) "Classic" else "BLE"}, associated: $associated")
         return HuaweiOnboardOutcome.Succeeded(row, associated)
     }
+
+    /**
+     * Pairs [device] again in place: a band added here that no longer takes its key, as after it
+     * was paired with another app or reset. Its row stays, and with it what is kept for it (its
+     * settings, its Huawei ID, its stress calibration, where each sync stopped, its history);
+     * only the key is new. No scan: it is reached as it was.
+     */
+    suspend fun again(device: BleSensorDevice, onStep: (HuaweiOnboardStep) -> Unit = {}): HuaweiOnboardOutcome = invoke(
+        BleDiscoveredDevice(
+            address = device.address,
+            name = device.bluetoothName,
+            rssi = null,
+            suggestedCapabilities = emptySet(),
+            foundOverClassic = store.isClassic(device.id),
+        ),
+        displayName = device.displayName,
+        kind = device.kind,
+        onStep = onStep,
+    )
 
     private class Paired(val key: ByteArray, val info: HuaweiBandInfo, val capabilities: HuaweiCapabilities, val battery: HuaweiBattery)
 }

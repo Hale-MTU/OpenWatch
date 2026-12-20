@@ -72,6 +72,7 @@ fun HuaweiWatchPanelRoute(
     val band by viewModel.band.collectAsStateWithLifecycle()
     val find by viewModel.find.collectAsStateWithLifecycle()
     val syncDetails by viewModel.syncDetails.collectAsStateWithLifecycle()
+    val pairAgain by viewModel.pairAgain.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // The calendar goes to the band only with the permission: switching on asks for it first.
     val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) viewModel.setCalendar(true) }
@@ -131,6 +132,9 @@ fun HuaweiWatchPanelRoute(
                 }
             },
             details = HuaweiSyncDetails(syncDetails, viewModel.appVersion, viewModel::showSyncDetails, viewModel::dismissSyncDetails),
+            pairAgain = pairAgain,
+            // Paired again, the band is synced at once: that is what the wearer came for, and it clears the last sync's failure.
+            onPairAgain = { viewModel.pairAgain(device, onPaired = onSync) },
         ),
     )
 }
@@ -156,10 +160,13 @@ internal fun huaweiWatchPanel(
     onPhoneGpsChange: (Boolean) -> Unit = {},
     onAllowGpsAllTime: () -> Unit = {},
     details: HuaweiSyncDetails = HuaweiSyncDetails(),
+    pairAgain: HuaweiPairAgainState = HuaweiPairAgainState(),
+    onPairAgain: () -> Unit = {},
 ) = WatchDevicePanel(
     saysNeverSynced = device.lastSyncedAt == null,
     afterHeader = {
         HuaweiSyncCard(device, sync, band.refused, onSync, onAllowSyncGrants)
+        if (band.refused || pairAgain.running || pairAgain.failure != null) HuaweiPairAgainCard(pairAgain, onPairAgain)
         OpenWatchOutlinedButton(onClick = onOpenData, modifier = Modifier.fillMaxWidth()) {
             Icon(imageVector = Icons.Outlined.Insights, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
             Spacer(modifier = Modifier.width(Spacing.sm))

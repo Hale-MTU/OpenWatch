@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.features.watches.huawei
 
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -13,7 +14,9 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.core.presentation.AppVersionName
 import tech.mmarca.openwatch.devices.huawei.HuaweiAlarms
@@ -24,9 +27,14 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiGps
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarSync
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiLog
+import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardFailure
+import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardOutcome
+import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardStep
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFaces
+import tech.mmarca.openwatch.devices.huawei.OnboardHuaweiWatchUseCase
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
+import tech.mmarca.openwatch.features.watches.syncDetailsReport
 import tech.mmarca.openwatch.navigation.DeviceDetail
 
 /** What the panel says of the band: what it is, as it said at its last session. */
@@ -57,6 +65,15 @@ data class HuaweiBandRow(
     val phoneGps: Boolean = false,
 )
 
+/** Pairing the band again in place: the step that runs, or why the last try did not finish, with its lines to send. */
+@Immutable
+data class HuaweiPairAgainState(
+    val running: Boolean = false,
+    val step: HuaweiOnboardStep? = null,
+    @param:StringRes val failure: Int? = null,
+    val details: String? = null,
+)
+
 /** Finding the band: whether it is alerting, and whether the last try could not reach it. */
 @Immutable
 data class HuaweiFindState(val alerting: Boolean = false, val failed: Boolean = false)
@@ -72,6 +89,11 @@ class HuaweiWatchPanelViewModel internal constructor(
     /** The app's version, which the sync details' first line names. */
     val appVersion: String = "",
     private val logLines: () -> List<String> = { HuaweiLog.lines() },
+    private val pairBandAgain: suspend (BleSensorDevice, (HuaweiOnboardStep) -> Unit) -> HuaweiOnboardOutcome =
+        { _, _ -> HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.UNREACHABLE) },
+    /** Where the log stands, and its lines since: what a pairing that fails hands over. */
+    private val logMark: () -> Long = { HuaweiLog.mark() },
+    private val logSince: (Long) -> List<String> = { HuaweiLog.lines(since = it) },
 ) : ViewModel() {
 
     @Inject
@@ -82,7 +104,8 @@ class HuaweiWatchPanelViewModel internal constructor(
         finder: HuaweiBandFinder,
         calendar: HuaweiCalendarRelay,
         @AppVersionName versionName: String,
-    ) : this(savedStateHandle, store, dispatchers, finder::find, calendar::syncNow, versionName)
+        onboard: OnboardHuaweiWatchUseCase,
+    ) : this(savedStateHandle, store, dispatchers, finder::find, calendar::syncNow, versionName, pairBandAgain = onboard::again)
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
 
@@ -106,6 +129,37 @@ class HuaweiWatchPanelViewModel internal constructor(
 
     fun dismissSyncDetails() {
         _syncDetails.value = null
+    }
+
+    private val _pairAgain = MutableStateFlow(HuaweiPairAgainState())
+    val pairAgain: StateFlow<HuaweiPairAgainState> = _pairAgain.asStateFlow()
+
+    /**
+     * Pairs the band again in place, for one that no longer takes its key: what is kept for it
+     * stays. [onPaired] runs once it took the new key, on the main thread; a failure says why
+     * and keeps the attempt's lines to show.
+     */
+    fun pairAgain(device: BleSensorDevice, onPaired: () -> Unit) {
+        if (_pairAgain.value.running) return
+        _pairAgain.value = HuaweiPairAgainState(running = true)
+        viewModelScope.launch {
+            val mark = logMark()
+            val outcome = withContext(dispatchers.io) {
+                pairBandAgain(device) { step -> _pairAgain.update { if (it.running) it.copy(step = step) else it } }
+            }
+            when (outcome) {
+                is HuaweiOnboardOutcome.Succeeded -> {
+                    _pairAgain.value = HuaweiPairAgainState()
+                    _band.value = read()
+                    onPaired()
+                }
+
+                is HuaweiOnboardOutcome.Failed -> _pairAgain.value = HuaweiPairAgainState(
+                    failure = outcome.reason.messageRes(),
+                    details = syncDetailsReport("Huawei pairing details", appVersion, logSince(mark)),
+                )
+            }
+        }
     }
 
     /** The band's calendar switch; on, the calendar goes at once over the held link. The screen asks for the permission first. */

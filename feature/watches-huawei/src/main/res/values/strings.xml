@@ -13,6 +13,8 @@
     <string name="huawei_pair_unreachable">Could not reach the band. Wake it up and keep it close, and make sure no other app is connected to it, then try again.</string>
     <string name="huawei_pair_refused">The band refused the pairing. If it was paired with another phone, reset it on the band (Settings, System, Reset) and try again.</string>
     <string name="huawei_pair_busy">The band is busy. Wait a moment and try again.</string>
+    <string name="huawei_pair_again">Pair again</string>
+    <string name="huawei_pair_again_body">This pairs the band with this phone again, in place. Keep the band close and awake. What is kept here for it stays: its settings, its Huawei ID and its history.</string>
     <string name="huawei_pair_account_label">Huawei ID (optional)</string>
     <string name="huawei_pair_account_hint">For a band used with the Huawei Health app: the 17-digit number of your Huawei ID lets it pair without a reset. Leave it empty for a new or reset band.</string>
 

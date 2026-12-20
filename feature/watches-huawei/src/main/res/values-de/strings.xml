@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">Das Armband war nicht erreichbar. Wecke es auf, halte es in der Nähe, achte darauf, dass keine andere App damit verbunden ist, und versuche es dann erneut.</string>
     <string name="huawei_pair_refused">Das Armband hat die Kopplung abgelehnt. Falls es mit einem anderen Telefon gekoppelt war, setze es am Armband zurück (Einstellungen, System, Zurücksetzen) und versuche es erneut.</string>
     <string name="huawei_pair_busy">Das Armband ist beschäftigt. Warte einen Moment und versuche es erneut.</string>
+    <string name="huawei_pair_again">Erneut koppeln</string>
+    <string name="huawei_pair_again_body">Damit wird das Armband an Ort und Stelle erneut mit diesem Telefon gekoppelt. Halte das Armband nah und aktiv. Was hier dafür gespeichert ist, bleibt: seine Einstellungen, seine Huawei ID und sein Verlauf.</string>
     <string name="huawei_pair_account_label">Huawei ID (optional)</string>
     <string name="huawei_pair_account_hint">Für ein Armband, das mit der App Huawei Health genutzt wurde: Mit der 17-stelligen Nummer deiner Huawei ID lässt es sich ohne Zurücksetzen koppeln. Bei einem neuen oder zurückgesetzten Armband leer lassen.</string>
     <string name="huawei_sync_body">Eine Synchronisierung überträgt Schritte, Distanz, Kalorien, Herzfrequenz, Sauerstoffsättigung, Ruheherzfrequenz und Schlaf des Armbands in Health Connect, liest seinen Akkustand und stellt seine Uhrzeit.</string>

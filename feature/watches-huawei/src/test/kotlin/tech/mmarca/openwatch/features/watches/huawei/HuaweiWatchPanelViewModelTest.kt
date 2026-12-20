@@ -17,6 +17,9 @@ import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
 import tech.mmarca.openwatch.devices.huawei.Band11
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandInfo
+import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardFailure
+import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardOutcome
+import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardStep
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.navigation.DeviceDetail
@@ -51,7 +54,16 @@ class HuaweiWatchPanelViewModelTest {
         calendarSwitchedOn = { calendarAsked++ },
         appVersion = "1.2.3",
         logLines = { logLines },
+        pairBandAgain = { band, onStep ->
+            onStep(HuaweiOnboardStep.PAIRING)
+            pairOutcome(band)
+        },
+        logMark = { 7 },
+        logSince = { mark -> listOf("since $mark: pairing: the band went silent") },
     )
+
+    /** How pairing the band again ends. */
+    private var pairOutcome: (BleSensorDevice) -> HuaweiOnboardOutcome = { HuaweiOnboardOutcome.Failed(HuaweiOnboardFailure.UNREACHABLE) }
 
     private var logLines = listOf<String>()
 
@@ -73,6 +85,42 @@ class HuaweiWatchPanelViewModelTest {
         assertEquals("1.2.3", viewModel.appVersion)
         viewModel.dismissSyncDetails()
         assertNull(viewModel.syncDetails.value)
+    }
+
+    @Test
+    fun `a band that refused its key is paired again in place, and then says so no more`() {
+        store.putRefused("band", true)
+        val viewModel = viewModel()
+        assertTrue(viewModel.band.value.refused)
+        // As the pairing does: a new key is one the band has not refused.
+        pairOutcome = { band ->
+            store.putRefused(band.id, false)
+            HuaweiOnboardOutcome.Succeeded(band, associated = true)
+        }
+        var paired = 0
+
+        viewModel.pairAgain(device) { paired++ }
+
+        assertEquals(1, paired)
+        assertFalse(viewModel.band.value.refused)
+        assertEquals(HuaweiPairAgainState(), viewModel.pairAgain.value)
+    }
+
+    @Test
+    fun `a pairing again that does not finish says why, with that try's lines to send`() {
+        store.putRefused("band", true)
+        val viewModel = viewModel()
+        var paired = 0
+
+        viewModel.pairAgain(device) { paired++ }
+
+        val state = viewModel.pairAgain.value
+        assertEquals(0, paired)
+        assertFalse(state.running)
+        assertEquals(R.string.huawei_pair_unreachable, state.failure)
+        assertTrue(state.details!!.startsWith("OpenWatch 1.2.3, Android API "))
+        assertTrue(state.details!!.endsWith("Huawei pairing details\nsince 7: pairing: the band went silent"))
+        assertTrue(viewModel.band.value.refused)
     }
 
     @Test

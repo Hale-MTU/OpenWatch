@@ -113,6 +113,34 @@ class HuaweiOnboardingTest {
     }
 
     @Test
+    fun `a band paired again in place keeps its row, its Huawei ID and what was kept for it`() = runTest {
+        val first = onboard(band, "Band", account = "12345678901234567") as HuaweiOnboardOutcome.Succeeded
+        val id = first.device.id
+        // As after the band was paired with another app: it refused the key, and a sync had stopped somewhere.
+        store.putRefused(id, true)
+        store.putSleepCursor(id, 1_234)
+
+        val again = onboard.again(registry.devices.single()) as HuaweiOnboardOutcome.Succeeded
+
+        assertEquals(id, again.device.id)
+        assertFalse(store.isRefused(id))
+        assertEquals("12345678901234567", store.account(id))
+        assertEquals(listOf("12345678901234567"), radio.sessions.last().first.accountsTold())
+        assertEquals(1_234L, store.sleepCursor(id))
+        assertEquals(1, registry.devices.size)
+    }
+
+    @Test
+    fun `a band added again with the Huawei ID field left empty keeps the one named before`() = runTest {
+        val first = onboard(band, "Band", account = "12345678901234567") as HuaweiOnboardOutcome.Succeeded
+
+        onboard(band, "Band")
+
+        assertEquals("12345678901234567", store.account(first.device.id))
+        assertEquals(listOf("12345678901234567"), radio.sessions.last().first.accountsTold())
+    }
+
+    @Test
     fun `a band paired with no Huawei ID is told none`() = runTest {
         val outcome = onboard(band, "Band") as HuaweiOnboardOutcome.Succeeded
 
