@@ -42,6 +42,7 @@ class HuaweiWatchPanelViewModelTest {
 
     private var calendarAsked = 0
     private val gpsSwitched = mutableListOf<String>()
+    private val asHuaweiSwitched = mutableListOf<String>()
 
     private fun viewModel() = HuaweiWatchPanelViewModel(
         routeHandle(DeviceDetail("band")),
@@ -62,6 +63,7 @@ class HuaweiWatchPanelViewModelTest {
         logMark = { 7 },
         logSince = { mark -> listOf("since $mark: pairing: the band went silent") },
         phoneGpsSwitched = { gpsSwitched += it },
+        asHuaweiPhoneSwitched = { asHuaweiSwitched += it },
     )
 
     /** How pairing the band again ends. */
@@ -195,5 +197,18 @@ class HuaweiWatchPanelViewModelTest {
         viewModel.setPhoneGps(false)
         assertFalse(store.phoneGps("band"))
         assertEquals(listOf("band", "band"), gpsSwitched)
+    }
+
+    @Test
+    fun `the Huawei phone experiment is off until switched on, kept, and lets the held band go each way`() {
+        val viewModel = viewModel()
+        assertFalse(viewModel.band.value.asHuaweiPhone)
+
+        viewModel.setAsHuaweiPhone(true)
+        assertTrue(store.asHuaweiPhone("band"))
+        assertTrue(viewModel.band.value.asHuaweiPhone)
+        viewModel.setAsHuaweiPhone(false)
+        assertFalse(store.asHuaweiPhone("band"))
+        assertEquals(listOf("band", "band"), asHuaweiSwitched)
     }
 }

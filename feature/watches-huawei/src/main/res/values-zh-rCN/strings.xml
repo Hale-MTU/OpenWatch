@@ -32,6 +32,8 @@
     <string name="huawei_gps_body">在手环上开始的户外锻炼会使用手机 GPS 记录路线，没有内置 GPS 的手环也会因此提供户外骑行。手机位置只发送到手环：在手环的锻炼请求期间，以及手环连接时请求手机位置的那一次。</string>
     <string name="huawei_gps_all_time">对于在手机锁屏时开始的锻炼，Android 必须允许 OpenWatch 始终使用位置信息。</string>
     <string name="huawei_gps_allow_all_time">始终允许</string>
+    <string name="huawei_as_huawei_phone_title">以华为手机身份连接（实验性）</string>
+    <string name="huawei_as_huawei_phone_body">部分手环（如 Band 9）只向华为手机或 iPhone 提供户外骑行。开启后，OpenWatch 会告诉手环这部手机是华为手机，并重新连接手环使其生效。如果锻炼列表没有变化，请重启手环。如果手环上的通知或来电不再正常，请关闭此项。</string>
     <string name="huawei_gps_disclosure_title">手环锻炼的位置信息</string>
     <string name="huawei_gps_disclosure_body">OpenWatch 会收集位置信息，以记录在手环上开始的户外锻炼路线，并在手环连接时向其提供手机位置，即使应用已关闭或未在使用中也是如此。仅在手环的锻炼请求时以及手环连接时才读取手机位置，且只发送到手环：绝不会存储或发送到其他任何地方。\n\n接下来 Android 会询问。对于在手机锁屏时开始的锻炼，请始终允许使用位置信息。</string>
     <string name="huawei_gps_disclosure_continue">继续</string>

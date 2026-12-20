@@ -25,6 +25,7 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarRelay
 import tech.mmarca.openwatch.devices.huawei.HuaweiCameraRemote
 import tech.mmarca.openwatch.devices.huawei.HuaweiGps
 import tech.mmarca.openwatch.devices.huawei.HuaweiGpsRelay
+import tech.mmarca.openwatch.devices.huawei.HuaweiHeldLinks
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarSync
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiLog
@@ -64,6 +65,8 @@ data class HuaweiBandRow(
     val hasGps: Boolean = false,
     /** Whether they do. */
     val phoneGps: Boolean = false,
+    /** Whether the band is told the phone is a Huawei phone: an experiment for older bands' Outdoor cycle. */
+    val asHuaweiPhone: Boolean = false,
 )
 
 /** Pairing the band again in place: the step that runs, or why the last try did not finish, with its lines to send. */
@@ -97,6 +100,8 @@ class HuaweiWatchPanelViewModel internal constructor(
     private val logSince: (Long) -> List<String> = { HuaweiLog.lines(since = it) },
     /** Tells the band held now whether the phone lends it its GPS. */
     private val phoneGpsSwitched: (String) -> Unit = {},
+    /** Lets the band held now go, so the next link answers its phone-info question anew. */
+    private val asHuaweiPhoneSwitched: (String) -> Unit = {},
 ) : ViewModel() {
 
     @Inject
@@ -109,7 +114,12 @@ class HuaweiWatchPanelViewModel internal constructor(
         @AppVersionName versionName: String,
         onboard: OnboardHuaweiWatchUseCase,
         gps: HuaweiGpsRelay,
-    ) : this(savedStateHandle, store, dispatchers, finder::find, calendar::syncNow, versionName, pairBandAgain = onboard::again, phoneGpsSwitched = gps::switched)
+        held: HuaweiHeldLinks,
+    ) : this(
+        savedStateHandle, store, dispatchers, finder::find, calendar::syncNow, versionName, pairBandAgain = onboard::again,
+        phoneGpsSwitched = gps::switched,
+        asHuaweiPhoneSwitched = { id -> held.linkFor(id)?.let { held.retire(id, it) } },
+    )
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
 
@@ -184,6 +194,16 @@ class HuaweiWatchPanelViewModel internal constructor(
         }
     }
 
+    /** The experiment that tells the band the phone is a Huawei phone; the band held now is let go, so the next link tells it. */
+    fun setAsHuaweiPhone(on: Boolean) {
+        _band.value = _band.value.copy(asHuaweiPhone = on)
+        viewModelScope.launch(dispatchers.io) {
+            store.putAsHuaweiPhone(deviceId, on)
+            HuaweiLog.log("phone info: as a Huawei phone switched ${if (on) "on" else "off"}")
+            asHuaweiPhoneSwitched(deviceId)
+        }
+    }
+
     /** Has the band alert, or stops it: one control for both, as the band alerts for a minute unless stopped. */
     fun toggleFind(device: BleSensorDevice) {
         if (_find.value.alerting) {
@@ -226,6 +246,7 @@ class HuaweiWatchPanelViewModel internal constructor(
             hasCamera = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && HuaweiCameraRemote.available(store.capabilities(deviceId)),
             hasGps = HuaweiGps.available(store.capabilities(deviceId)),
             phoneGps = store.phoneGps(deviceId),
+            asHuaweiPhone = store.asHuaweiPhone(deviceId),
         )
     }
 }

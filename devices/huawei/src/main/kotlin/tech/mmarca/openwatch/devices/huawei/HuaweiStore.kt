@@ -165,8 +165,14 @@ class HuaweiStore @Inject constructor(
 
     fun putPhoneGps(deviceId: String, on: Boolean) = state.put(deviceId, KEY_PHONE_GPS, "1".takeIf { on })
 
+    /** Whether the band is told the phone is a Huawei phone ([HuaweiPhoneAnswers.phoneInfo]): an experiment, off until the wearer switches it on. */
+    fun asHuaweiPhone(deviceId: String): Boolean = state.get(deviceId, KEY_AS_HUAWEI_PHONE) == "1"
+
+    fun putAsHuaweiPhone(deviceId: String, on: Boolean) = state.put(deviceId, KEY_AS_HUAWEI_PHONE, "1".takeIf { on })
+
     private companion object {
         const val KEY_PHONE_GPS = "huawei.phone_gps"
+        const val KEY_AS_HUAWEI_PHONE = "huawei.as_huawei_phone"
         const val KEY_CALENDAR = "huawei.calendar"
         const val KEY_STRESS_CALIBRATION = "huawei.stress_calibration"
         const val KEY_STRESS_SWITCH_ALONE = "huawei.stress_switch_alone"

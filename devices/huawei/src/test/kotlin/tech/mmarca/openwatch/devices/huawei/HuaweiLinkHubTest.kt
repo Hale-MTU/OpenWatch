@@ -75,6 +75,15 @@ class HuaweiLinkHubTest {
         assertEquals(64, registry.devices.single().batteryPercent)
         assertEquals(true, store.charging(device.id))
 
+        // With the experiment on, the same question is answered as a Huawei phone's.
+        store.putAsHuaweiPhone(device.id, true)
+        band.push(0x01, 0x10, huaweiTlv { empty(0x02); empty(0x08); empty(0x10); empty(0x11) })
+        runCurrent()
+        val asHuawei = band.received.last { it.isOf(0x01, 0x10) }.tlv()
+        assertEquals("HUAWEI", asHuawei.string(0x02))
+        assertEquals(27, asHuawei.byte(0x10))
+        assertEquals("14", asHuawei.string(0x08))
+
         // A sync while the link is held uses it: no second dial.
         val dials = radio.sessions.size
         sessions.open(device, "sync") { link -> HuaweiDeviceConfig(link).battery() }

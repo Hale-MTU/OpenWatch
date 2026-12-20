@@ -124,6 +124,7 @@ fun HuaweiWatchPanelRoute(
                 }
             },
             onAllowGpsAllTime = { gpsAsk = HuaweiGpsAsk.ALL_TIME },
+            onAsHuaweiPhoneChange = viewModel::setAsHuaweiPhone,
             onCalendarChange = { on ->
                 when {
                     !on -> viewModel.setCalendar(false)
@@ -159,6 +160,7 @@ internal fun huaweiWatchPanel(
     gpsAllTime: Boolean = true,
     onPhoneGpsChange: (Boolean) -> Unit = {},
     onAllowGpsAllTime: () -> Unit = {},
+    onAsHuaweiPhoneChange: (Boolean) -> Unit = {},
     details: HuaweiSyncDetails = HuaweiSyncDetails(),
     pairAgain: HuaweiPairAgainState = HuaweiPairAgainState(),
     onPairAgain: () -> Unit = {},
@@ -226,6 +228,12 @@ internal fun huaweiWatchPanel(
                     Text(stringResource(R.string.huawei_gps_allow_all_time))
                 }
             }
+            SwitchCard(
+                title = stringResource(R.string.huawei_as_huawei_phone_title),
+                checked = band.asHuaweiPhone,
+                onCheckedChange = onAsHuaweiPhoneChange,
+                body = stringResource(R.string.huawei_as_huawei_phone_body),
+            )
         }
         if (band.hasCalendar) {
             SwitchCard(

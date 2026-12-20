@@ -84,7 +84,9 @@ class HuaweiBandResponder @Inject constructor(
             packet.isOf(HuaweiPhoneAnswers.SERVICE, HuaweiPhoneAnswers.PHONE_INFO) -> {
                 val asked = packet.tlv()
                 if (!HuaweiPhoneAnswers.isAcknowledgement(asked)) {
-                    link.send(HuaweiPhoneAnswers.SERVICE, HuaweiPhoneAnswers.PHONE_INFO, HuaweiPhoneAnswers.phoneInfo(asked))
+                    val asHuaweiPhone = store.asHuaweiPhone(device.id)
+                    link.send(HuaweiPhoneAnswers.SERVICE, HuaweiPhoneAnswers.PHONE_INFO, HuaweiPhoneAnswers.phoneInfo(asked, asHuaweiPhone))
+                    if (asHuaweiPhone) log.log("phone info: answered as a Huawei phone")
                 }
             }
             packet.isOf(HuaweiPhoneAnswers.SERVICE, HuaweiPhoneAnswers.PERMISSION_CHECK) ->

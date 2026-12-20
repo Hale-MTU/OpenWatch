@@ -32,6 +32,8 @@
     <string name="huawei_gps_body">バンドで開始した屋外ワークアウトは、スマートフォンの GPS でルートを記録し、GPS を内蔵しないバンドでは屋外サイクリングも選べるようになります。スマートフォンの位置情報はバンドにのみ送られます。バンドのワークアウトが求めている間と、バンドが接続してスマートフォンの位置を求めたときに一度だけです。</string>
     <string name="huawei_gps_all_time">スマートフォンがロックされた状態で開始したワークアウトでは、OpenWatch が位置情報を常に使用できるよう Android で許可する必要があります。</string>
     <string name="huawei_gps_allow_all_time">常に許可</string>
+    <string name="huawei_as_huawei_phone_title">Huawei スマートフォンとして接続（試験的）</string>
+    <string name="huawei_as_huawei_phone_body">Band 9 など一部のバンドは、Huawei スマートフォンか iPhone にだけ屋外サイクリングを表示します。オンにすると、OpenWatch はこのスマートフォンが Huawei スマートフォンであるとバンドに伝え、反映のためにバンドを再接続します。ワークアウトの一覧が変わらない場合はバンドを再起動してください。バンドで通知や通話が動作しなくなった場合はオフにしてください。</string>
     <string name="huawei_gps_disclosure_title">バンドのワークアウトの位置情報</string>
     <string name="huawei_gps_disclosure_body">OpenWatch は、バンドで開始した屋外ワークアウトのルートを記録するため、またバンドの接続時にスマートフォンの位置をバンドに渡すために、アプリが閉じているときや使用していないときも位置情報を収集します。スマートフォンの位置情報は、バンドのワークアウトが求めている間とバンドの接続時にだけ読み取られ、バンドにのみ送られます。保存されることも、ほかの場所に送られることもありません。\n\n次に Android が確認します。スマートフォンがロックされた状態で開始するワークアウトには、位置情報を常に許可してください。</string>
     <string name="huawei_gps_disclosure_continue">続行</string>
