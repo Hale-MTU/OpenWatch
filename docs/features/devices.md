@@ -114,9 +114,9 @@ Earbuds that measure heart rate, read through [LibrePods](https://github.com/kav
 
 | Earbuds | Status | What was checked | Source |
 |---|---|---|---|
-| AirPods Pro 3 | Expected | Heart rate as LibrePods writes it | [#166](https://github.com/Hale-MTU/OpenWatch/issues/166) |
+| AirPods Pro 3 | Tested | Live heart rate on the earbuds' screen and in an OpenVitals workout, with LibrePods 2.0.0-alpha.4 on Android 17 | [#171](https://github.com/Hale-MTU/OpenWatch/pull/171) |
 | Powerbeats Pro 2 | Expected | The same, if LibrePods reads their heart rate | |
 
-To add them: install LibrePods, connect the earbuds in it and turn on its heart rate and its Health Connect access. Then in OpenWatch, Home, Other devices, Add: earbuds already paired with the phone are listed by their name. Their screen shows the heart rate while it is open, and asks Health Connect for the heart rate read and the background read the first time.
+To add them: install LibrePods, connect the earbuds in it and turn on its heart rate and its Health Connect access. Then in OpenWatch, Home, Other devices, Add: earbuds already paired with the phone are listed by their name. Their screen shows the heart rate while it is open, and asks Health Connect for the heart rate read and the background read the first time. OpenWatch keeps no reading of theirs, so their row on Home says to open them to see it, as a strap's does.
 
 An app that records over OpenLink, such as OpenVitals, gets the earbuds' heart rate like a strap's, about ten seconds late, since OpenWatch reads Health Connect about every ten seconds. It shows it and counts it in the workout's figures, but writes no copy: the workout's heart rate in Health Connect is LibrePods' records. A strap or a watch that streams as it measures goes first. The heart rate reaches only an app that Health Connect lets read heart rate itself.

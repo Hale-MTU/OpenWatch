@@ -108,6 +108,7 @@
     <string name="devices_pair_not_pairing_mode">The device is not in pairing mode. Hold its Bluetooth button until it shows that it is pairing (an Omron monitor blinks -P-), then pair while it does.</string>
     <string name="devices_last_reading">Last reading %1$s</string>
     <string name="devices_no_reading">No reading yet</string>
+    <string name="devices_live_only">Open to see the heart rate live</string>
     <string name="device_live_section">Live</string>
     <string name="device_live_waiting">Waiting for a reading…</string>
     <string name="device_live_grant">This heart rate is read from Health Connect, where another app writes it. Allow OpenWatch to read heart rate, also in the background, so an app you record with gets it while OpenWatch is closed.</string>
