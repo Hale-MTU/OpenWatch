@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">Nie udało się połączyć z opaską. Wybudź ją, trzymaj blisko i upewnij się, że żadna inna aplikacja nie jest z nią połączona, a potem spróbuj ponownie.</string>
     <string name="huawei_pair_refused">Opaska odrzuciła parowanie. Jeśli była sparowana z innym telefonem, zresetuj ją na samej opasce (Ustawienia, System, Resetuj) i spróbuj ponownie.</string>
     <string name="huawei_pair_busy">Opaska jest zajęta. Poczekaj chwilę i spróbuj ponownie.</string>
+    <string name="huawei_pair_again">Sparuj ponownie</string>
+    <string name="huawei_pair_again_body">To ponownie sparuje opaskę z tym telefonem, na miejscu. Trzymaj opaskę blisko i wybudzoną. To, co jest tu dla niej zapisane, zostaje: jej ustawienia, Huawei ID i historia.</string>
     <string name="huawei_pair_account_label">Huawei ID (opcjonalnie)</string>
     <string name="huawei_pair_account_hint">Dla opaski używanej z aplikacją Huawei Health: 17-cyfrowy numer Twojego Huawei ID pozwala sparować ją bez resetu. W przypadku nowej lub zresetowanej opaski zostaw puste.</string>
     <string name="huawei_sync_body">Synchronizacja kopiuje z opaski do Health Connect kroki, dystans, kalorie, tętno, nasycenie krwi tlenem, tętno spoczynkowe i sen, odczytuje stan jej baterii i ustawia jej zegar.</string>

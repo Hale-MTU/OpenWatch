@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">无法连接到手环。请唤醒手环并放在附近，确认没有其他应用连接着它，然后重试。</string>
     <string name="huawei_pair_refused">手环拒绝了配对。如果它曾与另一部手机配对，请在手环上将其重置（设置、系统、重置），然后重试。</string>
     <string name="huawei_pair_busy">手环正忙。请稍等片刻后重试。</string>
+    <string name="huawei_pair_again">重新配对</string>
+    <string name="huawei_pair_again_body">这会让手环与此手机就地重新配对。请让手环靠近并保持唤醒。这里为它保存的内容会保留：它的设置、华为帐号 ID 和历史记录。</string>
     <string name="huawei_pair_account_label">华为帐号 ID（可选）</string>
     <string name="huawei_pair_account_hint">适用于曾与华为运动健康 App 配合使用的手环：填写你的华为帐号 ID（17 位数字）即可在不重置的情况下配对。新手环或已重置的手环请留空。</string>
     <string name="huawei_sync_body">同步会将手环的步数、距离、卡路里、心率、血氧饱和度、静息心率和睡眠复制到 Health Connect，读取其电量并校准其时间。</string>

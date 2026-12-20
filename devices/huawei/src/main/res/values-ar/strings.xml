@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="huawei_sync_pair_again">لم يعد السوار يتعرّف على هذا الهاتف. أزِله من هنا ثم أضِفه من جديد.</string>
+    <string name="huawei_sync_pair_again">لم يعد السوار يتعرّف على هذا الهاتف، كما يحدث بعد إقرانه بتطبيق آخر أو إعادة ضبطه. أقرِنه من جديد من شاشته في OpenWatch؛ لن يضيع شيء مما حُفظ له.</string>
     <string name="huawei_gps_channel">GPS لتمارين السوار</string>
     <string name="huawei_gps_notification">جارٍ إرسال موقع الهاتف إلى تمرين السوار</string>
 </resources>

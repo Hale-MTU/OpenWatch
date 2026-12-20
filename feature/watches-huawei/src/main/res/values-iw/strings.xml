@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">לא ניתן היה להגיע לצמיד. יש להעיר אותו ולהשאיר אותו קרוב, לוודא שאף אפליקציה אחרת לא מחוברת אליו, ואז לנסות שוב.</string>
     <string name="huawei_pair_refused">הצמיד דחה את ההתאמה. אם הוא הותאם לטלפון אחר, יש לאפס אותו בצמיד עצמו (הגדרות, מערכת, איפוס) ולנסות שוב.</string>
     <string name="huawei_pair_busy">הצמיד עסוק. יש לחכות רגע ולנסות שוב.</string>
+    <string name="huawei_pair_again">צימוד מחדש</string>
+    <string name="huawei_pair_again_body">הפעולה מצמדת את הצמיד לטלפון הזה מחדש, במקומו. יש להחזיק את הצמיד קרוב וער. מה שנשמר כאן עבורו נשאר: ההגדרות שלו, ה-Huawei ID שלו וההיסטוריה שלו.</string>
     <string name="huawei_pair_account_label">Huawei ID (אופציונלי)</string>
     <string name="huawei_pair_account_hint">לצמיד שהיה בשימוש עם אפליקציית Huawei Health: המספר בן 17 הספרות של ה-Huawei ID מאפשר להתאים אותו בלי איפוס. יש להשאיר ריק עבור צמיד חדש או מאופס.</string>
     <string name="huawei_sync_body">סנכרון מעתיק מהצמיד ל-Health Connect את הצעדים, המרחק, הקלוריות, הדופק, רוויית החמצן, הדופק במנוחה והשינה, קורא את רמת הסוללה שלו ומכוון את השעה בו.</string>

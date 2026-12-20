@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">Non se puido contactar coa pulseira. Espértaa, achégaa e comproba que ningunha outra app estea conectada a ela, e despois téntao de novo.</string>
     <string name="huawei_pair_refused">A pulseira rexeitou o emparellamento. Se estaba emparellada con outro teléfono, restablécea na propia pulseira (Axustes, Sistema, Restablecer) e téntao de novo.</string>
     <string name="huawei_pair_busy">A pulseira está ocupada. Agarda un momento e téntao de novo.</string>
+    <string name="huawei_pair_again">Emparellar de novo</string>
+    <string name="huawei_pair_again_body">Isto volve emparellar a pulseira con este teléfono, sen quitala. Mantén a pulseira preto e activa. O gardado aquí para ela consérvase: os seus axustes, o seu Huawei ID e o seu historial.</string>
     <string name="huawei_pair_account_label">Huawei ID (opcional)</string>
     <string name="huawei_pair_account_hint">Para unha pulseira usada coa app Huawei Health: o número de 17 cifras do teu Huawei ID permite emparellala sen restablecela. Déixao baleiro se a pulseira é nova ou está restablecida.</string>
     <string name="huawei_sync_body">Unha sincronización copia en Health Connect os pasos, a distancia, as calorías, a frecuencia cardíaca, a saturación de osíxeno, a frecuencia cardíaca en repouso e o sono da pulseira, le a súa batería e axústalle a hora.</string>

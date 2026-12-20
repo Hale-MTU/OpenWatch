@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.features.watches.huawei
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -108,14 +109,7 @@ class HuaweiWatchOnboarding @Inject constructor(
                 WatchOnboardResult.Paired(notice = if (outcome.associated) null else WatchOnboardNotice.NO_COMPANION)
 
             is HuaweiOnboardOutcome.Failed -> WatchOnboardResult.Failed(
-                ScreenError.Text(
-                    when (outcome.reason) {
-                        HuaweiOnboardFailure.BOND_REFUSED -> R.string.huawei_pair_bond_refused
-                        HuaweiOnboardFailure.UNREACHABLE -> R.string.huawei_pair_unreachable
-                        HuaweiOnboardFailure.REFUSED -> R.string.huawei_pair_refused
-                        HuaweiOnboardFailure.BUSY -> R.string.huawei_pair_busy
-                    },
-                ),
+                ScreenError.Text(outcome.reason.messageRes()),
                 details = syncDetailsReport("Huawei pairing details", versionName, HuaweiLog.lines(since = mark)),
             )
         }
@@ -123,6 +117,15 @@ class HuaweiWatchOnboarding @Inject constructor(
 
     @Composable
     override fun Steps(step: Int?) = HuaweiPairSteps(step?.let(HuaweiOnboardStep.entries::getOrNull))
+}
+
+/** Why a pairing did not finish, as the wearer is told it, in the add sheet and on the band's screen. */
+@StringRes
+internal fun HuaweiOnboardFailure.messageRes(): Int = when (this) {
+    HuaweiOnboardFailure.BOND_REFUSED -> R.string.huawei_pair_bond_refused
+    HuaweiOnboardFailure.UNREACHABLE -> R.string.huawei_pair_unreachable
+    HuaweiOnboardFailure.REFUSED -> R.string.huawei_pair_refused
+    HuaweiOnboardFailure.BUSY -> R.string.huawei_pair_busy
 }
 
 /** The Huawei bands' contributions to the generic screens, by the family's persisted name. */
@@ -142,7 +145,7 @@ internal interface HuaweiFeatureModule {
 
 /** The pairing's steps, as a checklist. [step] is null before the first. */
 @Composable
-private fun HuaweiPairSteps(step: HuaweiOnboardStep?) {
+internal fun HuaweiPairSteps(step: HuaweiOnboardStep?) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(text = stringResource(R.string.huawei_pair_title), style = MaterialTheme.typography.labelLarge)
         Text(

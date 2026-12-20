@@ -12,6 +12,8 @@
     <string name="huawei_pair_unreachable">Ranneketta ei tavoitettu. Herätä se, pidä se lähellä ja varmista, ettei mikään muu sovellus ole yhdistettynä siihen. Yritä sitten uudelleen.</string>
     <string name="huawei_pair_refused">Ranneke hylkäsi pariliitoksen. Jos se oli pariliitetty toiseen puhelimeen, palauta se rannekkeessa (Asetukset, Järjestelmä, Palauta) ja yritä uudelleen.</string>
     <string name="huawei_pair_busy">Ranneke on varattu. Odota hetki ja yritä uudelleen.</string>
+    <string name="huawei_pair_again">Muodosta pariliitos uudelleen</string>
+    <string name="huawei_pair_again_body">Tämä muodostaa rannekkeen ja tämän puhelimen pariliitoksen uudelleen, paikallaan. Pidä ranneke lähellä ja hereillä. Sille tänne tallennettu säilyy: asetukset, Huawei ID ja historia.</string>
     <string name="huawei_pair_account_label">Huawei ID (valinnainen)</string>
     <string name="huawei_pair_account_hint">Huawei Health -sovelluksen kanssa käytetty ranneke: Huawei ID:si 17-numeroinen tunnus mahdollistaa pariliitoksen ilman palautusta. Jätä tyhjäksi, jos ranneke on uusi tai palautettu.</string>
     <string name="huawei_sync_body">Synkronointi kopioi rannekkeen askeleet, matkan, kalorit, sykkeen, happisaturaation, leposykkeen ja unen Health Connectiin, lukee sen akun varauksen ja asettaa sen kellonajan.</string>
