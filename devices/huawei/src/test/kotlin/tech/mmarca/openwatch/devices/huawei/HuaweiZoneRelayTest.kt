@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openwatch.core.security.testSeal
@@ -114,6 +113,7 @@ class HuaweiZoneRelayTest {
         // 57, 64, 77 and 96 percent of 190, rounded up.
         assertEquals(listOf(1, 109, 122, 147, 183), (0x02..0x06).map { zones.byte(it) })
         assertEquals(0, zones.byte(0x0A))
-        assertTrue(zones.byte(0x0C) == null)
+        // The reserve's slots carry the vendor's defaults, a resting 60 among them: never chosen, the method being the maximum's.
+        assertEquals(60, zones.byte(0x0C))
     }
 }

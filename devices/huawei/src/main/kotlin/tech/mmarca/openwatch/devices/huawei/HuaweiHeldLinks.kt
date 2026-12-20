@@ -4,9 +4,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -37,6 +39,10 @@ class HuaweiHeldLinks(private val clockMillis: () -> Long) {
     val connected: StateFlow<Map<String, Boolean>> = _connected.asStateFlow()
 
     fun linkFor(deviceId: String): HuaweiLink? = links.value[deviceId]?.link?.takeIf { it.isSealed }
+
+    /** The link held to [deviceId] now and each time it changes: null while none is held. */
+    fun heldLinks(deviceId: String): Flow<HuaweiLink?> =
+        links.map { held -> held[deviceId]?.link?.takeIf { it.isSealed } }.distinctUntilChanged()
 
     /** How long ago the session of the link held to [deviceId] began, or null with none held. */
     fun ageMillis(deviceId: String): Long? = links.value[deviceId]?.let { clockMillis() - it.since }
