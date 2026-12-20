@@ -83,6 +83,13 @@ public object HuaweiStress {
         int(0x04, calibration.endEpochSecond.toInt())
     })
 
+    /**
+     * Stress measuring on with the switch alone, as Huawei Health sends it at each connection (a
+     * capture of 2026-12-20): a band that works its stress out without a first measurement from the
+     * phone takes it, an older one refuses it and wants [on] with a calibration.
+     */
+    public fun switchOn(): HuaweiSetting = HuaweiSetting(SERVICE, AUTOMATIC, huaweiTlv { byte(0x01, ON) })
+
     /** Stress measuring off. */
     public fun off(): HuaweiSetting = HuaweiSetting(SERVICE, AUTOMATIC, huaweiTlv { byte(0x01, OFF) })
 

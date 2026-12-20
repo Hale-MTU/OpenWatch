@@ -23,8 +23,9 @@ data class HuaweiPhoneFormats(val languageTag: String, val hours24: Boolean, val
  * A band's settings. What follows the app (the wearer's body from the body profile, the step
  * goal the connected apps share, the units, and the phone's language and date and time formats)
  * is sent on every held link. The wearer's choices for the band ([HuaweiChoices]) are sent when
- * chosen, and once after pairing; the band's stress measuring among them, from the calibration
- * kept for it ([HuaweiStressCalibrator]).
+ * chosen, and once after pairing; the band's stress measuring among them, switched on alone where
+ * the band takes it, as Huawei Health does at each link, else from the calibration kept for it
+ * ([HuaweiStressCalibrator]).
  */
 @Singleton
 class HuaweiSettingsService internal constructor(
@@ -56,15 +57,34 @@ class HuaweiSettingsService internal constructor(
     override suspend fun whileHeld(device: BleSensorDevice, link: HuaweiLink) {
         val capabilities = store.capabilities(device.id)
         send(link, capabilities, followed(capabilities), "profile, goal and formats")
+        val choices = store.choices(device.id)
         if (!store.choicesSent(device.id)) {
-            val choices = store.choices(device.id)
             send(link, capabilities, choices.settings(), "choices not sent before")
             sendStress(link, capabilities, device.id, choices.autoStress)
             store.putChoicesSent(device.id, true)
+        } else if (choices.autoStress == true && HuaweiStress.available(capabilities)) {
+            // As Huawei Health does at each connection: the switch, on.
+            stressOn(link, capabilities, device.id)
         }
     }
 
-    /** Whether the band measures stress on its own once the phone has calibrated it. */
+    /**
+     * Switches the band's stress measuring on now, with the switch alone where the band takes it,
+     * else from the calibration kept; keeps the choice when it went. [HuaweiStressSwitch.NEEDS_CALIBRATION]:
+     * the band wants a first measurement, and none is kept.
+     */
+    suspend fun switchStressOn(deviceId: String): HuaweiStressSwitch {
+        val choices = store.choices(deviceId).copy(autoStress = true)
+        val link = held.grantedLink(deviceId) ?: return HuaweiStressSwitch.NOT_REACHED.also {
+            store.putChoices(deviceId, choices, sent = false)
+            log.log("stress: on, sent at the band's next link")
+        }
+        if (!stressOn(link, store.capabilities(deviceId), deviceId)) return HuaweiStressSwitch.NEEDS_CALIBRATION
+        store.putChoices(deviceId, choices, sent = store.choicesSent(deviceId))
+        return HuaweiStressSwitch.ON
+    }
+
+    /** Whether the band measures stress on its own: switched on alone, or once the phone has calibrated it. */
     fun takesStress(deviceId: String): Boolean = HuaweiStress.available(store.capabilities(deviceId))
 
     /** Whether a calibration is kept for the band: its stress measuring can be switched on without a new one. */
@@ -73,7 +93,7 @@ class HuaweiSettingsService internal constructor(
     /** Keeps [calibration] and switches the band's stress measuring on from it; false where no link is held, and it goes at the band's next link. */
     suspend fun saveStressCalibration(deviceId: String, calibration: HuaweiStressCalibration): Boolean {
         store.putStressCalibration(deviceId, calibration)
-        return save(deviceId, store.choices(deviceId).copy(autoStress = true), stress = true)
+        return save(deviceId, store.choices(deviceId).copy(autoStress = true), stress = true, calibrated = true)
     }
 
     /** Which of the wearer's choices the band takes. */
@@ -90,35 +110,71 @@ class HuaweiSettingsService internal constructor(
         save(deviceId, choices, stress = store.choices(deviceId).autoStress != choices.autoStress || !store.choicesSent(deviceId))
 
     /** [stress]: whether the stress choice goes too. It carries the calibration, so it goes only when it changed, not with every other choice. */
-    private suspend fun save(deviceId: String, choices: HuaweiChoices, stress: Boolean): Boolean {
+    private suspend fun save(deviceId: String, choices: HuaweiChoices, stress: Boolean, calibrated: Boolean = false): Boolean {
         store.putChoices(deviceId, choices, sent = false)
         val link = held.grantedLink(deviceId) ?: return false.also { log.log("choices kept, sent at the band's next link") }
         val capabilities = store.capabilities(deviceId)
         send(link, capabilities, choices.settings(), "choices")
-        if (stress) sendStress(link, capabilities, deviceId, choices.autoStress)
+        if (stress) sendStress(link, capabilities, deviceId, choices.autoStress, calibrated)
         store.putChoicesSent(deviceId, true)
         return true
     }
 
     /**
-     * Switches the band's stress measuring as the wearer chose: on from the calibration kept, off,
-     * or nothing where they never chose or no calibration is kept. A band that reads the mood
-     * switches that with it over DataSync, and is switched off there alone, as Gadgetbridge does.
+     * Switches the band's stress measuring as the wearer chose ([stressOn], or off), or nothing
+     * where they never chose. A band that reads the mood is switched off over DataSync alone, as
+     * Gadgetbridge does. [calibrated]: a calibration was just taken, and goes to the band as it is.
      */
-    private suspend fun sendStress(link: HuaweiLink, capabilities: HuaweiCapabilities, deviceId: String, on: Boolean?) {
+    private suspend fun sendStress(link: HuaweiLink, capabilities: HuaweiCapabilities, deviceId: String, on: Boolean?, calibrated: Boolean = false) {
         if (on == null || !HuaweiStress.available(capabilities)) return
-        val calibration = store.stressCalibration(deviceId)
-        if (on && calibration == null) {
-            log.log("stress: not switched on, no calibration kept")
+        if (on) {
+            stressOn(link, capabilities, deviceId, calibrated)
             return
         }
         val emotions = HuaweiStress.switchesEmotions(capabilities)
-        if (emotions) link.send(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiStress.emotions(on))
-        log.log("stress: switched ${if (on) "on" else "off"}${if (emotions) ", mood with it" else ""}")
-        when {
-            on && calibration != null -> send(link, capabilities, listOf(HuaweiStress.on(calibration)), "stress on")
-            !on && !emotions -> send(link, capabilities, listOf(HuaweiStress.off()), "stress off")
+        if (emotions) link.send(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiStress.emotions(false))
+        log.log("stress: switched off${if (emotions) ", mood with it" else ""}")
+        if (!emotions) send(link, capabilities, listOf(HuaweiStress.off()), "stress off")
+    }
+
+    /**
+     * Stress measuring on, as Huawei Health switches it: the switch alone first, which a band that
+     * needs no first measurement takes; where it is refused, the calibration kept, as Gadgetbridge
+     * sends it ([calibrated] sends that at once). A band that reads the mood has that switched on
+     * with it. True when the band measures from now on; false when it wants a calibration and none
+     * is kept.
+     */
+    private suspend fun stressOn(link: HuaweiLink, capabilities: HuaweiCapabilities, deviceId: String, calibrated: Boolean = false): Boolean {
+        if (HuaweiStress.switchesEmotions(capabilities)) link.send(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiStress.emotions(true))
+        val calibration = store.stressCalibration(deviceId)
+        if (calibrated && calibration != null) {
+            send(link, capabilities, listOf(HuaweiStress.on(calibration)), "stress on, calibrated")
+            return true
         }
+        val switch = HuaweiStress.switchOn()
+        val code = try {
+            link.request(switch.serviceId, switch.commandId, switch.body, timeout = WAIT).tlv().int(RESULT)
+        } catch (_: HuaweiTimeoutException) {
+            null
+        }
+        when {
+            code == DONE -> {
+                store.putStressSwitchAlone(deviceId)
+                log.log("stress: on, by the switch alone")
+                return true
+            }
+            // A band that took it before answers another code once it is on already.
+            store.stressSwitchAlone(deviceId) -> {
+                log.log("stress: on already (code $code)")
+                return true
+            }
+            calibration != null -> {
+                send(link, capabilities, listOf(HuaweiStress.on(calibration)), "stress on, from the calibration kept")
+                return true
+            }
+        }
+        log.log("stress: the band wants a calibration first (code $code)")
+        return false
     }
 
     /** The Huawei ID named for the band; null for none. */
@@ -173,6 +229,10 @@ class HuaweiSettingsService internal constructor(
     private companion object {
         val WAIT = 2.seconds
 
+        /** The tag of a band's answer code, and the code of "done". */
+        const val RESULT = 0x7F
+        const val DONE = 100_000
+
         fun phoneFormats(context: Context): HuaweiPhoneFormats {
             val locale = Locale.getDefault()
             val country = locale.country.ifEmpty { locale.language }
@@ -184,4 +244,16 @@ class HuaweiSettingsService internal constructor(
             return HuaweiPhoneFormats("${locale.language}-${country.uppercase(Locale.ROOT)}", DateFormat.is24HourFormat(context), order)
         }
     }
+}
+
+/** How switching a band's stress measuring on went ([HuaweiSettingsService.switchStressOn]). */
+enum class HuaweiStressSwitch {
+    /** The band measures from now on. */
+    ON,
+
+    /** The band wants a first measurement from the phone, and none is kept. */
+    NEEDS_CALIBRATION,
+
+    /** No link is held: the choice is kept, and goes at the band's next link. */
+    NOT_REACHED,
 }

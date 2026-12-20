@@ -83,7 +83,7 @@
     <string name="huawei_settings_spo2">قياس الأكسجين في الدم تلقائيًا</string>
     <string name="huawei_settings_spo2_body">يقيس تشبّع الأكسجين على مدار اليوم.</string>
     <string name="huawei_settings_stress">الإجهاد</string>
-    <string name="huawei_settings_stress_body">يقيس الإجهاد على مدار اليوم. يحتاج السوار أولًا إلى قياس لمدة دقيقة واحدة في حالة راحة، يُجرى من هنا.</string>
+    <string name="huawei_settings_stress_body">يقيس توترك على مدار اليوم. السوار الذي يطلب ذلك يحتاج أولًا إلى قياس لمدة دقيقة في حالة الراحة، يُجرى من هنا.</string>
     <string name="huawei_settings_stress_again">القياس من جديد</string>
     <string name="huawei_stress_calibration">معايرة الإجهاد</string>
     <string name="huawei_stress_calibration_intro">لا يقيس السوار الإجهاد إلا بعد قياس أول. استرح بضع دقائق، وأحكم السوار فوق عظمة الرسغ، ثم ابقَ ساكنًا ومسترخيًا لمدة دقيقة.</string>
@@ -123,6 +123,9 @@
     <string name="huawei_settings_account_body">لسوار يُستخدم أيضًا مع تطبيق Huawei Health: الرقم المكوّن من 17 خانة لحساب Huawei ID الخاص بك، ليبقى السوار مرتبطًا به ويعود إلى ذلك التطبيق دون إعادة ضبط. اتركه فارغًا في غير ذلك.</string>
     <string name="huawei_settings_account_sent">تم الحفظ. سيطلب منك السوار تأكيد التغيير على شاشته.</string>
     <string name="huawei_settings_account_kept">تم الحفظ. عند اتصال السوار التالي سيطلب منك تأكيد التغيير على شاشته.</string>
+    <string name="huawei_settings_account_confirm_title">تغيير Huawei ID؟</string>
+    <string name="huawei_settings_account_confirm_body">عند إبلاغ السوار بـ Huawei ID آخر، يطلب على شاشته مسح بياناته وإعادة التشغيل. يبقى ما تمت مزامنته في Health Connect، لكن ما سجّله السوار منذ آخر مزامنة يضيع، لذا زامِن أولًا. بعد ذلك أقرِنه من جديد من شاشته في OpenWatch؛ تبقى إعداداته هنا.</string>
+    <string name="huawei_settings_account_confirm">تغيير</string>
     <string name="huawei_faces">واجهات الساعة</string>
     <string name="huawei_faces_intro">الواجهات الموجودة على السوار. تُثبَّت الواجهة الجديدة من ملف واجهة ساعة (.hwt) مصمَّم لشاشة السوار.</string>
     <string name="huawei_faces_current">على السوار الآن</string>

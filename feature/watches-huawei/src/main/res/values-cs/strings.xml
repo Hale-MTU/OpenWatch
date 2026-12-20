@@ -81,7 +81,7 @@
     <string name="huawei_settings_spo2">Automatické měření okysličení krve</string>
     <string name="huawei_settings_spo2_body">Měří saturaci kyslíkem během dne.</string>
     <string name="huawei_settings_stress">Stres</string>
-    <string name="huawei_settings_stress_body">Měří stres během dne. Náramek nejprve potřebuje minutové měření v klidu, které se spustí odsud.</string>
+    <string name="huawei_settings_stress_body">Měří váš stres během dne. Náramek, který si o to řekne, nejdřív potřebuje minutové měření v klidu, spuštěné odsud.</string>
     <string name="huawei_settings_stress_again">Změřit znovu</string>
     <string name="huawei_stress_calibration">Kalibrace stresu</string>
     <string name="huawei_stress_calibration_intro">Náramek měří stres až po prvním měření. Několik minut odpočívejte, náramek pevně utáhněte nad zápěstní kůstkou a pak zůstaňte minutu v klidu a uvolnění.</string>
@@ -119,6 +119,9 @@
     <string name="huawei_settings_account_body">Pro náramek používaný také s aplikací Huawei Health: 17místné číslo vašeho Huawei ID, aby s ním náramek zůstal svázaný a vrátil se k této aplikaci bez resetu. Jinak nechte pole prázdné.</string>
     <string name="huawei_settings_account_sent">Uloženo. Náramek vás na displeji požádá o potvrzení změny.</string>
     <string name="huawei_settings_account_kept">Uloženo. Při příštím připojení vás náramek na displeji požádá o potvrzení změny.</string>
+    <string name="huawei_settings_account_confirm_title">Změnit Huawei ID?</string>
+    <string name="huawei_settings_account_confirm_body">Když se náramek dozví jiné Huawei ID, požádá na své obrazovce o smazání dat a restart. Co bylo synchronizováno, zůstane v Health Connect, ale co náramek zaznamenal od poslední synchronizace, se ztratí, proto nejdřív synchronizujte. Potom ho znovu spárujte z jeho obrazovky v OpenWatch; jeho nastavení tady zůstanou.</string>
+    <string name="huawei_settings_account_confirm">Změnit</string>
     <string name="huawei_faces">Ciferníky</string>
     <string name="huawei_faces_intro">Ciferníky v náramku. Nový ciferník se instaluje ze souboru ciferníku (.hwt) vytvořeného pro displej náramku.</string>
     <string name="huawei_faces_current">Teď v náramku</string>

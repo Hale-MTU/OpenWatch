@@ -20,6 +20,7 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiSettingsService
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
 import tech.mmarca.openwatch.devices.huawei.HuaweiStressCalibrator
 import tech.mmarca.openwatch.devices.huawei.HuaweiStressOutcome
+import tech.mmarca.openwatch.devices.huawei.HuaweiStressSwitch
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatches
 import tech.mmarca.openwatch.navigation.HuaweiSettings
 
@@ -59,6 +60,8 @@ data class HuaweiSettingsUiState(
     val accountInput: String = "",
     /** Where the last change of the Huawei ID went. */
     val accountSaved: HuaweiSettingsSaved? = null,
+    /** A changed Huawei ID waits for the wearer's word: the band asks to erase its data once told it. */
+    val confirmingAccount: Boolean = false,
 ) {
     val accountChanged: Boolean get() = accountInput != account
 }
@@ -75,6 +78,7 @@ class HuaweiSettingsViewModel internal constructor(
     private val saveAccount: suspend (String, String?) -> Boolean = { _, _ -> false },
     stress: HuaweiStressSetting = HuaweiStressSetting(),
 ) : ViewModel() {
+    private val switchOn = stress.switchOn
 
     @Inject
     constructor(
@@ -85,7 +89,7 @@ class HuaweiSettingsViewModel internal constructor(
         calibrator: HuaweiStressCalibrator,
     ) : this(
         savedStateHandle, dispatchers, store::choices, service::takes, service::save, service::account, service::saveAccount,
-        HuaweiStressSetting(service::takesStress, service::stressCalibrated, calibrator::calibrate),
+        HuaweiStressSetting(service::takesStress, service::stressCalibrated, calibrator::calibrate, service::switchStressOn),
     )
 
     private val deviceId: String = savedStateHandle.toRoute<HuaweiSettings>().deviceId
@@ -120,11 +124,28 @@ class HuaweiSettingsViewModel internal constructor(
     }
 
     /**
-     * The stress switch: off, or on from the calibration kept. With none kept, on opens the
-     * calibration, which switches it on when it ends well.
+     * The stress switch: off, or on. On with a calibration kept goes as any choice. With none, the
+     * band is switched on alone, as Huawei Health does; a band that wants a first measurement opens
+     * the calibration, which switches it on when it ends well.
      */
     fun setStress(on: Boolean) {
-        if (on && !_state.value.stressCalibrated) openCalibration() else update { it.copy(autoStress = on) }
+        if (!on || _state.value.stressCalibrated) {
+            update { it.copy(autoStress = on) }
+            return
+        }
+        val before = _state.value.choices.autoStress
+        _state.update { it.copy(choices = it.choices.copy(autoStress = true), saved = null) }
+        saving?.cancel()
+        saving = viewModelScope.launch(dispatchers.io) {
+            when (runSuspendCatching { switchOn(deviceId) }.getOrDefault(HuaweiStressSwitch.NOT_REACHED)) {
+                HuaweiStressSwitch.ON -> _state.update { it.copy(saved = HuaweiSettingsSaved.SENT) }
+                HuaweiStressSwitch.NOT_REACHED -> _state.update { it.copy(saved = HuaweiSettingsSaved.KEPT) }
+                HuaweiStressSwitch.NEEDS_CALIBRATION -> {
+                    _state.update { it.copy(choices = it.choices.copy(autoStress = before)) }
+                    openCalibration()
+                }
+            }
+        }
     }
 
     fun openCalibration() {
@@ -164,9 +185,22 @@ class HuaweiSettingsViewModel internal constructor(
         _state.update { it.copy(accountInput = value.filter(Char::isDigit).take(HuaweiWatches.ACCOUNT_MAX_LENGTH), accountSaved = null) }
     }
 
-    /** Keeps the Huawei ID in the field, or none for an empty one, and has the band told. */
+    /**
+     * Asks the wearer to confirm the Huawei ID in the field: told another account, a band asks to
+     * erase its data and restart, so what it holds that was not synced yet is lost.
+     */
     fun saveAccount() {
+        if (_state.value.accountChanged) _state.update { it.copy(confirmingAccount = true) }
+    }
+
+    fun cancelAccount() {
+        _state.update { it.copy(confirmingAccount = false) }
+    }
+
+    /** Keeps the Huawei ID in the field, or none for an empty one, and has the band told: the wearer confirmed it. */
+    fun confirmAccount() {
         val account = _state.value.accountInput
+        _state.update { it.copy(confirmingAccount = false) }
         if (account == _state.value.account) return
         _state.update { it.copy(account = account, accountSaved = null) }
         viewModelScope.launch(dispatchers.io) {
@@ -181,6 +215,8 @@ class HuaweiStressSetting(
     val takes: (String) -> Boolean = { false },
     val calibrated: (String) -> Boolean = { false },
     val calibrate: suspend (String, (Int) -> Unit) -> HuaweiStressOutcome = { _, _ -> HuaweiStressOutcome.Unreachable },
+    /** Switches the band's stress measuring on without a calibration, where it takes that. */
+    val switchOn: suspend (String) -> HuaweiStressSwitch = { HuaweiStressSwitch.NEEDS_CALIBRATION },
 )
 
 private const val CALIBRATION_SECONDS = 60

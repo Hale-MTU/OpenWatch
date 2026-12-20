@@ -86,7 +86,7 @@
     <string name="huawei_settings_spo2">Automatic blood oxygen</string>
     <string name="huawei_settings_spo2_body">Measures oxygen saturation through the day.</string>
     <string name="huawei_settings_stress">Stress</string>
-    <string name="huawei_settings_stress_body">Measures your stress through the day. The band first needs a one-minute measurement at rest, taken from here.</string>
+    <string name="huawei_settings_stress_body">Measures your stress through the day. A band that asks for it first needs a one-minute measurement at rest, taken from here.</string>
     <string name="huawei_settings_stress_again">Measure again</string>
     <string name="huawei_stress_calibration">Stress calibration</string>
     <string name="huawei_stress_calibration_intro">The band measures stress only after a first measurement. Rest for a few minutes, fasten the band snugly above the wrist bone, then keep still and relaxed for one minute.</string>
@@ -122,6 +122,9 @@
     <string name="huawei_settings_account_body">For a band also used with the Huawei Health app: the 17-digit number of your Huawei ID, so the band stays tied to it and goes back to that app without a reset. Leave it empty otherwise.</string>
     <string name="huawei_settings_account_sent">Saved. The band asks you to confirm the change on its screen.</string>
     <string name="huawei_settings_account_kept">Saved. When the band next connects, it asks you to confirm the change on its screen.</string>
+    <string name="huawei_settings_account_confirm_title">Change the Huawei ID?</string>
+    <string name="huawei_settings_account_confirm_body">Told another Huawei ID, the band asks on its screen to erase its data and restart. What was synced stays in Health Connect, but what the band recorded since the last sync is lost, so sync first. Afterwards, pair it again from its screen in OpenWatch; its settings here stay.</string>
+    <string name="huawei_settings_account_confirm">Change</string>
 
     <!-- The band's watch faces. -->
     <string name="huawei_faces">Watch faces</string>

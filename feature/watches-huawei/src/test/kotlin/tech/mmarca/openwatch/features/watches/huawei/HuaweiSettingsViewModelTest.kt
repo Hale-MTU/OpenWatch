@@ -13,6 +13,7 @@ import org.robolectric.annotation.Config
 import tech.mmarca.openwatch.devices.huawei.HuaweiBandSettings
 import tech.mmarca.openwatch.devices.huawei.HuaweiChoices
 import tech.mmarca.openwatch.devices.huawei.HuaweiStressOutcome
+import tech.mmarca.openwatch.devices.huawei.HuaweiStressSwitch
 import tech.mmarca.openwatch.navigation.HuaweiSettings
 import tech.mmarca.openwatch.navigation.routeHandle
 import tech.mmarca.openwatch.util.MainDispatcherRule
@@ -53,8 +54,12 @@ class HuaweiSettingsViewModelTest {
                 onSecondsLeft(0)
                 outcome
             },
+            switchOn = { switchOn },
         ),
     )
+
+    /** How the band takes the switch alone: by default it wants a first measurement. */
+    private var switchOn = HuaweiStressSwitch.NEEDS_CALIBRATION
 
     @Test
     fun `a change is saved with every other choice, and says where it went`() {
@@ -81,20 +86,43 @@ class HuaweiSettingsViewModelTest {
         assertEquals("98765432109876543210", viewModel.state.value.accountInput)
         assertTrue(viewModel.state.value.accountChanged)
 
+        // The band asks to erase its data once told: the wearer is asked first, and a cancel sends nothing.
         viewModel.saveAccount()
+        assertTrue(viewModel.state.value.confirmingAccount)
+        assertEquals("12345678901234567", account)
+        viewModel.cancelAccount()
+        assertFalse(viewModel.state.value.confirmingAccount)
+        assertEquals("12345678901234567", account)
+
+        viewModel.saveAccount()
+        viewModel.confirmAccount()
         assertEquals("98765432109876543210", account)
         assertEquals(HuaweiSettingsSaved.SENT, viewModel.state.value.accountSaved)
         assertFalse(viewModel.state.value.accountChanged)
+        assertFalse(viewModel.state.value.confirmingAccount)
 
         held = false
         viewModel.updateAccountInput("")
         viewModel.saveAccount()
+        viewModel.confirmAccount()
         assertNull(account)
         assertEquals(HuaweiSettingsSaved.KEPT, viewModel.state.value.accountSaved)
     }
 
     @Test
-    fun `stress switched on with no calibration kept opens the calibration, which switches it on when it ends well`() {
+    fun `stress switched on with no calibration kept goes as the switch alone, where the band takes it`() {
+        switchOn = HuaweiStressSwitch.ON
+        val viewModel = viewModel()
+
+        viewModel.setStress(true)
+
+        assertNull(viewModel.state.value.calibration)
+        assertEquals(true, viewModel.state.value.choices.autoStress)
+        assertEquals(HuaweiSettingsSaved.SENT, viewModel.state.value.saved)
+    }
+
+    @Test
+    fun `stress switched on, on a band that wants a first measurement, opens the calibration, which switches it on when it ends well`() {
         val viewModel = viewModel()
         assertTrue(viewModel.state.value.takesStress)
 

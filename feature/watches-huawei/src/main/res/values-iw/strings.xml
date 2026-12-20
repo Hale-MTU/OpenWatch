@@ -80,7 +80,7 @@
     <string name="huawei_settings_spo2">מדידה אוטומטית של חמצן בדם</string>
     <string name="huawei_settings_spo2_body">מודד את רוויית החמצן לאורך היום.</string>
     <string name="huawei_settings_stress">לחץ</string>
-    <string name="huawei_settings_stress_body">מודד את הלחץ לאורך היום. הצמיד צריך קודם מדידה של דקה במנוחה, שמתבצעת מכאן.</string>
+    <string name="huawei_settings_stress_body">מודד את הלחץ שלך לאורך היום. צמיד שמבקש זאת צריך קודם מדידה של דקה במנוחה, שמתבצעת מכאן.</string>
     <string name="huawei_settings_stress_again">מדידה חוזרת</string>
     <string name="huawei_stress_calibration">כיול לחץ</string>
     <string name="huawei_stress_calibration_intro">הצמיד מודד לחץ רק אחרי מדידה ראשונה. יש לנוח כמה דקות, להדק את הצמיד מעל עצם שורש כף היד, ואז להישאר בלי תנועה ורגועים במשך דקה.</string>
@@ -117,6 +117,9 @@
     <string name="huawei_settings_account_body">לצמיד שנמצא בשימוש גם עם אפליקציית Huawei Health: המספר בן 17 הספרות של ה-Huawei ID, כדי שהצמיד יישאר מקושר אליו ויחזור לאפליקציה הזו בלי איפוס. אחרת יש להשאיר ריק.</string>
     <string name="huawei_settings_account_sent">נשמר. הצמיד יבקש לאשר את השינוי על המסך שלו.</string>
     <string name="huawei_settings_account_kept">נשמר. בפעם הבאה שהצמיד יתחבר, הוא יבקש לאשר את השינוי על המסך שלו.</string>
+    <string name="huawei_settings_account_confirm_title">לשנות את ה-Huawei ID?</string>
+    <string name="huawei_settings_account_confirm_body">כשהצמיד מקבל Huawei ID אחר, הוא מבקש במסך שלו למחוק את הנתונים ולהפעיל מחדש. מה שסונכרן נשאר ב-Health Connect, אבל מה שהצמיד תיעד מאז הסנכרון האחרון אובד, לכן יש לסנכרן קודם. לאחר מכן יש לצמד אותו שוב מהמסך שלו ב-OpenWatch; ההגדרות שלו כאן נשמרות.</string>
+    <string name="huawei_settings_account_confirm">שינוי</string>
     <string name="huawei_faces">פני שעון</string>
     <string name="huawei_faces_intro">פני השעון שבצמיד. פני שעון חדשים מותקנים מקובץ פני שעון (.hwt) שנועד למסך של הצמיד.</string>
     <string name="huawei_faces_current">מוצג עכשיו בצמיד</string>

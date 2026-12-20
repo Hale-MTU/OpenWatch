@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +61,8 @@ fun HuaweiSettingsRoute(viewModel: HuaweiSettingsViewModel = hiltViewModel()) {
         onAccountInput = viewModel::updateAccountInput,
         onSaveAccount = viewModel::saveAccount,
         stress = stress,
+        onConfirmAccount = viewModel::confirmAccount,
+        onCancelAccount = viewModel::cancelAccount,
     )
 }
 
@@ -72,6 +75,8 @@ fun HuaweiSettingsScreen(
     onAccountInput: (String) -> Unit = {},
     onSaveAccount: () -> Unit = {},
     stress: HuaweiStressActions = HuaweiStressActions(),
+    onConfirmAccount: () -> Unit = {},
+    onCancelAccount: () -> Unit = {},
 ) {
     val choices = state.choices
     val takes = state.takes
@@ -111,7 +116,20 @@ fun HuaweiSettingsScreen(
             Switch(HuaweiBandSettings.WEAR_SIDE in takes, R.string.huawei_settings_left, null, choices.wearLeft) { on -> onChange { it.copy(wearLeft = on) } }
         }
         Account(state, onAccountInput, onSaveAccount)
+        if (state.confirmingAccount) AccountConfirmation(onConfirmAccount, onCancelAccount)
     }
+}
+
+/** Before a changed Huawei ID goes: the band asks to erase its data and restart once told it. */
+@Composable
+private fun AccountConfirmation(onConfirm: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.huawei_settings_account_confirm_title)) },
+        text = { Text(stringResource(R.string.huawei_settings_account_confirm_body)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.huawei_settings_account_confirm)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(UiR.string.action_cancel)) } },
+    )
 }
 
 /** The band's Huawei ID: a field and its Save, as a change has the band ask its wearer. */

@@ -79,7 +79,7 @@
     <string name="huawei_settings_spo2">Veren happipitoisuus automaattisesti</string>
     <string name="huawei_settings_spo2_body">Mittaa happisaturaatiota läpi päivän.</string>
     <string name="huawei_settings_stress">Stressi</string>
-    <string name="huawei_settings_stress_body">Mittaa stressiä läpi päivän. Ranneke tarvitsee ensin minuutin mittauksen levossa, joka tehdään täältä.</string>
+    <string name="huawei_settings_stress_body">Mittaa stressiäsi päivän mittaan. Ranneke, joka sitä pyytää, tarvitsee ensin minuutin mittauksen levossa, joka tehdään täältä.</string>
     <string name="huawei_settings_stress_again">Mittaa uudelleen</string>
     <string name="huawei_stress_calibration">Stressin kalibrointi</string>
     <string name="huawei_stress_calibration_intro">Ranneke mittaa stressiä vasta ensimmäisen mittauksen jälkeen. Lepää muutama minuutti, kiristä ranneke napakasti ranneluun yläpuolelle ja pysy sitten minuutti paikallasi ja rentona.</string>
@@ -115,6 +115,9 @@
     <string name="huawei_settings_account_body">Ranneke, jota käytetään myös Huawei Health -sovelluksen kanssa: Huawei ID:si 17-numeroinen tunnus, jotta ranneke pysyy siihen sidottuna ja palaa sovellukseen ilman palautusta. Jätä muuten tyhjäksi.</string>
     <string name="huawei_settings_account_sent">Tallennettu. Ranneke pyytää vahvistamaan muutoksen näytöllään.</string>
     <string name="huawei_settings_account_kept">Tallennettu. Kun ranneke seuraavan kerran yhdistyy, se pyytää vahvistamaan muutoksen näytöllään.</string>
+    <string name="huawei_settings_account_confirm_title">Vaihdetaanko Huawei ID?</string>
+    <string name="huawei_settings_account_confirm_body">Kun ranneke saa toisen Huawei ID:n, se pyytää näytöllään poistamaan tietonsa ja käynnistymään uudelleen. Synkronoitu jää Health Connectiin, mutta rannekkeen viimeisen synkronoinnin jälkeen tallentama katoaa, joten synkronoi ensin. Muodosta sen jälkeen pariliitos uudelleen sen näytöltä OpenWatchissa; sen asetukset täällä säilyvät.</string>
+    <string name="huawei_settings_account_confirm">Vaihda</string>
     <string name="huawei_faces">Kellotaulut</string>
     <string name="huawei_faces_intro">Rannekkeen kellotaulut. Uusi kellotaulu asennetaan kellotaulutiedostosta (.hwt), joka on tehty rannekkeen näytölle.</string>
     <string name="huawei_faces_current">Nyt rannekkeessa</string>

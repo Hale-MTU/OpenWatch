@@ -81,7 +81,7 @@
     <string name="huawei_settings_spo2">Автоматическое измерение кислорода в крови</string>
     <string name="huawei_settings_spo2_body">Измеряет насыщение крови кислородом в течение дня.</string>
     <string name="huawei_settings_stress">Стресс</string>
-    <string name="huawei_settings_stress_body">Измеряет уровень стресса в течение дня. Сначала браслету нужно минутное измерение в покое, которое запускается отсюда.</string>
+    <string name="huawei_settings_stress_body">Измеряет ваш стресс в течение дня. Браслету, который этого просит, сначала нужно минутное измерение в покое, запускаемое отсюда.</string>
     <string name="huawei_settings_stress_again">Измерить снова</string>
     <string name="huawei_stress_calibration">Калибровка стресса</string>
     <string name="huawei_stress_calibration_intro">Браслет измеряет стресс только после первого измерения. Отдохните несколько минут, плотно застегните браслет выше косточки запястья, затем минуту не двигайтесь и оставайтесь расслабленными.</string>
@@ -119,6 +119,9 @@
     <string name="huawei_settings_account_body">Для браслета, который используется и с приложением Huawei Health: 17-значный номер вашего Huawei ID, чтобы браслет оставался привязан к нему и возвращался в это приложение без сброса. В остальных случаях оставьте поле пустым.</string>
     <string name="huawei_settings_account_sent">Сохранено. Браслет попросит подтвердить изменение на своём экране.</string>
     <string name="huawei_settings_account_kept">Сохранено. При следующем подключении браслет попросит подтвердить изменение на своём экране.</string>
+    <string name="huawei_settings_account_confirm_title">Изменить Huawei ID?</string>
+    <string name="huawei_settings_account_confirm_body">Получив другой Huawei ID, браслет попросит на экране стереть данные и перезапуститься. Синхронизированное останется в Health Connect, но записанное браслетом после последней синхронизации пропадёт, поэтому сначала синхронизируйте. Затем выполните сопряжение заново с его экрана в OpenWatch; его настройки здесь сохранятся.</string>
+    <string name="huawei_settings_account_confirm">Изменить</string>
     <string name="huawei_faces">Циферблаты</string>
     <string name="huawei_faces_intro">Циферблаты на браслете. Новый циферблат устанавливается из файла циферблата (.hwt), созданного для экрана браслета.</string>
     <string name="huawei_faces_current">Сейчас на браслете</string>

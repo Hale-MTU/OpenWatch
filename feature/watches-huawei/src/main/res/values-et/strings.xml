@@ -79,7 +79,7 @@
     <string name="huawei_settings_spo2">Automaatne vere hapnikusisaldus</string>
     <string name="huawei_settings_spo2_body">Mõõdab hapnikuküllastust kogu päeva.</string>
     <string name="huawei_settings_stress">Stress</string>
-    <string name="huawei_settings_stress_body">Mõõdab stressi kogu päeva. Käevõru vajab esmalt üheminutilist mõõtmist puhkeolekus, mis tehakse siit.</string>
+    <string name="huawei_settings_stress_body">Mõõdab su stressi päeva jooksul. Käevõru, mis seda palub, vajab esmalt üheminutilist mõõtmist puhkeolekus, mis tehakse siit.</string>
     <string name="huawei_settings_stress_again">Mõõda uuesti</string>
     <string name="huawei_stress_calibration">Stressi kalibreerimine</string>
     <string name="huawei_stress_calibration_intro">Käevõru mõõdab stressi alles pärast esimest mõõtmist. Puhka paar minutit, kinnita käevõru tihedalt randmeluust kõrgemale ning püsi siis minut aega paigal ja lõdvestunult.</string>
@@ -115,6 +115,9 @@
     <string name="huawei_settings_account_body">Käevõrule, mida kasutatakse ka rakendusega Huawei Health: sinu Huawei ID 17-kohaline number, et käevõru jääks sellega seotuks ja saaks selle rakenduse juurde naasta ilma lähtestamata. Muul juhul jäta tühjaks.</string>
     <string name="huawei_settings_account_sent">Salvestatud. Käevõru palub sul muudatuse oma ekraanil kinnitada.</string>
     <string name="huawei_settings_account_kept">Salvestatud. Järgmisel ühendumisel palub käevõru sul muudatuse oma ekraanil kinnitada.</string>
+    <string name="huawei_settings_account_confirm_title">Kas muuta Huawei ID-d?</string>
+    <string name="huawei_settings_account_confirm_body">Kui käevõru saab teise Huawei ID, palub see oma ekraanil andmed kustutada ja taaskäivitada. Sünkroonitu jääb Health Connecti, kuid mida käevõru on pärast viimast sünkroonimist salvestanud, läheb kaotsi, seega sünkrooni enne. Seejärel seo see uuesti selle kuvalt OpenWatchis; selle seaded siin jäävad alles.</string>
+    <string name="huawei_settings_account_confirm">Muuda</string>
     <string name="huawei_faces">Kellalauad</string>
     <string name="huawei_faces_intro">Käevõrus olevad kellalauad. Uus kellalaud paigaldatakse kellalaua failist (.hwt), mis on tehtud käevõru ekraani jaoks.</string>
     <string name="huawei_faces_current">Praegu käevõrul</string>

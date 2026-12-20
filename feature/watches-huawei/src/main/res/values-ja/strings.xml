@@ -78,7 +78,7 @@
     <string name="huawei_settings_spo2">血中酸素の自動測定</string>
     <string name="huawei_settings_spo2_body">1 日を通して酸素飽和度を測定します。</string>
     <string name="huawei_settings_stress">ストレス</string>
-    <string name="huawei_settings_stress_body">1 日を通してストレスを測定します。最初に、ここから安静時に 1 分間の測定を行う必要があります。</string>
+    <string name="huawei_settings_stress_body">一日を通してストレスを測定します。求めるバンドでは、最初にここから安静時の 1 分間の測定が必要です。</string>
     <string name="huawei_settings_stress_again">もう一度測定</string>
     <string name="huawei_stress_calibration">ストレスのキャリブレーション</string>
     <string name="huawei_stress_calibration_intro">バンドは最初の測定を終えてからストレスを測定します。数分間休み、バンドを手首の骨より上にしっかり装着して、1 分間動かずにリラックスしてください。</string>
@@ -113,6 +113,9 @@
     <string name="huawei_settings_account_body">HUAWEI Health アプリでも使うバンドの場合：HUAWEI ID の 17 桁の番号を入力すると、バンドはその ID に紐づいたままになり、リセットせずにそのアプリへ戻せます。それ以外は空欄のままにしてください。</string>
     <string name="huawei_settings_account_sent">保存しました。バンドの画面に変更の確認が表示されます。</string>
     <string name="huawei_settings_account_kept">保存しました。バンドが次に接続したとき、画面に変更の確認が表示されます。</string>
+    <string name="huawei_settings_account_confirm_title">HUAWEI ID を変更しますか?</string>
+    <string name="huawei_settings_account_confirm_body">別の HUAWEI ID を伝えると、バンドは画面でデータの消去と再起動を求めます。同期済みのデータは Health Connect に残りますが、最後の同期以降にバンドが記録したものは失われるため、先に同期してください。その後、OpenWatch のバンドの画面からもう一度ペアリングしてください。ここでの設定は残ります。</string>
+    <string name="huawei_settings_account_confirm">変更</string>
     <string name="huawei_faces">ウォッチフェイス</string>
     <string name="huawei_faces_intro">バンドにあるウォッチフェイスです。新しいウォッチフェイスは、バンドの画面用に作られたウォッチフェイスファイル（.hwt）からインストールします。</string>
     <string name="huawei_faces_current">現在バンドに表示中</string>

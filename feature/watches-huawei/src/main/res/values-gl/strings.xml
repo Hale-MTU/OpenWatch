@@ -79,7 +79,7 @@
     <string name="huawei_settings_spo2">Osíxeno en sangue automático</string>
     <string name="huawei_settings_spo2_body">Mide a saturación de osíxeno ao longo do día.</string>
     <string name="huawei_settings_stress">Estrés</string>
-    <string name="huawei_settings_stress_body">Mide o teu estrés ao longo do día. A pulseira precisa antes unha medición dun minuto en repouso, que se fai desde aquí.</string>
+    <string name="huawei_settings_stress_body">Mide o teu estrés ao longo do día. Unha pulseira que o pida precisa antes unha medición dun minuto en repouso, feita desde aquí.</string>
     <string name="huawei_settings_stress_again">Medir de novo</string>
     <string name="huawei_stress_calibration">Calibración do estrés</string>
     <string name="huawei_stress_calibration_intro">A pulseira só mide o estrés despois dunha primeira medición. Descansa uns minutos, axusta ben a pulseira por riba do óso do pulso e queda quieto e relaxado durante un minuto.</string>
@@ -115,6 +115,9 @@
     <string name="huawei_settings_account_body">Para unha pulseira que tamén se usa coa app Huawei Health: o número de 17 cifras do teu Huawei ID, para que a pulseira siga vinculada a el e volva a esa app sen restablecela. Se non, déixao baleiro.</string>
     <string name="huawei_settings_account_sent">Gardado. A pulseira pídeche confirmar o cambio na súa pantalla.</string>
     <string name="huawei_settings_account_kept">Gardado. A próxima vez que se conecte, a pulseira pedirache confirmar o cambio na súa pantalla.</string>
+    <string name="huawei_settings_account_confirm_title">Cambiar o Huawei ID?</string>
+    <string name="huawei_settings_account_confirm_body">Ao recibir outro Huawei ID, a pulseira pide na súa pantalla borrar os seus datos e reiniciarse. O sincronizado queda en Health Connect, pero o que a pulseira rexistrou desde a última sincronización pérdese, así que sincroniza antes. Despois, volve emparellala desde a súa pantalla en OpenWatch; os seus axustes aquí consérvanse.</string>
+    <string name="huawei_settings_account_confirm">Cambiar</string>
     <string name="huawei_faces">Esferas</string>
     <string name="huawei_faces_intro">As esferas da pulseira. Unha esfera nova instálase desde un ficheiro de esfera (.hwt) feito para a pantalla da pulseira.</string>
     <string name="huawei_faces_current">Agora na pulseira</string>

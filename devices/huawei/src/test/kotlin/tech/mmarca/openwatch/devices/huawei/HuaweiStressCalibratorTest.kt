@@ -37,6 +37,9 @@ class HuaweiStressCalibratorTest {
     /** Whether the simulated band sends its beats when its rhythm test starts, and whether it says it reads the mood. */
     private var beats = true
     private var readsMood = true
+
+    /** What the band answers to the stress switch alone (no score with it): Huawei Health's way, done on a band that measures without a calibration. */
+    private var aloneAnswer = 0x186A0
     private val radio = FakeHuaweiRadio().apply {
         configure = { band ->
             if (!readsMood) {
@@ -44,9 +47,10 @@ class HuaweiStressCalibratorTest {
                 val expand = Band11.EXPAND.copyOf().also { it[25] = (it[25].toInt() and 0x40.inv()).toByte() }
                 band.commands[0x01 to 0x37] = { huaweiTlv { bytes(0x01, expand) } }
             }
-            for (setting in listOf(0x01 to 0x04, 0x0C to 0x01, 0x20 to 0x09) + listOf(0x01, 0x02, 0x16, 0x17, 0x24).map { 0x07 to it }) {
+            for (setting in listOf(0x01 to 0x04, 0x0C to 0x01) + listOf(0x01, 0x02, 0x16, 0x17, 0x24).map { 0x07 to it }) {
                 band.commands[setting] = { huaweiTlv { int(0x7F, 0x186A0) } }
             }
+            band.commands[0x20 to 0x09] = { asked -> huaweiTlv { int(0x7F, if (asked.bytes(0x02) == null && asked.byte(0x01) == 1) aloneAnswer else 0x186A0) } }
             band.commands[HuaweiStress.RHYTHM_SERVICE to HuaweiStress.RHYTHM_SWITCH] = { asked ->
                 if (asked.byte(0x01) == 3 && beats) band.push(HuaweiStress.RHYTHM_SERVICE, HuaweiStress.RHYTHM_BEATS, STEADY_BEATS)
                 null
@@ -147,6 +151,44 @@ class HuaweiStressCalibratorTest {
         settings.save(device.id, store.choices(device.id).copy(autoStress = true))
         assertEquals(listOf(1, 2, 1), band.sent(0x20, 0x09).map { it.tlv().byte(0x01) })
         assertEquals(2, band.sent(0x19, 0x01).size)
+    }
+
+    @Test
+    fun `a band that takes the switch alone is switched on with it, no calibration, and again on each link`() = runTest {
+        val (device, band) = held()
+
+        assertEquals(HuaweiStressSwitch.ON, settings.switchStressOn(device.id))
+
+        val on = band.sent(0x20, 0x09).single().tlv()
+        assertEquals(1, on.byte(0x01))
+        assertNull(on.bytes(0x02))
+        assertEquals(true, store.choices(device.id).autoStress)
+        assertTrue(store.stressSwitchAlone(device.id))
+        assertNull(store.stressCalibration(device.id))
+
+        // As Huawei Health does at each connection; another answer then means it is on already.
+        aloneAnswer = 107_001
+        settings.whileHeld(device, held.linkFor(device.id)!!)
+        assertEquals(2, band.sent(0x20, 0x09).size)
+        assertEquals(HuaweiStressSwitch.ON, settings.switchStressOn(device.id))
+    }
+
+    @Test
+    fun `a band that refuses the switch alone wants a calibration, or is switched on from the one kept`() = runTest {
+        aloneAnswer = 107_001
+        readsMood = false
+        val (device, band) = held()
+
+        assertEquals(HuaweiStressSwitch.NEEDS_CALIBRATION, settings.switchStressOn(device.id))
+        assertNull(store.choices(device.id).autoStress)
+
+        store.putStressCalibration(device.id, HuaweiStressCalibration(40, List(12) { it.toFloat() }, 1_766_000_000))
+        assertEquals(HuaweiStressSwitch.ON, settings.switchStressOn(device.id))
+
+        // The switch alone twice, refused; then the calibration kept.
+        val sent = band.sent(0x20, 0x09).map { it.tlv() }
+        assertEquals(listOf(null, null, 40), sent.map { it.byte(0x02) })
+        assertEquals(true, store.choices(device.id).autoStress)
     }
 
     @Test

@@ -78,7 +78,7 @@
     <string name="huawei_settings_spo2">自动血氧测量</string>
     <string name="huawei_settings_spo2_body">全天测量血氧饱和度。</string>
     <string name="huawei_settings_stress">压力</string>
-    <string name="huawei_settings_stress_body">全天测量压力。手环需要先在这里完成一次 1 分钟的静息测量。</string>
+    <string name="huawei_settings_stress_body">全天测量您的压力。有此要求的手环需要先在静止状态下进行一分钟测量，可在此处开始。</string>
     <string name="huawei_settings_stress_again">重新测量</string>
     <string name="huawei_stress_calibration">压力校准</string>
     <string name="huawei_stress_calibration_intro">手环要先完成一次测量才会测量压力。请先休息几分钟，把手环戴紧在腕骨上方，然后保持静止并放松 1 分钟。</string>
@@ -113,6 +113,9 @@
     <string name="huawei_settings_account_body">适用于同时与华为运动健康 App 配合使用的手环：填写你的华为帐号 ID（17 位数字），手环会保持与该帐号的绑定，无需重置即可回到该 App。否则请留空。</string>
     <string name="huawei_settings_account_sent">已保存。手环会在屏幕上请你确认此更改。</string>
     <string name="huawei_settings_account_kept">已保存。手环下次连接时，会在屏幕上请你确认此更改。</string>
+    <string name="huawei_settings_account_confirm_title">更改华为帐号 ID？</string>
+    <string name="huawei_settings_account_confirm_body">收到另一个华为帐号 ID 后，手环会在屏幕上要求清除数据并重启。已同步的内容会保留在 Health Connect 中，但手环自上次同步以来记录的内容会丢失，因此请先同步。之后，请在 OpenWatch 中手环的页面重新配对；这里的设置会保留。</string>
+    <string name="huawei_settings_account_confirm">更改</string>
     <string name="huawei_faces">表盘</string>
     <string name="huawei_faces_intro">手环上的表盘。新表盘需从为手环屏幕制作的表盘文件（.hwt）安装。</string>
     <string name="huawei_faces_current">手环当前显示</string>
