@@ -45,6 +45,13 @@ public object HuaweiPhoneControls {
         }
     }
 
+    /**
+     * The volume the band's music screen set, in the steps the phone last told it
+     * ([HuaweiMusicState.maxVolume]); null where the message carries none, as for a button. A
+     * band with a crown sends this in place of the volume buttons.
+     */
+    public fun volume(body: HuaweiTlv): Int? = body.bytes(0x02)?.lastOrNull()?.toInt()?.and(0xFF)
+
     /** What plays, as the band's music screen takes it: its state as Android's playback states number them. */
     public fun info(state: HuaweiMusicState): HuaweiTlv = huaweiTlv {
         string(0x01, state.artist.orEmpty())

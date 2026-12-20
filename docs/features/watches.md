@@ -206,6 +206,10 @@ About half a minute into a session the band asks the phone to fetch a few addres
 
 **Sync details.** At the end of the band's device screen, **Sync details** shows what the bands' links, pairings and syncs did, a line a step with the time it happened: the band's model and software, what it says it can do (its services and commands, the bits of its newer abilities, its file bits), each message to and from it by its command and size, which parts of a sync were asked and which series the band offers (the altitude among them, with the bit that says so), how many entries each part brought and how each sync and setting ended. There is no reading, no name, no address and no Huawei ID in it; an error is named by its kind, or by the link's short reason with Bluetooth's status code. The app writes no log in a release build, so this is what to send with a report when a band leaves something out, its altitude for one. A pairing that does not finish offers the same lines for that attempt under **Show what happened**, below its error. Every Huawei band's lines are in the one list, the newest 2,000, kept in a file in the app's own storage (out of Android's backup, deleted with the app's data) so that a restart or a crash does not lose what led to it, with an "app started" line where a new process begins; shown only on a tap; a share takes the newest that fit in one message, and it leaves the phone only through its Copy or Share button.
 
+**Music.** The band's music screen plays, pauses and skips on the phone's player, and its volume buttons, or a crown that sets the volume itself, change the phone's media volume. While the band is connected its screen follows the phone: the track, whether it plays, and the volume, in the phone's own volume steps, each time one changes there. It needs the notification access the phone's notifications use.
+
+**Heart rate zones.** On each connection the band is told OpenWatch's five zones (Heart rate zones on the watch, below), the same ones a Garmin or Wear OS watch gets: by the heart rate reserve when a resting rate is known, else by the maximum, with zone 1 from the resting rate, or from 1 bpm without one. A band with Huawei's newer health app (the GT 4 and the Band 11) takes them in a message to that app, as Gadgetbridge sends them; an older one in a fitness setting. Only the zones of upright workouts (running, walking) are sent. With no basis at all, as with no age and nothing in Health Connect, nothing is sent and the band keeps its own.
+
 **Not done for a Huawei band:** a firmware update, live heart rate for an app recording over OpenLink, skin temperature on the Band 11 (it has none), do not disturb, raise to wake and the wear side on the Band 11 (it keeps them on the band).
 
 ## Experimental Status
@@ -365,6 +369,8 @@ moderate, vigorous and near-maximal (Garber et al., Med Sci Sports Exerc 2011;
 rate they are shares of the heart rate reserve (Karvonen): below 30, 30 to 39, 40
 to 59, 60 to 89 and from 90 percent. Without one, shares of the maximum: below 57,
 57 to 63, 64 to 76, 77 to 95 and from 96 percent.
+
+(This section is the Wear OS watch's; a Huawei band is told the same zones on each connection, see Huawei Bands.)
 
 After each sync the phone sends the watch the maximum and the resting heart rate
 from the body profile, which OpenLink shares with OpenVitals. The maximum is the

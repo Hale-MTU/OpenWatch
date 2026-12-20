@@ -16,6 +16,13 @@ class HuaweiPhoneControlsTest {
     }
 
     @Test
+    fun `a volume the band's crown sets, by the last byte, and none for a button alone`() {
+        assertEquals(9, HuaweiPhoneControls.volume(huaweiTlv { byte(0x02, 9) }))
+        assertEquals(200, HuaweiPhoneControls.volume(huaweiTlv { bytes(0x02, byteArrayOf(0, 200.toByte())) }))
+        assertNull(HuaweiPhoneControls.volume(huaweiTlv { byte(0x01, 1) }))
+    }
+
+    @Test
     fun `what plays is sent with Android's playback state and the volume`() {
         val info = HuaweiPhoneControls.info(HuaweiMusicState("Artist", "Song", playing = true, maxVolume = 15, volume = 7))
 

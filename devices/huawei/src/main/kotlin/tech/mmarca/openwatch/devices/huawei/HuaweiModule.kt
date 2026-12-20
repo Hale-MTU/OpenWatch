@@ -80,6 +80,10 @@ abstract class HuaweiModule {
     abstract fun bindHuaweiGps(impl: HuaweiGpsRelay): HuaweiBandListener
 
     @Binds
+    @IntoSet
+    abstract fun bindHuaweiZones(impl: HuaweiZoneRelay): HuaweiBandListener
+
+    @Binds
     @Singleton
     abstract fun bindHuaweiGpsDriver(impl: HuaweiGpsServiceDriver): HuaweiGpsDriver
 
