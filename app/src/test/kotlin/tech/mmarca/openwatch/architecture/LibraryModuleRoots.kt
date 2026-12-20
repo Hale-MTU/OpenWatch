@@ -28,6 +28,7 @@ internal val LibraryModuleRoots: Map<String, String> = listOf(
     "devices/huawei/protocol",
     "devices/omron",
     "devices/omron/protocol",
+    "devices/librepods",
     "link-host",
     "feature/watches-garmin",
     "feature/scales-xiaomi",

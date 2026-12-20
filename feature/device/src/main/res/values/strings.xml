@@ -104,11 +104,14 @@
     <string name="devices_pair_refused">Pairing was not completed. Accept Android\'s pairing request to finish.</string>
     <string name="devices_pair_unreachable">Could not reach the device. Wake it up and keep it close, then try again.</string>
     <string name="devices_pair_not_associated">Allow OpenWatch in Android\'s dialog: it is how the phone hears the device when it has a reading.</string>
+    <string name="devices_pair_app_missing">These earbuds are read through LibrePods, which is not installed. Install LibrePods, connect the earbuds in it and turn on its heart rate, then add them again.</string>
     <string name="devices_pair_not_pairing_mode">The device is not in pairing mode. Hold its Bluetooth button until it shows that it is pairing (an Omron monitor blinks -P-), then pair while it does.</string>
     <string name="devices_last_reading">Last reading %1$s</string>
     <string name="devices_no_reading">No reading yet</string>
+    <string name="devices_live_only">Open to see the heart rate live</string>
     <string name="device_live_section">Live</string>
     <string name="device_live_waiting">Waiting for a reading…</string>
+    <string name="device_live_grant">This heart rate is read from Health Connect, where another app writes it. Allow OpenWatch to read heart rate, also in the background, so an app you record with gets it while OpenWatch is closed.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d reading not yet in Health Connect</item>
         <item quantity="other">%1$d readings not yet in Health Connect</item>

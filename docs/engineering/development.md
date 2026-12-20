@@ -143,6 +143,7 @@ dependency change, regenerate the module's lockfile and commit it:
   :devices:ble-standard:dependencies :devices:ble-standard:protocol:dependencies :link-host:dependencies \
   :devices:omron:dependencies :devices:omron:protocol:dependencies \
   :devices:huawei:dependencies :devices:huawei:protocol:dependencies \
+  :devices:librepods:dependencies \
   :feature:watches-garmin:dependencies \
   :feature:scales-xiaomi:dependencies \
   :feature:watches-wearos:dependencies \

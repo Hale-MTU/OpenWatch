@@ -156,19 +156,27 @@ class LinkLiveSessions @Inject constructor(
         publish(OpenLinkRecordingState(sessionId, "", OpenLinkRecordingPhase.STOPPED, OpenLinkRecordingState.REASON_STOPPED_BY_CLIENT, now()))
     }
 
+    /**
+     * Relays the asked types of each device that has them. [callerReads] are the types the
+     * subscribing app may read from Health Connect itself: a device's types that come out of
+     * Health Connect ([OpenLinkDevice.storedLiveSampleTypes], earbuds read back through LibrePods)
+     * reach only an app that may read them there, so OpenLink hands no app health data Health
+     * Connect would not give it.
+     */
     @Synchronized
-    fun subscribe(subscription: OpenLinkLiveSubscription) {
+    fun subscribe(subscription: OpenLinkLiveSubscription, callerReads: Set<OpenLinkSampleType> = emptySet()) {
         if (subscription.sessionId in subscriptions) return
-        val targets = targets(subscription.deviceId).filter { device -> subscription.types.any { it in device.liveSampleTypes } }
-        if (targets.isEmpty()) return
-        follow(subscription.sessionId, targets)
+        val relayed = targets(subscription.deviceId)
+            .associateWith { device -> relayedTypes(subscription.types, device, callerReads) }
+            .filterValues { it.isNotEmpty() }
+        if (relayed.isEmpty()) return
+        follow(subscription.sessionId, relayed.keys.toList())
         _activity.update { all ->
-            val types = subscription.types intersect targets.flatMap { it.liveSampleTypes }.toSet()
-            all + (subscription.sessionId to all.getValue(subscription.sessionId).copy(liveTypes = types))
+            all + (subscription.sessionId to all.getValue(subscription.sessionId).copy(liveTypes = relayed.values.flatten().toSet()))
         }
         subscriptions[subscription.sessionId] = scope.launch {
-            targets.forEach { device ->
-                launch { relay(subscription, device) }
+            relayed.forEach { (device, types) ->
+                launch { relay(subscription.sessionId, device, types) }
             }
         }
     }
@@ -226,20 +234,20 @@ class LinkLiveSessions @Inject constructor(
         }
     }
 
-    /** Batches a device's samples of the asked types once a second into the subscription. */
-    private suspend fun relay(subscription: OpenLinkLiveSubscription, device: OpenLinkDevice) {
+    /** Batches a device's samples of [types] once a second into the subscription. */
+    private suspend fun relay(sessionId: String, device: OpenLinkDevice, types: Set<OpenLinkSampleType>) {
         val pending = mutableListOf<OpenLinkSample>()
         val flusher = scope.launch {
             while (true) {
                 delay(BATCH_MILLIS)
                 val batch = synchronized(pending) { pending.toList().also { pending.clear() } }
-                if (batch.isNotEmpty()) host.get().publishLive(OpenLinkLiveBatch(subscription.sessionId, device.id, batch))
+                if (batch.isNotEmpty()) host.get().publishLive(OpenLinkLiveBatch(sessionId, device.id, batch))
             }
         }
         try {
             stream(device).collect { sample ->
-                markStreaming(subscription.sessionId, device.id)
-                if (sample.type in subscription.types) synchronized(pending) { pending += sample }
+                markStreaming(sessionId, device.id)
+                if (sample.type in types) synchronized(pending) { pending += sample }
             }
         } finally {
             flusher.cancel()
@@ -258,6 +266,13 @@ class LinkLiveSessions @Inject constructor(
         // stream stops. The grace covers a session and its subscription arriving apart.
         source.shareIn(scope, SharingStarted.WhileSubscribed(stopTimeoutMillis = STREAM_GRACE_MILLIS), replay = 0)
     }
+
+    /** What a subscription gets of [device]: the [asked] types it streams, less those out of Health Connect that the app may not read there. */
+    internal fun relayedTypes(
+        asked: Set<OpenLinkSampleType>,
+        device: OpenLinkDevice,
+        callerReads: Set<OpenLinkSampleType>,
+    ): Set<OpenLinkSampleType> = (asked intersect device.liveSampleTypes) - (device.storedLiveSampleTypes - callerReads)
 
     private fun publish(state: OpenLinkRecordingState) {
         runCatching { host.get().publishRecordingState(state) }.onFailure { Log.w(TAG, "publishing a session state failed", it) }

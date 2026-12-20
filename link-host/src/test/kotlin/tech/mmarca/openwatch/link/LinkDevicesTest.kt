@@ -136,6 +136,26 @@ class LinkDevicesTest {
         assertEquals(false, devices[0].supportsRecording)
         assertEquals(true, devices[1].supportsRecording)
         assertEquals(setOf(OpenLinkSampleType.HEART_RATE), devices[1].liveSampleTypes)
+        assertTrue(devices[1].storedLiveSampleTypes.isEmpty())
+    }
+
+    @Test
+    fun `earbuds whose own app stores each heart rate say so, so an app writes no copy`() {
+        val earbuds = FakeDeviceFamily("LIBREPODS", setOf(DeviceFeature.LIVE_HEART_RATE, DeviceFeature.LIVE_HEART_RATE_STORED)) {
+            it.integration == DeviceIntegration("LIBREPODS")
+        }
+
+        val shown = linkDevices(
+            listOf(device("AirPods Pro", BleDeviceKind("EARBUDS"), DeviceIntegration("LIBREPODS"))),
+            emptySet(),
+            DeviceFamilies(mapOf("LIBREPODS" to earbuds)),
+            emptyMap(),
+        ).single()
+
+        assertEquals("EARBUDS", shown.kind.name)
+        assertEquals(true, shown.supportsRecording)
+        assertEquals(setOf(OpenLinkSampleType.HEART_RATE), shown.liveSampleTypes)
+        assertEquals(setOf(OpenLinkSampleType.HEART_RATE), shown.storedLiveSampleTypes)
     }
 
     @Test
