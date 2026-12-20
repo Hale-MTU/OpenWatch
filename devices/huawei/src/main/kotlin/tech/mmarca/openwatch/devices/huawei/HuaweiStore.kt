@@ -109,6 +109,23 @@ class HuaweiStore @Inject constructor(
 
     fun putWorkoutCursor(deviceId: String, epochSecond: Long) = state.put(deviceId, KEY_WORKOUT_CURSOR, epochSecond.toString())
 
+    /**
+     * The starts, in epoch seconds, of the workouts the band showed for another app
+     * ([HuaweiLinkedWorkoutRunner]), newest last: the band keeps each as one of its own, which a
+     * sync leaves out, since that app records it ([isLinkedWorkout]). The last [LINKED_KEPT].
+     */
+    fun linkedWorkouts(deviceId: String): List<Long> =
+        state.get(deviceId, KEY_LINKED_WORKOUTS)?.split(',')?.mapNotNull { it.toLongOrNull() }.orEmpty()
+
+    fun putLinkedWorkout(deviceId: String, startEpochSecond: Long) {
+        val kept = (linkedWorkouts(deviceId) - startEpochSecond + startEpochSecond).takeLast(LINKED_KEPT)
+        state.put(deviceId, KEY_LINKED_WORKOUTS, kept.joinToString(","))
+    }
+
+    /** Whether a band workout that began at [startEpochSecond] is one it showed for another app: its start within a minute of one kept. */
+    fun isLinkedWorkout(deviceId: String, startEpochSecond: Long): Boolean =
+        linkedWorkouts(deviceId).any { kotlin.math.abs(it - startEpochSecond) <= LINKED_SLACK_SECONDS }
+
     /** Whether the phone's notifications go to the band: so, unless switched off for it. */
     fun showsNotifications(deviceId: String): Boolean = state.get(deviceId, KEY_NOTIFICATIONS) != OFF
 
@@ -152,6 +169,9 @@ class HuaweiStore @Inject constructor(
         const val KEY_NOTIFICATIONS = "huawei.notifications"
         const val OFF = "0"
         const val KEY_WORKOUT_CURSOR = "huawei.cursor.workout"
+        const val KEY_LINKED_WORKOUTS = "huawei.linked_workouts"
+        const val LINKED_KEPT = 20
+        const val LINKED_SLACK_SECONDS = 60L
         const val KEY_DICTIONARY_CURSOR = "huawei.cursor.dictionary."
         const val KEY_SLEEP_CURSOR = "huawei.cursor.sleep"
         const val KEY_DAY_CURSOR = "huawei.cursor.day"

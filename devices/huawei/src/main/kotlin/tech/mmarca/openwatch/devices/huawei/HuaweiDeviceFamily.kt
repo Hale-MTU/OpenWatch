@@ -8,6 +8,7 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
 import tech.mmarca.openwatch.devices.core.DeviceFamily
 import tech.mmarca.openwatch.devices.core.DeviceFeature
 import tech.mmarca.openwatch.devices.core.LiveReading
+import tech.mmarca.openwatch.devices.core.ShownRecording
 import tech.mmarca.openwatch.devices.core.pairing.WatchPairingPort
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
@@ -24,6 +25,7 @@ class HuaweiDeviceFamily @Inject constructor(
     private val held: HuaweiHeldLinks,
     private val store: HuaweiStore,
     private val liveHeartRate: HuaweiLiveHeartRateStream,
+    private val linkedWorkouts: HuaweiLinkedWorkoutRunner,
 ) : DeviceFamily {
 
     override val id: String = HuaweiWatches.FAMILY_ID
@@ -34,7 +36,11 @@ class HuaweiDeviceFamily @Inject constructor(
         add(DeviceFeature.SYNC)
         add(DeviceFeature.SCHEDULED_SYNC)
         if (HuaweiLiveHeartRate.available(store.capabilities(device.id))) add(DeviceFeature.LIVE_HEART_RATE)
+        if (linkedWorkouts.shows(device)) add(DeviceFeature.SHOWS_RECORDING)
     }
+
+    /** A run, walk or ride another app records, shown on the band as it goes ([HuaweiLinkedWorkoutRunner]). */
+    override suspend fun showRecording(device: BleSensorDevice, recording: ShownRecording) = linkedWorkouts.show(device, recording)
 
     /** The band's heart rate as it measures it, over the held link, while collected (an app's recording over OpenLink). */
     override fun liveReadings(device: BleSensorDevice): Flow<LiveReading> = liveHeartRate.readings(device.id)

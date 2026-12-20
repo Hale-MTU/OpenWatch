@@ -254,6 +254,11 @@ works only inside the phone. OpenVitals is the first. Nothing travels over a net
   Connect: which kinds of record (for example heart rate or weight) and the time they cover,
   never a value, so it knows when to read Health Connect again. The kinds alone say what your
   devices measured, which is why only an app you allowed to see your devices hears them.
+- An app allowed to record workouts can also tell OpenWatch where a workout it records stands,
+  about once a second: the time, distance, speed, calories, ascent and descent. OpenWatch shows
+  them on a Huawei band that can display a phone's workout, and keeps none of them. The band keeps
+  the workout as one of its own; OpenWatch leaves that copy out of Health Connect, since the app
+  records the workout.
 - Live readings go only to the app that asked for them, while its recording runs, and are
   not stored by OpenWatch. While they flow, OpenWatch shows a notification naming the app. Notifications, calendar events, music, locations and the scale's
   key are never shared.

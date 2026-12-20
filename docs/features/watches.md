@@ -212,6 +212,8 @@ About half a minute into a session the band asks the phone to fetch a few addres
 
 **Live heart rate.** A band that streams its heart rate (the GT 4 and the Band 11 do) gives it to an app's recording over OpenLink, such as OpenVitals' workout recording: while the recording runs, the band is asked over its connection to measure continuously and sends a reading every five seconds, and it stops when the recording does. Nothing is kept in OpenWatch. Seen in a Bluetooth capture of the Huawei app; not yet tried on a band from OpenWatch.
 
+**The phone's workout on the band.** A run, a walk or a ride OpenVitals records with the phone's GPS shows on the band as it goes, as the Huawei app shows its own: the time, distance, average and maximum speed, the pace, calories, ascent and descent, with the band's heart rate, steps and cadence on its screen. It starts once OpenVitals first says where its recording stands (over OpenLink, version 6), pauses and resumes with it, and ends with it, or when OpenVitals lets the session go. The band keeps the workout as one of its own too; a sync leaves that one out, since OpenVitals records it, as long as it began within a minute of the recording. A dropped connection is taken up again on the next one. Seen in two Bluetooth captures of the Huawei app (a start, a pause, the end, and a four-minute walk); the resume and the codes of a walk and a ride follow the run's without a capture of their own, and a band that refuses them shows nothing. Not yet tried on a band from OpenWatch.
+
 **Not done for a Huawei band:** a firmware update, skin temperature on the Band 11 (it has none), do not disturb, raise to wake and the wear side on the Band 11 (it keeps them on the band).
 
 ## Experimental Status

@@ -63,8 +63,15 @@ class HuaweiWorkoutSync(
             return HuaweiDayOutcome(emptyMap(), emptySet())
         }
         val newSteps = capabilities.supports(HuaweiWorkouts.SERVICE, HuaweiWorkouts.CAPABILITY) && workouts.countsStepsNewWay()
+        // A workout the band showed for another app is that app's to record: passed by, the cursor moving past it.
+        var passedBy: Long? = null
         val fetched = listed.mapNotNull { index ->
             val totals = workouts.totals(index.number) ?: return@mapNotNull null
+            if (store.isLinkedWorkout(device.id, totals.startEpochSecond)) {
+                passedBy = maxOf(passedBy ?: 0, totals.startEpochSecond)
+                log.log("workouts: one shown for another app, left to it")
+                return@mapNotNull null
+            }
             val samples = (0 until index.sampleBlocks).flatMap { block -> workouts.samples(index.number, block, newSteps) }
             val route = HuaweiWorkoutImport.routePoints(totals, route(link, index, capabilities))
             // Where OpenVitals' elevation tiles cover the whole route, its altitudes and ascent are the tiles', as for a Garmin watch.
@@ -77,7 +84,10 @@ class HuaweiWorkoutSync(
                 routeAscentMeters = corrected?.let(RouteElevation::routeElevationGain),
             )?.let { totals to it }
         }
-        if (fetched.isEmpty()) return HuaweiDayOutcome(emptyMap(), emptySet())
+        if (fetched.isEmpty()) {
+            passedBy?.let { store.putWorkoutCursor(device.id, it) }
+            return HuaweiDayOutcome(emptyMap(), emptySet())
+        }
         val missing = fetched.flatMapTo(sortedSetOf()) { (_, request) -> activities.activityWritePermissions(request) } - healthConnect.grantedPermissions()
         if (missing.isNotEmpty()) {
             log.log("workouts: ${fetched.size} held back, ${missing.size} grant(s) missing")
@@ -90,7 +100,7 @@ class HuaweiWorkoutSync(
         if (vo2.isNotEmpty()) {
             if (VO2_WRITE in healthConnect.grantedPermissions()) records.insertNewer(vo2) else skipped += SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(VO2_WRITE))
         }
-        store.putWorkoutCursor(device.id, fetched.maxOf { it.first.startEpochSecond })
+        store.putWorkoutCursor(device.id, maxOf(fetched.maxOf { it.first.startEpochSecond }, passedBy ?: 0))
         log.log("workouts: ${fetched.size} written")
         return HuaweiDayOutcome(mapOf(SyncTally.WORKOUTS to fetched.size), skipped)
     }

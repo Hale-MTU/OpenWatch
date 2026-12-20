@@ -376,6 +376,21 @@ class HuaweiSyncTest {
     }
 
     @Test
+    fun `a workout the band showed for another app is left to that app, and the next sync passes it by`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val shown = FakeWorkout(5, start, start + 600, 1, 40, 1360, 600, listOf(Triple(90, 0, 100)))
+        radio.configure = { band -> band.answerWorkouts(listOf(shown)) }
+        // The band took the start a second after the phone's: within the minute allowed.
+        store.putLinkedWorkout(device.id, start - 1)
+
+        sync.sync(device)
+
+        assertTrue(activities.written.isEmpty())
+        assertEquals(start, store.workoutCursor(device.id))
+    }
+
+    @Test
     fun `a workout's route is fetched from its file and written with it, only the points within it`() = runTest {
         val device = paired()
         val start = clock.epochSecond - 7200

@@ -32,12 +32,17 @@ import tech.mmarca.openlink.OpenLinkIntegration
 import tech.mmarca.openlink.OpenLinkLiveBatch
 import tech.mmarca.openlink.OpenLinkLiveSubscription
 import tech.mmarca.openlink.OpenLinkRecordingPhase
+import tech.mmarca.openlink.OpenLinkRecordingProgress
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
 import tech.mmarca.openlink.OpenLinkSample
 import tech.mmarca.openlink.OpenLinkSampleType
 import tech.mmarca.openlink.host.OpenLinkHost
+import tech.mmarca.openwatch.devices.core.DeviceFeature
 import tech.mmarca.openwatch.devices.core.LiveReadingKind
+import tech.mmarca.openwatch.devices.core.RecordingPhase
+import tech.mmarca.openwatch.devices.core.RecordingProgress
+import tech.mmarca.openwatch.devices.core.ShownRecording
 import tech.mmarca.openwatch.devices.core.LiveReading
 import tech.mmarca.openwatch.devices.core.DeviceFamilies
 import tech.mmarca.openwatch.data.repository.BleDeviceRepository
@@ -62,7 +67,9 @@ data class LinkSessionDevice(val id: String, val name: String, val streaming: Bo
  * Recording sessions and live subscriptions from another app. Neither watch can be told to
  * start a workout, so a session keeps the watch's live readings flowing for its length: a
  * Garmin's held link with its heart-rate and steps streams on, or the Wear OS app's live
- * heart rate. A device's stream runs while any session or subscription collects it.
+ * heart rate. A device's stream runs while any session or subscription collects it. A device
+ * that shows another app's workout (a Huawei band) shows the session's, from the progress the
+ * app sends (OpenLink version 6).
  */
 @Singleton
 class LinkLiveSessions @Inject constructor(
@@ -75,6 +82,9 @@ class LinkLiveSessions @Inject constructor(
     private val scope = appScope
     private val streams = mutableMapOf<String, SharedFlow<OpenLinkSample>>()
     private val recordings = mutableMapOf<String, Job>()
+
+    /** Each `STREAM` session's progress, as its app last said (OpenLink version 6), for the devices that show it. */
+    private val said = mutableMapOf<String, MutableStateFlow<RecordingProgress?>>()
     private val subscriptions = mutableMapOf<String, Job>()
 
     private val _activity = MutableStateFlow<Map<String, LinkSessionActivity>>(emptyMap())
@@ -92,15 +102,54 @@ class LinkLiveSessions @Inject constructor(
             return
         }
         follow(request.sessionId, targets)
+        val progress = MutableStateFlow<RecordingProgress?>(null)
+        said[request.sessionId] = progress
         recordings[request.sessionId] = scope.launch {
             targets.forEach { device ->
                 launch { followDevice(request.sessionId, device) }
+                launch { showOn(device, request, progress) }
             }
         }
     }
 
+    /**
+     * Where the app's `STREAM` session stands, from the session's owner (the library checks): for
+     * the session's devices that show another app's workout. Nothing before it, so a device shows
+     * nothing for an app that never says.
+     */
+    @Synchronized
+    fun progress(update: OpenLinkRecordingProgress) {
+        val progress = said[update.sessionId] ?: return
+        progress.value = RecordingProgress(
+            atMillis = update.atMillis,
+            phase = when (update.phase) {
+                OpenLinkRecordingPhase.PAUSED -> RecordingPhase.PAUSED
+                OpenLinkRecordingPhase.STOPPED, OpenLinkRecordingPhase.FAILED -> RecordingPhase.STOPPED
+                OpenLinkRecordingPhase.STARTING, OpenLinkRecordingPhase.RECORDING -> RecordingPhase.RUNNING
+            },
+            elapsedSeconds = update.elapsedSeconds,
+            distanceMetres = update.distanceMetres,
+            speedMetresPerSecond = update.speedMetresPerSecond,
+            averageSpeedMetresPerSecond = update.averageSpeedMetresPerSecond,
+            maxSpeedMetresPerSecond = update.maxSpeedMetresPerSecond,
+            activeKcal = update.activeKcal,
+            totalKcal = update.totalKcal,
+            ascentMetres = update.ascentMetres,
+            descentMetres = update.descentMetres,
+        )
+    }
+
+    /** The session's workout on [device], where its family shows another app's ([DeviceFeature.SHOWS_RECORDING]); until the session ends. */
+    private suspend fun showOn(device: OpenLinkDevice, request: OpenLinkRecordingRequest, progress: StateFlow<RecordingProgress?>) {
+        val registered = deviceRepository.devices.firstOrNull { it.id == device.id } ?: return
+        val family = families.of(registered)?.takeIf { DeviceFeature.SHOWS_RECORDING in it.features(registered) } ?: return
+        val startedAt = request.startedAtMillis.takeIf { it > 0 } ?: now()
+        family.showRecording(registered, ShownRecording(request.exerciseType, startedAt, progress.filterNotNull()))
+    }
+
     @Synchronized
     fun stopRecording(sessionId: String) {
+        said.remove(sessionId)
         val job = recordings.remove(sessionId) ?: return
         job.cancel()
         settle(sessionId)

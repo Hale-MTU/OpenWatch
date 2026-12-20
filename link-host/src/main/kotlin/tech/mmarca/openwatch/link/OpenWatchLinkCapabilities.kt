@@ -8,6 +8,7 @@ import tech.mmarca.openlink.OpenLinkElevationTiles
 import tech.mmarca.openlink.OpenLinkLiveSubscription
 import tech.mmarca.openlink.OpenLinkProfile
 import tech.mmarca.openlink.OpenLinkRecordingMode
+import tech.mmarca.openlink.OpenLinkRecordingProgress
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRunDynamics
 import tech.mmarca.openlink.OpenLinkSettings
@@ -73,6 +74,9 @@ class OpenWatchLinkCapabilities @Inject constructor(
     override fun pauseRecording(caller: OpenLinkCaller, sessionId: String, atMillis: Long) = recorded.pause(sessionId)
 
     override fun resumeRecording(caller: OpenLinkCaller, sessionId: String, atMillis: Long) = recorded.resume(sessionId)
+
+    /** The library hands on only the session owner's, from a version 6 client. */
+    override fun recordingProgress(caller: OpenLinkCaller, progress: OpenLinkRecordingProgress) = sessions.progress(progress)
 
     override fun subscribeLive(caller: OpenLinkCaller, subscription: OpenLinkLiveSubscription) =
         sessions.subscribe(subscription)

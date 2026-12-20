@@ -27,7 +27,37 @@ enum class DeviceFeature {
 
     /** Streams the day's steps as they are counted. */
     LIVE_STEPS,
+
+    /** Shows a workout another app records, as it goes ([DeviceFamily.showRecording]). */
+    SHOWS_RECORDING,
 }
+
+/** Whether a workout another app records is running, paused or over, as that app says. */
+enum class RecordingPhase { RUNNING, PAUSED, STOPPED }
+
+/**
+ * Where a workout another app records stands at [atMillis] (OpenLink's recording progress): the
+ * time recorded, pauses left out, and what else it measures; a figure it does not is null.
+ */
+data class RecordingProgress(
+    val atMillis: Long,
+    val phase: RecordingPhase,
+    val elapsedSeconds: Long,
+    val distanceMetres: Double? = null,
+    val speedMetresPerSecond: Double? = null,
+    val averageSpeedMetresPerSecond: Double? = null,
+    val maxSpeedMetresPerSecond: Double? = null,
+    val activeKcal: Double? = null,
+    val totalKcal: Double? = null,
+    val ascentMetres: Double? = null,
+    val descentMetres: Double? = null,
+)
+
+/**
+ * A workout another app records, for a device to show: its Health Connect exercise type, when it
+ * began, and its [progress] as it comes, about once a second, until it says it ended.
+ */
+class ShownRecording(val exerciseType: Int, val startedAtMillis: Long, val progress: Flow<RecordingProgress>)
 
 enum class LiveReadingKind { HEART_RATE, STEPS }
 
@@ -50,6 +80,14 @@ interface DeviceFamily {
 
     /** [device]'s readings as they are measured, while collected; the kinds its LIVE features name. */
     fun liveReadings(device: BleSensorDevice): Flow<LiveReading> = emptyFlow()
+
+    /**
+     * Shows [recording] on [device] while it goes ([DeviceFeature.SHOWS_RECORDING]): a band that
+     * displays a phone's workout. Returns once the recording says it ended; cancelled first (the
+     * app stopped its session, or went), the device is told it ended. Does nothing for a device
+     * that shows none, or a workout it cannot show.
+     */
+    suspend fun showRecording(device: BleSensorDevice, recording: ShownRecording) = Unit
 
     /** Whether each of the family's devices has its link up now, by device id; absent is not known. */
     val connections: Flow<Map<String, Boolean>> get() = flowOf(emptyMap())
