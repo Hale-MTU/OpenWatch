@@ -24,6 +24,7 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiBandFinder
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarRelay
 import tech.mmarca.openwatch.devices.huawei.HuaweiCameraRemote
 import tech.mmarca.openwatch.devices.huawei.HuaweiGps
+import tech.mmarca.openwatch.devices.huawei.HuaweiGpsRelay
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarSync
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiLog
@@ -94,6 +95,8 @@ class HuaweiWatchPanelViewModel internal constructor(
     /** Where the log stands, and its lines since: what a pairing that fails hands over. */
     private val logMark: () -> Long = { HuaweiLog.mark() },
     private val logSince: (Long) -> List<String> = { HuaweiLog.lines(since = it) },
+    /** Tells the band held now whether the phone lends it its GPS. */
+    private val phoneGpsSwitched: (String) -> Unit = {},
 ) : ViewModel() {
 
     @Inject
@@ -105,7 +108,8 @@ class HuaweiWatchPanelViewModel internal constructor(
         calendar: HuaweiCalendarRelay,
         @AppVersionName versionName: String,
         onboard: OnboardHuaweiWatchUseCase,
-    ) : this(savedStateHandle, store, dispatchers, finder::find, calendar::syncNow, versionName, pairBandAgain = onboard::again)
+        gps: HuaweiGpsRelay,
+    ) : this(savedStateHandle, store, dispatchers, finder::find, calendar::syncNow, versionName, pairBandAgain = onboard::again, phoneGpsSwitched = gps::switched)
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
 
@@ -171,10 +175,13 @@ class HuaweiWatchPanelViewModel internal constructor(
         }
     }
 
-    /** The phone's GPS for the band's workouts. The screen asks for the location permission first. */
+    /** The phone's GPS for the band's workouts; the band is told at once, so it offers its outdoor ride or not. The screen asks for the location permission first. */
     fun setPhoneGps(on: Boolean) {
         _band.value = _band.value.copy(phoneGps = on)
-        viewModelScope.launch(dispatchers.io) { store.putPhoneGps(deviceId, on) }
+        viewModelScope.launch(dispatchers.io) {
+            store.putPhoneGps(deviceId, on)
+            phoneGpsSwitched(deviceId)
+        }
     }
 
     /** Has the band alert, or stops it: one control for both, as the band alerts for a minute unless stopped. */

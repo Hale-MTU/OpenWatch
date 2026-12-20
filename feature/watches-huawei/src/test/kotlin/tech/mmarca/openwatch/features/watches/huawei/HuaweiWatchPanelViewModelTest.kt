@@ -41,6 +41,7 @@ class HuaweiWatchPanelViewModelTest {
     private var reachable = true
 
     private var calendarAsked = 0
+    private val gpsSwitched = mutableListOf<String>()
 
     private fun viewModel() = HuaweiWatchPanelViewModel(
         routeHandle(DeviceDetail("band")),
@@ -60,6 +61,7 @@ class HuaweiWatchPanelViewModelTest {
         },
         logMark = { 7 },
         logSince = { mark -> listOf("since $mark: pairing: the band went silent") },
+        phoneGpsSwitched = { gpsSwitched += it },
     )
 
     /** How pairing the band again ends. */
@@ -180,5 +182,18 @@ class HuaweiWatchPanelViewModelTest {
         viewModel.setCalendar(false)
         assertFalse(store.calendar("band"))
         assertEquals(1, calendarAsked)
+    }
+
+    @Test
+    fun `the phone GPS switch is kept and the band told each way`() {
+        store.putCapabilities("band", Band11.CAPABILITIES, Band11.SOFTWARE)
+        val viewModel = viewModel()
+        assertTrue(viewModel.band.value.hasGps)
+
+        viewModel.setPhoneGps(true)
+        assertTrue(store.phoneGps("band"))
+        viewModel.setPhoneGps(false)
+        assertFalse(store.phoneGps("band"))
+        assertEquals(listOf("band", "band"), gpsSwitched)
     }
 }
