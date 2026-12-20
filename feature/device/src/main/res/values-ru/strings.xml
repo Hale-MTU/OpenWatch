@@ -109,11 +109,14 @@
     <string name="devices_pair_refused">Сопряжение не завершено. Примите запрос Android на сопряжение, чтобы завершить его.</string>
     <string name="devices_pair_unreachable">Не удалось связаться с устройством. Разбудите его, держите рядом и попробуйте снова.</string>
     <string name="devices_pair_not_associated">Разрешите OpenWatch в диалоге Android: так телефон узнаёт, что у устройства есть новое измерение.</string>
+    <string name="devices_pair_app_missing">Эти наушники читаются через LibrePods, который не установлен. Установите LibrePods, подключите в нём наушники и включите в нём пульс, затем добавьте их снова.</string>
     <string name="devices_pair_not_pairing_mode">Устройство не в режиме сопряжения. Удерживайте его кнопку Bluetooth, пока оно не покажет, что идёт сопряжение (на тонометре Omron мигает -P-), и выполните сопряжение в это время.</string>
     <string name="devices_last_reading">Последнее измерение: %1$s</string>
     <string name="devices_no_reading">Измерений пока нет</string>
+    <string name="devices_live_only">Откройте, чтобы видеть пульс в реальном времени</string>
     <string name="device_live_section">В реальном времени</string>
     <string name="device_live_waiting">Ожидание измерения…</string>
+    <string name="device_live_grant">Этот пульс читается из Health Connect, куда его записывает другое приложение. Разрешите OpenWatch читать пульс, в том числе в фоне, чтобы приложение, с которым вы записываете, получало его, когда OpenWatch закрыт.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d измерение ещё не в Health Connect</item>
         <item quantity="few">%1$d измерения ещё не в Health Connect</item>

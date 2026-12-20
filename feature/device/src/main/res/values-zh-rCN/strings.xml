@@ -97,11 +97,14 @@
     <string name="devices_pair_refused">配对未完成。请接受 Android 的配对请求以完成配对。</string>
     <string name="devices_pair_unreachable">无法连接到设备。请唤醒它并让它靠近手机，然后重试。</string>
     <string name="devices_pair_not_associated">请在 Android 的对话框中允许 OpenWatch：设备有读数时，手机正是借此收到它。</string>
+    <string name="devices_pair_app_missing">这副耳机通过 LibrePods 读取，但 LibrePods 尚未安装。请安装 LibrePods，在其中连接耳机并开启心率，然后重新添加。</string>
     <string name="devices_pair_not_pairing_mode">设备未处于配对模式。请按住它的蓝牙按钮，直到它显示正在配对（Omron 血压计会闪烁 -P-），然后在此期间配对。</string>
     <string name="devices_last_reading">上次读数 %1$s</string>
     <string name="devices_no_reading">暂无读数</string>
+    <string name="devices_live_only">打开即可实时查看心率</string>
     <string name="device_live_section">实时</string>
     <string name="device_live_waiting">正在等待读数…</string>
+    <string name="device_live_grant">此心率读取自 Health Connect，由另一个应用写入。请允许 OpenWatch 读取心率（包括在后台），以便你用来记录的应用在 OpenWatch 关闭时也能收到。</string>
     <plurals name="device_readings_waiting">
         <item quantity="other">%1$d 个读数尚未写入 Health Connect</item>
     </plurals>

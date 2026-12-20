@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">Depuis un glucomètre, les mesures qu\'il a stockées, transmises à son réveil. Un contrôle avec solution de contrôle n\'est pas écrit.</string>
     <string name="health_data_note_standard_weight">Depuis une balance sur le profil standard Weight Scale, chaque pesée qu\'elle transmet à son réveil.</string>
     <string name="health_data_section_reads">Lu dans Santé Connect</string>
+    <string name="health_data_section_librepods">Lu depuis LibrePods, pour les AirPods ou les Beats</string>
+    <string name="health_data_librepods_heart_rate">La fréquence cardiaque que LibrePods écrit à mesure que vos écouteurs la mesurent, relue tant que l\'écran des écouteurs est ouvert ou qu\'une application que vous avez autorisée enregistre avec eux. Rien n\'est écrit une seconde fois.</string>
+    <string name="health_data_librepods_background">Pour qu\'une application que vous avez autorisée reçoive la fréquence cardiaque des écouteurs pendant qu\'elle enregistre et qu\'OpenWatch est fermé.</string>
     <string name="health_data_section_watch_app">Demandé par l\'app de la montre, sur la montre</string>
     <string name="health_data_note_garmin_weight">Un poids qu\'une balance Garmin transmet via la montre.</string>
     <string name="health_data_note_garmin_hydration">Ce que vous saisissez dans le widget Hydratation de la montre.</string>

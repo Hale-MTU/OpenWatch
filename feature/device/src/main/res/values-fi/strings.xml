@@ -99,11 +99,14 @@
     <string name="devices_pair_refused">Pariliitos jäi kesken. Viimeistele se hyväksymällä Androidin pariliitospyyntö.</string>
     <string name="devices_pair_unreachable">Laitetta ei tavoitettu. Herätä se, pidä se lähellä ja yritä sitten uudelleen.</string>
     <string name="devices_pair_not_associated">Salli OpenWatch Androidin valintaikkunassa: sen avulla puhelin kuulee laitteen, kun sillä on lukema.</string>
+    <string name="devices_pair_app_missing">Näitä kuulokkeita luetaan LibrePodsin kautta, jota ei ole asennettu. Asenna LibrePods, yhdistä kuulokkeet siinä ja ota sen syke käyttöön, ja lisää ne sitten uudelleen.</string>
     <string name="devices_pair_not_pairing_mode">Laite ei ole pariliitostilassa. Pidä sen Bluetooth-painiketta painettuna, kunnes se näyttää muodostavansa pariliitosta (Omron-mittarissa vilkkuu -P-), ja muodosta pariliitos sillä aikaa.</string>
     <string name="devices_last_reading">Viimeisin lukema %1$s</string>
     <string name="devices_no_reading">Ei vielä lukemaa</string>
+    <string name="devices_live_only">Avaa nähdäksesi sykkeen reaaliajassa</string>
     <string name="device_live_section">Reaaliajassa</string>
     <string name="device_live_waiting">Odotetaan lukemaa…</string>
+    <string name="device_live_grant">Tämä syke luetaan Health Connectista, johon toinen sovellus sen kirjoittaa. Salli OpenWatchin lukea syke, myös taustalla, jotta sovellus, jolla tallennat, saa sen, kun OpenWatch on suljettu.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d lukema puuttuu vielä Health Connectista</item>
         <item quantity="other">%1$d lukemaa puuttuu vielä Health Connectista</item>

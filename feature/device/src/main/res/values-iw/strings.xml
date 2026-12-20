@@ -84,11 +84,14 @@
     <string name="devices_pair_refused">ההתאמה לא הושלמה. כדי לסיים, יש לאשר את בקשת ההתאמה של Android.</string>
     <string name="devices_pair_unreachable">לא ניתן היה להגיע למכשיר. יש להעיר אותו ולהשאיר אותו קרוב, ואז לנסות שוב.</string>
     <string name="devices_pair_not_associated">יש לאשר את OpenWatch בחלון של Android: כך הטלפון שומע את המכשיר כשיש לו קריאה.</string>
+    <string name="devices_pair_app_missing">האוזניות האלה נקראות דרך LibrePods, שאינה מותקנת. יש להתקין את LibrePods, לחבר בה את האוזניות ולהפעיל בה את הדופק, ואז להוסיף אותן שוב.</string>
     <string name="devices_pair_not_pairing_mode">המכשיר אינו במצב התאמה. יש ללחוץ לחיצה ארוכה על לחצן ה-Bluetooth שלו עד שהוא מראה שהוא בהתאמה (במד של Omron מהבהב -P-), ואז להתאים אותו בזמן הזה.</string>
     <string name="devices_last_reading">קריאה אחרונה %1$s</string>
     <string name="devices_no_reading">אין עדיין קריאה</string>
+    <string name="devices_live_only">יש לפתוח כדי לראות את הדופק בזמן אמת</string>
     <string name="device_live_section">בזמן אמת</string>
     <string name="device_live_waiting">ממתין לקריאה…</string>
+    <string name="device_live_grant">הדופק הזה נקרא מ-Health Connect, שבו אפליקציה אחרת כותבת אותו. יש לאשר ל-OpenWatch לקרוא דופק, גם ברקע, כדי שאפליקציה שאיתה מקליטים תקבל אותו כש-OpenWatch סגורה.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d קריאה עדיין לא ב-Health Connect</item>
         <item quantity="two">%1$d קריאות עדיין לא ב-Health Connect</item>

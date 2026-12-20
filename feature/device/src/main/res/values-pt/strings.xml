@@ -102,11 +102,14 @@
     <string name="devices_pair_refused">O emparelhamento não foi concluído. Aceite o pedido de emparelhamento do Android para terminar.</string>
     <string name="devices_pair_unreachable">Não foi possível contactar o dispositivo. Acorde-o, mantenha-o perto e tente novamente.</string>
     <string name="devices_pair_not_associated">Permita o OpenWatch na caixa de diálogo do Android: é assim que o telemóvel ouve o dispositivo quando este tem uma leitura.</string>
+    <string name="devices_pair_app_missing">Estes auriculares são lidos através do LibrePods, que não está instalado. Instale o LibrePods, ligue nele os auriculares e ative a frequência cardíaca, depois adicione-os novamente.</string>
     <string name="devices_pair_not_pairing_mode">O dispositivo não está em modo de emparelhamento. Mantenha premido o botão Bluetooth até indicar que está a emparelhar (num medidor Omron pisca -P-) e emparelhe-o enquanto o faz.</string>
     <string name="devices_last_reading">Última leitura %1$s</string>
     <string name="devices_no_reading">Ainda sem leituras</string>
+    <string name="devices_live_only">Abra para ver a frequência cardíaca em direto</string>
     <string name="device_live_section">Em direto</string>
     <string name="device_live_waiting">A aguardar uma leitura…</string>
+    <string name="device_live_grant">Esta frequência cardíaca é lida do Health Connect, onde outra app a escreve. Permita que o OpenWatch leia a frequência cardíaca, também em segundo plano, para que uma app com que grava a receba enquanto o OpenWatch está fechado.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d leitura ainda não está no Health Connect</item>
         <item quantity="many">%1$d leituras ainda não estão no Health Connect</item>

@@ -99,11 +99,14 @@
     <string name="devices_pair_refused">Sidumine jäi lõpetamata. Lõpetamiseks nõustu Androidi sidumistaotlusega.</string>
     <string name="devices_pair_unreachable">Seadmeni ei jõutud. Ärata see, hoia seda lähedal ja proovi uuesti.</string>
     <string name="devices_pair_not_associated">Luba OpenWatch Androidi dialoogis: nii kuuleb telefon seadet, kui sellel on näit.</string>
+    <string name="devices_pair_app_missing">Neid kõrvaklappe loetakse LibrePodsi kaudu, mis pole installitud. Installi LibrePods, ühenda kõrvaklapid selles ja lülita seal pulss sisse, seejärel lisa need uuesti.</string>
     <string name="devices_pair_not_pairing_mode">Seade ei ole sidumisrežiimis. Hoia selle Bluetoothi nuppu all, kuni see näitab sidumist (Omroni mõõtjal vilgub -P-), ja seo see samal ajal.</string>
     <string name="devices_last_reading">Viimane näit %1$s</string>
     <string name="devices_no_reading">Näitu veel pole</string>
+    <string name="devices_live_only">Ava, et näha pulssi reaalajas</string>
     <string name="device_live_section">Reaalajas</string>
     <string name="device_live_waiting">Näidu ootamine…</string>
+    <string name="device_live_grant">Seda pulssi loetakse Health Connectist, kuhu selle kirjutab teine rakendus. Luba OpenWatchil pulssi lugeda, ka taustal, et rakendus, millega salvestad, saaks selle ka siis, kui OpenWatch on suletud.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d näit pole veel Health Connectis</item>
         <item quantity="other">%1$d näitu pole veel Health Connectis</item>

@@ -100,11 +100,14 @@
     <string name="devices_pair_refused">Die Kopplung wurde nicht abgeschlossen. Nimm die Kopplungsanfrage von Android an, um sie abzuschließen.</string>
     <string name="devices_pair_unreachable">Das Gerät war nicht erreichbar. Wecke es auf, halte es in der Nähe und versuche es erneut.</string>
     <string name="devices_pair_not_associated">Erlaube OpenWatch im Android-Dialog: So hört das Telefon das Gerät, wenn es einen Messwert hat.</string>
+    <string name="devices_pair_app_missing">Diese Ohrhörer werden über LibrePods gelesen, das nicht installiert ist. Installiere LibrePods, verbinde die Ohrhörer darin und schalte dort die Herzfrequenz ein, dann füge sie erneut hinzu.</string>
     <string name="devices_pair_not_pairing_mode">Das Gerät ist nicht im Kopplungsmodus. Halte seine Bluetooth-Taste gedrückt, bis es die Kopplung anzeigt (bei einem Omron-Messgerät blinkt -P-), und kopple es währenddessen.</string>
     <string name="devices_last_reading">Letzter Messwert %1$s</string>
     <string name="devices_no_reading">Noch kein Messwert</string>
+    <string name="devices_live_only">Öffnen, um die Herzfrequenz live zu sehen</string>
     <string name="device_live_section">Live</string>
     <string name="device_live_waiting">Warte auf einen Messwert…</string>
+    <string name="device_live_grant">Diese Herzfrequenz wird aus Health Connect gelesen, wo eine andere App sie schreibt. Erlaube OpenWatch, die Herzfrequenz zu lesen, auch im Hintergrund, damit eine App, mit der du aufzeichnest, sie erhält, während OpenWatch geschlossen ist.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d Messwert noch nicht in Health Connect</item>
         <item quantity="other">%1$d Messwerte noch nicht in Health Connect</item>

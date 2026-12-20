@@ -90,11 +90,14 @@
     <string name="devices_pair_refused">لم يكتمل الإقران. اقبل طلب الإقران من Android لإتمامه.</string>
     <string name="devices_pair_unreachable">تعذّر الوصول إلى الجهاز. نشّطه وأبقِه قريبًا، ثم أعد المحاولة.</string>
     <string name="devices_pair_not_associated">اسمح لـ OpenWatch في مربع حوار Android: فبهذا يسمع الهاتف الجهاز عندما تكون لديه قراءة.</string>
+    <string name="devices_pair_app_missing">تُقرأ هذه السماعات عبر LibrePods، وهو غير مثبّت. ثبّت LibrePods، ووصّل السماعات فيه وشغّل فيه معدل نبض القلب، ثم أضفها مرة أخرى.</string>
     <string name="devices_pair_not_pairing_mode">الجهاز ليس في وضع الإقران. اضغط مطولًا على زر Bluetooth فيه حتى يُظهر أنه يقترن (يومض -P- في جهاز قياس Omron)، ثم أقرنه أثناء ذلك.</string>
     <string name="devices_last_reading">آخر قراءة %1$s</string>
     <string name="devices_no_reading">لا توجد قراءة بعد</string>
+    <string name="devices_live_only">افتح لرؤية معدل نبض القلب مباشرة</string>
     <string name="device_live_section">مباشر</string>
     <string name="device_live_waiting">في انتظار قراءة…</string>
+    <string name="device_live_grant">يُقرأ معدل نبض القلب هذا من Health Connect، حيث يكتبه تطبيق آخر. اسمح لـ OpenWatch بقراءة معدل نبض القلب، في الخلفية أيضًا، ليحصل عليه التطبيق الذي تسجّل به بينما OpenWatch مغلق.</string>
     <plurals name="device_readings_waiting">
         <item quantity="zero">%1$d قراءة لم تُحفظ بعد في Health Connect</item>
         <item quantity="one">%1$d قراءة لم تُحفظ بعد في Health Connect</item>

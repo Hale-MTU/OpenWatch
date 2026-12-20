@@ -101,11 +101,14 @@
     <string name="devices_pair_refused">L\'associazione non è stata completata. Accetta la richiesta di associazione di Android per finire.</string>
     <string name="devices_pair_unreachable">Impossibile raggiungere il dispositivo. Attivalo e tienilo vicino, poi riprova.</string>
     <string name="devices_pair_not_associated">Consenti OpenWatch nella finestra di Android: è così che il telefono sente il dispositivo quando ha una lettura.</string>
+    <string name="devices_pair_app_missing">Questi auricolari vengono letti tramite LibrePods, che non è installato. Installa LibrePods, collega lì gli auricolari e attiva la frequenza cardiaca, poi aggiungili di nuovo.</string>
     <string name="devices_pair_not_pairing_mode">Il dispositivo non è in modalità di associazione. Tieni premuto il suo pulsante Bluetooth finché indica che si sta associando (su un misuratore Omron lampeggia -P-), poi associalo mentre lo fa.</string>
     <string name="devices_last_reading">Ultima lettura %1$s</string>
     <string name="devices_no_reading">Ancora nessuna lettura</string>
+    <string name="devices_live_only">Apri per vedere la frequenza cardiaca in tempo reale</string>
     <string name="device_live_section">In tempo reale</string>
     <string name="device_live_waiting">In attesa di una lettura…</string>
+    <string name="device_live_grant">Questa frequenza cardiaca viene letta da Health Connect, dove la scrive un\'altra app. Consenti a OpenWatch di leggere la frequenza cardiaca, anche in background, così un\'app con cui registri la riceve mentre OpenWatch è chiuso.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d lettura non ancora in Health Connect</item>
         <item quantity="many">%1$d letture non ancora in Health Connect</item>
