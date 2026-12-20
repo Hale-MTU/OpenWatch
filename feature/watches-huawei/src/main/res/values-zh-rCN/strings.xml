@@ -29,11 +29,11 @@
     <string name="huawei_notifications_body">手环连接时，在手环上显示手机的通知和来电。在手环上回复或按通话按钮，会在手机上执行。</string>
     <string name="huawei_notifications_apps">发送通知的应用</string>
     <string name="huawei_gps_title">锻炼使用手机 GPS</string>
-    <string name="huawei_gps_body">在手环上开始的户外锻炼会使用手机 GPS 记录路线。仅在手环的锻炼请求时才读取手机位置，且只发送到手环。</string>
+    <string name="huawei_gps_body">在手环上开始的户外锻炼会使用手机 GPS 记录路线，没有内置 GPS 的手环也会因此提供户外骑行。手机位置只发送到手环：在手环的锻炼请求期间，以及手环连接时请求手机位置的那一次。</string>
     <string name="huawei_gps_all_time">对于在手机锁屏时开始的锻炼，Android 必须允许 OpenWatch 始终使用位置信息。</string>
     <string name="huawei_gps_allow_all_time">始终允许</string>
     <string name="huawei_gps_disclosure_title">手环锻炼的位置信息</string>
-    <string name="huawei_gps_disclosure_body">OpenWatch 会收集位置信息，以记录在手环上开始的户外锻炼路线，即使应用已关闭或未在使用中也是如此。仅在手环的锻炼请求时才读取手机位置，且只发送到手环：绝不会存储或发送到其他任何地方。\n\n接下来 Android 会询问。对于在手机锁屏时开始的锻炼，请始终允许使用位置信息。</string>
+    <string name="huawei_gps_disclosure_body">OpenWatch 会收集位置信息，以记录在手环上开始的户外锻炼路线，并在手环连接时向其提供手机位置，即使应用已关闭或未在使用中也是如此。仅在手环的锻炼请求时以及手环连接时才读取手机位置，且只发送到手环：绝不会存储或发送到其他任何地方。\n\n接下来 Android 会询问。对于在手机锁屏时开始的锻炼，请始终允许使用位置信息。</string>
     <string name="huawei_gps_disclosure_continue">继续</string>
     <string name="huawei_calendar_title">手环日历</string>
     <string name="huawei_calendar_body">将手机日历中未来一周的事项发送到手环日历，并在手环连接期间保持更新。已取消和已拒绝的事项不包括在内。</string>

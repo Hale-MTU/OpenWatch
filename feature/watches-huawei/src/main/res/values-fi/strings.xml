@@ -29,11 +29,11 @@
     <string name="huawei_notifications_body">Näyttää puhelimen ilmoitukset ja puhelut rannekkeessa, kun se on yhdistettynä. Rannekkeessa annetut vastaukset ja puhelun painikkeet toimivat puhelimessa.</string>
     <string name="huawei_notifications_apps">Ilmoittavat sovellukset</string>
     <string name="huawei_gps_title">Puhelimen GPS treeneihin</string>
-    <string name="huawei_gps_body">Rannekkeessa aloitettu ulkotreeni tallentaa reittinsä puhelimen GPS:llä. Puhelimen sijainti luetaan vain silloin, kun rannekkeen treeni pyytää sitä, ja se menee vain rannekkeeseen.</string>
+    <string name="huawei_gps_body">Rannekkeessa aloitettu ulkotreeni tallentaa reittinsä puhelimen GPS:llä, ja ranneke, jossa ei ole omaa GPS:ää, tarjoaa silloin ulkopyöräilyn. Puhelimen sijainti menee vain rannekkeeseen: kun rannekkeen treeni pyytää sitä, ja kerran rannekkeen yhdistyessä, kun se kysyy puhelimen sijaintia.</string>
     <string name="huawei_gps_all_time">Jotta treenin voi aloittaa puhelimen ollessa lukittuna, Androidin on sallittava OpenWatchin käyttää sijaintia koko ajan.</string>
     <string name="huawei_gps_allow_all_time">Salli koko ajan</string>
     <string name="huawei_gps_disclosure_title">Sijainti rannekkeen treeneihin</string>
-    <string name="huawei_gps_disclosure_body">OpenWatch kerää sijaintitietoja tallentaakseen rannekkeessa aloitetun ulkotreenin reitin, myös kun sovellus on suljettu tai ei käytössä. Puhelimen sijainti luetaan vain silloin, kun rannekkeen treeni pyytää sitä, ja se menee vain rannekkeeseen: sitä ei koskaan tallenneta eikä lähetetä minnekään muualle.\n\nSeuraavaksi Android kysyy. Jos aloitat treenin puhelimen ollessa lukittuna, salli sijainti koko ajan.</string>
+    <string name="huawei_gps_disclosure_body">OpenWatch kerää sijaintitietoja tallentaakseen rannekkeessa aloitetun ulkotreenin reitin ja antaakseen rannekkeelle puhelimen sijainnin sen yhdistyessä, myös kun sovellus on suljettu tai ei käytössä. Puhelimen sijainti luetaan vain silloin, kun rannekkeen treeni pyytää sitä ja kun ranneke yhdistyy, ja se menee vain rannekkeeseen: sitä ei koskaan tallenneta eikä lähetetä minnekään muualle.\n\nSeuraavaksi Android kysyy. Jos aloitat treenin puhelimen ollessa lukittuna, salli sijainti koko ajan.</string>
     <string name="huawei_gps_disclosure_continue">Jatka</string>
     <string name="huawei_calendar_title">Kalenteri rannekkeessa</string>
     <string name="huawei_calendar_body">Lähettää puhelimen kalenterista tulevan viikon rannekkeen kalenteriin ja pitää sen ajan tasalla, kun ranneke on yhdistettynä. Perutut ja hylätyt tapahtumat jätetään pois.</string>

@@ -56,6 +56,16 @@ class HuaweiGpsRelayTest {
         }
     }
 
+    /** The phone's position as the fake finds it, and how often it was asked. */
+    private var found: HuaweiPhoneFix? = null
+    private var finds = 0
+    private val position = object : HuaweiPhonePosition {
+        override suspend fun find(): HuaweiPhoneFix? {
+            finds++
+            return found
+        }
+    }
+
     private fun TestScope.dispatchers(): DispatcherProvider {
         val dispatcher = StandardTestDispatcher(testScheduler)
         return object : DispatcherProvider {
@@ -86,7 +96,7 @@ class HuaweiGpsRelayTest {
 
     @Test
     fun `a band whose switch is on gets each fix until its workout says stop`() = runTest {
-        val relay = HuaweiGpsRelay(context, store, driver, held, backgroundScope, dispatchers())
+        val relay = HuaweiGpsRelay(context, store, driver, position, held, backgroundScope, dispatchers())
         val (device, band) = held(relay)
         store.putPhoneGps(device.id, true)
 
@@ -110,7 +120,7 @@ class HuaweiGpsRelayTest {
 
     @Test
     fun `nothing is read for a band whose switch is off, or without the permission, and a dropped link stops it`() = runTest {
-        val relay = HuaweiGpsRelay(context, store, driver, held, backgroundScope, dispatchers())
+        val relay = HuaweiGpsRelay(context, store, driver, position, held, backgroundScope, dispatchers())
         val (device, band) = held(relay)
 
         band.push(HuaweiGps.SERVICE, HuaweiGps.STATUS, huaweiTlv { byte(0x01, 1) })
@@ -132,7 +142,7 @@ class HuaweiGpsRelayTest {
 
     @Test
     fun `the band is told at each link whether the phone lends its GPS, and again when its switch changes`() = runTest {
-        val relay = HuaweiGpsRelay(context, store, driver, held, backgroundScope, dispatchers())
+        val relay = HuaweiGpsRelay(context, store, driver, position, held, backgroundScope, dispatchers())
         val (device, band) = held(relay)
 
         store.putPhoneGps(device.id, true)
@@ -150,17 +160,42 @@ class HuaweiGpsRelayTest {
     }
 
     @Test
-    fun `the band's ask for the phone's position is refused, and its note of a workout's start acknowledged`() = runTest {
-        val relay = HuaweiGpsRelay(context, store, driver, held, backgroundScope, dispatchers())
+    fun `the band's ask for the phone's position is answered with it, rounded where not precise, and refused with none or the switch off`() = runTest {
+        val relay = HuaweiGpsRelay(context, store, driver, position, held, backgroundScope, dispatchers())
         val (device, band) = held(relay)
-        store.putPhoneGps(device.id, true)
+        fun ask() {
+            band.push(HuaweiGps.SERVICE, HuaweiGps.POSITION_ASK, huaweiTlv { byte(0x01, 2) })
+            runCurrent()
+        }
+        fun double(bytes: ByteArray?) = java.nio.ByteBuffer.wrap(bytes!!).order(java.nio.ByteOrder.LITTLE_ENDIAN).double
 
-        band.push(HuaweiGps.SERVICE, HuaweiGps.POSITION_ASK, huaweiTlv { byte(0x01, 2) })
+        ask()
+        assertEquals(0, finds)
+        store.putPhoneGps(device.id, true)
+        ask()
+        found = HuaweiPhoneFix(1_797_768_534_000, 40.123456, -3.654321, precise = true)
+        ask()
+        found = HuaweiPhoneFix(1_797_768_600_000, 40.123456, -3.654321, precise = false)
+        ask()
+
+        // Refused with the switch off, without asking; refused with none found; then as found, then rounded.
+        assertEquals(listOf(0x186A1, 0x186A1), band.received.filter { it.isOf(0x18, 0x06) }.map { it.tlv().int(0x7F) })
+        val sent = band.received.filter { it.isOf(0x18, 0x07) }.map { it.tlv() }
+        assertEquals(listOf(1_797_768_534, 1_797_768_600), sent.map { it.int(0x01) })
+        assertEquals(40.123456, double(sent[0].bytes(0x02)), 1e-9)
+        assertEquals(-3.654321, double(sent[0].bytes(0x03)), 1e-9)
+        assertEquals(40.12, double(sent[1].bytes(0x02)), 1e-9)
+        assertEquals(-3.65, double(sent[1].bytes(0x03)), 1e-9)
+    }
+
+    @Test
+    fun `the band's note of a workout's start is acknowledged`() = runTest {
+        val relay = HuaweiGpsRelay(context, store, driver, position, held, backgroundScope, dispatchers())
+        val (_, band) = held(relay)
+
         band.push(HuaweiGps.SERVICE, HuaweiGps.IN_USE, huaweiTlv { byte(0x01, 1) })
         runCurrent()
 
-        assertEquals(listOf(0x186A1), band.received.filter { it.isOf(0x18, 0x06) }.map { it.tlv().int(0x7F) })
         assertEquals(listOf(0x186A0), band.received.filter { it.isOf(0x18, 0x08) }.map { it.tlv().int(0x7F) })
-        assertEquals(0, band.received.count { it.isOf(0x18, 0x07) })
     }
 }

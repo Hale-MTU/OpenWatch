@@ -29,11 +29,11 @@
     <string name="huawei_notifications_body">Zobrazuje na náramku oznámení a hovory z telefonu, dokud je náramek připojený. Odpovědi a tlačítka hovoru na náramku ovládají telefon.</string>
     <string name="huawei_notifications_apps">Aplikace, které posílají oznámení</string>
     <string name="huawei_gps_title">GPS telefonu pro tréninky</string>
-    <string name="huawei_gps_body">Venkovní trénink spuštěný na náramku zaznamená trasu pomocí GPS telefonu. Poloha telefonu se čte jen tehdy, když o ni trénink na náramku žádá, a posílá se jen do náramku.</string>
+    <string name="huawei_gps_body">Venkovní trénink spuštěný na náramku zaznamená trasu pomocí GPS telefonu a náramek bez vlastní GPS pak nabídne jízdu na kole venku. Poloha telefonu se posílá jen do náramku: dokud o ni trénink na náramku žádá, a jednou při připojení náramku, když se ptá na polohu telefonu.</string>
     <string name="huawei_gps_all_time">Pro trénink spuštěný při zamčeném telefonu musí Android povolit OpenWatch používat polohu vždy.</string>
     <string name="huawei_gps_allow_all_time">Povolit vždy</string>
     <string name="huawei_gps_disclosure_title">Poloha pro tréninky na náramku</string>
-    <string name="huawei_gps_disclosure_body">OpenWatch shromažďuje údaje o poloze, aby zaznamenal trasu venkovního tréninku spuštěného na náramku, i když je aplikace zavřená nebo se nepoužívá. Poloha telefonu se čte jen tehdy, když o ni trénink na náramku žádá, a posílá se jen do náramku: nikdy se neukládá ani neposílá nikam jinam.\n\nDále se zeptá Android. Pro tréninky spuštěné při zamčeném telefonu povolte polohu vždy.</string>
+    <string name="huawei_gps_disclosure_body">OpenWatch shromažďuje údaje o poloze, aby zaznamenal trasu venkovního tréninku spuštěného na náramku a aby náramku při připojení předal polohu telefonu, i když je aplikace zavřená nebo se nepoužívá. Poloha telefonu se čte jen tehdy, když o ni trénink na náramku žádá a když se náramek připojí, a posílá se jen do náramku: nikdy se neukládá ani neposílá nikam jinam.\n\nDále se zeptá Android. Pro tréninky spuštěné při zamčeném telefonu povolte polohu vždy.</string>
     <string name="huawei_gps_disclosure_continue">Pokračovat</string>
     <string name="huawei_calendar_title">Kalendář na náramku</string>
     <string name="huawei_calendar_body">Posílá události z kalendáře telefonu na nadcházející týden do kalendáře náramku a udržuje je aktuální, dokud je náramek připojený. Zrušené a odmítnuté události se vynechávají.</string>

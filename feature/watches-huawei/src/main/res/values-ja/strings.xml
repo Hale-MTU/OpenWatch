@@ -29,11 +29,11 @@
     <string name="huawei_notifications_body">接続中は、スマートフォンの通知と着信をバンドに表示します。バンドでの返信や通話ボタンの操作はスマートフォンに反映されます。</string>
     <string name="huawei_notifications_apps">通知するアプリ</string>
     <string name="huawei_gps_title">ワークアウトにスマートフォンの GPS を使用</string>
-    <string name="huawei_gps_body">バンドで開始した屋外ワークアウトは、スマートフォンの GPS でルートを記録します。スマートフォンの位置情報は、バンドのワークアウトが求めている間だけ読み取られ、バンドにのみ送られます。</string>
+    <string name="huawei_gps_body">バンドで開始した屋外ワークアウトは、スマートフォンの GPS でルートを記録し、GPS を内蔵しないバンドでは屋外サイクリングも選べるようになります。スマートフォンの位置情報はバンドにのみ送られます。バンドのワークアウトが求めている間と、バンドが接続してスマートフォンの位置を求めたときに一度だけです。</string>
     <string name="huawei_gps_all_time">スマートフォンがロックされた状態で開始したワークアウトでは、OpenWatch が位置情報を常に使用できるよう Android で許可する必要があります。</string>
     <string name="huawei_gps_allow_all_time">常に許可</string>
     <string name="huawei_gps_disclosure_title">バンドのワークアウトの位置情報</string>
-    <string name="huawei_gps_disclosure_body">OpenWatch は、バンドで開始した屋外ワークアウトのルートを記録するために、アプリが閉じているときや使用していないときも位置情報を収集します。スマートフォンの位置情報は、バンドのワークアウトが求めている間だけ読み取られ、バンドにのみ送られます。保存されることも、ほかの場所に送られることもありません。\n\n次に Android が確認します。スマートフォンがロックされた状態で開始するワークアウトには、位置情報を常に許可してください。</string>
+    <string name="huawei_gps_disclosure_body">OpenWatch は、バンドで開始した屋外ワークアウトのルートを記録するため、またバンドの接続時にスマートフォンの位置をバンドに渡すために、アプリが閉じているときや使用していないときも位置情報を収集します。スマートフォンの位置情報は、バンドのワークアウトが求めている間とバンドの接続時にだけ読み取られ、バンドにのみ送られます。保存されることも、ほかの場所に送られることもありません。\n\n次に Android が確認します。スマートフォンがロックされた状態で開始するワークアウトには、位置情報を常に許可してください。</string>
     <string name="huawei_gps_disclosure_continue">続行</string>
     <string name="huawei_calendar_title">バンドのカレンダー</string>
     <string name="huawei_calendar_body">スマートフォンのカレンダーから今後 1 週間分の予定をバンドのカレンダーに送り、バンドの接続中は最新の状態に保ちます。キャンセルした予定と辞退した予定は含みません。</string>

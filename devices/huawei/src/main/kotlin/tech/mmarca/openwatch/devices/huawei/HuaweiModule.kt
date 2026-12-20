@@ -87,6 +87,10 @@ abstract class HuaweiModule {
     @Singleton
     abstract fun bindHuaweiGpsDriver(impl: HuaweiGpsServiceDriver): HuaweiGpsDriver
 
+    @Binds
+    @Singleton
+    abstract fun bindHuaweiPhonePosition(impl: AndroidHuaweiPhonePosition): HuaweiPhonePosition
+
     companion object {
         @Provides
         @IntoSet

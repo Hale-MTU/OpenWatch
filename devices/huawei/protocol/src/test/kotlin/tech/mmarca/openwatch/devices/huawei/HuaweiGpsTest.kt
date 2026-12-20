@@ -54,5 +54,17 @@ class HuaweiGpsTest {
         assertTrue(HuaweiGps.takesLending(Band11.CAPABILITIES))
     }
 
+    @Test
+    fun `the phone's position goes as the vendor's app sends it, and an approximate one to two decimals`() {
+        val body = HuaweiGps.position(1_797_768_534_900, 40.123456, -3.654321)
+        // The time in seconds, then the longitude and the latitude, as eight bytes least significant first.
+        assertEquals(listOf(0x01, 0x03, 0x02), body.entries.map { it.tag })
+        assertEquals(1_797_768_534, body.int(0x01))
+        assertEquals(-3.654321, double(body.bytes(0x03)), 1e-9)
+        assertEquals(40.123456, double(body.bytes(0x02)), 1e-9)
+        assertEquals(40.12, HuaweiGps.roundedDegrees(40.123456), 1e-9)
+        assertEquals(-3.65, HuaweiGps.roundedDegrees(-3.654321), 1e-9)
+    }
+
     private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
 }

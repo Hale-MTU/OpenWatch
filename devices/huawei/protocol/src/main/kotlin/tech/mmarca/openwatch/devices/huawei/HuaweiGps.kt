@@ -38,10 +38,11 @@ public class HuaweiGpsFix(
  *
  * At each connection the vendor's app tells the band whether the phone lends its GPS ([LENDS]),
  * then asks what the band takes of a fix. A band without GPS of its own offers an outdoor ride
- * only to a phone that lends it. The band then asks the phone's position ([POSITION_ASK]), which
- * the vendor's app refused while it had no location; and with a workout's start it says it now
- * uses the phone's GPS ([IN_USE]), which the app only acknowledges. Seen in Bluetooth captures
- * of the vendor's app with a Band 11, a ride's start and a hundred fixes among them.
+ * only to a phone that lends it. The band then asks the phone's position ([POSITION_ASK]): the
+ * vendor's app refused it while it had no location, and with one sent it ([POSITION]) two
+ * seconds later. With a workout's start the band says it now uses the phone's GPS ([IN_USE]),
+ * which the app only acknowledges. Seen in Bluetooth captures of the vendor's app with a Band 11,
+ * a ride's start and a hundred fixes among them.
  */
 public object HuaweiGps {
     public const val SERVICE: Int = 0x18
@@ -50,6 +51,7 @@ public object HuaweiGps {
     public const val DATA: Int = 0x03
     public const val LENDS: Int = 0x04
     public const val POSITION_ASK: Int = 0x06
+    public const val POSITION: Int = 0x07
     public const val IN_USE: Int = 0x08
 
     private const val OK = 0x186A0
@@ -71,6 +73,19 @@ public object HuaweiGps {
 
     /** The answer to the band asking the phone's position: none given, as the vendor's app answers without a location. */
     public fun noPosition(): HuaweiTlv = huaweiTlv { int(0x7F, NO_POSITION) }
+
+    /**
+     * The phone's position, found at [timeMillis], in answer to the band's ask: the time in
+     * seconds, then the longitude and the latitude in the vendor's app's order.
+     */
+    public fun position(timeMillis: Long, latitude: Double, longitude: Double): HuaweiTlv = huaweiTlv {
+        int(0x01, (timeMillis / MILLIS).toInt())
+        bytes(0x03, littleEndian(longitude))
+        bytes(0x02, littleEndian(latitude))
+    }
+
+    /** [degrees] to two decimals, about a kilometre: an approximate position goes no finer than that. */
+    public fun roundedDegrees(degrees: Double): Double = Math.round(degrees * ROUNDING) / ROUNDING
 
     /** Whether the band asks the phone to start sending its location (else to stop). */
     public fun asksToStart(body: HuaweiTlv): Boolean = body.byte(0x01) == 1
@@ -120,6 +135,7 @@ public object HuaweiGps {
     internal fun littleEndian(value: Double): ByteArray = ByteBuffer.allocate(Double.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN).putDouble(value).array()
 
     private const val ALL = 0xFF
+    private const val ROUNDING = 100.0
     private const val DEFAULT_SPAN_MILLIS = 1_000L
     private const val MILLIS = 1_000L
 }

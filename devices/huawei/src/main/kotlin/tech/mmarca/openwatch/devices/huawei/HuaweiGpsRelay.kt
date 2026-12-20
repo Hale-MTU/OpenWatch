@@ -34,14 +34,17 @@ interface HuaweiGpsDriver {
  *
  * At each link, and when the switch changes, the band is told whether the phone lends it its
  * GPS ([HuaweiGps.lends]), as the vendor's app tells it: a band without GPS of its own offers an
- * outdoor ride only then. Its ask for the phone's position is refused, as the vendor's app
- * refuses it without a location: no position leaves the phone but a workout's.
+ * outdoor ride only then. Its ask for the phone's position, which follows, is answered as the
+ * vendor's app answers it with a location ([HuaweiGps.position]): with the switch on, the
+ * phone's position ([HuaweiPhonePosition]), precise as it is or else rounded to about a
+ * kilometre; refused with the switch off or with none found.
  */
 @Singleton
 class HuaweiGpsRelay @Inject constructor(
     @ApplicationContext private val context: Context,
     private val store: HuaweiStore,
     private val driver: HuaweiGpsDriver,
+    private val position: HuaweiPhonePosition,
     private val held: HuaweiHeldLinks,
     @param:ApplicationScope private val scope: CoroutineScope,
     private val dispatchers: DispatcherProvider,
@@ -70,9 +73,29 @@ class HuaweiGpsRelay @Inject constructor(
 
     override suspend fun handle(device: BleSensorDevice, link: HuaweiLink, packet: HuaweiPacket) {
         when (packet.commandId) {
-            HuaweiGps.POSITION_ASK -> link.send(HuaweiGps.SERVICE, HuaweiGps.POSITION_ASK, HuaweiGps.noPosition())
+            // Finding a position may take seconds: the band's other messages are not kept waiting.
+            HuaweiGps.POSITION_ASK -> scope.launch(dispatchers.io) { answerPosition(device.id, link) }
             HuaweiGps.IN_USE -> link.send(HuaweiGps.SERVICE, HuaweiGps.IN_USE, HuaweiGps.ok())
             else -> askedTo(device, link, packet)
+        }
+    }
+
+    private suspend fun answerPosition(deviceId: String, link: HuaweiLink) {
+        val fix = if (store.phoneGps(deviceId)) position.find() else null
+        try {
+            if (fix == null) {
+                link.send(HuaweiGps.SERVICE, HuaweiGps.POSITION_ASK, HuaweiGps.noPosition())
+                log.log("gps: the band asks the phone's position, none given (${if (store.phoneGps(deviceId)) "none found" else "switch off"})")
+                return
+            }
+            val latitude = if (fix.precise) fix.latitude else HuaweiGps.roundedDegrees(fix.latitude)
+            val longitude = if (fix.precise) fix.longitude else HuaweiGps.roundedDegrees(fix.longitude)
+            link.send(HuaweiGps.SERVICE, HuaweiGps.POSITION, HuaweiGps.position(fix.timeMillis, latitude, longitude))
+            log.log("gps: the band asks the phone's position, sent ${if (fix.precise) "as found" else "rounded"}")
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            log.log("gps: the band's ask for the position not answered: ${error::class.simpleName}")
         }
     }
 

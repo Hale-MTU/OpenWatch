@@ -29,11 +29,11 @@
     <string name="huawei_notifications_body">Näitab telefoni teavitusi ja kõnesid käevõrul, kuni see on ühendatud. Käevõrul antud vastused ja kõne nupud toimivad telefonis.</string>
     <string name="huawei_notifications_apps">Teavitavad rakendused</string>
     <string name="huawei_gps_title">Telefoni GPS treeningute jaoks</string>
-    <string name="huawei_gps_body">Käevõrul alustatud välitreening salvestab oma marsruudi telefoni GPS-iga. Telefoni asukohta loetakse ainult siis, kui käevõru treening seda küsib, ja see läheb ainult käevõrule.</string>
+    <string name="huawei_gps_body">Käevõrul alustatud välitreening salvestab oma marsruudi telefoni GPS-iga ja ilma oma GPS-ita käevõru pakub siis välisrattasõitu. Telefoni asukoht läheb ainult käevõrule: kui käevõru treening seda küsib, ja korra käevõru ühendumisel, kui see küsib telefoni asukohta.</string>
     <string name="huawei_gps_all_time">Et treeningut saaks alustada lukustatud telefoniga, peab Android lubama OpenWatchil asukohta kogu aeg kasutada.</string>
     <string name="huawei_gps_allow_all_time">Luba kogu aeg</string>
     <string name="huawei_gps_disclosure_title">Asukoht käevõru treeningute jaoks</string>
-    <string name="huawei_gps_disclosure_body">OpenWatch kogub asukohaandmeid, et salvestada käevõrul alustatud välitreeningu marsruut, ka siis, kui rakendus on suletud või pole kasutusel. Telefoni asukohta loetakse ainult siis, kui käevõru treening seda küsib, ja see läheb ainult käevõrule: seda ei salvestata ega saadeta kuhugi mujale.\n\nJärgmisena küsib Android. Lukustatud telefoniga alustatud treeningute jaoks luba asukoht kogu aeg.</string>
+    <string name="huawei_gps_disclosure_body">OpenWatch kogub asukohaandmeid, et salvestada käevõrul alustatud välitreeningu marsruut ja anda käevõrule ühendumisel telefoni asukoht, ka siis, kui rakendus on suletud või pole kasutusel. Telefoni asukohta loetakse ainult siis, kui käevõru treening seda küsib ja kui käevõru ühendub, ja see läheb ainult käevõrule: seda ei salvestata ega saadeta kuhugi mujale.\n\nJärgmisena küsib Android. Lukustatud telefoniga alustatud treeningute jaoks luba asukoht kogu aeg.</string>
     <string name="huawei_gps_disclosure_continue">Jätka</string>
     <string name="huawei_calendar_title">Kalender käevõrul</string>
     <string name="huawei_calendar_body">Saadab telefoni kalendrist eelseisva nädala käevõru kalendrisse ja hoiab selle ajakohasena, kuni käevõru on ühendatud. Tühistatud ja tagasilükatud sündmused jäetakse välja.</string>

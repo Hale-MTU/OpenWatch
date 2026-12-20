@@ -247,12 +247,15 @@ scan needs them.
 workout started on the band may ask for the phone's GPS. Only for a band whose "Phone GPS for
 workouts" switch is on, which is off by default. Switched on, it first shows what the location is
 used for (`HuaweiGpsDisclosure`: collected even when the app is closed or not in use, only while
-a band's workout asks for it, sent only to the band), as Google Play asks of an app that uses the
+a band's workout asks for it and when the band connects, sent only to the band), as Google Play asks of an app that uses the
 location in the background; then it asks for the location, then for "Allow all the time", which
 a workout started with the phone locked needs. The location is
-read only while the band's workout asks for it, by `HuaweiGpsService`, a location foreground
+read while the band's workout asks for it, by `HuaweiGpsService`, a location foreground
 service with its own notification, and each fix goes to the band over Bluetooth and nowhere
-else; none is kept. Below Android 12, the same location grant also serves the Bluetooth scan.
+else; none is kept. As the band connects it asks for the phone's position once: with the switch
+on, `AndroidHuaweiPhonePosition` gives it the position Android last knew, or a current one found
+within five seconds, as found where it is within 100 metres and otherwise rounded to about a
+kilometre; nothing is kept. Below Android 12, the same location grant also serves the Bluetooth scan.
 
 ## Companion Device Permissions
 
