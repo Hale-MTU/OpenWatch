@@ -44,6 +44,19 @@ class HuaweiNotificationsTest {
     }
 
     @Test
+    fun `a call's end is its kind and one empty text, nothing of the call's own, even where the band takes keys`() {
+        val stop = HuaweiNotification(2, HuaweiNotificationType.STOP_CALL, null, null, null, "com.android.dialer", "7", 7, false)
+
+        val body = HuaweiNotifications.body(stop, HuaweiNotificationTerms.DEFAULT, Band11.CAPABILITIES)
+
+        assertEquals(listOf(0x01, 0x02, 0x03, 0x84), body.entries.map { it.tag })
+        assertEquals(0x0C, body.byte(0x02))
+        val text = body.child(0x84)!!.child(0x8C)!!.children(0x8D).single()
+        assertEquals(1, text.byte(0x0E))
+        assertNull(text.bytes(0x10))
+    }
+
+    @Test
     fun `text longer than the band shows is cut, the cut marked, never inside a character`() {
         assertEquals("abcd…", HuaweiNotifications.cut("abcdefgh", 5))
         assertEquals("ab…", HuaweiNotifications.cut("ab😀cd", 4))

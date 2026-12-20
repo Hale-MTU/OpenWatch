@@ -119,6 +119,13 @@ public class HuaweiNotifications(private val link: HuaweiLink, private val capab
             short(0x01, notification.messageId and 0xFF)
             byte(0x02, notification.type.code)
             bool(0x03, true)
+            if (notification.type == HuaweiNotificationType.STOP_CALL) {
+                // As Gadgetbridge sends it: one empty text and nothing of the call's own. With the call's key
+                // and id, a band that repeats a notification sent again under its key (bit 94) took it for the
+                // call once more, and went on vibrating after the call ended (a Band 9 and a Band 11 did).
+                child(0x84) { child(0x8C) { child(0x8D) { byte(0x0E, TEXT); byte(0x0F, terms.textFormat) } } }
+                return@huaweiTlv
+            }
             val texts = buildList {
                 if (notification.type == HuaweiNotificationType.CALL) {
                     add(TEXT to (notification.sender ?: notification.title))

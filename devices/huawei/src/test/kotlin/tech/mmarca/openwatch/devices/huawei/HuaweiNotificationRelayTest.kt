@@ -142,6 +142,9 @@ class HuaweiNotificationRelayTest {
 
         assertEquals(0x01, band.received.first { it.isOf(0x02, 0x01) }.tlv().byte(0x02))
         verify { actions.perform(7, 1, null) }
-        assertEquals(0x0C, band.received.last { it.isOf(0x02, 0x01) }.tlv().byte(0x02))
+        val end = band.received.last { it.isOf(0x02, 0x01) }.tlv()
+        assertEquals(0x0C, end.byte(0x02))
+        // Nothing of the call's own: with its key, the band took the end for the call again.
+        assertTrue(0x19 !in end && 0x1A !in end && 0x11 !in end)
     }
 }

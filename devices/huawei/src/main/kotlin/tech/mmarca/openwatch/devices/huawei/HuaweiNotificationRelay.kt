@@ -65,7 +65,8 @@ class HuaweiNotificationRelay @Inject constructor(
         if (message.removed) {
             val earlier = sent.remove(key) ?: return
             if (earlier.categoryOrdinal == NotificationFilter.Category.INCOMING_CALL) {
-                notifications.send(stopCall(earlier), HuaweiNotificationTerms.DEFAULT)
+                notifications.send(stopCall(earlier), terms[link] ?: HuaweiNotificationTerms.DEFAULT)
+                log.log("call: the band told it ended")
             } else {
                 notifications.remove(toBand(earlier))
             }
