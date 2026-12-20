@@ -234,6 +234,64 @@ class HuaweiSyncTest {
         assertEquals(listOf(77L), wellness.of(HuaweiWellnessMetric.SLEEP_SCORE))
     }
 
+    /** The band's basic sleep: [runs] as kind (6 light, 7 deep), start and minutes, in one frame. */
+    private fun FakeHuaweiBand.answerBasicSleep(runs: List<Triple<Int, Long, Int>>) {
+        commands[HuaweiFitnessData.SERVICE to HuaweiFitnessData.SLEEP_COUNT] = { huaweiTlv { child(0x81) { short(0x02, 1) } } }
+        commands[HuaweiFitnessData.SERVICE to HuaweiFitnessData.SLEEP_FRAME] = {
+            huaweiTlv {
+                child(0x81) {
+                    short(0x02, 0)
+                    for ((kind, start, minutes) in runs) {
+                        child(0x83) {
+                            byte(0x04, kind)
+                            bytes(0x05, byteArrayOf((start shr 24).toByte(), (start shr 16).toByte(), (start shr 8).toByte(), start.toByte(), (minutes shr 8).toByte(), minutes.toByte()))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `with TruSleep off, the band's basic light and deep sleep is the night, where TruSleep gave none`() = runTest {
+        val device = paired()
+        store.putChoices(device.id, HuaweiChoices(truSleep = false), sent = true)
+        val bed = 1_766_009_400L
+        radio.configure = { band ->
+            band.serveFiles({ _, _ -> null })
+            band.answerBasicSleep(listOf(Triple(6, bed, 60), Triple(7, bed + 3600, 90), Triple(6, bed + 9000, 120)))
+        }
+
+        val result = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertEquals(1, result.written[SyncTally.SLEEP_NIGHTS])
+        val night = records.stored.values.filterIsInstance<androidx.health.connect.client.records.SleepSessionRecord>().single()
+        assertEquals(bed, night.startTime.epochSecond)
+        assertEquals(
+            listOf(
+                androidx.health.connect.client.records.SleepSessionRecord.STAGE_TYPE_LIGHT,
+                androidx.health.connect.client.records.SleepSessionRecord.STAGE_TYPE_DEEP,
+                androidx.health.connect.client.records.SleepSessionRecord.STAGE_TYPE_LIGHT,
+            ),
+            night.stages.map { it.stage },
+        )
+        assertEquals(bed + 9000 + 7200, store.sleepCursor(device.id))
+    }
+
+    @Test
+    fun `with TruSleep on, its night stands alone and the basic sleep is not asked`() = runTest {
+        val device = paired()
+        radio.configure = { band ->
+            band.serveFiles({ _, _ -> null })
+            band.answerBasicSleep(listOf(Triple(6, 1_766_009_400L, 60)))
+        }
+
+        sync.sync(device)
+
+        assertTrue(records.stored.values.none { it is androidx.health.connect.client.records.SleepSessionRecord })
+        assertTrue(radio.sessions.last().first.received.none { it.isOf(HuaweiFitnessData.SERVICE, HuaweiFitnessData.SLEEP_COUNT) })
+    }
+
     @Test
     fun `a band's stress readings are kept in its own table, and asked for again from the newest`() = runTest {
         val device = paired()

@@ -23,9 +23,11 @@ import tech.mmarca.openwatch.domain.model.HuaweiWellnessSample
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
 /**
- * A band's nights into Health Connect: the sleep series as a sequence file from a little before
- * the last night written ([OVERLAP], as a night may have been cut short at the last sync) or
- * [HuaweiDaySync.FIRST_SYNC] back, its nights mapped by [HuaweiSleepImport].
+ * A band's nights into Health Connect, from a little before the last night written ([OVERLAP], as
+ * a night may have been cut short at the last sync) or [HuaweiDaySync.FIRST_SYNC] back: the sleep
+ * series as a TruSleep sequence file, staged and with its figures; and on a band with no such file,
+ * or with TruSleep switched off here, the band's basic light and deep sleep where TruSleep gave no
+ * night ([HuaweiFitnessData.sleepSpans]), as Gadgetbridge reads it. Both mapped by [HuaweiSleepImport].
  */
 @Singleton
 class HuaweiSleepSync(
@@ -42,25 +44,32 @@ class HuaweiSleepSync(
 
     private val log = HuaweiLog
 
-    /** Whether a band with [capabilities] keeps its nights as a sequence file. */
-    fun applies(capabilities: HuaweiCapabilities): Boolean =
+    /** Whether a band with [capabilities] gives its nights at all: as a TruSleep sequence file, or as basic sleep frames. */
+    fun applies(capabilities: HuaweiCapabilities): Boolean = keepsFile(capabilities) || keepsBasic(capabilities)
+
+    /** Whether a band with [capabilities] keeps its nights as a sequence file, with TruSleep's stages and figures. */
+    private fun keepsFile(capabilities: HuaweiCapabilities): Boolean =
         capabilities.supports(FITNESS, TRUSLEEP) && capabilities.expands(SEQUENCE_SLEEP)
+
+    /** Whether it gives its basic light and deep sleep, which it measures with TruSleep off too. */
+    private fun keepsBasic(capabilities: HuaweiCapabilities): Boolean =
+        capabilities.supports(FITNESS, HuaweiFitnessData.SLEEP_COUNT) && capabilities.supports(FITNESS, HuaweiFitnessData.SLEEP_FRAME)
 
     suspend fun sync(device: BleSensorDevice, link: HuaweiLink, capabilities: HuaweiCapabilities): HuaweiDayOutcome {
         val end = now()
         val start = store.sleepCursor(device.id)?.let { Instant.ofEpochSecond(it).minus(OVERLAP) } ?: end.minus(HuaweiDaySync.FIRST_SYNC)
-        val file = HuaweiFileDownload(link).download(
-            FILE_NAME,
-            HuaweiFileType.SEQUENCE_DATA,
-            start.epochSecond,
-            end.epochSecond,
-            dictionary = HuaweiFileDownload.SLEEP_DICTIONARY,
-        )
-        val nights = HuaweiSleepFile.nights(file, bedTimeFirst = capabilities.expands(BED_TIME))
-        if (nights.isEmpty()) {
-            log.log("sleep: no night in the range asked, ${file.size} byte(s)")
-            return HuaweiDayOutcome(emptyMap(), emptySet())
+        val staged = if (keepsFile(capabilities)) fileNights(link, capabilities, start, end) else emptyList()
+        // The basic nights where TruSleep gives none: a band with no sequence file, or with TruSleep switched
+        // off here. With it on, TruSleep's night stands alone, as it may be worked out after the basic one.
+        val basic = if (keepsBasic(capabilities) && (!keepsFile(capabilities) || !store.choices(device.id).truSleep)) {
+            HuaweiFitnessData.basicNights(HuaweiFitnessData(link).sleepSpans(start.epochSecond, end.epochSecond))
+                .filter { night -> staged.none { it.recordStart < night.recordEnd && night.recordStart < it.recordEnd } }
+        } else {
+            emptyList()
         }
+        if (basic.isNotEmpty()) log.log("sleep: ${basic.size} basic night(s) where TruSleep gave none")
+        val nights = staged + basic
+        if (nights.isEmpty()) return HuaweiDayOutcome(emptyMap(), emptySet())
         wellness.upsert(device.id, nights.flatMap(::figures))
         val all = HuaweiSleepImport.records(nights, zone(), device.idSalt, HuaweiDayImport.device(device.bluetoothName, store.bandInfo(device.id)?.name))
         val (allowed, withheld) = partitionByWriteGrant(all, healthConnect.grantedPermissions())
@@ -78,6 +87,20 @@ class HuaweiSleepSync(
                 }
             },
         )
+    }
+
+    /** The TruSleep nights of the sequence file from [start] to [end]. */
+    private suspend fun fileNights(link: HuaweiLink, capabilities: HuaweiCapabilities, start: Instant, end: Instant): List<HuaweiSleepNight> {
+        val file = HuaweiFileDownload(link).download(
+            FILE_NAME,
+            HuaweiFileType.SEQUENCE_DATA,
+            start.epochSecond,
+            end.epochSecond,
+            dictionary = HuaweiFileDownload.SLEEP_DICTIONARY,
+        )
+        return HuaweiSleepFile.nights(file, bedTimeFirst = capabilities.expands(BED_TIME)).also { nights ->
+            if (nights.isEmpty()) log.log("sleep: no TruSleep night in the range asked, ${file.size} byte(s)")
+        }
     }
 
     /** The night's figures Health Connect has no type for, over the night's record. */

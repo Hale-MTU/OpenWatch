@@ -9,12 +9,18 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tech.mmarca.openwatch.devices.core.LiveReading
+import tech.mmarca.openwatch.devices.core.LiveReadingKind
 import tech.mmarca.openwatch.devices.core.RecordingPhase
 import tech.mmarca.openwatch.devices.core.RecordingProgress
 import tech.mmarca.openwatch.devices.core.ShownRecording
@@ -41,6 +47,13 @@ class HuaweiLinkedWorkoutRunner internal constructor(
         this(held, store, System::currentTimeMillis, SystemClock::elapsedRealtime)
 
     private val log = HuaweiLog
+    private val _cadence = MutableSharedFlow<Pair<String, LiveReading>>(extraBufferCapacity = CADENCE_BUFFER)
+
+    /**
+     * The band's cadence, steps a minute, while it shows another app's workout: what its own
+     * figures say each second, by device id. Nothing outside such a workout.
+     */
+    fun cadence(deviceId: String): Flow<LiveReading> = _cadence.filter { it.first == deviceId }.map { it.second }
 
     /** Whether [device] can show another app's workout at all. */
     fun shows(device: BleSensorDevice): Boolean = HuaweiLinkedWorkout.available(store.capabilities(device.id))
@@ -79,7 +92,11 @@ class HuaweiLinkedWorkoutRunner internal constructor(
     ): Boolean = coroutineScope {
         val band = BandFigures()
         val listening = launch(start = CoroutineStart.UNDISPATCHED) {
-            link.unsolicited.collect { packet -> band.take(packet) }
+            link.unsolicited.collect { packet ->
+                if (band.take(packet)) band.cadence?.takeIf { it > 0 }?.let { spm ->
+                    _cadence.tryEmit(device.id to LiveReading(LiveReadingKind.CADENCE, clockMillis(), spm.toDouble()))
+                }
+            }
         }
         var started = false
         var ended = false
@@ -200,7 +217,8 @@ class HuaweiLinkedWorkoutRunner internal constructor(
         @Volatile var steps: Long? = null
         @Volatile var cadence: Int? = null
 
-        fun take(packet: HuaweiPacket) {
+        /** Takes what [packet] says of the band; true when it was the band's figures of a second. */
+        fun take(packet: HuaweiPacket): Boolean {
             try {
                 when {
                     packet.isOf(HuaweiLiveHeartRate.SERVICE, HuaweiLiveHeartRate.READINGS) ->
@@ -210,17 +228,20 @@ class HuaweiLinkedWorkoutRunner internal constructor(
                             HuaweiLinkedWorkout.bandHeartRate(figures)?.let { heartRate = it }
                             HuaweiLinkedWorkout.bandSteps(figures)?.let { steps = it }
                             HuaweiLinkedWorkout.bandCadence(figures)?.let { cadence = it }
+                            return true
                         }
                 }
             } catch (_: HuaweiProtocolException) {
                 // One unreadable message: the figures before it stand.
             }
+            return false
         }
     }
 
     private companion object {
         const val MILLIS = 1_000L
         const val TICK_MILLIS = 1_000L
+        const val CADENCE_BUFFER = 8
 
         val STATUS_WAIT = 2.seconds
 

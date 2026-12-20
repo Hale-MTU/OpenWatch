@@ -95,10 +95,11 @@ internal fun linkDevices(
             supportsSync = DeviceFeature.SYNC in features,
             // A recording keeps a device's live readings flowing: one that streams none
             // (a scale, a cuff, a meter) has nothing to record.
-            supportsRecording = features.any { it == DeviceFeature.LIVE_HEART_RATE || it == DeviceFeature.LIVE_STEPS },
+            supportsRecording = features.any { it == DeviceFeature.LIVE_HEART_RATE || it == DeviceFeature.LIVE_STEPS || it == DeviceFeature.LIVE_CADENCE },
             liveSampleTypes = buildSet {
                 if (DeviceFeature.LIVE_HEART_RATE in features) add(OpenLinkSampleType.HEART_RATE)
                 if (DeviceFeature.LIVE_STEPS in features) add(OpenLinkSampleType.STEPS)
+                if (DeviceFeature.LIVE_CADENCE in features) add(OpenLinkSampleType.CADENCE)
             },
             recordingFeatures = when {
                 recordedExerciseTypes(device).isEmpty() -> emptySet()

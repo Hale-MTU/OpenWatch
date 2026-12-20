@@ -113,6 +113,26 @@ class HuaweiLinkedWorkoutRunnerTest {
     }
 
     @Test
+    fun `while it shows the workout, the band's cadence is passed on, steps a minute`() = runTest {
+        val (band, device) = heldBand()
+        val cadence = mutableListOf<Double>()
+        backgroundScope.launch { runner.cadence(device.id).collect { cadence += it.value } }
+        backgroundScope.launch { runner.show(device, run) }
+        progress.value = running(1)
+        runCurrent()
+
+        band.push(0x37, 0x03, huaweiTlv {
+            string(0x01, HuaweiLinkedWorkout.BAND_APP)
+            string(0x02, HuaweiLinkedWorkout.PHONE_APP)
+            int(0x03, 0xC354)
+            child(0x86) { child(0x87) { int(0x08, 0x02FB02F1); short(0x09, 91) } }
+        })
+        runCurrent()
+
+        assertEquals(listOf(91.0), cadence)
+    }
+
+    @Test
     fun `a session let go before its end has the band end the workout`() = runTest {
         val (band, device) = heldBand()
         val showing = backgroundScope.launch { runner.show(device, run) }

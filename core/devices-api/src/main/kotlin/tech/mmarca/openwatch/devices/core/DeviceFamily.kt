@@ -28,6 +28,9 @@ enum class DeviceFeature {
     /** Streams the day's steps as they are counted. */
     LIVE_STEPS,
 
+    /** Streams the cadence, steps a minute, while a workout another app records is shown on it ([SHOWS_RECORDING]). */
+    LIVE_CADENCE,
+
     /** Shows a workout another app records, as it goes ([DeviceFamily.showRecording]). */
     SHOWS_RECORDING,
 }
@@ -59,7 +62,7 @@ data class RecordingProgress(
  */
 class ShownRecording(val exerciseType: Int, val startedAtMillis: Long, val progress: Flow<RecordingProgress>)
 
-enum class LiveReadingKind { HEART_RATE, STEPS }
+enum class LiveReadingKind { HEART_RATE, STEPS, CADENCE }
 
 /** One reading as a device measured it, at [atMillis]. */
 data class LiveReading(val kind: LiveReadingKind, val atMillis: Long, val value: Double)

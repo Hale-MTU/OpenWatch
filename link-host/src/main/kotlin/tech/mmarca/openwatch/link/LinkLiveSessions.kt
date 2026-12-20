@@ -269,6 +269,7 @@ class LinkLiveSessions @Inject constructor(
         type = when (kind) {
             LiveReadingKind.HEART_RATE -> OpenLinkSampleType.HEART_RATE
             LiveReadingKind.STEPS -> OpenLinkSampleType.STEPS
+            LiveReadingKind.CADENCE -> OpenLinkSampleType.CADENCE
         },
         atMillis,
         value,

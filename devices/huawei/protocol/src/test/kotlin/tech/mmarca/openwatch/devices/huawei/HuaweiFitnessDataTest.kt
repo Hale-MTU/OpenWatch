@@ -85,4 +85,61 @@ class HuaweiFitnessDataTest {
         assertEquals(3000, asked.int(0x03))
         assertEquals(9000, asked.int(0x04))
     }
+
+    /** A basic sleep run as a band sends it: its kind, then its start and minutes in six bytes. */
+    private fun HuaweiTlvBuilder.run(kind: Int, start: Long, minutes: Int) = child(0x83) {
+        byte(0x04, kind)
+        bytes(0x05, byteArrayOf((start shr 24).toByte(), (start shr 16).toByte(), (start shr 8).toByte(), start.toByte(), (minutes shr 8).toByte(), minutes.toByte()))
+    }
+
+    @Test
+    fun `a sleep frame's light and deep runs are read, another kind left out`() {
+        val frame = huaweiTlv {
+            child(0x81) {
+                short(0x02, 0)
+                run(6, 1_766_009_400, 45)
+                run(7, 1_766_012_100, 90)
+                run(9, 1_766_017_500, 10)
+            }
+        }
+
+        val spans = HuaweiFitnessData.sleepFrame(frame)
+
+        assertEquals(listOf(HuaweiSleepStage.LIGHT, HuaweiSleepStage.DEEP), spans.map { it.stage })
+        assertEquals(listOf(1_766_009_400L, 1_766_012_100L), spans.map { it.startEpochSecond })
+        assertEquals(listOf(45, 90), spans.map { it.minutes })
+    }
+
+    @Test
+    fun `runs less than two hours apart are one night, a longer pause starts another`() {
+        val nights = HuaweiFitnessData.basicNights(
+            listOf(
+                HuaweiSleepSpan(1_000_000, 60, HuaweiSleepStage.LIGHT),
+                HuaweiSleepSpan(1_003_600 + 3_600, 30, HuaweiSleepStage.DEEP),
+                HuaweiSleepSpan(1_100_000, 20, HuaweiSleepStage.LIGHT),
+            ),
+        )
+
+        assertEquals(listOf(1_000_000L, 1_100_000L), nights.map { it.recordStart })
+        assertEquals(1_003_600L + 3_600 + 1_800, nights.first().recordEnd)
+        assertEquals(2, nights.first().spans.size)
+        assertNull(nights.first().sleepScore)
+    }
+
+    @Test
+    fun `the band's basic sleep is asked as its frames, counted then one by one`() = runTest {
+        val band = FakeHuaweiBand()
+        band.commands[HuaweiFitnessData.SERVICE to HuaweiFitnessData.SLEEP_COUNT] = { huaweiTlv { child(0x81) { short(0x02, 2) } } }
+        band.commands[HuaweiFitnessData.SERVICE to HuaweiFitnessData.SLEEP_FRAME] = { asked ->
+            val index = asked.child(0x81)!!.int(0x02)!!
+            huaweiTlv { child(0x81) { short(0x02, index); run(6, 1_766_009_400L + index * 3_600, 30) } }
+        }
+
+        val spans = band.withHuaweiLink { link ->
+            HuaweiHandshake(link, HuaweiIdentity("0123456789ABCDEF0123456789ABCDEF", "FF:FF:FF:12:34:56", "Pixel"), band.address, null, true).run()
+            HuaweiFitnessData(link).sleepSpans(1_766_000_000, 1_766_100_000)
+        }
+
+        assertEquals(listOf(1_766_009_400L, 1_766_013_000L), spans.map { it.startEpochSecond })
+    }
 }

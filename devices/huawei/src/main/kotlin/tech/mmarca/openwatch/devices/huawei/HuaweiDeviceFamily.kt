@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.devices.huawei
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.merge
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
 import tech.mmarca.openwatch.devices.core.DeviceFamily
@@ -36,14 +37,18 @@ class HuaweiDeviceFamily @Inject constructor(
         add(DeviceFeature.SYNC)
         add(DeviceFeature.SCHEDULED_SYNC)
         if (HuaweiLiveHeartRate.available(store.capabilities(device.id))) add(DeviceFeature.LIVE_HEART_RATE)
-        if (linkedWorkouts.shows(device)) add(DeviceFeature.SHOWS_RECORDING)
+        if (linkedWorkouts.shows(device)) {
+            add(DeviceFeature.SHOWS_RECORDING)
+            add(DeviceFeature.LIVE_CADENCE)
+        }
     }
 
     /** A run, walk or ride another app records, shown on the band as it goes ([HuaweiLinkedWorkoutRunner]). */
     override suspend fun showRecording(device: BleSensorDevice, recording: ShownRecording) = linkedWorkouts.show(device, recording)
 
-    /** The band's heart rate as it measures it, over the held link, while collected (an app's recording over OpenLink). */
-    override fun liveReadings(device: BleSensorDevice): Flow<LiveReading> = liveHeartRate.readings(device.id)
+    /** The band's heart rate as it measures it, over the held link, while collected (an app's recording over OpenLink), and its cadence while it shows that app's workout. */
+    override fun liveReadings(device: BleSensorDevice): Flow<LiveReading> =
+        merge(liveHeartRate.readings(device.id), linkedWorkouts.cadence(device.id))
 
     /** Up while a link is held open to the band. */
     override val connections: Flow<Map<String, Boolean>> = held.connected

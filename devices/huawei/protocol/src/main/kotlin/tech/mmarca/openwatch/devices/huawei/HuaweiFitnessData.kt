@@ -42,10 +42,83 @@ public class HuaweiFitnessData(private val link: HuaweiLink) {
         return minutes.groupBy { it.startEpochSecond }.map { (_, same) -> same.last() }.sortedBy { it.startEpochSecond }
     }
 
+    /**
+     * The band's basic sleep from [startEpochSecond] to [endEpochSecond], oldest first: the light
+     * and deep runs it measures whether or not TruSleep is on, as Gadgetbridge reads them (it
+     * names them "sleep without TruSleep"). Asked as the minutes are: how many frames, then each.
+     */
+    public suspend fun sleepSpans(startEpochSecond: Long, endEpochSecond: Long): List<HuaweiSleepSpan> {
+        val count = link.request(
+            SERVICE,
+            SLEEP_COUNT,
+            huaweiTlv {
+                empty(0x81)
+                int(0x03, startEpochSecond.toInt())
+                int(0x04, endEpochSecond.toInt())
+            },
+        ).tlv().child(0x81)?.int(0x02) ?: 0
+        val spans = ArrayList<HuaweiSleepSpan>()
+        for (index in 0 until count) {
+            spans += sleepFrame(link.request(SERVICE, SLEEP_FRAME, huaweiTlv { child(0x81) { short(0x02, index) } }).tlv())
+        }
+        return spans.distinctBy { it.startEpochSecond }.sortedBy { it.startEpochSecond }
+    }
+
     public companion object {
         public const val SERVICE: Int = 0x07
         public const val STEP_COUNT: Int = 0x0A
         public const val STEP_FRAME: Int = 0x0B
+        public const val SLEEP_COUNT: Int = 0x0C
+        public const val SLEEP_FRAME: Int = 0x0D
+
+        /** The band's codes of a basic sleep run. */
+        private const val BASIC_LIGHT = 0x06
+        private const val BASIC_DEEP = 0x07
+
+        /** A pause longer than this between runs starts another night. */
+        private const val NIGHT_GAP_SECONDS = 2 * 60 * 60L
+
+        /**
+         * One sleep frame's runs: each a kind (light or deep; another is left out) and six bytes,
+         * its start in seconds and its minutes, big-endian.
+         */
+        internal fun sleepFrame(answer: HuaweiTlv): List<HuaweiSleepSpan> =
+            answer.child(0x81)?.children(0x83).orEmpty().mapNotNull { run ->
+                val stage = when (run.byte(0x04)) {
+                    BASIC_LIGHT -> HuaweiSleepStage.LIGHT
+                    BASIC_DEEP -> HuaweiSleepStage.DEEP
+                    else -> return@mapNotNull null
+                }
+                val time = run.bytes(0x05)?.takeIf { it.size == SLEEP_TIME_BYTES } ?: return@mapNotNull null
+                val start = time.copyOfRange(0, 4).fold(0L) { value, byte -> (value shl 8) or (byte.toLong() and 0xFF) }
+                val minutes = ((time[4].toInt() and 0xFF) shl 8) or (time[5].toInt() and 0xFF)
+                HuaweiSleepSpan(start, minutes, stage).takeIf { minutes > 0 }
+            }
+
+        /**
+         * [spans] as nights: runs closer than two hours to the one before are one night. A basic
+         * night has its runs alone, none of the figures of a TruSleep night.
+         */
+        public fun basicNights(spans: List<HuaweiSleepSpan>): List<HuaweiSleepNight> {
+            val nights = ArrayList<MutableList<HuaweiSleepSpan>>()
+            for (span in spans.sortedBy { it.startEpochSecond }) {
+                val night = nights.lastOrNull()
+                val lastEnd = night?.last()?.let { it.startEpochSecond + it.minutes * MINUTE }
+                if (night != null && lastEnd != null && span.startEpochSecond - lastEnd <= NIGHT_GAP_SECONDS) night += span else nights += mutableListOf(span)
+            }
+            return nights.map { runs ->
+                val end = runs.last().let { it.startEpochSecond + it.minutes * MINUTE }
+                HuaweiSleepNight(
+                    recordStart = runs.first().startEpochSecond, recordEnd = end,
+                    bedTime = null, fallAsleepTime = null, wakeupTime = null, risingTime = null, sleepScore = null,
+                    sleepLatencyMinutes = null, sleepEfficiency = null, wakeCount = null, minHeartRate = null, maxHeartRate = null,
+                    averageBreathRate = null, minOxygenSaturation = null, maxOxygenSaturation = null, disturbanceIndex = null,
+                    spans = runs,
+                )
+            }
+        }
+
+        private const val SLEEP_TIME_BYTES = 6
 
         /** One frame's minutes: a base time, then each minute's offset from it and its fields. */
         internal fun frame(answer: HuaweiTlv): List<HuaweiActivityMinute> {
