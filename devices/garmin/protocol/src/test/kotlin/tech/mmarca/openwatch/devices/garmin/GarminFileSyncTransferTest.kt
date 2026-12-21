@@ -290,6 +290,18 @@ class GarminFileSyncTransferTest {
     }
 
     @Test
+    fun `a long listing is noted by type and count, so none of it is hidden`() = runTest {
+        val f = fixture()
+        val sports = (1..70L).map { Listed(GarminFileSyncProtocol.FileId(it, it), "FIT_TYPE_3", 3, 100 + it) }
+        val held = Listed(GarminFileSyncProtocol.FileId(5, 6), "FIT_TYPE_4", 4, 9_000)
+        f.watch.listReplies += listResponse(sports + held)
+
+        assertTrue(f.transfer.pull(alreadySynced = setOf("sync/5/6/9000")).isEmpty())
+
+        assertEquals(listOf("file-sync listing files=71 new=0 [3 unwanted x70, 4 held]"), f.notes)
+    }
+
+    @Test
     fun `legacy keys give their type and size, and FileSync keys neither`() {
         assertEquals(
             setOf(GarminFileType.ACTIVITY to 9_000L, GarminFileType.MONITOR to 440L),

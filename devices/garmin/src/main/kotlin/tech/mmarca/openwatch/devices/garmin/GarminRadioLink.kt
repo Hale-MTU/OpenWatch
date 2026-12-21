@@ -119,7 +119,9 @@ class GarminGattRadio @Inject constructor(
             bluetoothName = phone.bluetoothName,
             manufacturer = phone.manufacturer,
             model = phone.model,
-            alreadySynced = stateStore.syncedFileKeys(device.id),
+            // A file kept on the phone and not imported yet is held too: the whole directory lists
+            // a workout that waits for a grant at every sync.
+            alreadySynced = stateStore.syncedFileKeys(device.id) + fileStore.pendingKeys(device.id),
             onProgress = { progress ->
                 devicePhase(progress.phase)?.let { phase ->
                     onProgress?.invoke(DeviceSyncProgress(phase, total = progress.filesTotal, done = progress.filesDone))
@@ -142,6 +144,8 @@ class GarminGattRadio @Inject constructor(
                 hydration = hydrationStore.log(device.id),
             ),
             trace = trace,
+            // Workouts the watch holds and never handed over, since it was added (#144).
+            wholeDirectorySince = device.addedAt,
         )
 
         // Housekeeping before the link opens, so it cannot delay the sync.
