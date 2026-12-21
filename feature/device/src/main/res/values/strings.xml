@@ -148,4 +148,7 @@
     <string name="settings_watch_sync_details_close">Close</string>
     <string name="settings_watch_pair_details_show">Show what happened</string>
     <string name="settings_watch_pair_details_title">Pairing details</string>
+    <string name="settings_sensors_wheel_circumference">Wheel circumference (mm)</string>
+    <string name="settings_sensors_wheel_circumference_hint">Enter a whole number from %1$d to %2$d.</string>
+    <string name="devices_live_sensor_only">Open to see its readings live</string>
 </resources>

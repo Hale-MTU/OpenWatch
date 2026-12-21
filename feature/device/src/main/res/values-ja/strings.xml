@@ -143,4 +143,6 @@
     <string name="settings_watch_sync_details_close">閉じる</string>
     <string name="settings_watch_pair_details_show">何が起きたかを表示</string>
     <string name="settings_watch_pair_details_title">ペアリングの詳細</string>
+    <string name="settings_sensors_wheel_circumference">ホイール周長 (mm)</string>
+    <string name="settings_sensors_wheel_circumference_hint">%1$d〜%2$d の整数を入力してください。</string>
 </resources>
