@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.11.2 - 2026-12-21
+
+### English
+
+- **Garmin: missed workouts are looked for in the watch's whole file list (#144).** A Fenix 6X does not count a workout it recorded away from the phone as new, in either of Garmin's file protocols: 0.11.1 asked the newer one and found no workout there either. A sync now also reads every file the watch holds, once, and takes the workouts recorded since the watch was added that the phone does not have, whatever the watch's synced mark says. Not yet tried on a watch.
+- **Garmin: Sync details** show the whole list by type, with how many files the watch marks as synced, and count the newer service's list by type instead of cutting it at sixty entries.
+- **Fixes:** Sync details name what took the radio from a held connection instead of "another task".
+
+### Espanol
+
+- **Garmin: los entrenamientos que faltan se buscan en la lista completa de archivos del reloj (#144).** Un Fenix 6X no cuenta como nuevo un entrenamiento grabado lejos del telefono, en ninguno de los dos protocolos de archivos de Garmin: 0.11.1 pregunto al mas reciente y tampoco encontro alli ningun entrenamiento. Una sincronizacion lee ahora tambien, una vez, todos los archivos que tiene el reloj y toma los entrenamientos grabados desde que se anadio el reloj que el telefono no tiene, diga lo que diga la marca de sincronizado del reloj. Aun sin probar en un reloj.
+- **Garmin: Detalles de sincronizacion** muestra la lista completa por tipo, con cuantos archivos marca el reloj como sincronizados, y cuenta por tipo la lista del servicio nuevo en lugar de cortarla en sesenta entradas.
+- **Correcciones:** Detalles de sincronizacion nombra que quito la radio a una conexion mantenida en lugar de "another task".
+
+### Deutsch
+
+- **Garmin: fehlende Trainings werden in der ganzen Dateiliste der Uhr gesucht (#144).** Eine Fenix 6X zaehlt ein fern vom Telefon aufgezeichnetes Training in keinem der beiden Dateiprotokolle von Garmin als neu: 0.11.1 fragte das neuere und fand auch dort kein Training. Eine Synchronisierung liest jetzt zusaetzlich einmal jede Datei, die die Uhr haelt, und nimmt die seit dem Hinzufuegen der Uhr aufgezeichneten Trainings, die das Telefon nicht hat, was auch immer die Synchronisiert-Markierung der Uhr sagt. Noch nicht an einer Uhr erprobt.
+- **Garmin: Synchronisierungsdetails** zeigen die ganze Liste nach Typ, mit der Zahl der Dateien, die die Uhr als synchronisiert markiert, und zaehlen die Liste des neueren Dienstes nach Typ, statt sie nach sechzig Eintraegen abzuschneiden.
+- **Korrekturen:** Die Synchronisierungsdetails nennen, was einer gehaltenen Verbindung das Funkmodul nahm, statt "another task".
+
+### Italiano
+
+- **Garmin: gli allenamenti mancanti si cercano nell'intero elenco dei file dell'orologio (#144).** Un Fenix 6X non considera nuovo un allenamento registrato lontano dal telefono, in nessuno dei due protocolli file di Garmin: 0.11.1 ha chiesto a quello piu recente e nemmeno li ha trovato un allenamento. Una sincronizzazione ora legge anche, una volta, tutti i file che l'orologio contiene e prende gli allenamenti registrati da quando l'orologio e stato aggiunto che il telefono non ha, qualunque cosa dica il segno di sincronizzato dell'orologio. Non ancora provato su un orologio.
+- **Garmin: Dettagli della sincronizzazione** mostra l'intero elenco per tipo, con quanti file l'orologio segna come sincronizzati, e conta per tipo l'elenco del servizio nuovo invece di tagliarlo a sessanta voci.
+- **Correzioni:** Dettagli della sincronizzazione dice cosa ha tolto la radio a una connessione mantenuta invece di "another task".
+
+### Eesti
+
+- **Garmin: puuduvaid treeninguid otsitakse kella kogu faililoendist (#144).** Fenix 6X ei loe telefonist eemal salvestatud treeningut uueks kummaski Garmini failiprotokollis: 0.11.1 kusis uuemalt ega leidnud ka sealt uhtegi treeningut. Sunkroonimine loeb nuud lisaks uhe korra koik kellas olevad failid ja votab need parast kella lisamist salvestatud treeningud, mida telefonis ei ole, mida iganes kella sunkroonitud-margis utleb. Kellal veel proovimata.
+- **Garmin: Sunkroonimise uksikasjad** naitavad kogu loendit tuubi kaupa koos sellega, mitu faili on kell sunkroonituks margistanud, ning loendavad uuema teenuse loendit tuubi kaupa, selle asemel et see kuuekumne kirje jarel ara loigata.
+- **Parandused:** Sunkroonimise uksikasjad nimetavad, mis vottis hoitud uhenduselt raadio, mitte "another task".
+
+### Portugues
+
+- **Garmin: os treinos em falta sao procurados na lista completa de ficheiros do relogio (#144).** Um Fenix 6X nao conta como novo um treino gravado longe do telemovel, em nenhum dos dois protocolos de ficheiros da Garmin: a 0.11.1 perguntou ao mais recente e tambem ai nao encontrou nenhum treino. Uma sincronizacao le agora tambem, uma vez, todos os ficheiros que o relogio tem e leva os treinos gravados desde que o relogio foi adicionado que o telemovel nao tem, diga o que disser a marca de sincronizado do relogio. Ainda nao experimentado num relogio.
+- **Garmin: Detalhes da sincronizacao** mostra a lista completa por tipo, com quantos ficheiros o relogio marca como sincronizados, e conta por tipo a lista do servico novo em vez de a cortar nas sessenta entradas.
+- **Correcoes:** Detalhes da sincronizacao diz o que tirou o radio a uma ligacao mantida em vez de "another task".
+
 ## 0.11.1 - 2026-12-21
 
 ### English
