@@ -112,12 +112,17 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `devices/xiaomi/protocol` (`:devices:xiaomi:protocol`) — the S400 scale's codec, the same
   way: MiBeacon v5 framing, decryption under the bind key, the weigh-in object, the scan filters.
 - `devices/ble-standard` (`:devices:ble-standard`, package `devices/blestandard`) — the devices
-  of the Bluetooth standard health profiles as one family, `BLE_STANDARD`: a heart rate strap,
+  of the Bluetooth standard health profiles as one family, `BLE_STANDARD`: a sensor (a heart rate
+  strap, a bike's speed and cadence sensor, a power meter, a running foot pod: `LiveProfile`),
   a blood pressure monitor, a weight scale and a glucose meter.
-  Its pairing for the app's add flow, its link over `GattLink`, its live stream and the Health
-  Connect mapping of what it pushes through the `MeasurementSink`; `BleStandardModule` binds it.
+  Its pairing for the app's add flow (a sensor's profiles looked up once, under the `PROBE`
+  lease), its link over `GattLink`, its live stream (`LiveSensorStream`, one link per sensor for
+  all its profiles; only a strap's heart rate goes to Health Connect, as
+  `LIVE_HEART_RATE_WRITTEN`) and the Health Connect mapping of what it pushes through the
+  `MeasurementSink`; `BleStandardModule` binds it.
   Its bytes are `:devices:ble-standard:protocol`, pure Kotlin: the measurement characteristics
-  as the specifications lay them out, and the payloads it keeps a measurement in.
+  as the specifications lay them out, the rates a crank's and a wheel's counts make
+  (`CrankCadence`, `WheelTravel`), and the payloads it keeps a measurement in.
 - `devices/omron` (`:devices:omron`) — the Omron blood pressure monitors of the secure session
   as one family, `OMRON`: its pairing for the app's add flow (the session's own key exchange,
   while the monitor says it is in pairing mode; no association, and no Android bond: the monitor

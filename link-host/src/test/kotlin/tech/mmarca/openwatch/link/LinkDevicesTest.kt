@@ -12,6 +12,7 @@ import tech.mmarca.openlink.OpenLinkSampleType
 import tech.mmarca.openlink.OpenLinkRecordingFeature
 import tech.mmarca.openlink.OpenLinkSyncResult
 import tech.mmarca.openwatch.devices.core.DeviceFamilies
+import tech.mmarca.openwatch.devices.core.DeviceFamily
 import tech.mmarca.openwatch.devices.core.DeviceFeature
 import tech.mmarca.openwatch.devices.core.FakeDeviceFamily
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncResult
@@ -156,6 +157,35 @@ class LinkDevicesTest {
         assertEquals(true, shown.supportsRecording)
         assertEquals(setOf(OpenLinkSampleType.HEART_RATE), shown.liveSampleTypes)
         assertEquals(setOf(OpenLinkSampleType.HEART_RATE), shown.storedLiveSampleTypes)
+    }
+
+    @Test
+    fun `a bike's sensors and a foot pod stream their own types, and a strap's written heart rate is stored`() {
+        val standard = DeviceIntegration("BLE_STANDARD")
+        val features = mapOf(
+            "Hub" to setOf(DeviceFeature.LIVE_POWER, DeviceFeature.LIVE_CYCLING_CADENCE, DeviceFeature.LIVE_CYCLING_SPEED),
+            "Pod" to setOf(DeviceFeature.LIVE_RUNNING_SPEED, DeviceFeature.LIVE_CADENCE),
+            "Strap" to setOf(DeviceFeature.LIVE_HEART_RATE, DeviceFeature.LIVE_HEART_RATE_WRITTEN),
+        )
+        val sensors = object : DeviceFamily by FakeDeviceFamily("BLE_STANDARD", emptySet(), { it.integration == standard }) {
+            override fun features(device: BleSensorDevice) = features.getValue(device.id)
+        }
+
+        val (hub, pod, strap) = linkDevices(
+            features.keys.map { device(it, BleDeviceKind.SENSOR, standard) },
+            emptySet(),
+            DeviceFamilies(mapOf("BLE_STANDARD" to sensors)),
+            emptyMap(),
+        )
+
+        assertEquals(
+            setOf(OpenLinkSampleType.POWER, OpenLinkSampleType.CYCLING_CADENCE, OpenLinkSampleType.CYCLING_SPEED, OpenLinkSampleType.CYCLING_DISTANCE),
+            hub.liveSampleTypes,
+        )
+        assertEquals(setOf(OpenLinkSampleType.RUNNING_SPEED, OpenLinkSampleType.CADENCE), pod.liveSampleTypes)
+        assertTrue(hub.supportsRecording && pod.supportsRecording)
+        assertTrue(hub.storedLiveSampleTypes.isEmpty())
+        assertEquals(setOf(OpenLinkSampleType.HEART_RATE), strap.storedLiveSampleTypes)
     }
 
     @Test

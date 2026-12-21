@@ -51,6 +51,27 @@ class LinkLiveSessionsTest {
     }
 
     @Test
+    fun `a session for every device follows those the workout reads`() {
+        val devices = mockk<LinkDevices>(relaxed = true)
+        fun sensor(id: String, vararg types: OpenLinkSampleType) =
+            OpenLinkDevice(id, id, OpenLinkDeviceKind("SENSOR"), OpenLinkIntegration("BLE_STANDARD"), supportsRecording = true, liveSampleTypes = types.toSet())
+        every { devices.devices } returns MutableStateFlow(
+            listOf(
+                sensor("strap", OpenLinkSampleType.HEART_RATE),
+                sensor("meter", OpenLinkSampleType.POWER, OpenLinkSampleType.CYCLING_CADENCE),
+                sensor("pod", OpenLinkSampleType.RUNNING_SPEED, OpenLinkSampleType.CADENCE),
+            ),
+        )
+        val sessions = LinkLiveSessions(devices, mockk(relaxed = true), mockk(relaxed = true), Lazy { mockk<OpenLinkHost>(relaxed = true) }, CoroutineScope(StandardTestDispatcher()))
+
+        sessions.startRecording(OpenLinkRecordingRequest("run", 56, 1_000L, null, OpenLinkRecordingMode.STREAM))
+        sessions.startRecording(OpenLinkRecordingRequest("ride", 8, 1_000L, null, OpenLinkRecordingMode.STREAM))
+
+        assertEquals(listOf("strap", "pod"), sessions.activity.value.getValue("run").devices.map { it.id })
+        assertEquals(listOf("strap", "meter"), sessions.activity.value.getValue("ride").devices.map { it.id })
+    }
+
+    @Test
     fun `a session's progress reaches the family of a device that shows another app's workout, nothing before it`() = runTest {
         val host = mockk<OpenLinkHost>(relaxed = true)
         val devices = mockk<LinkDevices>(relaxed = true)
@@ -92,9 +113,12 @@ class LinkLiveSessionsTest {
     @Test
     fun `heart rate out of Health Connect reaches only an app that may read heart rate there itself`() {
         val devices = mockk<LinkDevices>(relaxed = true)
+        // Both are in Health Connect already; only the earbuds' comes out of it.
         val strap = OpenLinkDevice(
             "strap", "Strap", OpenLinkDeviceKind("SENSOR"), OpenLinkIntegration("BLE_STANDARD"),
-            supportsRecording = true, liveSampleTypes = setOf(OpenLinkSampleType.HEART_RATE),
+            supportsRecording = true,
+            liveSampleTypes = setOf(OpenLinkSampleType.HEART_RATE),
+            storedLiveSampleTypes = setOf(OpenLinkSampleType.HEART_RATE),
         )
         val earbuds = OpenLinkDevice(
             "earbuds", "AirPods Pro", OpenLinkDeviceKind("EARBUDS"), OpenLinkIntegration("LIBREPODS"),
@@ -103,7 +127,21 @@ class LinkLiveSessionsTest {
             storedLiveSampleTypes = setOf(OpenLinkSampleType.HEART_RATE),
         )
         every { devices.devices } returns MutableStateFlow(listOf(strap, earbuds))
-        val sessions = LinkLiveSessions(devices, mockk(relaxed = true), mockk(relaxed = true), Lazy { mockk<OpenLinkHost>(relaxed = true) }, CoroutineScope(StandardTestDispatcher()))
+        val rows = listOf("strap", "earbuds").map { id ->
+            BleSensorDevice(id = id, displayName = id, address = id, bluetoothName = null, capabilities = emptySet(), enabled = true, wheelCircumferenceMm = null, addedAt = Instant.EPOCH)
+        }
+        val repository = mockk<BleDeviceRepository> { every { this@mockk.devices } returns rows }
+        val features = mapOf(
+            "strap" to setOf(DeviceFeature.LIVE_HEART_RATE, DeviceFeature.LIVE_HEART_RATE_WRITTEN),
+            "earbuds" to setOf(DeviceFeature.LIVE_HEART_RATE, DeviceFeature.LIVE_HEART_RATE_STORED),
+        )
+        val families = mockk<DeviceFamilies> {
+            every { of(any()) } answers {
+                val row = firstArg<BleSensorDevice>()
+                mockk<DeviceFamily> { every { features(row) } returns features.getValue(row.id) }
+            }
+        }
+        val sessions = LinkLiveSessions(devices, repository, families, Lazy { mockk<OpenLinkHost>(relaxed = true) }, CoroutineScope(StandardTestDispatcher()))
 
         sessions.subscribe(OpenLinkLiveSubscription("no-grant"))
         sessions.subscribe(OpenLinkLiveSubscription("granted"), callerReads = setOf(OpenLinkSampleType.HEART_RATE))

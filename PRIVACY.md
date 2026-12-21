@@ -18,7 +18,7 @@ OpenWatch is designed to keep health data on your device.
 - No ads are shown.
 - No analytics SDKs are included.
 - No health data is sold or shared with third parties.
-- Data travels only over Bluetooth, between the devices you pair (a watch, a scale, a strap or a meter) and your phone, and inside the phone to apps you connect (see "Apps You Connect On Your Phone").
+- Data travels only over Bluetooth, between the devices you pair (a watch, a scale, a strap, a bike's sensor, a foot pod or a meter) and your phone, and inside the phone to apps you connect (see "Apps You Connect On Your Phone").
 - OpenWatch writes to Health Connect only what a device you paired recorded, and only after you grant the relevant Android permissions.
 - OpenWatch reads from Health Connect only the few things a sync needs, listed below.
 
@@ -29,7 +29,7 @@ OpenWatch uses Bluetooth to reach the devices you add in the app, and nothing el
 - A Garmin watch, over Garmin's own Bluetooth protocol, after you pair it in the app. Android's companion device pairing lets the app notice the watch coming into range so a sync can run on its own.
 - A Huawei or Honor band or watch, over Huawei's own Bluetooth protocol, after you pair it in the app. The band and the phone agree a key then, which the phone keeps encrypted; the band is told it is set up with this phone, with no Huawei account unless you type your Huawei ID, when pairing a band used with the Huawei app or later in the band's settings, so that it needs no reset. That number is then kept on the phone, encrypted, and told only to that band. While the band is in range the app keeps a Bluetooth link to it, so the band can show your phone's notifications, ask for the weather, find your phone and control its music, and a sync reads what the band recorded. No Huawei app is involved and nothing goes to Huawei.
 - A Wear OS watch running the OpenWatch watch app, over Bluetooth. The first time a phone connects, the watch asks you to allow or block it; an allowed phone's token is kept on the watch, and no other phone is answered.
-- A heart rate strap that uses Bluetooth's standard Heart Rate profile, after you add it in the app. OpenWatch connects to it only while its screen in the app is open, or while an app you allowed records with it, and reads its heart rate and its battery level. It asks for no pairing and keeps no link otherwise.
+- A heart rate strap, a bike's speed, cadence or power sensor or a running foot pod that uses Bluetooth's standard Heart Rate, Cycling Speed and Cadence, Cycling Power or Running Speed and Cadence profile, after you add it in the app. OpenWatch connects to it once when you add it, to see which of those profiles it has, and then only while its screen in the app is open, or while an app you allowed records with it, and reads what it measures and its battery level. It asks for no pairing and keeps no link otherwise. A bike's sensor's and a foot pod's readings (speed, distance, cadence, power) go only to that screen and to that app; OpenWatch keeps and writes none of them. You can type the wheel's circumference a speed sensor's turns are counted in; it is kept with the sensor.
 - AirPods or Beats earbuds through LibrePods, a separate app, after you add them in the app. OpenWatch makes no Bluetooth connection to the earbuds: LibrePods holds their link and writes the heart rate they measure to Health Connect, and OpenWatch reads it back from there (see "What OpenWatch Reads From Health Connect"). Adding them changes nothing in Android's pairing with them.
 - A blood pressure monitor, a glucose meter or a weight scale that uses Bluetooth's standard Blood Pressure, Glucose or Weight Scale profile, after you add it in the app. It is paired with your phone, and Android's companion device pairing tells the app when it wakes after a measurement; OpenWatch then connects, takes the readings it hands over (from a glucose meter, the ones it stored since the last time) and disconnects. When the device names a user, only the readings of the first user it named are kept: on a device several people share, the others' readings are left out.
 - An Omron X2+ Connect or M2+ Connect blood pressure monitor, over Omron's own Bluetooth protocol, after you add it in the app while its display blinks `-P-`. The monitor and the phone agree a key then, which the monitor keeps as its one registered app and the phone keeps encrypted; a sync connects with it, reads the monitor's memory (thirty readings at most), sets the monitor's clock from the phone's when it is off, and disconnects. Between syncs the phone listens for the monitor's own Bluetooth broadcast, which carries a count of its readings and no reading: when the count moves, a sync follows, with the app closed too. Android is asked for no pairing and no association; a pairing with the monitor made in Android's own Bluetooth settings is removed when you add it, because the monitor refuses the app otherwise.
@@ -248,7 +248,8 @@ works only inside the phone. OpenVitals is the first. Nothing travels over a net
   OpenWatch's screens then follow; keeping your watch streaming while the app records an activity,
   or having your Wear OS watch record the workout itself, with its route where the watch has GPS
   and you granted the watch app location, which OpenWatch then writes to Health Connect; the
-  watch's heart rate and steps while it does; and, once a workout the watch recorded for the app
+  watch's heart rate and steps while it does, and the readings of a strap, a bike's sensor or a
+  foot pod you added; and, once a workout the watch recorded for the app
   ends, its summary: the time in each heart rate zone with the zones' bounds, its training load
   (TRIMP) and how far your heart rate fell one and two minutes after the stop. The route itself
   goes to Health Connect only, never to the app. And your runs' dynamics, the figures above a
@@ -269,7 +270,8 @@ works only inside the phone. OpenVitals is the first. Nothing travels over a net
   the workout as one of its own; OpenWatch leaves that copy out of Health Connect, since the app
   records the workout.
 - Live readings go only to the app that asked for them, while its recording runs, and are
-  not stored by OpenWatch. The heart rate of earbuds read back from Health Connect goes only to
+  not stored by OpenWatch, but for a strap's heart rate, which it writes to Health Connect as
+  above and tells the app so, so the app writes no second copy. The heart rate of earbuds read back from Health Connect goes only to
   an app that Health Connect itself lets read heart rate. While they flow, OpenWatch shows a notification naming the app. Notifications, calendar events, music, locations and the scale's
   key are never shared.
 

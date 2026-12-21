@@ -29,14 +29,17 @@ import tech.mmarca.openwatch.devices.core.measure.PushedMeasurement
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /**
- * A heart rate strap's stream, one link per strap however many collect it (the device screen, an
- * app over OpenLink): the link is up while someone collects and a few seconds after, redialled
- * while it is collected if it drops. Each usable measurement is a live reading; a clock minute's
- * readings go to the [MeasurementSink] as one run, and so does the minute under way when the
- * stream stops, so what the strap measured reaches Health Connect.
+ * A sensor's stream, one link per sensor however many collect it (the device screen, an app over
+ * OpenLink): the link is up while someone collects and a few seconds after, redialled while it is
+ * collected if it drops. Each profile of the sensor's capabilities that its GATT table has is
+ * switched on, and each usable measurement is a live reading ([SensorReadings]).
+ *
+ * A strap's heart rate also reaches Health Connect: a clock minute's readings go to the
+ * [MeasurementSink] as one run, and so does the minute under way when the stream stops. A bike's
+ * sensor and a foot pod only stream: what they measure belongs to the workout that records them.
  */
 @Singleton
-class HeartRateStream(
+class LiveSensorStream(
     private val radio: ProfileRadio,
     private val sink: MeasurementSink,
     private val registry: DeviceRegistry,
@@ -65,7 +68,7 @@ class HeartRateStream(
                 // Off the chest, out of range or Bluetooth off: dialled again while someone still collects.
                 .retryWhen { cause, _ ->
                     if (cause is CancellationException) return@retryWhen false
-                    log.log("strap link ended: ${cause::class.simpleName}")
+                    log.log("sensor link ended: ${cause::class.simpleName}")
                     delay(REDIAL_DELAY_MILLIS)
                     true
                 }
@@ -73,7 +76,7 @@ class HeartRateStream(
         }
     }
 
-    /** Lets go of a removed strap's stream; its link ends with its last collector. */
+    /** Lets go of a removed sensor's stream; its link ends with its last collector. */
     fun forget(deviceId: String) {
         synchronized(streams) { streams.remove(deviceId) }
         _connections.update { it - deviceId }
@@ -85,13 +88,20 @@ class HeartRateStream(
             radio.withLink(device.address, RadioLeaseOwner.LIVE) { link ->
                 _connections.update { it + (device.id to true) }
                 readBattery(device, link)
-                link.enable(StandardProfiles.HEART_RATE_SERVICE, StandardProfiles.HEART_RATE_MEASUREMENT, indicate = false)
+                val profiles = LiveProfile.entries.filter { profile ->
+                    profile.capabilities.any { it in device.capabilities } && link.has(profile.service, profile.measurement)
+                }
+                if (profiles.isEmpty()) log.log("sensor has none of its profiles")
+                profiles.forEach { link.enable(it.service, it.measurement, indicate = false) }
+                val readings = SensorReadings(device.bluetoothName) { wheelCircumferenceMetres(device.id) }
                 link.values.collect { value ->
-                    if (value.characteristic != StandardProfiles.HEART_RATE_MEASUREMENT) return@collect
-                    val measurement = HeartRateMeasurement.parse(value.bytes)?.takeIf { it.isUsable } ?: return@collect
                     val at = now().toEpochMilli()
-                    emit(LiveReading(LiveReadingKind.HEART_RATE, at, measurement.beatsPerMinute.toDouble()))
-                    minutes.add(HeartRateSample(at, measurement.beatsPerMinute))?.let { push(device, it) }
+                    for (reading in readings.of(value.characteristic, value.bytes, at)) {
+                        emit(reading)
+                        if (reading.kind == LiveReadingKind.HEART_RATE) {
+                            minutes.add(HeartRateSample(at, reading.value.toInt()))?.let { push(device, it) }
+                        }
+                    }
                 }
             }
         } finally {
@@ -100,7 +110,11 @@ class HeartRateStream(
         }
     }
 
-    /** The strap's battery, when it has the Battery Service. A read that fails is no reading. */
+    /** The wheel's circumference as the registry holds it now, so an edit applies while the stream runs. */
+    private fun wheelCircumferenceMetres(deviceId: String): Double =
+        (registry.devices.firstOrNull { it.id == deviceId }?.wheelCircumferenceMm ?: BleSensorDevice.DefaultWheelCircumferenceMm) / MILLIMETRES_PER_METRE
+
+    /** The sensor's battery, when it has the Battery Service. A read that fails is no reading. */
     private suspend fun readBattery(device: BleSensorDevice, link: ProfileLink) {
         if (!link.has(StandardProfiles.BATTERY_SERVICE, StandardProfiles.BATTERY_LEVEL)) return
         val level = try {
@@ -120,6 +134,7 @@ class HeartRateStream(
     }
 
     private companion object {
+        const val MILLIMETRES_PER_METRE = 1_000.0
         const val REDIAL_DELAY_MILLIS = 10_000L
 
         /** Keeps the link through a rotation and a session and its subscription arriving apart. */
