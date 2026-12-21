@@ -488,6 +488,21 @@ class GarminNotificationForwarderTest {
     }
 
     @Test
+    fun `a link whose lease another task took says which, though nothing waits any more`() = runTest {
+        val trace = GarminSyncTrace()
+        val f = build(trace = trace)
+        f.forwarder.post(notification(1))
+        runCurrent()
+        elapse(2_000)
+
+        // The lease lapsed and the settings link took it: it holds, it does not wait.
+        f.lease.holder = GarminRadioOwners.SETTINGS
+        elapse(10_000)
+
+        assertTrue(trace.lines().any { it.endsWith("held link given up for settings") })
+    }
+
+    @Test
     fun `an active filtered transfer finishes before yielding the radio`() = runTest {
         val f = build()
         f.forwarder.post(notification(1))
