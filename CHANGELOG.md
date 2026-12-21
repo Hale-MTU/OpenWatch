@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.11.1 - 2026-12-21
+
+### English
+
+- **Garmin: a workout recorded away from the phone (#144).** A watch that announces new files through Garmin's newer file service is now asked there too, after its older file list, on a sync and on the held connection. A Fenix 6X never put such a workout in the older list. A file the older list brought is not fetched twice. Finished on 18 December and left out of the releases since; not yet tried on a watch.
+- **Garmin: Sync details say more:** the types of the files a watch announces, what the newer service lists, the transport of each connection, and what asked a held connection for the radio.
+- **Huawei: Show as a Huawei phone (experimental).** A switch beside Phone GPS for workouts answers the band as a Huawei phone, for a Band 9 that offers Outdoor cycle only to one. Off by default; not yet tried on a band.
+- **Huawei: the phone's position as the band connects.** With Phone GPS for workouts on, the band's question is answered as Huawei's own app answers it, exact only within 100 metres and with the precise permission, else rounded to about a kilometre. The privacy policy says so; its date stays.
+- **Fixes:** a Huawei band stops vibrating when a call ends (checked on a Band 11); a Garmin watch's question about a file transfer is answered.
+
+### Espanol
+
+- **Garmin: un entrenamiento grabado lejos del telefono (#144).** A un reloj que anuncia archivos nuevos por el servicio de archivos mas reciente de Garmin ahora tambien se le pregunta ahi, despues de su lista antigua, en una sincronizacion y en la conexion mantenida. Un Fenix 6X nunca ponia ese entrenamiento en la lista antigua. Un archivo que trajo la lista antigua no se descarga dos veces. Terminado el 18 de diciembre y dejado fuera de las versiones desde entonces; aun sin probar en un reloj.
+- **Garmin: Detalles de sincronizacion dice mas:** los tipos de los archivos que anuncia el reloj, lo que lista el servicio nuevo, el transporte de cada conexion y que pidio la radio a una conexion mantenida.
+- **Huawei: Mostrar como telefono Huawei (experimental).** Un interruptor junto a GPS del telefono para entrenamientos responde a la pulsera como un telefono Huawei, para una Band 9 que solo ofrece el ciclismo al aire libre a uno. Desactivado por defecto; aun sin probar en una pulsera.
+- **Huawei: la posicion del telefono al conectar la pulsera.** Con GPS del telefono para entrenamientos activado, la pregunta de la pulsera se responde como lo hace la app de Huawei, exacta solo dentro de 100 metros y con el permiso preciso, y si no redondeada a cerca de un kilometro. La politica de privacidad lo dice; su fecha no cambia.
+- **Correcciones:** una pulsera Huawei deja de vibrar cuando termina una llamada (comprobado en una Band 11); se responde la pregunta de un reloj Garmin sobre una transferencia de archivos.
+
+### Deutsch
+
+- **Garmin: ein fern vom Telefon aufgezeichnetes Training (#144).** Eine Uhr, die neue Dateien ueber Garmins neueren Dateidienst ankuendigt, wird jetzt auch dort gefragt, nach ihrer aelteren Dateiliste, bei einer Synchronisierung und auf der gehaltenen Verbindung. Eine Fenix 6X fuehrte ein solches Training nie in der aelteren Liste. Eine Datei, die die aeltere Liste brachte, wird nicht zweimal geholt. Am 18. Dezember fertig und seither in den Versionen ausgelassen; noch nicht an einer Uhr erprobt.
+- **Garmin: Synchronisierungsdetails sagen mehr:** die Typen der Dateien, die eine Uhr ankuendigt, was der neuere Dienst auflistet, den Transport jeder Verbindung und was eine gehaltene Verbindung um das Funkmodul bat.
+- **Huawei: Als Huawei-Telefon ausgeben (experimentell).** Ein Schalter neben Telefon-GPS fuer Trainings antwortet dem Armband als Huawei-Telefon, fuer ein Band 9, das Radfahren im Freien nur einem solchen anbietet. Standardmaessig aus; noch nicht an einem Armband erprobt.
+- **Huawei: die Position des Telefons beim Verbinden des Armbands.** Mit Telefon-GPS fuer Trainings wird die Frage des Armbands beantwortet, wie Huaweis eigene App es tut, genau nur innerhalb von 100 Metern und mit der genauen Berechtigung, sonst auf etwa einen Kilometer gerundet. Die Datenschutzerklaerung sagt es; ihr Datum bleibt.
+- **Korrekturen:** ein Huawei-Armband hoert auf zu vibrieren, wenn ein Anruf endet (an einem Band 11 geprueft); die Frage einer Garmin-Uhr nach einer Dateiuebertragung wird beantwortet.
+
+### Italiano
+
+- **Garmin: un allenamento registrato lontano dal telefono (#144).** A un orologio che annuncia nuovi file tramite il servizio file piu recente di Garmin ora si chiede anche li, dopo il suo elenco piu vecchio, in una sincronizzazione e sulla connessione mantenuta. Un Fenix 6X non metteva mai un allenamento simile nell'elenco piu vecchio. Un file portato dall'elenco piu vecchio non viene scaricato due volte. Finito il 18 dicembre e lasciato fuori dalle versioni da allora; non ancora provato su un orologio.
+- **Garmin: Dettagli della sincronizzazione dice di piu:** i tipi dei file che un orologio annuncia, cosa elenca il servizio nuovo, il trasporto di ogni connessione e cosa ha chiesto la radio a una connessione mantenuta.
+- **Huawei: Presentati come telefono Huawei (sperimentale).** Un interruttore accanto a GPS del telefono per gli allenamenti risponde al braccialetto come un telefono Huawei, per un Band 9 che offre il ciclismo all'aperto solo a uno. Disattivato per impostazione predefinita; non ancora provato su un braccialetto.
+- **Huawei: la posizione del telefono quando il braccialetto si connette.** Con GPS del telefono per gli allenamenti attivo, alla domanda del braccialetto si risponde come fa l'app di Huawei, esatta solo entro 100 metri e con l'autorizzazione precisa, altrimenti arrotondata a circa un chilometro. L'informativa sulla privacy lo dice; la sua data resta.
+- **Correzioni:** un braccialetto Huawei smette di vibrare quando una chiamata termina (verificato su un Band 11); si risponde alla domanda di un orologio Garmin su un trasferimento di file.
+
+### Eesti
+
+- **Garmin: telefonist eemal salvestatud treening (#144).** Kellalt, mis teatab uutest failidest Garmini uuema failiteenuse kaudu, kusitakse nuud ka sealt, parast vanemat faililoendit, nii sunkroonimisel kui ka hoitud uhenduses. Fenix 6X ei pannud sellist treeningut kunagi vanemasse loendisse. Faili, mille toi vanem loend, ei laadita kaks korda. Valmis 18. detsembril ja jai sellest ajast versioonidest valja; kellal veel proovimata.
+- **Garmin: Sunkroonimise uksikasjad utlevad rohkem:** kella teatatud failide tuubid, mida uuem teenus loetleb, iga uhenduse transport ja mis kusis hoitud uhenduselt raadiot.
+- **Huawei: Esitle end Huawei telefonina (katseline).** Luliti valiku Telefoni GPS treeningute jaoks korval vastab kaevorule Huawei telefonina, Band 9 jaoks, mis pakub valisrattasoitu ainult sellisele. Vaikimisi valjas; kaevorul veel proovimata.
+- **Huawei: telefoni asukoht kaevoru uhendumisel.** Kui Telefoni GPS treeningute jaoks on sees, vastatakse kaevoru kusimusele nii, nagu vastab Huawei oma rakendus: tapselt ainult 100 meetri piires ja tapse loaga, muidu umardatult umbes kilomeetrini. Privaatsuspoliitika utleb seda; selle kuupaev jaab samaks.
+- **Parandused:** Huawei kaevoru lopetab vibreerimise, kui kone lopeb (kontrollitud Band 11-ga); Garmini kella kusimusele failiedastuse kohta vastatakse.
+
+### Portugues
+
+- **Garmin: um treino gravado longe do telemovel (#144).** A um relogio que anuncia ficheiros novos pelo servico de ficheiros mais recente da Garmin pergunta-se agora tambem ai, depois da lista antiga, numa sincronizacao e na ligacao mantida. Um Fenix 6X nunca punha um treino desses na lista antiga. Um ficheiro trazido pela lista antiga nao e descarregado duas vezes. Terminado a 18 de dezembro e deixado de fora das versoes desde entao; ainda nao experimentado num relogio.
+- **Garmin: Detalhes da sincronizacao diz mais:** os tipos dos ficheiros que um relogio anuncia, o que o servico novo lista, o transporte de cada ligacao e o que pediu o radio a uma ligacao mantida.
+- **Huawei: Apresentar como telemovel Huawei (experimental).** Um interruptor ao lado de GPS do telemovel para treinos responde a pulseira como um telemovel Huawei, para uma Band 9 que so oferece o ciclismo ao ar livre a um. Desligado por omissao; ainda nao experimentado numa pulseira.
+- **Huawei: a posicao do telemovel quando a pulseira se liga.** Com GPS do telemovel para treinos ligado, a pergunta da pulseira e respondida como a app da Huawei responde, exata apenas dentro de 100 metros e com a permissao precisa, caso contrario arredondada a cerca de um quilometro. A politica de privacidade di-lo; a data mantem-se.
+- **Correcoes:** uma pulseira Huawei para de vibrar quando uma chamada termina (verificado numa Band 11); a pergunta de um relogio Garmin sobre uma transferencia de ficheiros e respondida.
+
 ## 0.11.0 - 2026-12-20
 
 ### English
