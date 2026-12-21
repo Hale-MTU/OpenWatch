@@ -99,11 +99,16 @@ A reading reaches Health Connect soon after you take it, with the phone in range
 
 ## Standard Bluetooth devices
 
-Devices on the Bluetooth standard health profiles are supported as one kind, whatever the brand: a heart rate strap (Heart Rate profile), a blood pressure monitor (Blood Pressure profile), a weight scale (Weight Scale profile) and a glucose meter (Glucose profile). No model has been reported yet.
+Devices on the Bluetooth standard health profiles are supported as one kind, whatever the brand: a heart rate strap (Heart Rate profile), a bike's speed and cadence sensor (Cycling Speed and Cadence profile), a power meter (Cycling Power profile), a running foot pod (Running Speed and Cadence profile), a blood pressure monitor (Blood Pressure profile), a weight scale (Weight Scale profile) and a glucose meter (Glucose profile). No model has been reported yet.
+
+A strap, a bike's sensor and a foot pod are sensors: adding one looks once at which of those four profiles it has (a power meter may also be a speed sensor, a strap a foot pod), and it is read while its screen is open or an app records with it over OpenLink. A recording in OpenVitals takes all of them: the strap's heart rate, which OpenWatch also writes a minute at a time, so OpenVitals writes no copy; and a bike's speed, the distance its wheel turns, its cadence and power, and a foot pod's speed and steps a minute, which OpenVitals writes with the workout. A recording follows only the sensors its workout reads: a run leaves a power meter alone, a ride a foot pod. A speed sensor's screen has the wheel's circumference (2,100 mm unless you type another); a change counts from the next turn. A Wahoo TICKR X counts each foot's fall twice, so its count is halved.
 
 | Device | Status | What it gives |
 |---|---|---|
 | Heart rate strap | Expected | Live heart rate, one Health Connect record a minute while it is collected |
+| Speed and cadence sensor | Expected | Live speed, wheel distance and crank cadence, to the app that records |
+| Power meter | Expected | Live power and crank cadence, to the app that records |
+| Running foot pod | Expected | Live speed and steps a minute, to the app that records |
 | Blood pressure monitor | Expected | Each reading, when the monitor wakes |
 | Weight scale | Expected | Each weigh-in, when the scale wakes |
 | Glucose meter | Expected | Each reading, when the meter wakes |

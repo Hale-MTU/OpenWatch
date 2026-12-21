@@ -96,7 +96,8 @@ class LinkLiveSessions @Inject constructor(
     /** A session in `STREAM` mode; a recorded workout is [LinkRecordedWorkouts]'. */
     fun startRecording(request: OpenLinkRecordingRequest) {
         if (request.sessionId in recordings) return
-        val targets = targets(request.deviceId)
+        // A session for every device follows those the workout reads: a run leaves a power meter alone.
+        val targets = targets(request.deviceId).filterNot { request.deviceId == null && it.streamsOnlyForOtherWorkouts(request.exerciseType) }
         if (targets.isEmpty()) {
             publish(OpenLinkRecordingState(request.sessionId, request.deviceId.orEmpty(), OpenLinkRecordingPhase.FAILED, OpenLinkRecordingState.REASON_NO_DEVICE, now()))
             return
@@ -159,15 +160,15 @@ class LinkLiveSessions @Inject constructor(
     /**
      * Relays the asked types of each device that has them. [callerReads] are the types the
      * subscribing app may read from Health Connect itself: a device's types that come out of
-     * Health Connect ([OpenLinkDevice.storedLiveSampleTypes], earbuds read back through LibrePods)
+     * Health Connect ([DeviceFeature.LIVE_HEART_RATE_STORED], earbuds read back through LibrePods)
      * reach only an app that may read them there, so OpenLink hands no app health data Health
-     * Connect would not give it.
+     * Connect would not give it. A strap's heart rate, which this app writes, is no such type.
      */
     @Synchronized
     fun subscribe(subscription: OpenLinkLiveSubscription, callerReads: Set<OpenLinkSampleType> = emptySet()) {
         if (subscription.sessionId in subscriptions) return
         val relayed = targets(subscription.deviceId)
-            .associateWith { device -> relayedTypes(subscription.types, device, callerReads) }
+            .associateWith { device -> relayedTypes(subscription.types, device, callerReads, readBackTypes(device)) }
             .filterValues { it.isNotEmpty() }
         if (relayed.isEmpty()) return
         follow(subscription.sessionId, relayed.keys.toList())
@@ -267,12 +268,23 @@ class LinkLiveSessions @Inject constructor(
         source.shareIn(scope, SharingStarted.WhileSubscribed(stopTimeoutMillis = STREAM_GRACE_MILLIS), replay = 0)
     }
 
-    /** What a subscription gets of [device]: the [asked] types it streams, less those out of Health Connect that the app may not read there. */
+    /**
+     * What a subscription gets of [device]: the [asked] types it streams, less those it reads back
+     * out of Health Connect ([readBack]) that the app may not read there.
+     */
     internal fun relayedTypes(
         asked: Set<OpenLinkSampleType>,
         device: OpenLinkDevice,
         callerReads: Set<OpenLinkSampleType>,
-    ): Set<OpenLinkSampleType> = (asked intersect device.liveSampleTypes) - (device.storedLiveSampleTypes - callerReads)
+        readBack: Set<OpenLinkSampleType> = device.storedLiveSampleTypes,
+    ): Set<OpenLinkSampleType> = (asked intersect device.liveSampleTypes) - (readBack - callerReads)
+
+    /** The types [device] reads back out of Health Connect: earbuds' heart rate, which their own app wrote. */
+    private fun readBackTypes(device: OpenLinkDevice): Set<OpenLinkSampleType> {
+        val registered = deviceRepository.devices.firstOrNull { it.id == device.id } ?: return emptySet()
+        val features = families.of(registered)?.features(registered).orEmpty()
+        return if (DeviceFeature.LIVE_HEART_RATE_STORED in features) setOf(OpenLinkSampleType.HEART_RATE) else emptySet()
+    }
 
     private fun publish(state: OpenLinkRecordingState) {
         runCatching { host.get().publishRecordingState(state) }.onFailure { Log.w(TAG, "publishing a session state failed", it) }
@@ -285,6 +297,11 @@ class LinkLiveSessions @Inject constructor(
             LiveReadingKind.HEART_RATE -> OpenLinkSampleType.HEART_RATE
             LiveReadingKind.STEPS -> OpenLinkSampleType.STEPS
             LiveReadingKind.CADENCE -> OpenLinkSampleType.CADENCE
+            LiveReadingKind.RUNNING_SPEED -> OpenLinkSampleType.RUNNING_SPEED
+            LiveReadingKind.POWER -> OpenLinkSampleType.POWER
+            LiveReadingKind.CYCLING_CADENCE -> OpenLinkSampleType.CYCLING_CADENCE
+            LiveReadingKind.CYCLING_SPEED -> OpenLinkSampleType.CYCLING_SPEED
+            LiveReadingKind.CYCLING_DISTANCE -> OpenLinkSampleType.CYCLING_DISTANCE
         },
         atMillis,
         value,

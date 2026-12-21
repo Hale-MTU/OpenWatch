@@ -148,4 +148,6 @@
     <string name="settings_watch_sync_details_close">Sulje</string>
     <string name="settings_watch_pair_details_show">Näytä, mitä tapahtui</string>
     <string name="settings_watch_pair_details_title">Pariliitoksen tiedot</string>
+    <string name="settings_sensors_wheel_circumference">Renkaan ympärysmitta (mm)</string>
+    <string name="settings_sensors_wheel_circumference_hint">Anna kokonaisluku väliltä %1$d–%2$d.</string>
 </resources>

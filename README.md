@@ -63,7 +63,8 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   Omron's own protocol; what the monitor flags on a reading (an irregular pulse, movement, a loose
   cuff) shown with its last readings.
 - **Standard Bluetooth devices**: a heart rate strap (live heart rate, one record a minute
-  while it is collected), and a weight scale, a blood pressure monitor and a glucose meter on
+  while it is collected), a bike's speed, cadence and power sensors and a running foot pod
+  (streamed to an app that records the workout, such as OpenVitals), and a weight scale, a blood pressure monitor and a glucose meter on
   the Bluetooth standard profiles, whose readings reach Health Connect when the device wakes.
 - **AirPods and Beats through [LibrePods](https://github.com/kavishdevar/librepods)**: the heart
   rate LibrePods writes to Health Connect from earbuds that measure it (AirPods Pro 3), read back

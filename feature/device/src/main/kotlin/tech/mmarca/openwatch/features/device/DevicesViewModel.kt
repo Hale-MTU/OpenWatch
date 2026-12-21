@@ -42,6 +42,11 @@ data class DevicesUiState(
      * earbuds through LibrePods): no reading is kept for them, so their row says where to see one.
      */
     val liveOnly: Set<String> = emptySet(),
+    /**
+     * The ids of those that only stream a bike's or a run's figures (a speed, cadence or power
+     * sensor, a foot pod): no reading is kept for them either, and a recording takes what they stream.
+     */
+    val liveSensorOnly: Set<String> = emptySet(),
     /** What the scan found that one of those families claims and no watch family does. */
     val candidates: List<DeviceCandidate> = emptyList(),
     val isScanning: Boolean = false,
@@ -93,6 +98,7 @@ class DevicesViewModel @Inject constructor(
             available = families.pairing.isNotEmpty(),
             devices = paired,
             liveOnly = paired.filter(::isLiveOnly).mapTo(mutableSetOf()) { it.id },
+            liveSensorOnly = paired.filter(::isLiveSensorOnly).mapTo(mutableSetOf()) { it.id },
             candidates = if (state.showAddFlow) candidates(discovered) else emptyList(),
             isScanning = state.isScanning,
             showAddFlow = state.showAddFlow,
@@ -108,6 +114,11 @@ class DevicesViewModel @Inject constructor(
     private fun isLiveOnly(device: BleSensorDevice): Boolean {
         val features = families.of(device)?.features(device).orEmpty()
         return DeviceFeature.LIVE_HEART_RATE in features && DeviceFeature.SYNC !in features
+    }
+
+    private fun isLiveSensorOnly(device: BleSensorDevice): Boolean {
+        val features = families.of(device)?.features(device).orEmpty()
+        return features.any { it in SENSOR_FEATURES } && DeviceFeature.LIVE_HEART_RATE !in features && DeviceFeature.SYNC !in features
     }
 
     fun refreshOsPermissions() {
@@ -203,3 +214,11 @@ private fun PairingFailure.message(): Int = when (this) {
     PairingFailure.NOT_IN_PAIRING_MODE -> R.string.devices_pair_not_pairing_mode
     PairingFailure.APP_MISSING -> R.string.devices_pair_app_missing
 }
+
+/** What a bike's sensor or a foot pod streams. */
+private val SENSOR_FEATURES = setOf(
+    DeviceFeature.LIVE_POWER,
+    DeviceFeature.LIVE_CYCLING_CADENCE,
+    DeviceFeature.LIVE_CYCLING_SPEED,
+    DeviceFeature.LIVE_RUNNING_SPEED,
+)

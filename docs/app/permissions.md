@@ -44,7 +44,10 @@ What a scale weigh-in writes: `WRITE_WEIGHT`, `WRITE_BODY_FAT`, `WRITE_LEAN_BODY
 
 What a heart rate strap on Bluetooth's standard Heart Rate profile writes: `WRITE_HEART_RATE`, one
 record per minute of what it streamed while its screen was open or an app you allowed recorded
-with it. What a device on the standard Blood Pressure, Glucose or Weight Scale profile hands over
+with it. A bike's speed, cadence or power sensor and a running foot pod on the standard Cycling
+Speed and Cadence, Cycling Power or Running Speed and Cadence profiles write nothing: what they
+stream goes to their screen and to the app that records with them, which writes it with the
+workout. What a device on the standard Blood Pressure, Glucose or Weight Scale profile hands over
 when it wakes: `WRITE_BLOOD_PRESSURE` (with the pulse as `WRITE_HEART_RATE`),
 `WRITE_BLOOD_GLUCOSE` and `WRITE_WEIGHT`. What a device of the standard profiles hands over waits on the phone until its grant is
 in, and its device screen asks for it. What a sync of an Omron blood pressure monitor writes:
