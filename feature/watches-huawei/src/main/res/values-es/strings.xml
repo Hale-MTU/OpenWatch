@@ -148,6 +148,10 @@
     <string name="huawei_faces_not_a_face">Ese archivo no es una esfera.</string>
     <string name="huawei_faces_wrong_screen">Esa esfera está hecha para otra pantalla.</string>
     <string name="huawei_faces_refused">La pulsera no aceptó la esfera.</string>
+    <string name="huawei_faces_photo">Imagen para la esfera de foto</string>
+    <string name="huawei_faces_photo_set">La imagen está en la esfera de foto, que la pulsera muestra ahora.</string>
+    <string name="huawei_faces_not_a_picture">Ese archivo no es una imagen que el teléfono pueda leer.</string>
+    <string name="huawei_faces_no_photo_face">La pulsera no tiene esfera de foto. Instala una en la pulsera primero.</string>
     <string name="huawei_faces_failed">La pulsera no respondió. Acércala e inténtalo de nuevo.</string>
     <string name="huawei_faces_read_failed">No se pudieron leer las esferas de la pulsera. Acércala e inténtalo de nuevo.</string>
     <string name="huawei_camera">Cámara</string>

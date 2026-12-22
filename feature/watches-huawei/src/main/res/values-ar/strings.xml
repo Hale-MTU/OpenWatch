@@ -154,6 +154,10 @@
     <string name="huawei_faces_not_a_face">هذا الملف ليس واجهة ساعة.</string>
     <string name="huawei_faces_wrong_screen">هذه الواجهة مصمَّمة لشاشة أخرى.</string>
     <string name="huawei_faces_refused">لم يقبل السوار الواجهة.</string>
+    <string name="huawei_faces_photo">صورة لواجهة الصور</string>
+    <string name="huawei_faces_photo_set">الصورة على واجهة الصور التي يعرضها السوار الآن.</string>
+    <string name="huawei_faces_not_a_picture">هذا الملف ليس صورة يستطيع الهاتف قراءتها.</string>
+    <string name="huawei_faces_no_photo_face">لا توجد واجهة صور على السوار. ثبّت واحدة على السوار أولًا.</string>
     <string name="huawei_faces_failed">لم يستجب السوار. قرّبه وأعد المحاولة.</string>
     <string name="huawei_faces_read_failed">تعذّرت قراءة واجهات السوار. قرّبه وأعد المحاولة.</string>
     <string name="huawei_camera">الكاميرا</string>

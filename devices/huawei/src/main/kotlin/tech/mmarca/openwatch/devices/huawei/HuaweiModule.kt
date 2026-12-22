@@ -97,6 +97,10 @@ abstract class HuaweiModule {
 
     @Binds
     @Singleton
+    abstract fun bindHuaweiPictures(impl: AndroidHuaweiPictures): HuaweiPictures
+
+    @Binds
+    @Singleton
     abstract fun bindHuaweiGpsDriver(impl: HuaweiGpsServiceDriver): HuaweiGpsDriver
 
     @Binds

@@ -155,6 +155,10 @@
     <string name="huawei_faces_not_a_face">That file is not a watch face.</string>
     <string name="huawei_faces_wrong_screen">That face is made for another screen.</string>
     <string name="huawei_faces_refused">The band did not take the face.</string>
+    <string name="huawei_faces_photo">Picture for the photo face</string>
+    <string name="huawei_faces_photo_set">The picture is on the photo face, which the band now shows.</string>
+    <string name="huawei_faces_not_a_picture">That file is not a picture the phone can read.</string>
+    <string name="huawei_faces_no_photo_face">The band has no photo face. Install one on the band first.</string>
     <string name="huawei_faces_failed">The band did not answer. Bring it closer and try again.</string>
     <string name="huawei_faces_read_failed">The band\'s faces could not be read. Bring it closer and try again.</string>
 

@@ -146,6 +146,10 @@
     <string name="huawei_faces_not_a_face">See fail ei ole kellalaud.</string>
     <string name="huawei_faces_wrong_screen">See kellalaud on tehtud teise ekraani jaoks.</string>
     <string name="huawei_faces_refused">Käevõru ei võtnud kellalauda vastu.</string>
+    <string name="huawei_faces_photo">Pilt fotokellanäole</string>
+    <string name="huawei_faces_photo_set">Pilt on fotokellanäol, mida käevõru nüüd näitab.</string>
+    <string name="huawei_faces_not_a_picture">See fail ei ole pilt, mida telefon suudab lugeda.</string>
+    <string name="huawei_faces_no_photo_face">Käevõrul pole fotokellanägu. Paigalda see kõigepealt käevõrule.</string>
     <string name="huawei_faces_failed">Käevõru ei vastanud. Too see lähemale ja proovi uuesti.</string>
     <string name="huawei_faces_read_failed">Käevõru kellalaudu ei õnnestunud lugeda. Too see lähemale ja proovi uuesti.</string>
     <string name="huawei_camera">Kaamera</string>

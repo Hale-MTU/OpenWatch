@@ -150,6 +150,10 @@
     <string name="huawei_faces_not_a_face">Ten plik nie jest tarczą zegarka.</string>
     <string name="huawei_faces_wrong_screen">Ta tarcza jest przeznaczona dla innego ekranu.</string>
     <string name="huawei_faces_refused">Opaska nie przyjęła tarczy.</string>
+    <string name="huawei_faces_photo">Zdjęcie do tarczy ze zdjęciem</string>
+    <string name="huawei_faces_photo_set">Zdjęcie jest na tarczy ze zdjęciem, którą opaska teraz pokazuje.</string>
+    <string name="huawei_faces_not_a_picture">Ten plik nie jest obrazem, który telefon potrafi odczytać.</string>
+    <string name="huawei_faces_no_photo_face">Opaska nie ma tarczy ze zdjęciem. Najpierw zainstaluj ją na opasce.</string>
     <string name="huawei_faces_failed">Opaska nie odpowiedziała. Zbliż ją i spróbuj ponownie.</string>
     <string name="huawei_faces_read_failed">Nie udało się odczytać tarcz opaski. Zbliż ją i spróbuj ponownie.</string>
     <string name="huawei_camera">Aparat</string>

@@ -12,6 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tech.mmarca.openwatch.devices.huawei.HuaweiFaceInstall
+import tech.mmarca.openwatch.devices.huawei.HuaweiPhotoSet
 import tech.mmarca.openwatch.devices.huawei.HuaweiScreen
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFace
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFaceActions
@@ -34,6 +35,7 @@ class HuaweiWatchFacesViewModelTest {
     )
     private var reachable = true
     private var installAs = HuaweiFaceInstall.INSTALLED
+    private var photoAs = HuaweiPhotoSet.SET
 
     private val band = object : HuaweiWatchFaceActions {
         override suspend fun shelf(deviceId: String) = if (reachable) HuaweiWatchFaceShelf(faces.toList(), HuaweiScreen(194, 368, "2.1")) else error("away")
@@ -44,6 +46,12 @@ class HuaweiWatchFacesViewModelTest {
         override suspend fun delete(deviceId: String, face: HuaweiWatchFace) {
             faces.removeAll { it.fileName == face.fileName }
         }
+        override suspend fun setPhoto(deviceId: String, image: ByteArray, onProgress: (Int) -> Unit): HuaweiPhotoSet {
+            onProgress(30)
+            if (photoAs == HuaweiPhotoSet.SET) faces.replaceAll { it.copy(current = it.photo) }
+            return photoAs
+        }
+
         override suspend fun install(deviceId: String, bytes: ByteArray, onProgress: (Int) -> Unit): HuaweiFaceInstall {
             onProgress(50)
             if (installAs == HuaweiFaceInstall.INSTALLED) faces += HuaweiWatchFace("2001", "1.0.0", current = true, factory = false, title = "New")
@@ -85,5 +93,20 @@ class HuaweiWatchFacesViewModelTest {
         val unreadable = viewModel(file = null)
         unreadable.install(Uri.parse("content://faces/gone.hwt"))
         assertEquals(HuaweiFacesNote.NOT_A_FACE, unreadable.state.value.note)
+    }
+
+    @Test
+    fun `a picture is set on the photo face, which then shows as current, and a refusal is said`() {
+        faces += HuaweiWatchFace("3001", "1.0", current = false, factory = true, title = "Gallery", photo = true)
+        val viewModel = viewModel()
+        assertTrue(viewModel.state.value.hasPhotoFace)
+
+        viewModel.setPhoto(Uri.parse("content://pictures/beach.jpg"))
+        assertEquals(HuaweiFacesNote.PHOTO_SET, viewModel.state.value.note)
+        assertTrue(viewModel.state.value.faces.single { it.photo }.current)
+
+        photoAs = HuaweiPhotoSet.REFUSED
+        viewModel.setPhoto(Uri.parse("content://pictures/beach.jpg"))
+        assertEquals(HuaweiFacesNote.REFUSED, viewModel.state.value.note)
     }
 }

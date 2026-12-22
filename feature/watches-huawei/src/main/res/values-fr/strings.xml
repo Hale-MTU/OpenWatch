@@ -148,6 +148,10 @@
     <string name="huawei_faces_not_a_face">Ce fichier n\'est pas un cadran.</string>
     <string name="huawei_faces_wrong_screen">Ce cadran est conçu pour un autre écran.</string>
     <string name="huawei_faces_refused">Le bracelet n\'a pas accepté le cadran.</string>
+    <string name="huawei_faces_photo">Image pour le cadran photo</string>
+    <string name="huawei_faces_photo_set">L\'image est sur le cadran photo, que le bracelet affiche maintenant.</string>
+    <string name="huawei_faces_not_a_picture">Ce fichier n\'est pas une image que le téléphone peut lire.</string>
+    <string name="huawei_faces_no_photo_face">Le bracelet n\'a pas de cadran photo. Installez-en d\'abord un sur le bracelet.</string>
     <string name="huawei_faces_failed">Le bracelet n\'a pas répondu. Rapprochez-le et réessayez.</string>
     <string name="huawei_faces_read_failed">Les cadrans du bracelet n\'ont pas pu être lus. Rapprochez-le et réessayez.</string>
     <string name="huawei_camera">Appareil photo</string>

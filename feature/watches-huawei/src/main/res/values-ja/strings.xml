@@ -144,6 +144,10 @@
     <string name="huawei_faces_not_a_face">そのファイルはウォッチフェイスではありません。</string>
     <string name="huawei_faces_wrong_screen">そのウォッチフェイスは別の画面用です。</string>
     <string name="huawei_faces_refused">バンドがウォッチフェイスを受け付けませんでした。</string>
+    <string name="huawei_faces_photo">フォト文字盤の画像</string>
+    <string name="huawei_faces_photo_set">画像をフォト文字盤に設定し、バンドに表示しました。</string>
+    <string name="huawei_faces_not_a_picture">このファイルはスマートフォンで読み込める画像ではありません。</string>
+    <string name="huawei_faces_no_photo_face">バンドにフォト文字盤がありません。先にバンドにインストールしてください。</string>
     <string name="huawei_faces_failed">バンドが応答しませんでした。近づけてもう一度お試しください。</string>
     <string name="huawei_faces_read_failed">バンドのウォッチフェイスを読み取れませんでした。近づけてもう一度お試しください。</string>
     <string name="huawei_camera">カメラ</string>

@@ -18,6 +18,8 @@ public data class HuaweiWatchFace(
     val current: Boolean,
     val factory: Boolean,
     val title: String?,
+    /** A photo face, whose background is a picture the phone sends ([HuaweiPhotoFace]). */
+    val photo: Boolean = false,
 )
 
 /** The band's screen in pixels, and the newest face format it takes. */
@@ -119,7 +121,10 @@ public class HuaweiWatchFaces(
         return entries.mapNotNull { entry ->
             val name = entry.string(0x03) ?: return@mapNotNull null
             val type = entry.byte(0x05) ?: 0
-            HuaweiWatchFace(name, entry.string(0x04).orEmpty(), current = type and 1 != 0, factory = type and 2 != 0, title = titles[name])
+            HuaweiWatchFace(
+                name, entry.string(0x04).orEmpty(), current = type and 1 != 0, factory = type and 2 != 0, title = titles[name],
+                photo = type and PHOTO != 0,
+            )
         }
     }
 
@@ -176,6 +181,9 @@ public class HuaweiWatchFaces(
         private const val ACTIVATE = 1
         private const val DELETE = 2
         private const val MAKE_CURRENT = 2
+
+        /** The kind bit of a photo face. */
+        private const val PHOTO = 0x20
         private const val OVERSEAS = 3
         private const val OK = 100_000
         private const val NAMES = 1_000_000_000

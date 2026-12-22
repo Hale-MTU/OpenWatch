@@ -148,6 +148,10 @@
     <string name="huawei_faces_not_a_face">הקובץ הזה אינו קובץ פני שעון.</string>
     <string name="huawei_faces_wrong_screen">פני השעון האלה נועדו למסך אחר.</string>
     <string name="huawei_faces_refused">הצמיד לא קיבל את פני השעון.</string>
+    <string name="huawei_faces_photo">תמונה לפני השעון עם התמונה</string>
+    <string name="huawei_faces_photo_set">התמונה נמצאת על פני השעון עם התמונה, שהצמיד מציג עכשיו.</string>
+    <string name="huawei_faces_not_a_picture">הקובץ הזה אינו תמונה שהטלפון יכול לקרוא.</string>
+    <string name="huawei_faces_no_photo_face">אין בצמיד פני שעון עם תמונה. התקינו אחד בצמיד קודם.</string>
     <string name="huawei_faces_failed">הצמיד לא ענה. כדאי לקרב אותו ולנסות שוב.</string>
     <string name="huawei_faces_read_failed">לא ניתן היה לקרוא את פני השעון שבצמיד. כדאי לקרב אותו ולנסות שוב.</string>
     <string name="huawei_camera">מצלמה</string>

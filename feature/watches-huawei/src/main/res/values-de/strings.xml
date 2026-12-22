@@ -146,6 +146,10 @@
     <string name="huawei_faces_not_a_face">Diese Datei ist kein Zifferblatt.</string>
     <string name="huawei_faces_wrong_screen">Dieses Zifferblatt ist für einen anderen Bildschirm gemacht.</string>
     <string name="huawei_faces_refused">Das Armband hat das Zifferblatt nicht übernommen.</string>
+    <string name="huawei_faces_photo">Bild für das Foto-Zifferblatt</string>
+    <string name="huawei_faces_photo_set">Das Bild ist auf dem Foto-Zifferblatt, das das Armband jetzt zeigt.</string>
+    <string name="huawei_faces_not_a_picture">Diese Datei ist kein Bild, das das Handy lesen kann.</string>
+    <string name="huawei_faces_no_photo_face">Das Armband hat kein Foto-Zifferblatt. Installiere zuerst eines auf dem Armband.</string>
     <string name="huawei_faces_failed">Das Armband hat nicht geantwortet. Bring es näher heran und versuche es erneut.</string>
     <string name="huawei_faces_read_failed">Die Zifferblätter des Armbands konnten nicht gelesen werden. Bring es näher heran und versuche es erneut.</string>
     <string name="huawei_camera">Kamera</string>

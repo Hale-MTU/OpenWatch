@@ -146,6 +146,10 @@
     <string name="huawei_faces_not_a_face">Tiedosto ei ole kellotaulu.</string>
     <string name="huawei_faces_wrong_screen">Kellotaulu on tehty toiselle näytölle.</string>
     <string name="huawei_faces_refused">Ranneke ei ottanut kellotaulua vastaan.</string>
+    <string name="huawei_faces_photo">Kuva valokuvakellotauluun</string>
+    <string name="huawei_faces_photo_set">Kuva on valokuvakellotaulussa, jota ranneke nyt näyttää.</string>
+    <string name="huawei_faces_not_a_picture">Tiedosto ei ole kuva, jota puhelin osaa lukea.</string>
+    <string name="huawei_faces_no_photo_face">Rannekkeessa ei ole valokuvakellotaulua. Asenna sellainen ensin rannekkeeseen.</string>
     <string name="huawei_faces_failed">Ranneke ei vastannut. Tuo se lähemmäs ja yritä uudelleen.</string>
     <string name="huawei_faces_read_failed">Rannekkeen kellotauluja ei voitu lukea. Tuo se lähemmäs ja yritä uudelleen.</string>
     <string name="huawei_camera">Kamera</string>

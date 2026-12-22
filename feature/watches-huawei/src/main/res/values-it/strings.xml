@@ -148,6 +148,10 @@
     <string name="huawei_faces_not_a_face">Quel file non è un quadrante.</string>
     <string name="huawei_faces_wrong_screen">Quel quadrante è fatto per un altro schermo.</string>
     <string name="huawei_faces_refused">Il braccialetto non ha accettato il quadrante.</string>
+    <string name="huawei_faces_photo">Immagine per il quadrante foto</string>
+    <string name="huawei_faces_photo_set">L\'immagine è sul quadrante foto, che il braccialetto ora mostra.</string>
+    <string name="huawei_faces_not_a_picture">Il file non è un\'immagine che il telefono possa leggere.</string>
+    <string name="huawei_faces_no_photo_face">Il braccialetto non ha un quadrante foto. Installane prima uno sul braccialetto.</string>
     <string name="huawei_faces_failed">Il braccialetto non ha risposto. Avvicinalo e riprova.</string>
     <string name="huawei_faces_read_failed">Non è stato possibile leggere i quadranti del braccialetto. Avvicinalo e riprova.</string>
     <string name="huawei_camera">Fotocamera</string>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -40,12 +41,14 @@ fun HuaweiWatchFacesRoute(viewModel: HuaweiWatchFacesViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     // A face file has no type of its own: any file is offered, and one that is not a face is said so.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? -> uri?.let(viewModel::install) }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? -> uri?.let(viewModel::setPhoto) }
     HuaweiWatchFacesScreen(
         state = state,
         onActivate = viewModel::activate,
         onDelete = viewModel::delete,
         onInstall = { picker.launch(arrayOf("*/*")) },
         onRetry = viewModel::reload,
+        onSetPhoto = { photoPicker.launch(arrayOf("image/*")) },
     )
 }
 
@@ -58,6 +61,7 @@ fun HuaweiWatchFacesScreen(
     onInstall: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onSetPhoto: () -> Unit = {},
 ) {
     if (state.loading) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -76,6 +80,13 @@ fun HuaweiWatchFacesScreen(
             Spacer(modifier = Modifier.width(Spacing.sm))
             Text(stringResource(R.string.huawei_faces_install))
         }
+        if (state.hasPhotoFace) {
+            OpenWatchOutlinedButton(onClick = onSetPhoto, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                Icon(imageVector = Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(IconSize))
+                Spacer(modifier = Modifier.width(Spacing.sm))
+                Text(stringResource(R.string.huawei_faces_photo))
+            }
+        }
         state.installing?.let { percent ->
             Text(stringResource(R.string.huawei_faces_installing, percent), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
@@ -84,7 +95,7 @@ fun HuaweiWatchFacesScreen(
             Text(
                 text = stringResource(note.text()),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (note == HuaweiFacesNote.INSTALLED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                color = if (note == HuaweiFacesNote.INSTALLED || note == HuaweiFacesNote.PHOTO_SET) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
             )
         }
     }
@@ -118,6 +129,9 @@ private fun HuaweiFacesNote.text(): Int = when (this) {
     HuaweiFacesNote.NOT_A_FACE -> R.string.huawei_faces_not_a_face
     HuaweiFacesNote.WRONG_SCREEN -> R.string.huawei_faces_wrong_screen
     HuaweiFacesNote.REFUSED -> R.string.huawei_faces_refused
+    HuaweiFacesNote.PHOTO_SET -> R.string.huawei_faces_photo_set
+    HuaweiFacesNote.NOT_A_PICTURE -> R.string.huawei_faces_not_a_picture
+    HuaweiFacesNote.NO_PHOTO_FACE -> R.string.huawei_faces_no_photo_face
     HuaweiFacesNote.FAILED -> R.string.huawei_faces_failed
 }
 

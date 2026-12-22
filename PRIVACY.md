@@ -190,7 +190,7 @@ If you switch them on, and only then:
 - **Music.** The title, artist and album of what your phone is playing are sent to the watch for its music controls. Nothing is stored.
 - **Navigation.** If you use the CoMaps app, its turn-by-turn guidance can be shown on a Garmin watch. OpenWatch reads the guidance from CoMaps and passes it on; it keeps none of it.
 - **Weather.** Weather another app broadcasts on the phone can be passed to the watch. OpenWatch fetches no weather itself.
-- **Find my watch, alarms, watch settings, watch faces, saved locations, routes to follow.** Sent to the watch at your request. For a Huawei band, the settings include your height, weight, age and sex from your body profile, your step goal, units, language and date format, so its distance and calorie figures match yours.
+- **Find my watch, alarms, watch settings, watch faces, a photo face's picture, saved locations, routes to follow.** Sent to the watch at your request. For a Huawei band, the settings include your height, weight, age and sex from your body profile, your step goal, units, language and date format, so its distance and calorie figures match yours.
 
 ## The Wear OS Watch App
 

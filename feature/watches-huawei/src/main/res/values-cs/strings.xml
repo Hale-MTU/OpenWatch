@@ -150,6 +150,10 @@
     <string name="huawei_faces_not_a_face">Tento soubor není ciferník.</string>
     <string name="huawei_faces_wrong_screen">Tento ciferník je určený pro jiný displej.</string>
     <string name="huawei_faces_refused">Náramek ciferník nepřijal.</string>
+    <string name="huawei_faces_photo">Obrázek pro fotografický ciferník</string>
+    <string name="huawei_faces_photo_set">Obrázek je na fotografickém ciferníku, který náramek nyní zobrazuje.</string>
+    <string name="huawei_faces_not_a_picture">Tento soubor není obrázek, který telefon dokáže přečíst.</string>
+    <string name="huawei_faces_no_photo_face">Náramek nemá fotografický ciferník. Nejprve ho na náramku nainstalujte.</string>
     <string name="huawei_faces_failed">Náramek neodpověděl. Přibližte ho a zkuste to znovu.</string>
     <string name="huawei_faces_read_failed">Ciferníky náramku se nepodařilo přečíst. Přibližte ho a zkuste to znovu.</string>
     <string name="huawei_camera">Fotoaparát</string>

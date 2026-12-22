@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.devices.huawei.HuaweiFaceInstall
+import tech.mmarca.openwatch.devices.huawei.HuaweiPhotoSet
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFace
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFaceActions
 import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFacePackage
@@ -25,7 +26,7 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiWatchFacesService
 import tech.mmarca.openwatch.navigation.HuaweiBandFaces
 
 /** What the last action on the faces came to. */
-enum class HuaweiFacesNote { INSTALLED, NOT_A_FACE, WRONG_SCREEN, REFUSED, FAILED }
+enum class HuaweiFacesNote { INSTALLED, NOT_A_FACE, WRONG_SCREEN, REFUSED, FAILED, PHOTO_SET, NOT_A_PICTURE, NO_PHOTO_FACE }
 
 @Immutable
 data class HuaweiWatchFacesUiState(
@@ -38,7 +39,10 @@ data class HuaweiWatchFacesUiState(
     /** The percent of a face file sent, while one is. */
     val installing: Int? = null,
     val note: HuaweiFacesNote? = null,
-)
+) {
+    /** Whether the band has a photo face, whose picture the phone can set. */
+    val hasPhotoFace: Boolean get() = faces.any { it.photo }
+}
 
 /** The band's watch faces: read when the screen opens, one made current or deleted, one installed from a file. */
 @HiltViewModel
@@ -92,6 +96,23 @@ class HuaweiWatchFacesViewModel internal constructor(
         }
     }
 
+    /** Sets the picture at [uri] as the photo face's background, fitted to the band's screen, and makes the face current. */
+    fun setPhoto(uri: Uri) {
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true, installing = 0, note = null) }
+        viewModelScope.launch(dispatchers.io) {
+            val bytes = readFile(uri)
+            val outcome = if (bytes == null) {
+                HuaweiPhotoSet.NOT_A_PICTURE
+            } else {
+                runSuspendCatching { faces.setPhoto(deviceId, bytes) { percent -> _state.update { it.copy(installing = percent) } } }
+                    .getOrDefault(HuaweiPhotoSet.REFUSED)
+            }
+            _state.update { it.copy(busy = false, installing = null, note = outcome.note()) }
+            if (outcome == HuaweiPhotoSet.SET) read()
+        }
+    }
+
     private fun act(action: suspend () -> Unit) {
         if (_state.value.busy) return
         _state.update { it.copy(busy = true, note = null) }
@@ -114,6 +135,13 @@ class HuaweiWatchFacesViewModel internal constructor(
             HuaweiFaceInstall.NOT_A_FACE -> HuaweiFacesNote.NOT_A_FACE
             HuaweiFaceInstall.WRONG_SCREEN -> HuaweiFacesNote.WRONG_SCREEN
             HuaweiFaceInstall.REFUSED -> HuaweiFacesNote.REFUSED
+        }
+
+        fun HuaweiPhotoSet.note(): HuaweiFacesNote = when (this) {
+            HuaweiPhotoSet.SET -> HuaweiFacesNote.PHOTO_SET
+            HuaweiPhotoSet.NOT_A_PICTURE -> HuaweiFacesNote.NOT_A_PICTURE
+            HuaweiPhotoSet.NO_PHOTO_FACE -> HuaweiFacesNote.NO_PHOTO_FACE
+            HuaweiPhotoSet.REFUSED -> HuaweiFacesNote.REFUSED
         }
 
         /** The file's bytes, or null for one unreadable or larger than any face. */

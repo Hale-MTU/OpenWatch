@@ -148,6 +148,10 @@
     <string name="huawei_faces_not_a_face">Esse ficheiro não é um mostrador.</string>
     <string name="huawei_faces_wrong_screen">Esse mostrador foi feito para outro ecrã.</string>
     <string name="huawei_faces_refused">A pulseira não aceitou o mostrador.</string>
+    <string name="huawei_faces_photo">Imagem para o mostrador de fotografia</string>
+    <string name="huawei_faces_photo_set">A imagem está no mostrador de fotografia, que a pulseira mostra agora.</string>
+    <string name="huawei_faces_not_a_picture">Esse ficheiro não é uma imagem que o telemóvel consiga ler.</string>
+    <string name="huawei_faces_no_photo_face">A pulseira não tem mostrador de fotografia. Instale um na pulseira primeiro.</string>
     <string name="huawei_faces_failed">A pulseira não respondeu. Aproxime-a e tente novamente.</string>
     <string name="huawei_faces_read_failed">Não foi possível ler os mostradores da pulseira. Aproxime-a e tente novamente.</string>
     <string name="huawei_camera">Câmara</string>

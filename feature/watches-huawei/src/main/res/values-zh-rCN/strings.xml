@@ -144,6 +144,10 @@
     <string name="huawei_faces_not_a_face">该文件不是表盘。</string>
     <string name="huawei_faces_wrong_screen">该表盘是为其他屏幕制作的。</string>
     <string name="huawei_faces_refused">手环未接受该表盘。</string>
+    <string name="huawei_faces_photo">照片表盘的图片</string>
+    <string name="huawei_faces_photo_set">图片已设置到照片表盘，手环现在显示该表盘。</string>
+    <string name="huawei_faces_not_a_picture">该文件不是手机可读取的图片。</string>
+    <string name="huawei_faces_no_photo_face">手环上没有照片表盘。请先在手环上安装一个。</string>
     <string name="huawei_faces_failed">手环未响应。请将其靠近后重试。</string>
     <string name="huawei_faces_read_failed">无法读取手环的表盘。请将其靠近后重试。</string>
     <string name="huawei_camera">相机</string>

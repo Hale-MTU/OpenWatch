@@ -150,6 +150,10 @@
     <string name="huawei_faces_not_a_face">Этот файл не является циферблатом.</string>
     <string name="huawei_faces_wrong_screen">Этот циферблат создан для другого экрана.</string>
     <string name="huawei_faces_refused">Браслет не принял циферблат.</string>
+    <string name="huawei_faces_photo">Изображение для фото-циферблата</string>
+    <string name="huawei_faces_photo_set">Изображение установлено на фото-циферблат, который теперь показывает браслет.</string>
+    <string name="huawei_faces_not_a_picture">Этот файл не является изображением, которое может прочитать телефон.</string>
+    <string name="huawei_faces_no_photo_face">На браслете нет фото-циферблата. Сначала установите его на браслет.</string>
     <string name="huawei_faces_failed">Браслет не ответил. Поднесите его ближе и повторите попытку.</string>
     <string name="huawei_faces_read_failed">Не удалось прочитать циферблаты браслета. Поднесите его ближе и повторите попытку.</string>
     <string name="huawei_camera">Камера</string>
