@@ -44,6 +44,16 @@
     <string name="huawei_calendar_body">Sends the coming week of the phone\'s calendar to the band\'s calendar, and keeps it up to date while the band is connected. Cancelled and declined events are left out.</string>
     <string name="huawei_phone_workout_title">Phone workouts on the band</string>
     <string name="huawei_phone_workout_body">A run, walk or ride another app records, such as OpenVitals, shows on the band as it goes, with the band\'s heart rate. Off at first: a Watch GT 4 did not show it, and the band\'s own workouts are not affected.</string>
+    <string name="huawei_ephemeris_title">Satellite data for GPS (experimental)</string>
+    <string name="huawei_ephemeris_body">The watch asks for satellite data so its GPS finds a position in seconds. Switched on, it is sent the package imported here, made for its model by a tool such as weinav-forge and no older than two hours. The watch does not check what it gets, and wrong data has stopped a watch\'s GPS: leave this off unless you know the package suits your watch.</string>
+    <string name="huawei_ephemeris_import">Import a satellite data package</string>
+    <string name="huawei_ephemeris_none">No package imported.</string>
+    <string name="huawei_ephemeris_held">Package made %1$s.</string>
+    <string name="huawei_ephemeris_asked">The watch last asked at %1$s, for %2$s.</string>
+    <string name="huawei_ephemeris_asked_unknown">The watch last asked at %1$s.</string>
+    <string name="huawei_ephemeris_imported">Package kept.</string>
+    <string name="huawei_ephemeris_not_a_package">That file is not a satellite data package: a zip with a time, an ephemeris_config.json and its files.</string>
+    <string name="huawei_ephemeris_unreadable">The file could not be read.</string>
     <string name="huawei_route_send">Send a route to follow</string>
     <string name="huawei_route_sending">Sending the route…</string>
     <string name="huawei_route_sent">The route is on the watch, among the routes of an outdoor workout.</string>

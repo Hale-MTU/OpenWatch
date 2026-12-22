@@ -187,6 +187,18 @@ class HuaweiStore @Inject constructor(
     fun putQuickReplies(deviceId: String, replies: List<String>) =
         state.put(deviceId, KEY_QUICK_REPLIES, replies.joinToString("\n").takeIf(String::isNotEmpty))
 
+    /** Whether the watch is sent the satellite data it asks for ([HuaweiEphemerisRelay]): off until the wearer switches it on. */
+    fun sendsEphemeris(deviceId: String): Boolean = state.get(deviceId, KEY_EPHEMERIS) == "1"
+
+    fun putSendsEphemeris(deviceId: String, on: Boolean) = state.put(deviceId, KEY_EPHEMERIS, "1".takeIf { on })
+
+    /** What the watch last asked for: when (epoch milliseconds), and the kind and version where it said ("tag v3"). */
+    fun ephemerisAsked(deviceId: String): Pair<Long, String?>? =
+        state.get(deviceId, KEY_EPHEMERIS_ASKED)?.split('|', limit = 2)?.let { parts -> parts[0].toLongOrNull()?.let { it to parts.getOrNull(1)?.takeIf(String::isNotEmpty) } }
+
+    fun putEphemerisAsked(deviceId: String, atMillis: Long, wanted: String?) =
+        state.put(deviceId, KEY_EPHEMERIS_ASKED, "$atMillis|${wanted.orEmpty()}")
+
     /** Whether another app's workout shows on the band as it records: off until the wearer switches it on. */
     fun showsPhoneWorkout(deviceId: String): Boolean = state.get(deviceId, KEY_PHONE_WORKOUT) == "1"
 
@@ -218,6 +230,8 @@ class HuaweiStore @Inject constructor(
         const val KEY_AS_HUAWEI_PHONE = "huawei.as_huawei_phone"
         const val KEY_CALENDAR = "huawei.calendar"
         const val KEY_PHONE_WORKOUT = "huawei.phone_workout"
+        const val KEY_EPHEMERIS = "huawei.ephemeris"
+        const val KEY_EPHEMERIS_ASKED = "huawei.ephemeris_asked"
         const val KEY_QUICK_REPLIES = "huawei.quick_replies"
         const val KEY_STRESS_CALIBRATION = "huawei.stress_calibration"
         const val KEY_STRESS_SWITCH_ALONE = "huawei.stress_switch_alone"

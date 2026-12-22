@@ -41,6 +41,16 @@
     <string name="huawei_calendar_body">スマートフォンのカレンダーから今後 1 週間分の予定をバンドのカレンダーに送り、バンドの接続中は最新の状態に保ちます。キャンセルした予定と辞退した予定は含みません。</string>
     <string name="huawei_phone_workout_title">スマホのワークアウトをバンドに表示</string>
     <string name="huawei_phone_workout_body">OpenVitals など別のアプリが記録するランニング、ウォーキング、サイクリングを、バンドの心拍数とともに進行中にバンドに表示します。最初はオフです。Watch GT 4 では表示されず、バンド自体のワークアウトには影響しません。</string>
+    <string name="huawei_ephemeris_title">GPS 用衛星データ（試験運用）</string>
+    <string name="huawei_ephemeris_body">ウォッチは GPS で数秒以内に位置を特定するために衛星データを要求します。オンにすると、weinav-forge などのツールでそのモデル用に作成され、2 時間以内のここでインポートしたパッケージを送信します。ウォッチは受け取ったデータを確認せず、誤ったデータでウォッチの GPS が使えなくなった例があります。パッケージがお使いのウォッチに合うとわかっていない限り、オフのままにしてください。</string>
+    <string name="huawei_ephemeris_import">衛星データパッケージをインポート</string>
+    <string name="huawei_ephemeris_none">パッケージはインポートされていません。</string>
+    <string name="huawei_ephemeris_held">パッケージの作成: %1$s</string>
+    <string name="huawei_ephemeris_asked">ウォッチの最終要求: %1$s（%2$s）</string>
+    <string name="huawei_ephemeris_asked_unknown">ウォッチの最終要求: %1$s</string>
+    <string name="huawei_ephemeris_imported">パッケージを保存しました。</string>
+    <string name="huawei_ephemeris_not_a_package">このファイルは衛星データパッケージ（時刻、ephemeris_config.json とそのファイルを含む zip）ではありません。</string>
+    <string name="huawei_ephemeris_unreadable">ファイルを読み込めませんでした。</string>
     <string name="huawei_route_send">たどるルートを送信</string>
     <string name="huawei_route_sending">ルートを送信中…</string>
     <string name="huawei_route_sent">ルートはウォッチの屋外ワークアウトのルートに追加されました。</string>

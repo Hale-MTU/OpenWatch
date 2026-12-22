@@ -92,6 +92,10 @@ abstract class HuaweiModule {
     abstract fun bindHuaweiAppIcons(impl: HuaweiAppIconRelay): HuaweiBandListener
 
     @Binds
+    @IntoSet
+    abstract fun bindHuaweiEphemeris(impl: HuaweiEphemerisRelay): HuaweiBandListener
+
+    @Binds
     @Singleton
     abstract fun bindHuaweiAppIconSource(impl: AndroidHuaweiAppIconSource): HuaweiAppIconSource
 

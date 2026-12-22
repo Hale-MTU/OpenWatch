@@ -41,6 +41,16 @@
     <string name="huawei_calendar_body">يرسل الأسبوع القادم من تقويم الهاتف إلى تقويم السوار، ويبقيه محدّثًا ما دام السوار متصلًا. تُستبعد الأحداث الملغاة والمرفوضة.</string>
     <string name="huawei_phone_workout_title">تمارين الهاتف على السوار</string>
     <string name="huawei_phone_workout_body">يظهر الجري أو المشي أو ركوب الدراجة الذي يسجله تطبيق آخر، مثل OpenVitals، على السوار أثناء التمرين مع نبض السوار. معطّل في البداية: لم تعرضه ساعة Watch GT 4، ولا يتأثر تمارين السوار نفسه.</string>
+    <string name="huawei_ephemeris_title">بيانات الأقمار الصناعية لنظام GPS (تجريبي)</string>
+    <string name="huawei_ephemeris_body">تطلب الساعة بيانات الأقمار الصناعية كي يحدد نظام GPS فيها الموقع في ثوانٍ. عند التشغيل، تُرسل إليها الحزمة المستوردة هنا، المصنوعة لطرازها بأداة مثل weinav-forge والتي لا يزيد عمرها على ساعتين. لا تتحقق الساعة مما تتلقاه، وقد أوقفت بيانات خاطئة نظام GPS في ساعة: اتركه معطّلًا ما لم تكن متأكدًا من أن الحزمة تناسب ساعتك.</string>
+    <string name="huawei_ephemeris_import">استيراد حزمة بيانات الأقمار الصناعية</string>
+    <string name="huawei_ephemeris_none">لم تُستورد أي حزمة.</string>
+    <string name="huawei_ephemeris_held">حزمة صُنعت %1$s.</string>
+    <string name="huawei_ephemeris_asked">طلبت الساعة آخر مرة في %1$s: %2$s.</string>
+    <string name="huawei_ephemeris_asked_unknown">طلبت الساعة آخر مرة في %1$s.</string>
+    <string name="huawei_ephemeris_imported">تم حفظ الحزمة.</string>
+    <string name="huawei_ephemeris_not_a_package">هذا الملف ليس حزمة بيانات أقمار صناعية: ملف zip فيه الوقت وephemeris_config.json وملفاته.</string>
+    <string name="huawei_ephemeris_unreadable">تعذرت قراءة الملف.</string>
     <string name="huawei_route_send">إرسال مسار لاتباعه</string>
     <string name="huawei_route_sending">جارٍ إرسال المسار…</string>
     <string name="huawei_route_sent">المسار على الساعة، ضمن مسارات التمرين في الهواء الطلق.</string>

@@ -41,6 +41,16 @@
     <string name="huawei_calendar_body">Envía la próxima semana del calendario del teléfono al calendario de la pulsera y lo mantiene al día mientras la pulsera está conectada. Los eventos cancelados y rechazados se dejan fuera.</string>
     <string name="huawei_phone_workout_title">Entrenamientos del teléfono en la pulsera</string>
     <string name="huawei_phone_workout_body">Una carrera, paseo o salida en bici que registra otra app, como OpenVitals, se muestra en la pulsera mientras avanza, con el pulso de la pulsera. Desactivado al principio: un Watch GT 4 no lo mostró, y los entrenamientos propios de la pulsera no cambian.</string>
+    <string name="huawei_ephemeris_title">Datos de satélites para el GPS (experimental)</string>
+    <string name="huawei_ephemeris_body">El reloj pide datos de satélites para que su GPS encuentre la posición en segundos. Activado, se le envía el paquete importado aquí, creado para su modelo con una herramienta como weinav-forge y con menos de dos horas. El reloj no comprueba lo que recibe, y datos erróneos han dejado sin GPS a un reloj: déjalo desactivado salvo que sepas que el paquete sirve para tu reloj.</string>
+    <string name="huawei_ephemeris_import">Importar un paquete de datos de satélites</string>
+    <string name="huawei_ephemeris_none">No hay ningún paquete importado.</string>
+    <string name="huawei_ephemeris_held">Paquete creado %1$s.</string>
+    <string name="huawei_ephemeris_asked">El reloj pidió por última vez a las %1$s: %2$s.</string>
+    <string name="huawei_ephemeris_asked_unknown">El reloj pidió por última vez a las %1$s.</string>
+    <string name="huawei_ephemeris_imported">Paquete guardado.</string>
+    <string name="huawei_ephemeris_not_a_package">Ese archivo no es un paquete de datos de satélites: un zip con una hora, un ephemeris_config.json y sus archivos.</string>
+    <string name="huawei_ephemeris_unreadable">No se pudo leer el archivo.</string>
     <string name="huawei_route_send">Enviar una ruta para seguir</string>
     <string name="huawei_route_sending">Enviando la ruta…</string>
     <string name="huawei_route_sent">La ruta está en el reloj, entre las rutas de un entrenamiento al aire libre.</string>

@@ -41,6 +41,16 @@
     <string name="huawei_calendar_body">Отправляет события календаря телефона на ближайшую неделю в календарь браслета и обновляет их, пока браслет подключён. Отменённые и отклонённые события не передаются.</string>
     <string name="huawei_phone_workout_title">Тренировки телефона на браслете</string>
     <string name="huawei_phone_workout_body">Бег, ходьба или поездка, которые записывает другое приложение, например OpenVitals, отображаются на браслете по ходу тренировки вместе с пульсом браслета. Сначала выключено: Watch GT 4 их не показывал, а собственные тренировки браслета не затрагиваются.</string>
+    <string name="huawei_ephemeris_title">Спутниковые данные для GPS (экспериментально)</string>
+    <string name="huawei_ephemeris_body">Часы запрашивают спутниковые данные, чтобы их GPS находил положение за секунды. Если включено, им отправляется импортированный здесь пакет, созданный для их модели инструментом вроде weinav-forge и не старше двух часов. Часы не проверяют полученные данные, и неверные данные уже выводили из строя GPS часов: не включайте, если не уверены, что пакет подходит вашим часам.</string>
+    <string name="huawei_ephemeris_import">Импортировать пакет спутниковых данных</string>
+    <string name="huawei_ephemeris_none">Пакет не импортирован.</string>
+    <string name="huawei_ephemeris_held">Пакет создан %1$s.</string>
+    <string name="huawei_ephemeris_asked">Последний запрос часов: %1$s, %2$s.</string>
+    <string name="huawei_ephemeris_asked_unknown">Последний запрос часов: %1$s.</string>
+    <string name="huawei_ephemeris_imported">Пакет сохранён.</string>
+    <string name="huawei_ephemeris_not_a_package">Этот файл не является пакетом спутниковых данных: zip со временем, ephemeris_config.json и его файлами.</string>
+    <string name="huawei_ephemeris_unreadable">Не удалось прочитать файл.</string>
     <string name="huawei_route_send">Отправить маршрут</string>
     <string name="huawei_route_sending">Отправка маршрута…</string>
     <string name="huawei_route_sent">Маршрут на часах, среди маршрутов тренировки на улице.</string>

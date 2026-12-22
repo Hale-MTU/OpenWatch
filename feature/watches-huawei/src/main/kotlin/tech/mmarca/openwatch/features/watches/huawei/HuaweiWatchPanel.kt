@@ -38,6 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openwatch.core.presentation.resolve
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncUiState
@@ -73,6 +75,7 @@ fun HuaweiWatchPanelRoute(
     viewModel: HuaweiWatchPanelViewModel = hiltViewModel(),
     routes: HuaweiRouteViewModel = hiltViewModel(),
     music: HuaweiMusicViewModel = hiltViewModel(),
+    satellites: HuaweiEphemerisViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val band by viewModel.band.collectAsStateWithLifecycle()
@@ -81,6 +84,9 @@ fun HuaweiWatchPanelRoute(
     val pickRoute = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(routes::send) }
     val songs by music.state.collectAsStateWithLifecycle()
     val pickSongs = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> music.send(uris) }
+    val ephemeris by satellites.state.collectAsStateWithLifecycle()
+    val pickEphemeris = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(satellites::import) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { satellites.refresh() }
     val find by viewModel.find.collectAsStateWithLifecycle()
     val syncDetails by viewModel.syncDetails.collectAsStateWithLifecycle()
     val pairAgain by viewModel.pairAgain.collectAsStateWithLifecycle()
@@ -120,6 +126,7 @@ fun HuaweiWatchPanelRoute(
             onSendRoute = { pickRoute.launch(arrayOf("*/*")) },
             music = songs,
             onSendMusic = { pickSongs.launch(arrayOf("audio/*")) },
+            ephemeris = HuaweiEphemerisSection(ephemeris, satellites::setOn) { pickEphemeris.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
             onOpenAlarms = onOpenAlarms,
             onOpenSettings = onOpenSettings,
             onOpenFaces = onOpenFaces,
@@ -172,6 +179,7 @@ internal fun huaweiWatchPanel(
     onSendRoute: () -> Unit = {},
     music: HuaweiMusicUiState = HuaweiMusicUiState(),
     onSendMusic: () -> Unit = {},
+    ephemeris: HuaweiEphemerisSection = HuaweiEphemerisSection(),
     onOpenAlarms: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenFaces: () -> Unit = {},
@@ -274,6 +282,7 @@ internal fun huaweiWatchPanel(
                 body = stringResource(R.string.huawei_phone_workout_body),
             )
         }
+        if (ephemeris.state.askedAt != null) HuaweiEphemerisCard(ephemeris)
         SyncDetailsCard(
             body = stringResource(R.string.huawei_sync_details_body),
             subject = "Huawei sync details",

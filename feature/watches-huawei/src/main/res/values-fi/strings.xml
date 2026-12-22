@@ -41,6 +41,16 @@
     <string name="huawei_calendar_body">Lähettää puhelimen kalenterista tulevan viikon rannekkeen kalenteriin ja pitää sen ajan tasalla, kun ranneke on yhdistettynä. Perutut ja hylätyt tapahtumat jätetään pois.</string>
     <string name="huawei_phone_workout_title">Puhelimen harjoitukset rannekkeessa</string>
     <string name="huawei_phone_workout_body">Toisen sovelluksen, kuten OpenVitalsin, tallentama juoksu, kävely tai pyöräily näkyy rannekkeessa sen edetessä rannekkeen sykkeen kanssa. Aluksi pois päältä: Watch GT 4 ei näyttänyt sitä, eikä se vaikuta rannekkeen omiin harjoituksiin.</string>
+    <string name="huawei_ephemeris_title">Satelliittitiedot GPS:lle (kokeellinen)</string>
+    <string name="huawei_ephemeris_body">Kello pyytää satelliittitietoja, jotta sen GPS löytää sijainnin sekunneissa. Päällä ollessa sille lähetetään tänne tuotu paketti, joka on tehty sen mallille esimerkiksi weinav-forge-työkalulla ja on enintään kaksi tuntia vanha. Kello ei tarkista saamaansa, ja virheelliset tiedot ovat jo pysäyttäneet erään kellon GPS:n: pidä tämä pois päältä, ellet tiedä paketin sopivan kelloosi.</string>
+    <string name="huawei_ephemeris_import">Tuo satelliittitietopaketti</string>
+    <string name="huawei_ephemeris_none">Pakettia ei ole tuotu.</string>
+    <string name="huawei_ephemeris_held">Paketti tehty %1$s.</string>
+    <string name="huawei_ephemeris_asked">Kello pyysi viimeksi %1$s: %2$s.</string>
+    <string name="huawei_ephemeris_asked_unknown">Kello pyysi viimeksi %1$s.</string>
+    <string name="huawei_ephemeris_imported">Paketti tallennettu.</string>
+    <string name="huawei_ephemeris_not_a_package">Tiedosto ei ole satelliittitietopaketti: zip, jossa on aika, ephemeris_config.json ja sen tiedostot.</string>
+    <string name="huawei_ephemeris_unreadable">Tiedostoa ei voitu lukea.</string>
     <string name="huawei_route_send">Lähetä seurattava reitti</string>
     <string name="huawei_route_sending">Lähetetään reittiä…</string>
     <string name="huawei_route_sent">Reitti on kellossa ulkoharjoituksen reittien joukossa.</string>

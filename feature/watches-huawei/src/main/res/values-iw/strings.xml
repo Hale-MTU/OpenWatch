@@ -41,6 +41,16 @@
     <string name="huawei_calendar_body">השבוע הקרוב ביומן של הטלפון נשלח ליומן בצמיד, ומתעדכן כל עוד הצמיד מחובר. אירועים שבוטלו או נדחו לא נכללים.</string>
     <string name="huawei_phone_workout_title">אימוני הטלפון בצמיד</string>
     <string name="huawei_phone_workout_body">ריצה, הליכה או רכיבה שאפליקציה אחרת מקליטה, כמו OpenVitals, מוצגת בצמיד תוך כדי, עם הדופק של הצמיד. כבוי בהתחלה: שעון Watch GT 4 לא הציג אותה, והאימונים של הצמיד עצמו לא מושפעים.</string>
+    <string name="huawei_ephemeris_title">נתוני לוויינים ל-GPS (ניסיוני)</string>
+    <string name="huawei_ephemeris_body">השעון מבקש נתוני לוויינים כדי שה-GPS שלו ימצא מיקום בתוך שניות. כשהאפשרות מופעלת, נשלחת אליו החבילה שיובאה כאן, שנוצרה לדגם שלו בכלי כמו weinav-forge ואינה ישנה משעתיים. השעון אינו בודק את מה שהוא מקבל, ונתונים שגויים כבר השביתו את ה-GPS של שעון: השאירו כבוי אלא אם אתם יודעים שהחבילה מתאימה לשעון שלכם.</string>
+    <string name="huawei_ephemeris_import">ייבוא חבילת נתוני לוויינים</string>
+    <string name="huawei_ephemeris_none">לא יובאה חבילה.</string>
+    <string name="huawei_ephemeris_held">החבילה נוצרה %1$s.</string>
+    <string name="huawei_ephemeris_asked">השעון ביקש לאחרונה ב-%1$s: %2$s.</string>
+    <string name="huawei_ephemeris_asked_unknown">השעון ביקש לאחרונה ב-%1$s.</string>
+    <string name="huawei_ephemeris_imported">החבילה נשמרה.</string>
+    <string name="huawei_ephemeris_not_a_package">הקובץ הזה אינו חבילת נתוני לוויינים: קובץ zip עם זמן, ephemeris_config.json והקבצים שלו.</string>
+    <string name="huawei_ephemeris_unreadable">לא ניתן היה לקרוא את הקובץ.</string>
     <string name="huawei_route_send">שליחת מסלול למעקב</string>
     <string name="huawei_route_sending">שולח את המסלול…</string>
     <string name="huawei_route_sent">המסלול נמצא בשעון, בין המסלולים של אימון בחוץ.</string>
