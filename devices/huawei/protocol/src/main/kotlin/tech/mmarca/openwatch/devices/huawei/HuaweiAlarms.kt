@@ -78,7 +78,7 @@ public class HuaweiAlarms(
         /**
          * How many event alarms the band of [model] (its code, as `Candy-B19FB`) and [bluetoothName]
          * keeps. A band does not say: the Huawei app knows it by model. It sent a Band 11 forty slots
-         * in a capture (2026-12-20), Gadgetbridge's #6677 counts ten on a Band 10; five for the rest.
+         * in a capture (2026-12-20), a Band 10 owner counts ten; five for the rest.
          */
         public fun slotsFor(model: String?, bluetoothName: String?): Int = when {
             model?.startsWith("Candy-", ignoreCase = true) == true || bluetoothName?.contains("HUAWEI Band 11", ignoreCase = true) == true -> BAND_11_SLOTS

@@ -86,7 +86,7 @@ public class HuaweiBandSetup(
         /**
          * The agreements accepted, each at its version, as Huawei Health 17.0.11 sends them at each
          * connection (a capture of 2026-12-20): the licence at its 2025 version, the device
-         * information one at its 2023 one, and no software update statement. Gadgetbridge's set,
+         * information one at its 2023 one, and no software update statement. The older set,
          * all three at the 2023 version, had a band announce an agreement update after each reboot
          * (its #3822).
          */
@@ -95,7 +95,7 @@ public class HuaweiBandSetup(
             "device_information_management" to "20230508-20230508-0-0",
         )
 
-        /** What the phone's app says it can do, as Gadgetbridge says it. */
+        /** What the phone's app says it can do: six bytes of bits, the vendor's app sending nine. */
         private val PHONE_CAPABILITIES = byteArrayOf(0xFD.toByte(), 0xF7.toByte(), 0x33, 0xFA.toByte(), 0x29, 0x37)
 
         /** The Huawei ID the band is tied to, or none: then the band is the phone's alone. */

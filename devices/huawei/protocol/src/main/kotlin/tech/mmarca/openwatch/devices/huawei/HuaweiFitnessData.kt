@@ -44,8 +44,8 @@ public class HuaweiFitnessData(private val link: HuaweiLink) {
 
     /**
      * The band's basic sleep from [startEpochSecond] to [endEpochSecond], oldest first: the light
-     * and deep runs it measures whether or not TruSleep is on, as Gadgetbridge reads them (it
-     * names them "sleep without TruSleep"). Asked as the minutes are: how many frames, then each.
+     * and deep runs it measures whether or not TruSleep is on ("sleep without TruSleep"). Asked
+     * as the minutes are: how many frames, then each.
      */
     public suspend fun sleepSpans(startEpochSecond: Long, endEpochSecond: Long): List<HuaweiSleepSpan> {
         val count = link.request(

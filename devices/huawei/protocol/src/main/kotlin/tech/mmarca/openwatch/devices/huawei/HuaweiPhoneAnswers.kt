@@ -2,7 +2,7 @@ package tech.mmarca.openwatch.devices.huawei
 
 /**
  * What a band asks the phone of its own accord about the phone itself, and the answers the
- * vendor's app would give, as Gadgetbridge gives them: nothing of the phone's own (its maker and
+ * vendor's app would give, without anything of the phone's own (its maker and
  * model left empty), an Android and an app version the band accepts, and every permission the
  * band asks about refused.
  *

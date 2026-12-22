@@ -10,8 +10,8 @@ import kotlin.math.sin
  * beats are read off at two points a second, their trend taken out, a Hanning window laid over
  * them, and a 128-point transform gives the power at each sixty-fourth of a hertz up to one
  * hertz, summed in three bands: very slow (under 0.04 Hz), slow (to 0.15 Hz) and fast (to
- * 0.4 Hz). A port of the same Gadgetbridge class, to the same rule: its `float`s, its `double`s
- * and its order, its own transform included, since another one would round differently.
+ * 0.4 Hz). Kept to the same rule as [HuaweiStressHrv]: the reference `float`s, `double`s
+ * and order, its own transform included, since another one would round differently.
  */
 internal object HuaweiStressSpectrum {
 

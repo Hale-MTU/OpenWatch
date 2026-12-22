@@ -27,7 +27,7 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectReads
  * a night may have been cut short at the last sync) or [HuaweiDaySync.FIRST_SYNC] back: the sleep
  * series as a TruSleep sequence file, staged and with its figures; and on a band with no such file,
  * or with TruSleep switched off here, the band's basic light and deep sleep where TruSleep gave no
- * night ([HuaweiFitnessData.sleepSpans]), as Gadgetbridge reads it. Both mapped by [HuaweiSleepImport].
+ * night ([HuaweiFitnessData.sleepSpans]). Both mapped by [HuaweiSleepImport].
  */
 @Singleton
 class HuaweiSleepSync(

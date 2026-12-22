@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A band's stress measuring and the rhythm test that calibrates it, as Gadgetbridge sends and reads them. */
+/** A band's stress measuring and the rhythm test that calibrates it. */
 class HuaweiStressTest {
 
     private val calibration = HuaweiStressCalibration(42, List(12) { 0.25f * (it + 1) }, 1_766_150_000)

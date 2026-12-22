@@ -14,8 +14,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * ([HuaweiFileDownload]), as a MagicWatch 2 keeps its routes there: the band names the files of
  * a workout's route when asked by the workout's number ([routeFileNames]), says the transfer's
  * terms and each file's size, and sends each block it is asked for (by name, offset and size)
- * as numbered pieces of its own accord, counted from zero in each block. As Gadgetbridge's
- * `FileDownloadService0A` and its download manager; checked against a simulated band only.
+ * as numbered pieces of its own accord, counted from zero in each block.
+ * Checked against a simulated band only.
  */
 public class HuaweiOlderFileDownload(private val link: HuaweiLink) {
 
@@ -100,7 +100,7 @@ public class HuaweiOlderFileDownload(private val link: HuaweiLink) {
         /** A route's files, in the service's own numbering of kinds. */
         private const val ROUTE = 0x02
 
-        /** What Gadgetbridge sends with a route's terms; not known. */
+        /** What goes with a route's terms; not known. */
         private const val ROUTE_TERMS = 0x03
         private const val STATUS = 0x7F
         private const val OK = 0x186A0

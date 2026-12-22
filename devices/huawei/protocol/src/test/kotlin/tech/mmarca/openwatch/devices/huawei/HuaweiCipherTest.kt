@@ -5,14 +5,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
-/** The primitives, against Gadgetbridge's vectors and the published ones. */
+/** The primitives, against recorded vectors and the published ones. */
 class HuaweiCipherTest {
 
     private val zeroKey = ByteArray(16)
     private val zeroIv = ByteArray(16)
 
     @Test
-    fun `AES-CBC seals as in Gadgetbridge's frame and value vectors`() {
+    fun `AES-CBC seals as in the recorded frame and value vectors`() {
         assertEquals(
             "3B89FC79D9055EED5235FE16A08A4D53",
             HuaweiCipher.aesCbcEncrypt(zeroKey, zeroIv, "030405060708".huaweiHexBytes()).huaweiHex(),

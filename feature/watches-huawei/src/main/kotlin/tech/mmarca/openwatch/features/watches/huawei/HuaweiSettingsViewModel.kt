@@ -237,7 +237,7 @@ class HuaweiStressSetting(
 
 private const val CALIBRATION_SECONDS = 60
 
-/** The settings a band does not list, offered anyway at the wearer's word, as Gadgetbridge's "force" does. */
+/** The settings a band does not list, offered anyway at the wearer's word. */
 class HuaweiForcing(
     val forcible: (String) -> Set<Int> = { emptySet() },
     val forced: (String) -> Set<Int> = { emptySet() },

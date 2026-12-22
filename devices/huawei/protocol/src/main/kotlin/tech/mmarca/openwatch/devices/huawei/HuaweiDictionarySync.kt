@@ -69,7 +69,7 @@ public class HuaweiDictionarySync(private val p2p: HuaweiP2P) {
         public const val APNEA_CLASS: Int = 500002
         public const val APNEA_LEVEL: Int = 500002847
 
-        /** The barometer's altitude through the day, in metres, as Gadgetbridge found it (its pull request 6579). */
+        /** The barometer's altitude through the day, in metres. */
         public const val ALTITUDE_CLASS: Int = 200003
         public const val ALTITUDE_METRES: Int = 200003586
 

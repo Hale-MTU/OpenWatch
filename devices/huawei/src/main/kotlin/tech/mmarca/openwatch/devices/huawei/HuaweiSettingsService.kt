@@ -70,7 +70,7 @@ class HuaweiSettingsService internal constructor(
     /**
      * At each link, a band whose stress measuring is on: one with no calibration kept is sent the
      * switch alone again, as Huawei Health does with a band that needs none (a Band 11); a
-     * calibrated one is left as it is, as Gadgetbridge leaves it. The switch alone took the place
+     * calibrated one is left as it is. The switch alone took the place
      * of a Band 9's and a GT 4's calibration, which asked for Huawei Health again: one that was
      * sent it since its calibration is sent the calibration once more, and no longer the switch.
      */
@@ -153,8 +153,7 @@ class HuaweiSettingsService internal constructor(
 
     /**
      * Switches the band's stress measuring as the wearer chose ([stressOn], or off), or nothing
-     * where they never chose. A band that reads the mood is switched off over DataSync alone, as
-     * Gadgetbridge does.
+     * where they never chose. A band that reads the mood is switched off over DataSync alone.
      */
     private suspend fun sendStress(link: HuaweiLink, capabilities: HuaweiCapabilities, deviceId: String, on: Boolean?) {
         if (on == null || !HuaweiStress.available(capabilities)) return
@@ -169,7 +168,7 @@ class HuaweiSettingsService internal constructor(
     }
 
     /**
-     * Stress measuring on: from the calibration kept, as Gadgetbridge sends it, which a band
+     * Stress measuring on: from the calibration kept, which a band
      * that needs one measures from; with none kept, the switch alone, as Huawei Health switches a
      * band that needs no first measurement. A calibrated band is never sent the switch alone: an
      * older one takes it (100000) and drops its calibration, and asks for Huawei Health again. A

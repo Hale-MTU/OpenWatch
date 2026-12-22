@@ -30,7 +30,7 @@ class HuaweiAuthTest {
     }
 
     @Test
-    fun `the first answer of a band, as Gadgetbridge's test has it`() {
+    fun `the first answer of a band, as a recorded vector has it`() {
         val frame = "5A001B0001010302001405120001" + "6AA296E37641B10CF8AAF747055D0AA3" + "E89F"
 
         val read = HuaweiLinkParams.parse(HuaweiFrameReader().feed(frame.huaweiHexBytes()).single().tlv())
@@ -66,7 +66,7 @@ class HuaweiAuthTest {
     }
 
     @Test
-    fun `the key a plain band's session key travels under, as Gadgetbridge's bond vector has it`() {
+    fun `the key a plain band's session key travels under, as a recorded bond vector has it`() {
         val auth = HuaweiAuth(params(authVersion = 1), lite = false)
 
         val wrapped = auth.wrapKey(ByteArray(16), auth.bondKey("FF:FF:FF:FF:FF:CC"), ByteArray(16))

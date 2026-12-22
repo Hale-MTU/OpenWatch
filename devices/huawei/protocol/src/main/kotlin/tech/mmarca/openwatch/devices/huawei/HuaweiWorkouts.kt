@@ -13,7 +13,7 @@ public class HuaweiWorkoutIndex(
 
 /**
  * One length of a pool swim: its distance in metres, the stroke ([stroke]: 1 breaststroke,
- * 2 freestyle, 3 butterfly, 4 backstroke, 5 medley, as Gadgetbridge reads them), the strokes
+ * 2 freestyle, 3 butterfly, 4 backstroke, 5 medley), the strokes
  * counted and its SWOLF where the band gave them, and its time in seconds.
  */
 public class HuaweiSwimLap(
@@ -136,7 +136,7 @@ public class HuaweiWorkouts(private val link: HuaweiLink) {
 
     /**
      * The laps in message [segment] of swim [number], in metres: the band gives each lap twice,
-     * in metres and in yards (unit 1), and only the metric one is kept, as Gadgetbridge shows it.
+     * in metres and in yards (unit 1), and only the metric one is kept.
      * Empty for a message the band refuses.
      */
     public suspend fun swimLaps(number: Int, segment: Int): List<HuaweiSwimLap> {

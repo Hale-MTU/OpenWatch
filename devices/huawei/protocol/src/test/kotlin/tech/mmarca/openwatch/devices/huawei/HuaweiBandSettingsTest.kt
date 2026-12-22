@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The settings a band takes from the phone, as Gadgetbridge sends them. */
+/** The settings a band takes from the phone. */
 class HuaweiBandSettingsTest {
 
     @Test

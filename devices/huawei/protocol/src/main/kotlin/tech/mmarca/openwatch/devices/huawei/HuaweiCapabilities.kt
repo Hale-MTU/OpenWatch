@@ -93,7 +93,7 @@ public class HuaweiCapabilities(
  * The services and commands a band is asked about. A band answers a flag for each command named,
  * in the order named, so the question is the key to the answer.
  *
- * The lists are Gadgetbridge's, with the commands this port uses and that list lacks added at
+ * The lists are the vendor's app's, with the commands this port uses and that list lacks added at
  * each service's end: a band is as ready to answer for those.
  */
 public object HuaweiCommandTable {

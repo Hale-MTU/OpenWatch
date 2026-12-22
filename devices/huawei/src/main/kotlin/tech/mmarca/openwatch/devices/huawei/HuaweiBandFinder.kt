@@ -73,7 +73,7 @@ class HuaweiBandFinder @Inject constructor(
     private companion object {
         const val ALERT_MILLIS = 60_000L
 
-        /** What the band's find-device app sends when the wearer stops the alert, as Gadgetbridge reads it. */
+        /** What the band's find-device app sends when the wearer stops the alert. */
         const val STOPPED_ON_BAND = 4
     }
 }

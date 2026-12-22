@@ -7,10 +7,10 @@ import kotlin.math.sqrt
 /**
  * The ten figures a Huawei band's stress score is worked out from, out of about a minute of
  * heartbeats: how the beats spread around their commonest length, how the heart rate and the
- * beat-to-beat steps vary, and how the variation splits between slow and fast rhythms. A port
- * of Gadgetbridge's `HuaweiStressHRVCalculation`, kept to its arithmetic step for step: every
- * `Float` and `Double` here is where the original has a `float` and a `double`, and the order
- * of the operations is its order, so the same beats give the same bits. The band takes the
+ * beat-to-beat steps vary, and how the variation splits between slow and fast rhythms. Kept to
+ * the reference arithmetic step for step: every `Float` and `Double` here is where it has a
+ * `float` and a `double`, and the order of the operations is its order, so the same beats give
+ * the same bits. The band takes the
  * figures back with the score, so none of it is to be tidied.
  *
  * The slow and fast rhythms are [HuaweiStressSpectrum]'s; the score is [HuaweiStressScore]'s.

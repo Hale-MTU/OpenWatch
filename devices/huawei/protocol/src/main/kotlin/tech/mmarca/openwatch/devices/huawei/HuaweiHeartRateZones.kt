@@ -21,7 +21,7 @@ public class HuaweiZones(public val lowerBpm: List<Int>, public val maxBpm: Int,
  * [TRACK_MODULE] to its health app [TRACK_PACKAGE], in a sub-message ([trackMessage]) holding
  * every posture's zones by every method, laid out as Huawei Health sent them in a capture of
  * 2026-12-20; an older band in a fitness setting, the extended one where it has it ([setting]),
- * as Gadgetbridge sends it.
+ * as the band takes it.
  *
  * OpenWatch has one set of zones: every posture (upright, sitting, swimming, other) gets them,
  * by the maximum and, with a resting rate, by the reserve, the method byte saying which the band

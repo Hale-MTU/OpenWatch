@@ -79,7 +79,7 @@ object HuaweiWorkoutImport {
     /**
      * The points of a route file that fall within the workout, as Health Connect takes a route:
      * none for fewer than two. An altitude no barometer or GPS on the Earth gives is dropped.
-     * Where the file holds none (a Hike's, while a Mountain hike's does: Gadgetbridge's #4293), a
+     * Where the file holds none (a Hike's, while a Mountain hike's does), a
      * point takes the altitude of the workout's sample nearest it, within [ALTITUDE_SAMPLE_GAP_SECONDS].
      */
     fun routePoints(totals: HuaweiWorkoutTotals, route: List<HuaweiRoutePoint>, samples: List<HuaweiWorkoutSample> = emptyList()): List<ExerciseRoutePoint> {
@@ -101,7 +101,7 @@ object HuaweiWorkoutImport {
 
     /**
      * A pool swim's lengths laid end to end from its start, each its own time long, as a lap and
-     * a segment of its stroke (Gadgetbridge's #7287 marked them all breaststroke): none past the
+     * a segment of its stroke: none past the
      * workout's end, so Health Connect takes them.
      */
     private fun swimLengths(start: Instant, end: Instant, laps: List<HuaweiSwimLap>): List<Triple<Instant, Instant, HuaweiSwimLap>> {

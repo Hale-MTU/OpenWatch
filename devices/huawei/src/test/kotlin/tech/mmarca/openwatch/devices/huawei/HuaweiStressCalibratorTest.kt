@@ -131,7 +131,7 @@ class HuaweiStressCalibratorTest {
         settings.save(device.id, store.choices(device.id).copy(autoSpo2 = false))
         assertEquals(1, band.sent(0x20, 0x09).size)
 
-        // Off: a band that reads the mood is switched off there alone, as Gadgetbridge does.
+        // Off: a band that reads the mood is switched off there alone.
         settings.save(device.id, store.choices(device.id).copy(autoStress = false))
         assertEquals(listOf(1, 0), band.moodSwitches())
         assertEquals(1, band.sent(0x20, 0x09).size)
@@ -199,7 +199,7 @@ class HuaweiStressCalibratorTest {
         assertTrue(calibrator().calibrate(device.id) {} is HuaweiStressOutcome.Calibrated)
         val link = held.linkFor(device.id)!!
 
-        // Its links leave it as it is, as Gadgetbridge does: the switch alone dropped a Band 9's calibration.
+        // Its links leave it as it is: the switch alone dropped a Band 9's calibration.
         settings.whileHeld(device, link)
         settings.whileHeld(device, link)
         assertEquals(1, band.sent(0x20, 0x09).size)

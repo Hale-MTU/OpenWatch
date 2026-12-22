@@ -1070,7 +1070,7 @@ public fun buildNotificationDataFinalAck(): ByteArray {
 /**
  * Sets what the next directory lists: the files the watch counts as new, which answers a
  * [GarminSynchronization], or with [all] every file it holds, synced or not. The bytes are
- * Gadgetbridge's `ONLY_NEW_3` and `ALL_FILES_0`.
+ * `ONLY_NEW_3` and `ALL_FILES_0` in the protocol's own terms.
  */
 public fun buildFilterMessage(all: Boolean = false): ByteArray {
     val writer = GarminByteWriter().writeByte(if (all) FILTER_ALL_FILES else FILTER_ONLY_NEW)

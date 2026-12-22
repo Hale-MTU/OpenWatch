@@ -83,7 +83,7 @@ public class HuaweiWatchFacePackage(public val title: String, public val screenC
         /** The most one entry of a face file may hold: faces run to a few megabytes. */
         public const val MAX_ENTRY: Int = 32 * 1024 * 1024
 
-        /** The screen codes a face's description names, as `height*width`, as Gadgetbridge knows them. */
+        /** The screen codes a face's description names, as `height*width`. */
         private val RESOLUTIONS: Map<String, String> = mapOf(
             "HWHD01" to "390*390", "HWHD02" to "454*454", "HWHD03" to "240*120", "HWHD04" to "160*80",
             "HWHD05" to "460*188", "HWHD06" to "456*280", "HWHD07" to "368*194", "HWHD08" to "320*320",

@@ -44,7 +44,7 @@ class HuaweiStressSync(
                 )
             },
         )
-        // The band's newest reading is what its measuring can be started from again, as Gadgetbridge keeps it.
+        // The band's newest reading is what its measuring can be started from again.
         readings.maxByOrNull { it.endEpochSecond }?.calibration()?.let { newest ->
             val kept = store.stressCalibration(device.id)
             if (kept == null || newest.endEpochSecond > kept.endEpochSecond) store.putStressCalibration(device.id, newest)

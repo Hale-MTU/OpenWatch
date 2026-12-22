@@ -221,6 +221,6 @@ class AndroidPhoneMediaSource @Inject constructor(
 
 private val Log = DeviceLog("PhoneMedia")
 
-/** Android's broadcast of a stream's volume change: not in the SDK, sent by every Android since 4.0, as Gadgetbridge reads it. */
+/** Android's broadcast of a stream's volume change: not in the SDK, sent by every Android since 4.0. */
 private const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
 private const val EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE"

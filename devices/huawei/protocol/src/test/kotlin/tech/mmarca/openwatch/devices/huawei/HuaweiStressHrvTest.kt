@@ -7,10 +7,10 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The stress figures and the score against Gadgetbridge's own. Every expected value here was
- * printed by its Java (`HuaweiStressHRVCalculation` and `HuaweiStressScoreCalculation`) run
- * over the same beats, the figures as the bits of their floats, and each refusal is one that
- * Java gave too: a figure that differs in its last bit fails.
+ * The stress figures and the score against the reference arithmetic. Every expected value
+ * here was printed by the reference implementation run over the same beats, the figures as the
+ * bits of their floats, and each refusal is one it gave too: a figure that differs in its last
+ * bit fails.
  */
 class HuaweiStressHrvTest {
 
@@ -129,7 +129,7 @@ class HuaweiStressHrvTest {
     private fun hex(bits: Int): String = "0x%08x".format(bits)
 }
 
-/** A measurement and what Gadgetbridge's Java made of it: the figures and the factor as the bits of their floats. */
+/** A measurement and what the reference implementation made of it: the figures and the factor as the bits of their floats. */
 private class Vector(
     val name: String,
     val seconds: Int,

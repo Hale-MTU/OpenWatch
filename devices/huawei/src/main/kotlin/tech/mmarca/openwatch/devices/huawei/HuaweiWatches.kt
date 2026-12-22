@@ -27,7 +27,7 @@ object HuaweiWatches {
 
     /**
      * The names the bands and watches of the plain Huawei protocol advertise, each followed by
-     * the end of its address: Gadgetbridge's list of them. Not the Honor Band 7, 9 and 10, which
+     * the end of its address. Not the Honor Band 7, 9 and 10, which
      * pair another way; not the Band A2, which talks unsealed; not the watches that only speak
      * Bluetooth Classic. A HUAWEI Band 11 is the one checked on a real band.
      */

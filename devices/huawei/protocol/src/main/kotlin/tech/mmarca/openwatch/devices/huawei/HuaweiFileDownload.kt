@@ -107,7 +107,7 @@ public class HuaweiFileDownload(private val link: HuaweiLink) {
                         byte(0x01, fileId)
                         int(0x02, blockStart)
                         int(0x03, blockSize)
-                        // As Gadgetbridge sends it: the series is named again only for a file the band numbered 0x16.
+                        // The series is named again only for a file the band numbered 0x16.
                         if (dictionary > 0 && fileId == HuaweiFileType.SEQUENCE_DATA.code) int(0x04, dictionary)
                     },
                     sealed = sealed,

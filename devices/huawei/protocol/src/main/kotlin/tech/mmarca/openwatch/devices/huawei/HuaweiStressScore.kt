@@ -6,8 +6,8 @@ import kotlin.math.min
 /**
  * The stress score of [HuaweiStressHrv]'s ten figures: each figure is set against the mean and
  * the deviation the band's model was fitted with, the ten are weighed into a factor from 0 to
- * 7, and the factor is spread over the scores 15 to 90. A port of Gadgetbridge's
- * `HuaweiStressScoreCalculation`, in single precision as it is; the numbers are the band's.
+ * 7, and the factor is spread over the scores 15 to 90. In single
+ * precision, as the reference arithmetic is; the numbers are the band's.
  */
 public object HuaweiStressScore {
 

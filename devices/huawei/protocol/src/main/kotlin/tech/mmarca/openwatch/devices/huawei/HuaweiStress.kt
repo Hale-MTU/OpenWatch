@@ -62,7 +62,7 @@ public object HuaweiStress {
 
     /**
      * Whether the band measures stress on its own, once calibrated. Its rhythm test is not asked
-     * about apart, as Gadgetbridge does not: a band that has the one has the other.
+     * about apart: a band that has the one has the other.
      */
     public fun available(capabilities: HuaweiCapabilities): Boolean = capabilities.supports(SERVICE, AUTOMATIC)
 

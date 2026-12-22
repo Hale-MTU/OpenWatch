@@ -11,7 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A workout's route file: steps in metres from a start in degrees, as Gadgetbridge reads it. */
+/** A workout's route file: steps in metres from a start in degrees. */
 class HuaweiRouteFileTest {
 
     private val start = 1_766_050_000L

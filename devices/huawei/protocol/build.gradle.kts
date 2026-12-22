@@ -2,7 +2,7 @@
 // slices, the tagged values they carry, the pairing (the three handshakes a band may ask for and
 // the keys they leave), the sealed session, and each service's messages. Package names are the
 // app's (`devices/huawei`). The link, the pairing flow, the sync and the Health Connect mapping
-// are :devices:huawei's, which depends on this module. Ported from Gadgetbridge (AGPL-3.0): see
+// are :devices:huawei's, which depends on this module. Ported code (AGPL-3.0): see
 // NOTICE.
 plugins {
     id("openwatch.jvm.library")

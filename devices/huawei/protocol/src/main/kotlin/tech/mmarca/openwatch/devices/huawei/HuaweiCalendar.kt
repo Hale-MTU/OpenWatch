@@ -25,7 +25,7 @@ public class HuaweiCalendarAsk(public val mode: Int, public val major: String, p
  * The band's calendar app ([PACKAGE]), reached over P2P: the phone says it has events, the app
  * asks for them (all, or what changed since its version), and the phone sends them as a file
  * over the upload service: a flag (all or changes) and the events in JSON batches of ten. A
- * band whose calendar is another app's ([EXTERNAL_BIT]) is sent nothing, as Gadgetbridge does.
+ * band whose calendar is another app's ([EXTERNAL_BIT]) is sent nothing.
  *
  * Keeps what it last sent, so the next sync on the same link sends only the changes.
  */

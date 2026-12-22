@@ -8,7 +8,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The tagged values, byte for byte, with the lengths Gadgetbridge's tests fix. */
+/** The tagged values, byte for byte, with the lengths recorded vectors fix. */
 class HuaweiTlvTest {
 
     @Test

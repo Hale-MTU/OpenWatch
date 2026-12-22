@@ -136,7 +136,7 @@ class HuaweiWorkoutSync(
 
     /**
      * A workout's details ([what]: its samples, a swim's laps): none where the band does not
-     * answer for them or refuses, as an older band does (Gadgetbridge's #5941, #4572, #7364), so
+     * answer for them or refuses, as an older band does (a Band 6, an Honor Band 5), so
      * the workout is still written with its totals and the sync goes on to the next. A session the
      * band revoked, or a link that dropped, is not swallowed: the sync goes on in a new one.
      */
@@ -150,7 +150,7 @@ class HuaweiWorkoutSync(
 
     /**
      * Whether the band records its routes in China's datum, as a band working for a Chinese account
-     * does (it takes the phone's position so too, #4294 of Gadgetbridge's): asked once of its GPS
+     * does (it takes the phone's position so too): asked once of its GPS
      * parameters and kept; a band without them, or that does not answer, is taken as not.
      */
     private suspend fun chinaDatum(link: HuaweiLink, capabilities: HuaweiCapabilities, deviceId: String): Boolean {

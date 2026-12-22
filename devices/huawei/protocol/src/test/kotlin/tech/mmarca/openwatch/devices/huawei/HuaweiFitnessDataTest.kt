@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The band's minutes, field by field as Gadgetbridge reads them, and their fetch frame by frame. */
+/** The band's minutes, field by field, and their fetch frame by frame. */
 class HuaweiFitnessDataTest {
 
     @Test

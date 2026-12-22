@@ -7,7 +7,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The frames, against the bytes Gadgetbridge's tests fix, and the reader against what a link does to them. */
+/** The frames, against recorded bytes, and the reader against what a link does to them. */
 class HuaweiFrameTest {
 
     private val four = huaweiTlv {

@@ -17,11 +17,10 @@ public class HuaweiRoutePoint(
 
 /**
  * A workout's route file (`<number>_gps.bin`, of kind [HuaweiFileType.GPS] on the newer file
- * service), as Gadgetbridge read it (its `HuaweiGpsParser`): a header with the start's time and
+ * service): a header with the start's time and
  * position, in degrees, and whether the points carry an altitude; then a point a record, each a
  * step from the one before: seconds, and metres east and north, which add up from the start.
- * The metres turn into degrees on the Krassovsky 1940 ellipsoid's radius, which Gadgetbridge
- * found fits best. The points' altitude is whole metres.
+ * The metres turn into degrees on the Krassovsky 1940 ellipsoid's radius, which fits best. The points' altitude is whole metres.
  *
  * Little-endian throughout. A file too short for its header has no points; a point off the
  * globe is left out.
@@ -45,7 +44,7 @@ public object HuaweiRouteFile {
         var east = 0.0
         var north = 0.0
         try {
-            // As Gadgetbridge reads it: a point is taken while more than one point's bytes are left.
+            // A point is taken while more than one point's bytes are left.
             while (buffer.remaining() > pointSize) {
                 second += buffer.short
                 buffer.short // Not known; perhaps the bearing.
