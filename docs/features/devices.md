@@ -63,7 +63,7 @@ OpenWatch speaks Garmin's own Bluetooth protocol and asks each watch what it can
 
 ## Huawei bands and watches
 
-OpenWatch speaks Huawei's own Bluetooth protocol (ported from Gadgetbridge) and asks each band what it can do, so a band or watch of the same protocol is expected to pair and sync; what a model offers (sleep stages, stress, HRV, watch faces, the phone's GPS) depends on the band. No Huawei app or sign-in is used, and no Huawei app may run beside OpenWatch: a band keeps one phone app.
+OpenWatch speaks Huawei's own Bluetooth protocol and asks each band what it can do, so a band or watch of the same protocol is expected to pair and sync; what a model offers (sleep stages, stress, HRV, watch faces, the phone's GPS) depends on the band. No Huawei app or sign-in is used, and no Huawei app may run beside OpenWatch: a band keeps one phone app.
 
 | Band or watch | Status | What was checked | Source |
 |---|---|---|---|

@@ -165,7 +165,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   protocol, pure Kotlin with `explicitApi()`: frames and TLVs, the ciphers, the link and its
   handshakes (plain, HiChain Lite, HiChain), the capabilities, and a file per service (fitness,
   files down and up, sleep, stress, P2P and its dictionary, workouts, notifications, weather,
-  alarms, settings, watch faces, calendar, camera, GPS, DataSync). Ported from Gadgetbridge
+  alarms, settings, watch faces, calendar, camera, GPS, DataSync). Ported code
   (AGPL-3.0, the module's `NOTICE`); `FakeHuaweiBand` and its fixtures simulate a band.
 - `link-host` (`:link-host`, package `link`) — the OpenLink host: the exported
   `OpenWatchLinkService` (in its manifest), the capabilities, the first-party list, the
