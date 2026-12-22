@@ -60,6 +60,18 @@ public class HuaweiP2P(private val link: HuaweiLink) {
         answer.data
     }
 
+    /**
+     * Runs [during] while listening to the app [source], and returns the first data it sends from
+     * then until [timeout] after [during] ends, acknowledged; null when none comes. For an app that
+     * answers a file sent to it over P2P.
+     */
+    public suspend fun dataAround(source: String, timeout: Duration = WAIT, during: suspend () -> Unit): ByteArray? = exchange(timeout) { incoming ->
+        during()
+        val answer = incoming.firstOrNullWithin(timeout) { it.command == DATA && it.source == source } ?: return@exchange null
+        acknowledge(answer, ACCEPTED)
+        answer.data
+    }
+
     /** Sends [data] from the phone module [module] to the app [destination], waiting for nothing back. */
     public suspend fun send(module: String, destination: String, localFingerprint: String, destinationFingerprint: String, data: ByteArray) {
         send(DATA, nextSequence(), module, destination, localFingerprint, destinationFingerprint, data, null)

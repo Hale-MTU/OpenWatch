@@ -41,6 +41,13 @@
     <string name="huawei_calendar_body">Saadab telefoni kalendrist eelseisva nädala käevõru kalendrisse ja hoiab selle ajakohasena, kuni käevõru on ühendatud. Tühistatud ja tagasilükatud sündmused jäetakse välja.</string>
     <string name="huawei_phone_workout_title">Telefoni treeningud käevõrul</string>
     <string name="huawei_phone_workout_body">Jooks, kõnd või sõit, mida salvestab mõni teine rakendus, näiteks OpenVitals, kuvatakse käevõrul jooksvalt koos käevõru pulsiga. Alguses väljas: Watch GT 4 seda ei näidanud ja käevõru enda treeninguid see ei mõjuta.</string>
+    <string name="huawei_route_send">Saada järgitav marsruut</string>
+    <string name="huawei_route_sending">Marsruudi saatmine…</string>
+    <string name="huawei_route_sent">Marsruut on kellas, välistreeningu marsruutide hulgas.</string>
+    <string name="huawei_route_not_a_route">Selles failis pole marsruuti, mida kell saaks järgida. Vali GPX-fail, milles on rada või marsruut.</string>
+    <string name="huawei_route_refused">Kell ei võtnud marsruuti vastu.</string>
+    <string name="huawei_route_unreachable">Kellaga ei saadud ühendust. Hoia seda lähedal ja proovi uuesti.</string>
+    <string name="huawei_route_default_name">Marsruut</string>
     <string name="huawei_find">Leia käevõru</string>
     <string name="huawei_find_stop">Peata</string>
     <string name="huawei_find_alerting">Käevõru annab märku ühe minuti, kuni peatad selle siin või käevõrul.</string>

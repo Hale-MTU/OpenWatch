@@ -41,6 +41,13 @@
     <string name="huawei_calendar_body">Sendet die kommende Woche aus dem Kalender des Telefons an den Kalender des Armbands und hält ihn aktuell, solange das Armband verbunden ist. Abgesagte und abgelehnte Termine bleiben außen vor.</string>
     <string name="huawei_phone_workout_title">Handy-Trainings auf dem Armband</string>
     <string name="huawei_phone_workout_body">Ein Lauf, Spaziergang oder eine Radtour, die eine andere App wie OpenVitals aufzeichnet, erscheint während des Trainings auf dem Armband, mit dessen Herzfrequenz. Zunächst aus: Eine Watch GT 4 zeigte es nicht an, und die eigenen Trainings des Armbands bleiben unberührt.</string>
+    <string name="huawei_route_send">Route zum Folgen senden</string>
+    <string name="huawei_route_sending">Route wird gesendet …</string>
+    <string name="huawei_route_sent">Die Route ist auf der Uhr, bei den Routen eines Outdoor-Trainings.</string>
+    <string name="huawei_route_not_a_route">Diese Datei enthält keine Route, der die Uhr folgen kann. Wähle eine GPX-Datei mit einem Track oder einer Route.</string>
+    <string name="huawei_route_refused">Die Uhr hat die Route nicht angenommen.</string>
+    <string name="huawei_route_unreachable">Die Uhr war nicht erreichbar. Halte sie in der Nähe und versuche es erneut.</string>
+    <string name="huawei_route_default_name">Route</string>
     <string name="huawei_find">Armband finden</string>
     <string name="huawei_find_stop">Stopp</string>
     <string name="huawei_find_alerting">Das Armband meldet sich eine Minute lang, bis du es hier oder am Armband stoppst.</string>

@@ -41,6 +41,13 @@
     <string name="huawei_calendar_body">将手机日历中未来一周的事项发送到手环日历，并在手环连接期间保持更新。已取消和已拒绝的事项不包括在内。</string>
     <string name="huawei_phone_workout_title">在手环上显示手机运动</string>
     <string name="huawei_phone_workout_body">其他应用（如 OpenVitals）记录的跑步、步行或骑行会在进行中显示在手环上，并附带手环测得的心率。默认关闭：Watch GT 4 未能显示，手环自身的运动不受影响。</string>
+    <string name="huawei_route_send">发送要跟随的路线</string>
+    <string name="huawei_route_sending">正在发送路线…</string>
+    <string name="huawei_route_sent">路线已在手表上，位于户外运动的路线中。</string>
+    <string name="huawei_route_not_a_route">该文件中没有手表可跟随的路线。请选择包含轨迹或路线的 GPX 文件。</string>
+    <string name="huawei_route_refused">手表未接收该路线。</string>
+    <string name="huawei_route_unreachable">无法连接到手表。请将其放在附近后重试。</string>
+    <string name="huawei_route_default_name">路线</string>
     <string name="huawei_find">查找手环</string>
     <string name="huawei_find_stop">停止</string>
     <string name="huawei_find_alerting">手环会提醒一分钟，或直到你在此处或手环上将其停止。</string>

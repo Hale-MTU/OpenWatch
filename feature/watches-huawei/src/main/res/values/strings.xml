@@ -44,6 +44,13 @@
     <string name="huawei_calendar_body">Sends the coming week of the phone\'s calendar to the band\'s calendar, and keeps it up to date while the band is connected. Cancelled and declined events are left out.</string>
     <string name="huawei_phone_workout_title">Phone workouts on the band</string>
     <string name="huawei_phone_workout_body">A run, walk or ride another app records, such as OpenVitals, shows on the band as it goes, with the band\'s heart rate. Off at first: a Watch GT 4 did not show it, and the band\'s own workouts are not affected.</string>
+    <string name="huawei_route_send">Send a route to follow</string>
+    <string name="huawei_route_sending">Sending the route…</string>
+    <string name="huawei_route_sent">The route is on the watch, among the routes of an outdoor workout.</string>
+    <string name="huawei_route_not_a_route">That file has no route the watch can follow. Pick a GPX file with a track or a route.</string>
+    <string name="huawei_route_refused">The watch did not take the route.</string>
+    <string name="huawei_route_unreachable">The watch could not be reached. Keep it close and try again.</string>
+    <string name="huawei_route_default_name">Route</string>
     <string name="huawei_find">Find band</string>
     <string name="huawei_find_stop">Stop</string>
     <string name="huawei_find_alerting">The band alerts for a minute, until you stop it here or on the band.</string>

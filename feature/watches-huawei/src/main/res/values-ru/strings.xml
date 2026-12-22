@@ -41,6 +41,13 @@
     <string name="huawei_calendar_body">Отправляет события календаря телефона на ближайшую неделю в календарь браслета и обновляет их, пока браслет подключён. Отменённые и отклонённые события не передаются.</string>
     <string name="huawei_phone_workout_title">Тренировки телефона на браслете</string>
     <string name="huawei_phone_workout_body">Бег, ходьба или поездка, которые записывает другое приложение, например OpenVitals, отображаются на браслете по ходу тренировки вместе с пульсом браслета. Сначала выключено: Watch GT 4 их не показывал, а собственные тренировки браслета не затрагиваются.</string>
+    <string name="huawei_route_send">Отправить маршрут</string>
+    <string name="huawei_route_sending">Отправка маршрута…</string>
+    <string name="huawei_route_sent">Маршрут на часах, среди маршрутов тренировки на улице.</string>
+    <string name="huawei_route_not_a_route">В этом файле нет маршрута, по которому могут вести часы. Выберите файл GPX с треком или маршрутом.</string>
+    <string name="huawei_route_refused">Часы не приняли маршрут.</string>
+    <string name="huawei_route_unreachable">Не удалось связаться с часами. Держите их рядом и попробуйте снова.</string>
+    <string name="huawei_route_default_name">Маршрут</string>
     <string name="huawei_find">Найти браслет</string>
     <string name="huawei_find_stop">Остановить</string>
     <string name="huawei_find_alerting">Браслет подаёт сигнал в течение минуты или пока вы не остановите его здесь или на самом браслете.</string>

@@ -41,6 +41,13 @@
     <string name="huawei_calendar_body">يرسل الأسبوع القادم من تقويم الهاتف إلى تقويم السوار، ويبقيه محدّثًا ما دام السوار متصلًا. تُستبعد الأحداث الملغاة والمرفوضة.</string>
     <string name="huawei_phone_workout_title">تمارين الهاتف على السوار</string>
     <string name="huawei_phone_workout_body">يظهر الجري أو المشي أو ركوب الدراجة الذي يسجله تطبيق آخر، مثل OpenVitals، على السوار أثناء التمرين مع نبض السوار. معطّل في البداية: لم تعرضه ساعة Watch GT 4، ولا يتأثر تمارين السوار نفسه.</string>
+    <string name="huawei_route_send">إرسال مسار لاتباعه</string>
+    <string name="huawei_route_sending">جارٍ إرسال المسار…</string>
+    <string name="huawei_route_sent">المسار على الساعة، ضمن مسارات التمرين في الهواء الطلق.</string>
+    <string name="huawei_route_not_a_route">لا يحتوي هذا الملف على مسار يمكن للساعة اتباعه. اختر ملف GPX فيه مسار.</string>
+    <string name="huawei_route_refused">لم تقبل الساعة المسار.</string>
+    <string name="huawei_route_unreachable">تعذر الوصول إلى الساعة. أبقها قريبة وحاول مرة أخرى.</string>
+    <string name="huawei_route_default_name">مسار</string>
     <string name="huawei_find">العثور على السوار</string>
     <string name="huawei_find_stop">إيقاف</string>
     <string name="huawei_find_alerting">ينبّه السوار لمدة دقيقة، إلى أن توقفه من هنا أو من السوار.</string>

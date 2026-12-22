@@ -1,8 +1,5 @@
 package tech.mmarca.openwatch.devices.huawei
 
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-
 /**
  * The heart rate zones a band is told: the lowest bpm of each of the five, zone 1 first, the
  * maximum they come from and, where known, the resting rate. With a resting rate they are the
@@ -56,10 +53,8 @@ public object HuaweiHeartRateZones {
     /** The first tag of each posture after the upright one: sitting, swimming, other. */
     private val POSTURES = listOf(0x12, 0x21, 0x30)
 
-    /** A P2P sub-message's kind: data for the app. Its header is five little-endian ints and padding, 36 bytes. */
+    /** A P2P sub-message's kind ([HuaweiP2PSubMessage]): data for the app. */
     private const val SUB_DATA = 2
-    private const val SUB_VERSION = 1
-    private const val SUB_HEADER = 36
 
     /** Whether a band with [capabilities] takes zones over P2P. */
     public fun overTrack(capabilities: HuaweiCapabilities): Boolean = capabilities.expands(TRACK_BIT)
@@ -90,14 +85,7 @@ public object HuaweiHeartRateZones {
 
     /** The P2P data for a band with the track ability: a sub-message numbered [messageId] carrying the zones. */
     public fun trackMessage(zones: HuaweiZones, messageId: Int): ByteArray {
-        val body = trackBody(zones).encode()
-        val header = ByteBuffer.allocate(SUB_HEADER).order(ByteOrder.LITTLE_ENDIAN)
-            .putInt(SUB_DATA)
-            .putInt(SUB_VERSION)
-            .putInt(SUB_HEADER + body.size)
-            .putInt(0)
-            .putInt(messageId)
-        return header.array() + body
+        return HuaweiP2PSubMessage.encode(SUB_DATA, messageId, trackBody(zones).encode())
     }
 
     /**

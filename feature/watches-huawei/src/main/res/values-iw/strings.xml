@@ -41,6 +41,13 @@
     <string name="huawei_calendar_body">השבוע הקרוב ביומן של הטלפון נשלח ליומן בצמיד, ומתעדכן כל עוד הצמיד מחובר. אירועים שבוטלו או נדחו לא נכללים.</string>
     <string name="huawei_phone_workout_title">אימוני הטלפון בצמיד</string>
     <string name="huawei_phone_workout_body">ריצה, הליכה או רכיבה שאפליקציה אחרת מקליטה, כמו OpenVitals, מוצגת בצמיד תוך כדי, עם הדופק של הצמיד. כבוי בהתחלה: שעון Watch GT 4 לא הציג אותה, והאימונים של הצמיד עצמו לא מושפעים.</string>
+    <string name="huawei_route_send">שליחת מסלול למעקב</string>
+    <string name="huawei_route_sending">שולח את המסלול…</string>
+    <string name="huawei_route_sent">המסלול נמצא בשעון, בין המסלולים של אימון בחוץ.</string>
+    <string name="huawei_route_not_a_route">בקובץ הזה אין מסלול שהשעון יכול לעקוב אחריו. בחרו קובץ GPX עם מסלול.</string>
+    <string name="huawei_route_refused">השעון לא קיבל את המסלול.</string>
+    <string name="huawei_route_unreachable">לא ניתן היה להגיע לשעון. החזיקו אותו קרוב ונסו שוב.</string>
+    <string name="huawei_route_default_name">מסלול</string>
     <string name="huawei_find">איתור הצמיד</string>
     <string name="huawei_find_stop">עצירה</string>
     <string name="huawei_find_alerting">הצמיד מתריע במשך דקה, או עד שעוצרים אותו כאן או בצמיד.</string>

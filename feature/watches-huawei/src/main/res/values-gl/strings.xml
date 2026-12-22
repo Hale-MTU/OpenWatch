@@ -41,6 +41,13 @@
     <string name="huawei_calendar_body">Envía ao calendario da pulseira os próximos sete días do calendario do teléfono, e actualízaos mentres a pulseira está conectada. Os eventos cancelados e rexeitados quedan fóra.</string>
     <string name="huawei_phone_workout_title">Adestramentos do teléfono na pulseira</string>
     <string name="huawei_phone_workout_body">Unha carreira, paseo ou saída en bici que rexistra outra app, como OpenVitals, móstrase na pulseira mentres avanza, co pulso da pulseira. Desactivado ao principio: un Watch GT 4 non o mostrou, e os adestramentos propios da pulseira non cambian.</string>
+    <string name="huawei_route_send">Enviar unha ruta para seguir</string>
+    <string name="huawei_route_sending">Enviando a ruta…</string>
+    <string name="huawei_route_sent">A ruta está no reloxo, entre as rutas dun adestramento ao aire libre.</string>
+    <string name="huawei_route_not_a_route">Ese ficheiro non ten unha ruta que o reloxo poida seguir. Escolle un ficheiro GPX cun track ou unha ruta.</string>
+    <string name="huawei_route_refused">O reloxo non aceptou a ruta.</string>
+    <string name="huawei_route_unreachable">Non se puido contactar co reloxo. Teno preto e téntao de novo.</string>
+    <string name="huawei_route_default_name">Ruta</string>
     <string name="huawei_find">Atopar pulseira</string>
     <string name="huawei_find_stop">Deter</string>
     <string name="huawei_find_alerting">A pulseira avisa durante un minuto, ata que a deteñas aquí ou na pulseira.</string>

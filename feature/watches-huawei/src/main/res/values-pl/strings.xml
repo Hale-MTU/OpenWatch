@@ -41,6 +41,13 @@
     <string name="huawei_calendar_body">Wysyła do kalendarza opaski wydarzenia z kalendarza telefonu na najbliższy tydzień i aktualizuje je, gdy opaska jest połączona. Wydarzenia odwołane i odrzucone są pomijane.</string>
     <string name="huawei_phone_workout_title">Treningi z telefonu na opasce</string>
     <string name="huawei_phone_workout_body">Bieg, spacer lub jazda nagrywana przez inną aplikację, np. OpenVitals, pojawia się na opasce na bieżąco, z tętnem z opaski. Na początku wyłączone: Watch GT 4 jej nie pokazał, a własne treningi opaski się nie zmieniają.</string>
+    <string name="huawei_route_send">Wyślij trasę do przejścia</string>
+    <string name="huawei_route_sending">Wysyłanie trasy…</string>
+    <string name="huawei_route_sent">Trasa jest w zegarku, wśród tras treningu na zewnątrz.</string>
+    <string name="huawei_route_not_a_route">Ten plik nie zawiera trasy, którą zegarek mógłby śledzić. Wybierz plik GPX ze śladem lub trasą.</string>
+    <string name="huawei_route_refused">Zegarek nie przyjął trasy.</string>
+    <string name="huawei_route_unreachable">Nie udało się połączyć z zegarkiem. Trzymaj go blisko i spróbuj ponownie.</string>
+    <string name="huawei_route_default_name">Trasa</string>
     <string name="huawei_find">Znajdź opaskę</string>
     <string name="huawei_find_stop">Stop</string>
     <string name="huawei_find_alerting">Opaska daje sygnał przez minutę, chyba że wcześniej zatrzymasz go tutaj lub na opasce.</string>

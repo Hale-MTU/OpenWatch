@@ -41,6 +41,13 @@
     <string name="huawei_calendar_body">Invia i prossimi sette giorni del calendario del telefono al calendario del braccialetto e li mantiene aggiornati mentre il braccialetto è connesso. Gli eventi annullati e rifiutati vengono esclusi.</string>
     <string name="huawei_phone_workout_title">Allenamenti del telefono sul braccialetto</string>
     <string name="huawei_phone_workout_body">Una corsa, una camminata o un giro in bici registrato da un\'altra app, come OpenVitals, compare sul braccialetto mentre procede, con il battito del braccialetto. Disattivato all\'inizio: un Watch GT 4 non lo mostrava, e gli allenamenti del braccialetto stesso non cambiano.</string>
+    <string name="huawei_route_send">Invia un percorso da seguire</string>
+    <string name="huawei_route_sending">Invio del percorso…</string>
+    <string name="huawei_route_sent">Il percorso è sull\'orologio, tra i percorsi di un allenamento all\'aperto.</string>
+    <string name="huawei_route_not_a_route">Il file non contiene un percorso che l\'orologio possa seguire. Scegli un file GPX con una traccia o un percorso.</string>
+    <string name="huawei_route_refused">L\'orologio non ha accettato il percorso.</string>
+    <string name="huawei_route_unreachable">L\'orologio non è raggiungibile. Tienilo vicino e riprova.</string>
+    <string name="huawei_route_default_name">Percorso</string>
     <string name="huawei_find">Trova braccialetto</string>
     <string name="huawei_find_stop">Ferma</string>
     <string name="huawei_find_alerting">Il braccialetto emette un avviso per un minuto, finché non lo fermi qui o sul braccialetto.</string>

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Sync
@@ -40,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openwatch.core.presentation.resolve
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncUiState
 import tech.mmarca.openwatch.devices.huawei.HuaweiCameraRelay
+import tech.mmarca.openwatch.devices.huawei.HuaweiRouteSend
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.devices.huawei.R as HuaweiDeviceR
 import tech.mmarca.openwatch.features.device.R as DeviceR
@@ -67,9 +69,13 @@ fun HuaweiWatchPanelRoute(
     onOpenSettings: () -> Unit,
     onOpenFaces: () -> Unit,
     viewModel: HuaweiWatchPanelViewModel = hiltViewModel(),
+    routes: HuaweiRouteViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val band by viewModel.band.collectAsStateWithLifecycle()
+    val route by routes.state.collectAsStateWithLifecycle()
+    // Any file: a GPX file has no type every file manager knows.
+    val pickRoute = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(routes::send) }
     val find by viewModel.find.collectAsStateWithLifecycle()
     val syncDetails by viewModel.syncDetails.collectAsStateWithLifecycle()
     val pairAgain by viewModel.pairAgain.collectAsStateWithLifecycle()
@@ -105,6 +111,8 @@ fun HuaweiWatchPanelRoute(
             device, sync, band, onSync, onAllowSyncGrants, onOpenData, onOpenNotifications, viewModel::setNotifications,
             find = find,
             onToggleFind = { viewModel.toggleFind(device) },
+            route = route,
+            onSendRoute = { pickRoute.launch(arrayOf("*/*")) },
             onOpenAlarms = onOpenAlarms,
             onOpenSettings = onOpenSettings,
             onOpenFaces = onOpenFaces,
@@ -153,6 +161,8 @@ internal fun huaweiWatchPanel(
     onNotificationsChange: (Boolean) -> Unit = {},
     find: HuaweiFindState = HuaweiFindState(),
     onToggleFind: () -> Unit = {},
+    route: HuaweiRouteUiState = HuaweiRouteUiState(),
+    onSendRoute: () -> Unit = {},
     onOpenAlarms: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenFaces: () -> Unit = {},
@@ -184,6 +194,7 @@ internal fun huaweiWatchPanel(
             }
         }
         if (band.canFind) HuaweiFindButton(find, onToggleFind)
+        if (route.available) HuaweiRouteButton(route, onSendRoute)
         if (band.hasFaces) {
             OpenWatchOutlinedButton(onClick = onOpenFaces, modifier = Modifier.fillMaxWidth()) {
                 Icon(imageVector = Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
@@ -338,6 +349,32 @@ private fun HuaweiFindButton(find: HuaweiFindState, onToggle: () -> Unit) {
             color = if (find.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
         )
     }
+}
+
+/** Sending a route to follow: the button, and how the last one went. */
+@Composable
+private fun HuaweiRouteButton(route: HuaweiRouteUiState, onSend: () -> Unit) {
+    OpenWatchOutlinedButton(onClick = onSend, enabled = !route.sending, modifier = Modifier.fillMaxWidth()) {
+        Icon(imageVector = Icons.Outlined.Route, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+        Spacer(modifier = Modifier.width(Spacing.sm))
+        Text(stringResource(R.string.huawei_route_send))
+    }
+    val note = when {
+        route.sending -> R.string.huawei_route_sending
+        route.unreachable -> R.string.huawei_route_unreachable
+        else -> when (route.sent) {
+            HuaweiRouteSend.SENT -> R.string.huawei_route_sent
+            HuaweiRouteSend.NOT_A_ROUTE -> R.string.huawei_route_not_a_route
+            HuaweiRouteSend.REFUSED, HuaweiRouteSend.NO_ANSWER -> R.string.huawei_route_refused
+            null -> null
+        }
+    } ?: return
+    val failed = route.unreachable || (route.sent != null && route.sent != HuaweiRouteSend.SENT)
+    Text(
+        text = stringResource(note),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+    )
 }
 
 /** The band's model and software, as it said at its last session, and whether it was charging. */
