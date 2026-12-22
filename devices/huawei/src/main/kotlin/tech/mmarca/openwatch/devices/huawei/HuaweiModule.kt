@@ -88,6 +88,14 @@ abstract class HuaweiModule {
     abstract fun bindHuaweiQuickReplies(impl: HuaweiQuickRepliesRelay): HuaweiBandListener
 
     @Binds
+    @IntoSet
+    abstract fun bindHuaweiAppIcons(impl: HuaweiAppIconRelay): HuaweiBandListener
+
+    @Binds
+    @Singleton
+    abstract fun bindHuaweiAppIconSource(impl: AndroidHuaweiAppIconSource): HuaweiAppIconSource
+
+    @Binds
     @Singleton
     abstract fun bindHuaweiGpsDriver(impl: HuaweiGpsServiceDriver): HuaweiGpsDriver
 

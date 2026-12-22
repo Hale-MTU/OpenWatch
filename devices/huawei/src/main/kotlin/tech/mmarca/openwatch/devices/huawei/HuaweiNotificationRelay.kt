@@ -22,7 +22,8 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
  * (a call as a call, with its buttons; a message, a mail or any other with its title, sender and
  * text), taken off when the phone takes them off, and what the wearer does on the band carried
  * out on the phone: a call answered or declined, a reply sent. Which apps send is the shared
- * choice ([WatchNotificationPrefsStore]); each band has its own switch ([HuaweiStore]).
+ * choice ([WatchNotificationPrefsStore]); each band has its own switch ([HuaweiStore]). The
+ * app's icon follows its first notification on a link ([HuaweiAppIconRelay]).
  */
 @Singleton
 class HuaweiNotificationRelay @Inject constructor(
@@ -31,6 +32,7 @@ class HuaweiNotificationRelay @Inject constructor(
     private val store: HuaweiStore,
     private val held: HuaweiHeldLinks,
     private val actions: NotificationActions,
+    private val icons: HuaweiAppIconRelay,
     @param:ApplicationScope private val scope: CoroutineScope,
     private val dispatchers: DispatcherProvider,
 ) : NotificationSink, HuaweiBandListener {
@@ -75,6 +77,8 @@ class HuaweiNotificationRelay @Inject constructor(
         val bandTerms = terms.getOrPut(link) { notifications.terms() }
         sent[key] = message
         notifications.send(toBand(message), bandTerms)
+        // The app's icon goes after its first notification on the link, so a ringing call waits on nothing.
+        if (message.categoryOrdinal != NotificationFilter.Category.INCOMING_CALL) icons.notified(device.id, message.packageName)
     }
 
     /** The bands a notification goes to: each with a link held, which is made sure of before sending ([HuaweiHeldLinks.grantedLink]). */

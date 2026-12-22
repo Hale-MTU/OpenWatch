@@ -20,7 +20,8 @@ public object HuaweiQuickReplies {
     private const val CONNECT = 7003
     private const val UPDATE = 7002
 
-    public fun available(capabilities: HuaweiCapabilities): Boolean = capabilities.expands(BIT)
+    public fun available(capabilities: HuaweiCapabilities): Boolean =
+        capabilities.expands(BIT) && capabilities.supports(HuaweiP2P.SERVICE, HuaweiP2P.COMMAND)
 
     public fun connect(): ByteArray = huaweiTlv { int(0x01, CONNECT) }.encode()
 

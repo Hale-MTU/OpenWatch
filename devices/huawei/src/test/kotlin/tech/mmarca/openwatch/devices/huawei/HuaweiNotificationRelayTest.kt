@@ -65,7 +65,7 @@ class HuaweiNotificationRelayTest {
         )
         val band = BleDiscoveredDevice("64:79:24:8A:A3:F7", "HUAWEI Band 11-3F7", null, emptySet(), classicServiceUuids = setOf(HuaweiWatches.SERIAL_SERVICE))
         val device = (onboard(band, "Band") as HuaweiOnboardOutcome.Succeeded).device
-        val relay = HuaweiNotificationRelay(settings, registry, store, held, actions, backgroundScope, dispatchers())
+        val relay = HuaweiNotificationRelay(settings, registry, store, held, actions, HuaweiAppIconRelay(store, mockk()), backgroundScope, dispatchers())
         backgroundScope.launch {
             val responder = HuaweiBandResponder(registry, store, held, setOf(relay))
             sessions.hold(device, answer = { link -> responder.answer(device, link) }) { link ->
