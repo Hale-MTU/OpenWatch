@@ -112,6 +112,9 @@ public object HuaweiEphemeris {
         return tag to (fields.byte(0x05) ?: return null)
     }
 
+    /** The time the answer to [consult] names, in seconds: the vendor's app reads it as how long the watch gives the phone. */
+    public fun consultSeconds(answer: HuaweiTlv): Int? = answer.child(0x81)?.byte(0x04)
+
     public fun status(status: Int): HuaweiTlv = huaweiTlv { byte(0x01, status) }
 
     public fun fileList(names: List<String>): HuaweiTlv = huaweiTlv { string(0x01, names.joinToString(";")) }

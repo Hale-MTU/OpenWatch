@@ -56,6 +56,7 @@
     <string name="huawei_ephemeris_imported">Pakett salvestatud.</string>
     <string name="huawei_ephemeris_not_a_package">See fail ei ole satelliidiandmete pakett: zip, milles on aeg, ephemeris_config.json ja selle failid.</string>
     <string name="huawei_ephemeris_unreadable">Faili ei saanud lugeda.</string>
+    <string name="huawei_ephemeris_details">Satelliidiandmete üksikasjad</string>
     <string name="huawei_route_send">Saada järgitav marsruut</string>
     <string name="huawei_route_sending">Marsruudi saatmine…</string>
     <string name="huawei_route_sent">Marsruut on kellas, välistreeningu marsruutide hulgas.</string>

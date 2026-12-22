@@ -56,6 +56,7 @@
     <string name="huawei_ephemeris_imported">Paketti tallennettu.</string>
     <string name="huawei_ephemeris_not_a_package">Tiedosto ei ole satelliittitietopaketti: zip, jossa on aika, ephemeris_config.json ja sen tiedostot.</string>
     <string name="huawei_ephemeris_unreadable">Tiedostoa ei voitu lukea.</string>
+    <string name="huawei_ephemeris_details">Satelliittitietojen tiedot</string>
     <string name="huawei_route_send">Lähetä seurattava reitti</string>
     <string name="huawei_route_sending">Lähetetään reittiä…</string>
     <string name="huawei_route_sent">Reitti on kellossa ulkoharjoituksen reittien joukossa.</string>

@@ -56,6 +56,7 @@
     <string name="huawei_ephemeris_imported">Balíček uložen.</string>
     <string name="huawei_ephemeris_not_a_package">Tento soubor není balíček satelitních dat: zip s časem, ephemeris_config.json a jeho soubory.</string>
     <string name="huawei_ephemeris_unreadable">Soubor nešlo přečíst.</string>
+    <string name="huawei_ephemeris_details">Podrobnosti satelitních dat</string>
     <string name="huawei_route_send">Odeslat trasu ke sledování</string>
     <string name="huawei_route_sending">Odesílání trasy…</string>
     <string name="huawei_route_sent">Trasa je v hodinkách mezi trasami venkovního tréninku.</string>

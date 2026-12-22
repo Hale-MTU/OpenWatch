@@ -51,6 +51,15 @@ public class HuaweiTlv(public val entries: List<HuaweiTlvEntry> = emptyList()) {
     /** Every value under [tag] read as a body. */
     public fun children(tag: Int): List<HuaweiTlv> = all(tag).map(::parse)
 
+    /**
+     * The tags and the sizes of their values, never a value, for a log: `81{02:1,03:4},7f:4`. A tag
+     * with its top bit set shows the body inside it, where its value reads as one.
+     */
+    public fun layout(): String = entries.joinToString(",") { entry ->
+        val inner = if (entry.tag and 0x80 != 0) runCatching { parse(entry.value) }.getOrNull()?.takeIf { it.entries.isNotEmpty() } else null
+        if (inner != null) "%02x{%s}".format(entry.tag, inner.layout()) else "%02x:%d".format(entry.tag, entry.value.size)
+    }
+
     public fun encode(): ByteArray {
         val out = java.io.ByteArrayOutputStream()
         for (entry in entries) {

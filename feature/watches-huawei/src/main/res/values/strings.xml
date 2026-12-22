@@ -59,6 +59,7 @@
     <string name="huawei_ephemeris_imported">Package kept.</string>
     <string name="huawei_ephemeris_not_a_package">That file is not a satellite data package: a zip with a time, an ephemeris_config.json and its files.</string>
     <string name="huawei_ephemeris_unreadable">The file could not be read.</string>
+    <string name="huawei_ephemeris_details">Satellite data details</string>
     <string name="huawei_route_send">Send a route to follow</string>
     <string name="huawei_route_sending">Sending the route…</string>
     <string name="huawei_route_sent">The route is on the watch, among the routes of an outdoor workout.</string>

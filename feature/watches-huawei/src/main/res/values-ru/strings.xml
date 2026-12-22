@@ -56,6 +56,7 @@
     <string name="huawei_ephemeris_imported">Пакет сохранён.</string>
     <string name="huawei_ephemeris_not_a_package">Этот файл не является пакетом спутниковых данных: zip со временем, ephemeris_config.json и его файлами.</string>
     <string name="huawei_ephemeris_unreadable">Не удалось прочитать файл.</string>
+    <string name="huawei_ephemeris_details">Сведения о спутниковых данных</string>
     <string name="huawei_route_send">Отправить маршрут</string>
     <string name="huawei_route_sending">Отправка маршрута…</string>
     <string name="huawei_route_sent">Маршрут на часах, среди маршрутов тренировки на улице.</string>

@@ -20,7 +20,9 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiBridgeSatellites
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisHeld
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisImport
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisStore
+import tech.mmarca.openwatch.devices.huawei.HuaweiLog
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
+import tech.mmarca.openwatch.devices.huawei.isSatelliteLogLine
 import tech.mmarca.openwatch.navigation.DeviceDetail
 
 /**
@@ -47,6 +49,7 @@ class HuaweiEphemerisViewModel internal constructor(
     private val dispatchers: DispatcherProvider,
     private val store: HuaweiStore,
     private val packages: HuaweiEphemerisPackages,
+    private val logLines: () -> List<String> = { HuaweiLog.lines() },
 ) : ViewModel() {
 
     @Inject
@@ -62,6 +65,20 @@ class HuaweiEphemerisViewModel internal constructor(
 
     private val _state = MutableStateFlow(read())
     val state: StateFlow<HuaweiEphemerisUiState> = _state.asStateFlow()
+
+    private val _details = MutableStateFlow<List<String>?>(null)
+
+    /** The satellite data's lines of the family's log as they stood when the wearer asked; null while not shown. */
+    val details: StateFlow<List<String>?> = _details.asStateFlow()
+
+    /** Shows each step of the watch's satellite data updates: what a wearer whose watch says it timed out shares. */
+    fun showDetails() {
+        _details.value = logLines().filter(::isSatelliteLogLine)
+    }
+
+    fun dismissDetails() {
+        _details.value = null
+    }
 
     /** Reads again what the watch last asked for, as it asks while the panel is open. */
     fun refresh() {

@@ -31,6 +31,14 @@ class HuaweiEphemerisViewModelTest {
     private val store = HuaweiStore(FakeDeviceStateRepository(), testSeal())
     private var held: HuaweiEphemerisHeld? = null
 
+    private val log = listOf(
+        "2026-12-22 18:00:00.000 in: 1f/01 (9) unasked",
+        "2026-12-22 18:00:00.001 aGPS: the watch asks, operation 1 [81{02:1,03:4}]",
+        "2026-12-22 18:00:00.002 sync: steps 120 entries",
+        "2026-12-22 18:00:00.003 out: 1c/05 (257)",
+        "2026-12-22 18:00:00.004 out: 01/0f (12)",
+    )
+
     private fun viewModel() = HuaweiEphemerisViewModel(
         routeHandle(DeviceDetail("watch")),
         mainDispatcherRule.dispatcherProvider,
@@ -42,7 +50,18 @@ class HuaweiEphemerisViewModelTest {
             },
             held = { held },
         ),
+        logLines = { log },
     )
+
+    @Test
+    fun `its details are the satellite data's lines of the log, the relay's own and each message of its services`() {
+        val viewModel = viewModel()
+
+        viewModel.showDetails()
+        assertEquals(listOf(log[0], log[1], log[3]), viewModel.details.value)
+        viewModel.dismissDetails()
+        assertNull(viewModel.details.value)
+    }
 
     @Test
     fun `nothing shows until the watch asks, then what it asked for, the switch and the package`() {

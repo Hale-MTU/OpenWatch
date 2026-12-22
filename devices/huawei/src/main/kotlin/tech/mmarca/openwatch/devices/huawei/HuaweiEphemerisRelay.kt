@@ -6,6 +6,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
@@ -19,6 +20,10 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
  * file by file. A watch that asks is noted either way, with the kind it wants where it said, so the
  * panel can show the switch and what to bring. A package older than [MAX_AGE] is not sent: the
  * watch does not check what it gets.
+ *
+ * Each step leaves a line in [HuaweiLog], with the time since the watch asked, and so does each
+ * thing the watch says that is not answered: a watch that says its update timed out is far from
+ * here, and what the wearer shares ([isSatelliteLogLine]) is all there is to read.
  */
 @Singleton
 class HuaweiEphemerisRelay(
@@ -42,7 +47,7 @@ class HuaweiEphemerisRelay(
     private val log = HuaweiLog
 
     /** The transfer under way on each link: the package, the kind asked for, the watch's terms, the file being sent. */
-    private class Transfer(val pack: HuaweiEphemerisPackage, val entry: HuaweiEphemerisPackage.Entry, val version: Int) {
+    private class Transfer(val pack: HuaweiEphemerisPackage, val entry: HuaweiEphemerisPackage.Entry, val version: Int, val askedAt: Long) {
         var terms: HuaweiEphemeris.Terms? = null
         var file: Pair<String, ByteArray>? = null
         var sent = 0
@@ -50,46 +55,72 @@ class HuaweiEphemerisRelay(
 
     private val transfers = ConcurrentHashMap<HuaweiLink, Transfer>()
 
+    /** The whole of both services: what is not answered is still written down. */
     override fun handles(packet: HuaweiPacket): Boolean =
-        packet.isOf(HuaweiEphemeris.SERVICE, HuaweiEphemeris.OPERATION) || packet.serviceId == HuaweiEphemeris.FILES
+        packet.serviceId == HuaweiEphemeris.SERVICE || packet.serviceId == HuaweiEphemeris.FILES
 
     override suspend fun handle(device: BleSensorDevice, link: HuaweiLink, packet: HuaweiPacket) {
-        if (packet.serviceId == HuaweiEphemeris.SERVICE) asked(device, link, packet.tlv()) else transfer(device, link, packet)
+        when {
+            packet.isOf(HuaweiEphemeris.SERVICE, HuaweiEphemeris.OPERATION) -> asked(device, link, packet.tlv())
+            // An answer that came after its question stopped waiting, or a question not known.
+            packet.serviceId == HuaweiEphemeris.SERVICE -> log.log("aGPS: ${name(packet)} not answered [${layout(packet)}]")
+            else -> transfer(device, link, packet)
+        }
     }
 
     private fun asked(device: BleSensorDevice, link: HuaweiLink, body: HuaweiTlv) {
-        if (HuaweiEphemeris.operation(body) != HuaweiEphemeris.DOWNLOAD) return
+        val operation = HuaweiEphemeris.operation(body)
+        log.log("aGPS: the watch asks, operation $operation [${body.layout()}]")
+        if (operation != HuaweiEphemeris.DOWNLOAD) return log.log("aGPS: not a download, not answered")
         transfers.remove(link)
+        val askedAt = now()
         val previous = store.ephemerisAsked(device.id)?.second
-        store.putEphemerisAsked(device.id, now(), previous)
-        if (!store.sendsEphemeris(device.id)) return log.log("aGPS: the watch asks for satellite data; not sent, switched off")
-        val pack = packages.read()?.takeIf { fresh(it.madeAtMillis, MAX_AGE) }
-        if (pack == null && !bridge.installed()) {
+        store.putEphemerisAsked(device.id, askedAt, previous)
+        if (!store.sendsEphemeris(device.id)) return log.log("aGPS: not answered: switched off for this watch in OpenWatch")
+        val kept = packages.read()
+        val pack = kept?.takeIf { fresh(it.madeAtMillis, MAX_AGE) }
+        if (kept != null && pack == null) log.log("aGPS: the imported package is ${minutesOld(kept.madeAtMillis)} min old, too old to send")
+        val withBridge = bridge.installed()
+        if (pack == null && !withBridge) {
             // The vendor's app is silent where it has nothing: so is the phone.
-            return log.log("aGPS: the watch asks for satellite data; no fresh package kept and no OpenBridge")
+            return log.log("aGPS: not answered: no fresh package imported and no OpenBridge installed")
         }
-        scope.launch(dispatchers.io) {
-            // OpenBridge may download first: it is asked at once, while the watch says what it wants.
-            val fromBridge = async { if (bridge.installed()) bridge.agnss() else HuaweiBridgeAgnss.Missing }
-            runSuspendCatching {
-                link.send(HuaweiEphemeris.SERVICE, HuaweiEphemeris.OPERATION, HuaweiEphemeris.answer(HuaweiEphemeris.OK))
-                val (tag, version) = HuaweiEphemeris.wanted(link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.CONSULT, HuaweiEphemeris.consult()).tlv())
-                    ?: return@runSuspendCatching log.log("aGPS: the watch did not say what it wants")
-                store.putEphemerisAsked(device.id, now(), "$tag v$version")
-                val chosen = pack?.entry(tag)?.takeIf { it.version == version }?.let { pack to it }
-                    ?: bridgePackage(tag, version, fromBridge.await())
-                if (chosen == null) {
-                    log.log("aGPS: the watch wants $tag v$version, which nothing kept has")
-                    link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.NONE))
-                    return@runSuspendCatching
-                }
-                val (source, entry) = chosen
-                transfers[link] = Transfer(source, entry, version)
-                log.log("aGPS: the watch wants $tag v$version: ${entry.files.size} file(s) ready")
-                link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.READY))
-            }.onFailure { log.log("aGPS: not offered: ${it::class.simpleName}") }
-            fromBridge.cancel()
+        scope.launch(dispatchers.io) { offer(device, link, pack, withBridge, askedAt) }
+    }
+
+    /** Says there is data, asks the watch which kind and version it wants, and says whether that is here. */
+    private suspend fun offer(device: BleSensorDevice, link: HuaweiLink, pack: HuaweiEphemerisPackage?, withBridge: Boolean, askedAt: Long) = coroutineScope {
+        // OpenBridge may download first: it is asked at once, while the watch says what it wants.
+        val fromBridge = async {
+            if (!withBridge) return@async HuaweiBridgeAgnss.Missing to 0L
+            val started = now()
+            bridge.agnss() to now() - started
         }
+        var step = "answering the watch"
+        runSuspendCatching {
+            link.send(HuaweiEphemeris.SERVICE, HuaweiEphemeris.OPERATION, HuaweiEphemeris.answer(HuaweiEphemeris.OK))
+            step = "asking what the watch wants"
+            val consulted = link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.CONSULT, HuaweiEphemeris.consult()).tlv()
+            val (tag, version) = HuaweiEphemeris.wanted(consulted)
+                ?: return@runSuspendCatching log.log("aGPS: the watch did not say what it wants [${consulted.layout()}]")
+            store.putEphemerisAsked(device.id, askedAt, "$tag v$version")
+            val seconds = HuaweiEphemeris.consultSeconds(consulted)?.let { ", its time $it s" }.orEmpty()
+            log.log("aGPS: the watch wants $tag v$version$seconds, ${since(askedAt)}")
+            step = "waiting for OpenBridge"
+            val fromPackage = pack?.entry(tag)?.takeIf { it.version == version }?.let { pack to it }
+            if (pack != null && fromPackage == null) log.log("aGPS: the imported package has no $tag v$version")
+            val chosen = fromPackage ?: bridgePackage(tag, version, fromBridge.await())
+            step = "telling the watch"
+            if (chosen == null) {
+                val answer = link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.NONE))
+                return@runSuspendCatching log.log("aGPS: told the watch there is none (it answered ${code(answer)}), ${since(askedAt)}")
+            }
+            val (source, entry) = chosen
+            transfers[link] = Transfer(source, entry, version, askedAt)
+            val answer = link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.READY))
+            log.log("aGPS: told the watch ${entry.files.size} file(s) are ready (it answered ${code(answer)}), ${since(askedAt)}")
+        }.onFailure { log.log("aGPS: stopped while $step: ${it::class.simpleName}, ${since(askedAt)}") }
+        fromBridge.cancel()
     }
 
     /**
@@ -97,19 +128,30 @@ class HuaweiEphemerisRelay(
      * version it is made for ([BRIDGE_TAG], [BRIDGE_VERSION]) and the file is fresh; the outcome is
      * noted for the panel either way.
      */
-    private fun bridgePackage(tag: String, version: Int, answer: HuaweiBridgeAgnss): Pair<HuaweiEphemerisPackage, HuaweiEphemerisPackage.Entry>? {
+    private fun bridgePackage(tag: String, version: Int, answered: Pair<HuaweiBridgeAgnss, Long>): Pair<HuaweiEphemerisPackage, HuaweiEphemerisPackage.Entry>? {
+        val (answer, tookMillis) = answered
         if (answer is HuaweiBridgeAgnss.Missing) return null
         packages.noteBridge(answer, now())
-        if (!tag.endsWith(BRIDGE_TAG) || version != BRIDGE_VERSION) return null
-        if (answer !is HuaweiBridgeAgnss.Ready) {
-            log.log("aGPS: OpenBridge gave nothing (${answer::class.simpleName})")
+        log.log("aGPS: OpenBridge answered in $tookMillis ms: ${describe(answer)}")
+        if (!tag.endsWith(BRIDGE_TAG) || version != BRIDGE_VERSION) {
+            log.log("aGPS: OpenBridge makes $BRIDGE_TAG v$BRIDGE_VERSION only, not what the watch wants")
             return null
         }
-        if (!fresh(answer.madeAtMillis, BRIDGE_MAX_AGE)) return null
+        if (answer !is HuaweiBridgeAgnss.Ready) return null
+        if (!fresh(answer.madeAtMillis, BRIDGE_MAX_AGE)) {
+            log.log("aGPS: OpenBridge's file is ${minutesOld(answer.madeAtMillis)} min old, too old to send")
+            return null
+        }
         val entry = HuaweiEphemerisPackage.Entry(version, BRIDGE_FOLDER, listOf(BRIDGE_FILE))
         val pack = HuaweiEphemerisPackage(answer.madeAtMillis, mapOf(tag to entry), mapOf("$BRIDGE_FOLDER/$BRIDGE_FILE" to answer.file))
-        log.log("aGPS: OpenBridge's file, ${answer.file.size} byte(s)")
         return pack to entry
+    }
+
+    private fun describe(answer: HuaweiBridgeAgnss): String = when (answer) {
+        is HuaweiBridgeAgnss.Ready -> "a file of ${answer.file.size} byte(s), made ${minutesOld(answer.madeAtMillis)} min ago"
+        HuaweiBridgeAgnss.Off -> "its satellite data is switched off"
+        HuaweiBridgeAgnss.Failed -> "it could not make the file"
+        HuaweiBridgeAgnss.Missing -> "not installed"
     }
 
     private fun fresh(madeAtMillis: Long, maxAge: Duration): Boolean {
@@ -117,8 +159,12 @@ class HuaweiEphemerisRelay(
         return age >= 0 && age <= maxAge.toMillis()
     }
 
+    private fun minutesOld(madeAtMillis: Long): Long = (now() - madeAtMillis) / 60_000
+
+    private fun since(askedAt: Long): String = "${now() - askedAt} ms after the watch asked"
+
     private suspend fun transfer(device: BleSensorDevice, link: HuaweiLink, packet: HuaweiPacket) {
-        val transfer = transfers[link] ?: return
+        val transfer = transfers[link] ?: return log.log("aGPS: ${name(packet)} with no transfer under way, dropped [${layout(packet)}]")
         if (packet.commandId == HuaweiEphemeris.UNIT) {
             // The watch's word on the units it took: raw like them, a status where something went wrong.
             val code = runCatching { HuaweiTlv.parse(link.openRaw(packet.body)).int(0x7F) }.getOrNull()
@@ -128,14 +174,18 @@ class HuaweiEphemerisRelay(
         val body = packet.tlv()
         when (packet.commandId) {
             HuaweiEphemeris.LIST -> {
-                val named = body.byte(0x02) == HuaweiEphemeris.NAMED_FILES && transfer.version in KNOWN_VERSIONS
+                val kind = body.byte(0x02)
+                val named = kind == HuaweiEphemeris.NAMED_FILES && transfer.version in KNOWN_VERSIONS
                 link.send(HuaweiEphemeris.FILES, HuaweiEphemeris.LIST, if (named) HuaweiEphemeris.fileList(transfer.entry.files) else HuaweiEphemeris.answer(HuaweiEphemeris.REFUSED))
-                if (!named) end(link, "the watch asked for files of a kind not known")
+                if (!named) return end(link, "the watch asked for files of kind $kind, version ${transfer.version}")
+                log.log("aGPS: the watch asks for the file list: ${transfer.entry.files.size} file(s), ${since(transfer.askedAt)}")
             }
             HuaweiEphemeris.TERMS -> {
-                val terms = HuaweiEphemeris.terms(body)?.takeIf { it.kind == HuaweiEphemeris.NAMED_FILES } ?: return end(link, "terms not taken")
+                val terms = HuaweiEphemeris.terms(body)?.takeIf { it.kind == HuaweiEphemeris.NAMED_FILES }
+                    ?: return end(link, "terms not taken (code ${body.int(0x7F)}, kind ${body.byte(0x06)}) [${body.layout()}]")
                 transfer.terms = terms
                 link.send(HuaweiEphemeris.FILES, HuaweiEphemeris.TERMS, HuaweiEphemeris.answer(HuaweiEphemeris.OK))
+                log.log("aGPS: the watch's terms: units of ${terms.unitSize} byte(s), at most ${terms.maxPart} a part${body.int(0x05)?.let { ", its time $it" }.orEmpty()}")
             }
             HuaweiEphemeris.FILE_INFO -> {
                 val name = body.string(0x01)
@@ -146,23 +196,27 @@ class HuaweiEphemerisRelay(
                 }
                 transfer.file = name to bytes
                 link.send(HuaweiEphemeris.FILES, HuaweiEphemeris.FILE_INFO, HuaweiEphemeris.fileInfo(bytes))
+                log.log("aGPS: the watch asks about $name: ${bytes.size} byte(s)")
             }
             HuaweiEphemeris.PART -> {
-                val (name, bytes) = transfer.file ?: return
-                val terms = transfer.terms ?: return
+                val (name, bytes) = transfer.file ?: return log.log("aGPS: a part asked for before its file, dropped")
+                val terms = transfer.terms ?: return log.log("aGPS: a part asked for before the terms, dropped")
                 val offset = body.int(0x02)?.takeIf { it in bytes.indices } ?: return end(link, "a part outside the file")
                 if (body.string(0x01) != name) return end(link, "a part of another file")
                 link.send(HuaweiEphemeris.FILES, HuaweiEphemeris.PART, HuaweiEphemeris.partAnswer(HuaweiEphemeris.storedName(device.address, name), offset))
-                for (unit in HuaweiEphemeris.units(bytes, offset, terms)) link.sendRaw(HuaweiEphemeris.FILES, HuaweiEphemeris.UNIT, unit, link.isSealed)
+                val units = HuaweiEphemeris.units(bytes, offset, terms)
+                for (unit in units) link.sendRaw(HuaweiEphemeris.FILES, HuaweiEphemeris.UNIT, unit, link.isSealed)
+                log.log("aGPS: part from $offset of ${bytes.size}: ${units.size} unit(s) sent")
             }
             HuaweiEphemeris.DONE -> {
                 transfer.sent++
                 transfer.file = null
                 transfer.terms = null
                 link.send(HuaweiEphemeris.FILES, HuaweiEphemeris.DONE, HuaweiEphemeris.answer(HuaweiEphemeris.OK))
-                log.log("aGPS: file ${transfer.sent} of ${transfer.entry.files.size} sent (result ${body.byte(0x01)})")
+                log.log("aGPS: file ${transfer.sent} of ${transfer.entry.files.size} sent (result ${body.byte(0x01)}), ${since(transfer.askedAt)}")
                 if (transfer.sent >= transfer.entry.files.size) transfers.remove(link)
             }
+            else -> log.log("aGPS: ${name(packet)} not known, not answered [${body.layout()}]")
         }
     }
 
@@ -170,6 +224,14 @@ class HuaweiEphemerisRelay(
         transfers.remove(link)
         log.log("aGPS: stopped: $why")
     }
+
+    private fun name(packet: HuaweiPacket): String = "%02x/%02x".format(packet.serviceId, packet.commandId)
+
+    /** A message's layout, never its bytes; a part of a file, which is raw, has none. */
+    private fun layout(packet: HuaweiPacket): String =
+        if (packet.isRaw) "raw" else runCatching { packet.tlv().layout() }.getOrDefault("unreadable")
+
+    private fun code(answer: HuaweiPacket): String = runCatching { answer.tlv().int(0x7F) }.getOrNull()?.toString() ?: "no code"
 
     private companion object {
         /** The newest a package must be to be sent: the data in it ages by the hour. */
@@ -188,3 +250,8 @@ class HuaweiEphemerisRelay(
         val KNOWN_VERSIONS = 1..3
     }
 }
+
+/** A line of [HuaweiLog] that belongs to a watch's satellite data: the relay's own, or a message of either service. */
+fun isSatelliteLogLine(line: String): Boolean = "aGPS:" in line || SatelliteMessage.containsMatchIn(line)
+
+private val SatelliteMessage = Regex("""\b1[cf]/[0-9a-f]{2}\b""")

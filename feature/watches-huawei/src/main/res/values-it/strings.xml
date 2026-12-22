@@ -56,6 +56,7 @@
     <string name="huawei_ephemeris_imported">Pacchetto salvato.</string>
     <string name="huawei_ephemeris_not_a_package">Il file non è un pacchetto di dati satellitari: uno zip con un orario, un ephemeris_config.json e i suoi file.</string>
     <string name="huawei_ephemeris_unreadable">Impossibile leggere il file.</string>
+    <string name="huawei_ephemeris_details">Dettagli dei dati satellitari</string>
     <string name="huawei_route_send">Invia un percorso da seguire</string>
     <string name="huawei_route_sending">Invio del percorso…</string>
     <string name="huawei_route_sent">Il percorso è sull\'orologio, tra i percorsi di un allenamento all\'aperto.</string>

@@ -56,6 +56,7 @@
     <string name="huawei_ephemeris_imported">החבילה נשמרה.</string>
     <string name="huawei_ephemeris_not_a_package">הקובץ הזה אינו חבילת נתוני לוויינים: קובץ zip עם זמן, ephemeris_config.json והקבצים שלו.</string>
     <string name="huawei_ephemeris_unreadable">לא ניתן היה לקרוא את הקובץ.</string>
+    <string name="huawei_ephemeris_details">פרטי נתוני הלוויינים</string>
     <string name="huawei_route_send">שליחת מסלול למעקב</string>
     <string name="huawei_route_sending">שולח את המסלול…</string>
     <string name="huawei_route_sent">המסלול נמצא בשעון, בין המסלולים של אימון בחוץ.</string>

@@ -56,6 +56,7 @@
     <string name="huawei_ephemeris_imported">パッケージを保存しました。</string>
     <string name="huawei_ephemeris_not_a_package">このファイルは衛星データパッケージ（時刻、ephemeris_config.json とそのファイルを含む zip）ではありません。</string>
     <string name="huawei_ephemeris_unreadable">ファイルを読み込めませんでした。</string>
+    <string name="huawei_ephemeris_details">衛星データの詳細</string>
     <string name="huawei_route_send">たどるルートを送信</string>
     <string name="huawei_route_sending">ルートを送信中…</string>
     <string name="huawei_route_sent">ルートはウォッチの屋外ワークアウトのルートに追加されました。</string>

@@ -56,6 +56,7 @@
     <string name="huawei_ephemeris_imported">已保存数据包。</string>
     <string name="huawei_ephemeris_not_a_package">该文件不是卫星数据包（包含时间、ephemeris_config.json 及其文件的 zip）。</string>
     <string name="huawei_ephemeris_unreadable">无法读取该文件。</string>
+    <string name="huawei_ephemeris_details">卫星数据详情</string>
     <string name="huawei_route_send">发送要跟随的路线</string>
     <string name="huawei_route_sending">正在发送路线…</string>
     <string name="huawei_route_sent">路线已在手表上，位于户外运动的路线中。</string>

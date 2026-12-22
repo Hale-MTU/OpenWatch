@@ -85,6 +85,7 @@ fun HuaweiWatchPanelRoute(
     val songs by music.state.collectAsStateWithLifecycle()
     val pickSongs = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> music.send(uris) }
     val ephemeris by satellites.state.collectAsStateWithLifecycle()
+    val satelliteDetails by satellites.details.collectAsStateWithLifecycle()
     val pickEphemeris = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(satellites::import) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { satellites.refresh() }
     val find by viewModel.find.collectAsStateWithLifecycle()
@@ -126,7 +127,15 @@ fun HuaweiWatchPanelRoute(
             onSendRoute = { pickRoute.launch(arrayOf("*/*")) },
             music = songs,
             onSendMusic = { pickSongs.launch(arrayOf("audio/*")) },
-            ephemeris = HuaweiEphemerisSection(ephemeris, satellites::setOn) { pickEphemeris.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+            ephemeris = HuaweiEphemerisSection(
+                state = ephemeris,
+                onSwitch = satellites::setOn,
+                onImport = { pickEphemeris.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+                details = satelliteDetails,
+                appVersion = viewModel.appVersion,
+                onShowDetails = satellites::showDetails,
+                onDismissDetails = satellites::dismissDetails,
+            ),
             onOpenAlarms = onOpenAlarms,
             onOpenSettings = onOpenSettings,
             onOpenFaces = onOpenFaces,

@@ -91,6 +91,13 @@ class HuaweiTlvTest {
     }
 
     @Test
+    fun `a body's layout names its tags and sizes, inside a body too, never a value`() {
+        val tlv = huaweiTlv { child(0x81) { byte(0x02, 1); int(0x03, 1_766_400) }; int(0x7F, 100_000); bytes(0x90, byteArrayOf(1)) }
+
+        assertEquals("81{02:1,03:4},7f:4,90:1", tlv.layout())
+    }
+
+    @Test
     fun `a value that runs past its body is refused`() {
         assertThrows(HuaweiProtocolException::class.java) { HuaweiTlv.parse("010503".huaweiHexBytes()) }
         assertThrows(HuaweiProtocolException::class.java) { HuaweiTlv.parse("0181".huaweiHexBytes()) }

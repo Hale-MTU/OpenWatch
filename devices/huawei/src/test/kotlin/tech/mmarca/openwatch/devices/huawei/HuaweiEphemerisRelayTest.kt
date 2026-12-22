@@ -90,6 +90,11 @@ class HuaweiEphemerisRelayTest {
 
     private fun FakeHuaweiBand.last(commandId: Int) = received.last { it.isOf(HuaweiEphemeris.FILES, commandId) }.tlv()
 
+    /** The satellite data's lines written since [mark], as the panel's details show them. */
+    private fun logSince(mark: Long) = HuaweiLog.lines(since = mark).filter(::isSatelliteLogLine).joinToString("\n")
+
+    private fun assertLogged(log: String, vararg steps: String) = steps.forEach { assertTrue(it, it in log) }
+
     @Test
     fun `a watch switched on is sent each file of the kind it asks for, part by part, as the vendor's app sends them`() = runTest {
         packages.keep(EphemerisPackages.zip(now - 600_000, mapOf("HW_AGNSS_RTCM_33" to rtcm, "HW_PGNSS_EXTRA" to extra)))
@@ -125,6 +130,7 @@ class HuaweiEphemerisRelayTest {
     @Test
     fun `a watch switched off, a package too old or of another kind are not sent, and the ask is noted`() = runTest {
         val (band, id) = held()
+        val mark = HuaweiLog.mark()
 
         band.ask()
         runCurrent()
@@ -141,6 +147,35 @@ class HuaweiEphemerisRelayTest {
         band.ask()
         runCurrent()
         assertEquals(HuaweiEphemeris.NONE, status)
+        assertLogged(
+            logSince(mark),
+            "aGPS: not answered: switched off for this watch in OpenWatch",
+            "aGPS: the imported package is 180 min old, too old to send",
+            "aGPS: not answered: no fresh package imported and no OpenBridge installed",
+            "aGPS: the imported package has no ${EphemerisPackages.AGNSS_TAG} v3",
+            "aGPS: told the watch there is none (it answered 100000)",
+        )
+    }
+
+    @Test
+    fun `what the watch sends that is not answered is written down for the report`() = runTest {
+        val (band, id) = held()
+        store.putSendsEphemeris(id, true)
+        val mark = HuaweiLog.mark()
+
+        band.push(HuaweiEphemeris.SERVICE, HuaweiEphemeris.OPERATION, huaweiTlv { child(0x81) { byte(0x02, 2); int(0x03, 1_766_400) } })
+        band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.LIST, huaweiTlv { byte(0x02, 1) })
+        band.push(HuaweiEphemeris.SERVICE, HuaweiEphemeris.CONSULT, huaweiTlv { child(0x81) { byte(0x05, 3) } })
+        runCurrent()
+
+        assertTrue(band.received.none { it.serviceId == HuaweiEphemeris.SERVICE || it.serviceId == HuaweiEphemeris.FILES })
+        assertLogged(
+            logSince(mark),
+            "aGPS: the watch asks, operation 2 [81{02:1,03:4}]",
+            "aGPS: not a download, not answered",
+            "aGPS: 1c/01 with no transfer under way, dropped [02:1]",
+            "aGPS: 1f/02 not answered [81{05:1}]",
+        )
     }
 
     @Test
@@ -148,6 +183,7 @@ class HuaweiEphemerisRelayTest {
         bridgeAnswer = HuaweiBridgeAgnss.Ready(rtcm, now - 60_000)
         val (band, id) = held()
         store.putSendsEphemeris(id, true)
+        val mark = HuaweiLog.mark()
 
         band.ask()
         runCurrent()
@@ -160,6 +196,19 @@ class HuaweiEphemerisRelayTest {
         assertEquals("HW_AGNSS_RTCM_33", band.last(HuaweiEphemeris.LIST).string(0x01))
         assertArrayEquals(rtcm, units.toByteArray())
         assertTrue(packages.bridge.value!!.first is HuaweiBridgeAgnss.Ready)
+        // Each step a line, timed from the watch's question: what a wearer far away shares.
+        assertLogged(
+            logSince(mark),
+            "aGPS: the watch asks, operation 1 [81{02:1,03:4}]",
+            "aGPS: the watch wants ${EphemerisPackages.AGNSS_TAG} v3, its time 30 s, 0 ms after the watch asked",
+            "aGPS: OpenBridge answered in 0 ms: a file of 700 byte(s), made 1 min ago",
+            "aGPS: told the watch 1 file(s) are ready (it answered 100000)",
+            "aGPS: the watch asks for the file list: 1 file(s)",
+            "aGPS: the watch's terms: units of 256 byte(s), at most 1024 a part",
+            "aGPS: the watch asks about HW_AGNSS_RTCM_33: 700 byte(s)",
+            "aGPS: part from 0 of 700: 3 unit(s) sent",
+            "out: 1c/04",
+        )
 
         // A file older than half an hour, or OpenBridge switched off, gives the watch nothing.
         bridgeAnswer = HuaweiBridgeAgnss.Ready(rtcm, now - 40 * 60_000)
@@ -172,5 +221,10 @@ class HuaweiEphemerisRelayTest {
         runCurrent()
         assertEquals(HuaweiEphemeris.NONE, status)
         assertEquals(HuaweiBridgeAgnss.Off, packages.bridge.value!!.first)
+        assertLogged(
+            logSince(mark),
+            "aGPS: OpenBridge's file is 40 min old, too old to send",
+            "aGPS: OpenBridge answered in 0 ms: its satellite data is switched off",
+        )
     }
 }

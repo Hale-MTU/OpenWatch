@@ -56,6 +56,7 @@
     <string name="huawei_ephemeris_imported">تم حفظ الحزمة.</string>
     <string name="huawei_ephemeris_not_a_package">هذا الملف ليس حزمة بيانات أقمار صناعية: ملف zip فيه الوقت وephemeris_config.json وملفاته.</string>
     <string name="huawei_ephemeris_unreadable">تعذرت قراءة الملف.</string>
+    <string name="huawei_ephemeris_details">تفاصيل بيانات الأقمار الصناعية</string>
     <string name="huawei_route_send">إرسال مسار لاتباعه</string>
     <string name="huawei_route_sending">جارٍ إرسال المسار…</string>
     <string name="huawei_route_sent">المسار على الساعة، ضمن مسارات التمرين في الهواء الطلق.</string>
