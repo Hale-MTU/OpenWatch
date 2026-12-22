@@ -73,7 +73,7 @@ class HuaweiWorkoutSync(
                 return@mapNotNull null
             }
             val samples = (0 until index.sampleBlocks).flatMap { block -> workouts.samples(index.number, block, newSteps) }
-            val route = HuaweiWorkoutImport.routePoints(totals, route(link, index, capabilities))
+            val route = HuaweiWorkoutImport.routePoints(totals, route(link, index, capabilities, device.id))
             // Where OpenVitals' elevation tiles cover the whole route, its altitudes and ascent are the tiles', as for a Garmin watch.
             val corrected = elevation.correctedPoints(route) { outcome -> if (outcome != RouteElevationOutcome.NOT_TRIED) log.log("route altitudes: $outcome") }
             HuaweiWorkoutImport.request(
@@ -110,16 +110,35 @@ class HuaweiWorkoutSync(
      * service; none where the band kept none or the file could not be had. A session the band
      * revoked, or a link that dropped, is not swallowed: the sync goes on in a new one.
      */
-    private suspend fun route(link: HuaweiLink, index: HuaweiWorkoutIndex, capabilities: HuaweiCapabilities): List<HuaweiRoutePoint> {
+    private suspend fun route(link: HuaweiLink, index: HuaweiWorkoutIndex, capabilities: HuaweiCapabilities, deviceId: String): List<HuaweiRoutePoint> {
         if (!index.hasRoute || !capabilities.routesOnFileService) return emptyList()
         return try {
-            HuaweiRouteFile.parse(HuaweiFileDownload(link).download(routeFileName(index.number), HuaweiFileType.GPS, 0, 0))
-                .also { log.log("route: ${it.size} point(s)") }
+            val points = HuaweiRouteFile.parse(HuaweiFileDownload(link).download(routeFileName(index.number), HuaweiFileType.GPS, 0, 0))
+            val china = chinaDatum(link, capabilities, deviceId)
+            log.log("route: ${points.size} point(s)${if (china) ", from China's datum" else ""}")
+            if (china) points.map(HuaweiChinaCoordinates::toWgs84) else points
         } catch (error: HuaweiProtocolException) {
             if (link.isRevoked || error is HuaweiLinkLostException) throw error
             log.log("route not read: ${error::class.simpleName}")
             emptyList()
         }
+    }
+
+    /**
+     * Whether the band records its routes in China's datum, as a band working for a Chinese account
+     * does (it takes the phone's position so too, #4294 of Gadgetbridge's): asked once of its GPS
+     * parameters and kept; a band without them, or that does not answer, is taken as not.
+     */
+    private suspend fun chinaDatum(link: HuaweiLink, capabilities: HuaweiCapabilities, deviceId: String): Boolean {
+        store.chinaDatum(deviceId)?.let { return it }
+        if (!capabilities.supports(HuaweiGps.SERVICE, HuaweiGps.PARAMS)) return false
+        val china = try {
+            HuaweiGps.support(link.request(HuaweiGps.SERVICE, HuaweiGps.PARAMS, HuaweiGps.askParams()).tlv()).mars
+        } catch (error: HuaweiTimeoutException) {
+            return false
+        }
+        store.putChinaDatum(deviceId, china)
+        return china
     }
 
     private companion object {

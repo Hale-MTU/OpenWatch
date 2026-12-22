@@ -11,6 +11,8 @@ public data class HuaweiGpsSupport(
     /** The distance since the workout's first fix. */
     val totalDistance: Boolean = false,
     val latLon: Boolean = false,
+    /** A position in China's datum, GCJ-02: a band working for a Chinese account, whose routes are in it too ([HuaweiChinaCoordinates]). */
+    val mars: Boolean = false,
     val bearing: Boolean = false,
     val accuracy: Boolean = false,
 )
@@ -102,6 +104,7 @@ public object HuaweiGps {
             altitude = bits and 0x04 != 0,
             totalDistance = bits and 0x08 != 0,
             latLon = bits and 0x10 != 0,
+            mars = bits and 0x20 != 0,
             bearing = bits and 0x40 != 0,
             accuracy = bits and 0x80 != 0,
         )

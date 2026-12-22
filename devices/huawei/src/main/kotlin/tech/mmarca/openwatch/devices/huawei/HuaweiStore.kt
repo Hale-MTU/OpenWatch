@@ -178,6 +178,11 @@ class HuaweiStore @Inject constructor(
 
     fun putCalendar(deviceId: String, on: Boolean) = state.put(deviceId, KEY_CALENDAR, "1".takeIf { on })
 
+    /** Whether the band works in China's datum ([HuaweiGpsSupport.mars]), as it answered once; null before it was asked. */
+    fun chinaDatum(deviceId: String): Boolean? = state.get(deviceId, KEY_CHINA_DATUM)?.let { it == "1" }
+
+    fun putChinaDatum(deviceId: String, china: Boolean) = state.put(deviceId, KEY_CHINA_DATUM, if (china) "1" else "0")
+
     /** Whether the band's workouts get the phone's GPS: off until the wearer switches it on. */
     fun phoneGps(deviceId: String): Boolean = state.get(deviceId, KEY_PHONE_GPS) == "1"
 
@@ -190,6 +195,7 @@ class HuaweiStore @Inject constructor(
 
     private companion object {
         const val KEY_PHONE_GPS = "huawei.phone_gps"
+        const val KEY_CHINA_DATUM = "huawei.china_datum"
         const val KEY_AS_HUAWEI_PHONE = "huawei.as_huawei_phone"
         const val KEY_CALENDAR = "huawei.calendar"
         const val KEY_STRESS_CALIBRATION = "huawei.stress_calibration"
