@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">Zegarek nie przyjął trasy.</string>
     <string name="huawei_route_unreachable">Nie udało się połączyć z zegarkiem. Trzymaj go blisko i spróbuj ponownie.</string>
     <string name="huawei_route_default_name">Trasa</string>
+    <string name="huawei_music_send">Wyślij muzykę do zegarka</string>
+    <string name="huawei_music_sending">Wysyłanie utworu %1$d z %2$d: %3$d%%</string>
+    <string name="huawei_music_sent">Muzyka jest w zegarku.</string>
+    <string name="huawei_music_not_supported">Zegarek nie odtwarza tego rodzaju plików.</string>
+    <string name="huawei_music_full">Zegarek nie zmieści więcej utworów. Najpierw usuń jakieś w zegarku.</string>
+    <string name="huawei_music_refused">Zegarek nie przyjął muzyki.</string>
+    <string name="huawei_music_unreadable">Nie udało się odczytać pliku albo jest za duży.</string>
     <string name="huawei_find">Znajdź opaskę</string>
     <string name="huawei_find_stop">Stop</string>
     <string name="huawei_find_alerting">Opaska daje sygnał przez minutę, chyba że wcześniej zatrzymasz go tutaj lub na opasce.</string>

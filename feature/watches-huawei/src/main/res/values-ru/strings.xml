@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">Часы не приняли маршрут.</string>
     <string name="huawei_route_unreachable">Не удалось связаться с часами. Держите их рядом и попробуйте снова.</string>
     <string name="huawei_route_default_name">Маршрут</string>
+    <string name="huawei_music_send">Отправить музыку на часы</string>
+    <string name="huawei_music_sending">Отправка песни %1$d из %2$d: %3$d%%</string>
+    <string name="huawei_music_sent">Музыка на часах.</string>
+    <string name="huawei_music_not_supported">Часы не воспроизводят файлы этого типа.</string>
+    <string name="huawei_music_full">На часах больше нет места для песен. Сначала удалите несколько на часах.</string>
+    <string name="huawei_music_refused">Часы не приняли музыку.</string>
+    <string name="huawei_music_unreadable">Не удалось прочитать файл, или он слишком большой.</string>
     <string name="huawei_find">Найти браслет</string>
     <string name="huawei_find_stop">Остановить</string>
     <string name="huawei_find_alerting">Браслет подаёт сигнал в течение минуты или пока вы не остановите его здесь или на самом браслете.</string>

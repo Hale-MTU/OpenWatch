@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">El reloj no aceptó la ruta.</string>
     <string name="huawei_route_unreachable">No se pudo contactar con el reloj. Tenlo cerca e inténtalo de nuevo.</string>
     <string name="huawei_route_default_name">Ruta</string>
+    <string name="huawei_music_send">Enviar música al reloj</string>
+    <string name="huawei_music_sending">Enviando la canción %1$d de %2$d: %3$d %%</string>
+    <string name="huawei_music_sent">La música está en el reloj.</string>
+    <string name="huawei_music_not_supported">El reloj no reproduce ese tipo de archivo.</string>
+    <string name="huawei_music_full">El reloj no admite más canciones. Borra algunas en el reloj primero.</string>
+    <string name="huawei_music_refused">El reloj no aceptó la música.</string>
+    <string name="huawei_music_unreadable">No se pudo leer un archivo, o es demasiado grande.</string>
     <string name="huawei_find">Buscar pulsera</string>
     <string name="huawei_find_stop">Parar</string>
     <string name="huawei_find_alerting">La pulsera avisa durante un minuto, hasta que la detengas aquí o en la pulsera.</string>

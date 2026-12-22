@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">L\'orologio non ha accettato il percorso.</string>
     <string name="huawei_route_unreachable">L\'orologio non è raggiungibile. Tienilo vicino e riprova.</string>
     <string name="huawei_route_default_name">Percorso</string>
+    <string name="huawei_music_send">Invia musica all\'orologio</string>
+    <string name="huawei_music_sending">Invio del brano %1$d di %2$d: %3$d%%</string>
+    <string name="huawei_music_sent">La musica è sull\'orologio.</string>
+    <string name="huawei_music_not_supported">L\'orologio non riproduce questo tipo di file.</string>
+    <string name="huawei_music_full">L\'orologio non contiene altri brani. Eliminane prima qualcuno sull\'orologio.</string>
+    <string name="huawei_music_refused">L\'orologio non ha accettato la musica.</string>
+    <string name="huawei_music_unreadable">Un file non è leggibile o è troppo grande.</string>
     <string name="huawei_find">Trova braccialetto</string>
     <string name="huawei_find_stop">Ferma</string>
     <string name="huawei_find_alerting">Il braccialetto emette un avviso per un minuto, finché non lo fermi qui o sul braccialetto.</string>

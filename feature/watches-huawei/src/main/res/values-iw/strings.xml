@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">השעון לא קיבל את המסלול.</string>
     <string name="huawei_route_unreachable">לא ניתן היה להגיע לשעון. החזיקו אותו קרוב ונסו שוב.</string>
     <string name="huawei_route_default_name">מסלול</string>
+    <string name="huawei_music_send">שליחת מוזיקה לשעון</string>
+    <string name="huawei_music_sending">שולח שיר %1$d מתוך %2$d: %3$d%%</string>
+    <string name="huawei_music_sent">המוזיקה נמצאת בשעון.</string>
+    <string name="huawei_music_not_supported">השעון לא מנגן קבצים מהסוג הזה.</string>
+    <string name="huawei_music_full">אין מקום לשירים נוספים בשעון. מחקו קודם כמה שירים בשעון.</string>
+    <string name="huawei_music_refused">השעון לא קיבל את המוזיקה.</string>
+    <string name="huawei_music_unreadable">לא ניתן היה לקרוא קובץ, או שהוא גדול מדי.</string>
     <string name="huawei_find">איתור הצמיד</string>
     <string name="huawei_find_stop">עצירה</string>
     <string name="huawei_find_alerting">הצמיד מתריע במשך דקה, או עד שעוצרים אותו כאן או בצמיד.</string>

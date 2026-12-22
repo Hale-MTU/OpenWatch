@@ -51,6 +51,13 @@
     <string name="huawei_route_refused">The watch did not take the route.</string>
     <string name="huawei_route_unreachable">The watch could not be reached. Keep it close and try again.</string>
     <string name="huawei_route_default_name">Route</string>
+    <string name="huawei_music_send">Send music to the watch</string>
+    <string name="huawei_music_sending">Sending song %1$d of %2$d: %3$d%%</string>
+    <string name="huawei_music_sent">The music is on the watch.</string>
+    <string name="huawei_music_not_supported">The watch does not play that kind of file.</string>
+    <string name="huawei_music_full">The watch keeps no more songs. Delete some on the watch first.</string>
+    <string name="huawei_music_refused">The watch did not take the music.</string>
+    <string name="huawei_music_unreadable">A file could not be read, or is too large.</string>
     <string name="huawei_find">Find band</string>
     <string name="huawei_find_stop">Stop</string>
     <string name="huawei_find_alerting">The band alerts for a minute, until you stop it here or on the band.</string>

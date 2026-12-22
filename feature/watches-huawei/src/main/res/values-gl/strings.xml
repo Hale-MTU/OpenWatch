@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">O reloxo non aceptou a ruta.</string>
     <string name="huawei_route_unreachable">Non se puido contactar co reloxo. Teno preto e téntao de novo.</string>
     <string name="huawei_route_default_name">Ruta</string>
+    <string name="huawei_music_send">Enviar música ao reloxo</string>
+    <string name="huawei_music_sending">Enviando a canción %1$d de %2$d: %3$d %%</string>
+    <string name="huawei_music_sent">A música está no reloxo.</string>
+    <string name="huawei_music_not_supported">O reloxo non reproduce ese tipo de ficheiro.</string>
+    <string name="huawei_music_full">O reloxo non garda máis cancións. Borra algunhas no reloxo primeiro.</string>
+    <string name="huawei_music_refused">O reloxo non aceptou a música.</string>
+    <string name="huawei_music_unreadable">Non se puido ler un ficheiro, ou é demasiado grande.</string>
     <string name="huawei_find">Atopar pulseira</string>
     <string name="huawei_find_stop">Deter</string>
     <string name="huawei_find_alerting">A pulseira avisa durante un minuto, ata que a deteñas aquí ou na pulseira.</string>

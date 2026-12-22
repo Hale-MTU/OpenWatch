@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">ウォッチがルートを受け付けませんでした。</string>
     <string name="huawei_route_unreachable">ウォッチに接続できませんでした。近くに置いてもう一度お試しください。</string>
     <string name="huawei_route_default_name">ルート</string>
+    <string name="huawei_music_send">音楽をウォッチに送信</string>
+    <string name="huawei_music_sending">%2$d 曲中 %1$d 曲目を送信中: %3$d%%</string>
+    <string name="huawei_music_sent">音楽をウォッチに送信しました。</string>
+    <string name="huawei_music_not_supported">ウォッチはこの種類のファイルを再生できません。</string>
+    <string name="huawei_music_full">ウォッチにはこれ以上曲を保存できません。先にウォッチで曲を削除してください。</string>
+    <string name="huawei_music_refused">ウォッチが音楽を受け付けませんでした。</string>
+    <string name="huawei_music_unreadable">ファイルを読み込めなかったか、大きすぎます。</string>
     <string name="huawei_find">バンドを探す</string>
     <string name="huawei_find_stop">停止</string>
     <string name="huawei_find_alerting">バンドは 1 分間、またはここかバンドで止めるまでアラートを出します。</string>

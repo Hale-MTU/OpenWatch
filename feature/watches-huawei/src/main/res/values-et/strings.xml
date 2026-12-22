@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">Kell ei võtnud marsruuti vastu.</string>
     <string name="huawei_route_unreachable">Kellaga ei saadud ühendust. Hoia seda lähedal ja proovi uuesti.</string>
     <string name="huawei_route_default_name">Marsruut</string>
+    <string name="huawei_music_send">Saada muusikat kella</string>
+    <string name="huawei_music_sending">Saadan lugu %1$d/%2$d: %3$d%%</string>
+    <string name="huawei_music_sent">Muusika on kellas.</string>
+    <string name="huawei_music_not_supported">Kell ei esita seda tüüpi faile.</string>
+    <string name="huawei_music_full">Kell ei mahuta rohkem lugusid. Kustuta esmalt mõni kellast.</string>
+    <string name="huawei_music_refused">Kell ei võtnud muusikat vastu.</string>
+    <string name="huawei_music_unreadable">Faili ei saanud lugeda või on see liiga suur.</string>
     <string name="huawei_find">Leia käevõru</string>
     <string name="huawei_find_stop">Peata</string>
     <string name="huawei_find_alerting">Käevõru annab märku ühe minuti, kuni peatad selle siin või käevõrul.</string>

@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">لم تقبل الساعة المسار.</string>
     <string name="huawei_route_unreachable">تعذر الوصول إلى الساعة. أبقها قريبة وحاول مرة أخرى.</string>
     <string name="huawei_route_default_name">مسار</string>
+    <string name="huawei_music_send">إرسال موسيقى إلى الساعة</string>
+    <string name="huawei_music_sending">جارٍ إرسال الأغنية %1$d من %2$d: %3$d%%</string>
+    <string name="huawei_music_sent">الموسيقى على الساعة.</string>
+    <string name="huawei_music_not_supported">لا تشغّل الساعة هذا النوع من الملفات.</string>
+    <string name="huawei_music_full">لا تتسع الساعة لمزيد من الأغاني. احذف بعضها من الساعة أولًا.</string>
+    <string name="huawei_music_refused">لم تقبل الساعة الموسيقى.</string>
+    <string name="huawei_music_unreadable">تعذرت قراءة ملف، أو أنه كبير جدًا.</string>
     <string name="huawei_find">العثور على السوار</string>
     <string name="huawei_find_stop">إيقاف</string>
     <string name="huawei_find_alerting">ينبّه السوار لمدة دقيقة، إلى أن توقفه من هنا أو من السوار.</string>

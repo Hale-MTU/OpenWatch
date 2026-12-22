@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">手表未接收该路线。</string>
     <string name="huawei_route_unreachable">无法连接到手表。请将其放在附近后重试。</string>
     <string name="huawei_route_default_name">路线</string>
+    <string name="huawei_music_send">发送音乐到手表</string>
+    <string name="huawei_music_sending">正在发送第 %1$d 首（共 %2$d 首）：%3$d%%</string>
+    <string name="huawei_music_sent">音乐已在手表上。</string>
+    <string name="huawei_music_not_supported">手表无法播放此类文件。</string>
+    <string name="huawei_music_full">手表无法再存储更多歌曲。请先在手表上删除一些。</string>
+    <string name="huawei_music_refused">手表未接收该音乐。</string>
+    <string name="huawei_music_unreadable">无法读取某个文件，或文件过大。</string>
     <string name="huawei_find">查找手环</string>
     <string name="huawei_find_stop">停止</string>
     <string name="huawei_find_alerting">手环会提醒一分钟，或直到你在此处或手环上将其停止。</string>

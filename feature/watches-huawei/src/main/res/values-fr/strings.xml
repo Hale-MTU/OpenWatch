@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">La montre n\'a pas accepté l\'itinéraire.</string>
     <string name="huawei_route_unreachable">La montre est injoignable. Gardez-la à proximité et réessayez.</string>
     <string name="huawei_route_default_name">Itinéraire</string>
+    <string name="huawei_music_send">Envoyer de la musique à la montre</string>
+    <string name="huawei_music_sending">Envoi du titre %1$d sur %2$d : %3$d %%</string>
+    <string name="huawei_music_sent">La musique est sur la montre.</string>
+    <string name="huawei_music_not_supported">La montre ne lit pas ce type de fichier.</string>
+    <string name="huawei_music_full">La montre ne peut pas garder plus de titres. Supprimez-en d\'abord sur la montre.</string>
+    <string name="huawei_music_refused">La montre n\'a pas accepté la musique.</string>
+    <string name="huawei_music_unreadable">Un fichier n\'a pas pu être lu, ou il est trop volumineux.</string>
     <string name="huawei_find">Localiser le bracelet</string>
     <string name="huawei_find_stop">Arrêter</string>
     <string name="huawei_find_alerting">Le bracelet émet une alerte pendant une minute, jusqu\'à ce que vous l\'arrêtiez ici ou sur le bracelet.</string>

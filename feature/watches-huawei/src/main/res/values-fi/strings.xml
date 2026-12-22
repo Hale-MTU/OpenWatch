@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">Kello ei ottanut reittiä vastaan.</string>
     <string name="huawei_route_unreachable">Kelloon ei saatu yhteyttä. Pidä se lähellä ja yritä uudelleen.</string>
     <string name="huawei_route_default_name">Reitti</string>
+    <string name="huawei_music_send">Lähetä musiikkia kelloon</string>
+    <string name="huawei_music_sending">Lähetetään kappaletta %1$d/%2$d: %3$d %%</string>
+    <string name="huawei_music_sent">Musiikki on kellossa.</string>
+    <string name="huawei_music_not_supported">Kello ei toista tämäntyyppisiä tiedostoja.</string>
+    <string name="huawei_music_full">Kelloon ei mahdu enempää kappaleita. Poista ensin joitakin kellosta.</string>
+    <string name="huawei_music_refused">Kello ei ottanut musiikkia vastaan.</string>
+    <string name="huawei_music_unreadable">Tiedostoa ei voitu lukea, tai se on liian suuri.</string>
     <string name="huawei_find">Etsi ranneke</string>
     <string name="huawei_find_stop">Lopeta</string>
     <string name="huawei_find_alerting">Ranneke hälyttää minuutin ajan, kunnes lopetat sen täältä tai rannekkeesta.</string>

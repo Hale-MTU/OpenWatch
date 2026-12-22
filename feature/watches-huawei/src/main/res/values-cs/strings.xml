@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">Hodinky trasu nepřijaly.</string>
     <string name="huawei_route_unreachable">Hodinky nebyly dostupné. Mějte je blízko a zkuste to znovu.</string>
     <string name="huawei_route_default_name">Trasa</string>
+    <string name="huawei_music_send">Odeslat hudbu do hodinek</string>
+    <string name="huawei_music_sending">Odesílání skladby %1$d z %2$d: %3$d %%</string>
+    <string name="huawei_music_sent">Hudba je v hodinkách.</string>
+    <string name="huawei_music_not_supported">Hodinky tento typ souboru nepřehrají.</string>
+    <string name="huawei_music_full">Hodinky už další skladby neuloží. Nejprve nějaké v hodinkách smažte.</string>
+    <string name="huawei_music_refused">Hodinky hudbu nepřijaly.</string>
+    <string name="huawei_music_unreadable">Soubor nešlo přečíst, nebo je příliš velký.</string>
     <string name="huawei_find">Najít náramek</string>
     <string name="huawei_find_stop">Zastavit</string>
     <string name="huawei_find_alerting">Náramek upozorňuje po dobu jedné minuty, pokud ho dřív nezastavíte tady nebo na náramku.</string>

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -41,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.mmarca.openwatch.core.presentation.resolve
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncUiState
 import tech.mmarca.openwatch.devices.huawei.HuaweiCameraRelay
+import tech.mmarca.openwatch.devices.huawei.HuaweiMusicSend
 import tech.mmarca.openwatch.devices.huawei.HuaweiRouteSend
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.devices.huawei.R as HuaweiDeviceR
@@ -70,12 +72,15 @@ fun HuaweiWatchPanelRoute(
     onOpenFaces: () -> Unit,
     viewModel: HuaweiWatchPanelViewModel = hiltViewModel(),
     routes: HuaweiRouteViewModel = hiltViewModel(),
+    music: HuaweiMusicViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val band by viewModel.band.collectAsStateWithLifecycle()
     val route by routes.state.collectAsStateWithLifecycle()
     // Any file: a GPX file has no type every file manager knows.
     val pickRoute = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(routes::send) }
+    val songs by music.state.collectAsStateWithLifecycle()
+    val pickSongs = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> music.send(uris) }
     val find by viewModel.find.collectAsStateWithLifecycle()
     val syncDetails by viewModel.syncDetails.collectAsStateWithLifecycle()
     val pairAgain by viewModel.pairAgain.collectAsStateWithLifecycle()
@@ -113,6 +118,8 @@ fun HuaweiWatchPanelRoute(
             onToggleFind = { viewModel.toggleFind(device) },
             route = route,
             onSendRoute = { pickRoute.launch(arrayOf("*/*")) },
+            music = songs,
+            onSendMusic = { pickSongs.launch(arrayOf("audio/*")) },
             onOpenAlarms = onOpenAlarms,
             onOpenSettings = onOpenSettings,
             onOpenFaces = onOpenFaces,
@@ -163,6 +170,8 @@ internal fun huaweiWatchPanel(
     onToggleFind: () -> Unit = {},
     route: HuaweiRouteUiState = HuaweiRouteUiState(),
     onSendRoute: () -> Unit = {},
+    music: HuaweiMusicUiState = HuaweiMusicUiState(),
+    onSendMusic: () -> Unit = {},
     onOpenAlarms: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenFaces: () -> Unit = {},
@@ -195,6 +204,7 @@ internal fun huaweiWatchPanel(
         }
         if (band.canFind) HuaweiFindButton(find, onToggleFind)
         if (route.available) HuaweiRouteButton(route, onSendRoute)
+        if (music.available) HuaweiMusicButton(music, onSendMusic)
         if (band.hasFaces) {
             OpenWatchOutlinedButton(onClick = onOpenFaces, modifier = Modifier.fillMaxWidth()) {
                 Icon(imageVector = Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
@@ -374,6 +384,40 @@ private fun HuaweiRouteButton(route: HuaweiRouteUiState, onSend: () -> Unit) {
         text = stringResource(note),
         style = MaterialTheme.typography.bodySmall,
         color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+    )
+}
+
+/** Sending songs to a watch with music of its own: the button, the song on its way, and how the last sending went. */
+@Composable
+private fun HuaweiMusicButton(music: HuaweiMusicUiState, onSend: () -> Unit) {
+    OpenWatchOutlinedButton(onClick = onSend, enabled = music.sending == null, modifier = Modifier.fillMaxWidth()) {
+        Icon(imageVector = Icons.Outlined.LibraryMusic, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+        Spacer(modifier = Modifier.width(Spacing.sm))
+        Text(stringResource(R.string.huawei_music_send))
+    }
+    music.sending?.let { progress ->
+        Text(
+            stringResource(R.string.huawei_music_sending, progress.song, progress.of, progress.percent),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        return
+    }
+    val note = when {
+        music.unreadable -> R.string.huawei_music_unreadable
+        music.unreachable -> R.string.huawei_route_unreachable
+        else -> when (music.sent) {
+            HuaweiMusicSend.SENT -> R.string.huawei_music_sent
+            HuaweiMusicSend.NOT_SUPPORTED -> R.string.huawei_music_not_supported
+            HuaweiMusicSend.FULL -> R.string.huawei_music_full
+            HuaweiMusicSend.REFUSED -> R.string.huawei_music_refused
+            null -> null
+        }
+    } ?: return
+    Text(
+        text = stringResource(note),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (music.sent == HuaweiMusicSend.SENT) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
     )
 }
 

@@ -48,6 +48,13 @@
     <string name="huawei_route_refused">O relógio não aceitou o percurso.</string>
     <string name="huawei_route_unreachable">Não foi possível contactar o relógio. Mantenha-o perto e tente de novo.</string>
     <string name="huawei_route_default_name">Percurso</string>
+    <string name="huawei_music_send">Enviar música para o relógio</string>
+    <string name="huawei_music_sending">A enviar a música %1$d de %2$d: %3$d%%</string>
+    <string name="huawei_music_sent">A música está no relógio.</string>
+    <string name="huawei_music_not_supported">O relógio não reproduz esse tipo de ficheiro.</string>
+    <string name="huawei_music_full">O relógio não guarda mais músicas. Apague algumas no relógio primeiro.</string>
+    <string name="huawei_music_refused">O relógio não aceitou a música.</string>
+    <string name="huawei_music_unreadable">Não foi possível ler um ficheiro, ou é demasiado grande.</string>
     <string name="huawei_find">Encontrar pulseira</string>
     <string name="huawei_find_stop">Parar</string>
     <string name="huawei_find_alerting">A pulseira emite um alerta durante um minuto, até que o pare aqui ou na pulseira.</string>
