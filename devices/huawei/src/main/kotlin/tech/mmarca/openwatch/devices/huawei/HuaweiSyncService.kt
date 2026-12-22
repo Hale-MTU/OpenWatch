@@ -36,6 +36,7 @@ class HuaweiSyncService(
     private val day: HuaweiDaySync,
     private val sleep: HuaweiSleepSync,
     private val stress: HuaweiStressSync,
+    private val ecg: HuaweiEcgSync,
     private val dictionary: HuaweiDictionaryPass,
     private val workouts: HuaweiWorkoutSync,
     private val checkIn: HuaweiBandCheckIn,
@@ -50,10 +51,11 @@ class HuaweiSyncService(
         day: HuaweiDaySync,
         sleep: HuaweiSleepSync,
         stress: HuaweiStressSync,
+        ecg: HuaweiEcgSync,
         dictionary: HuaweiDictionaryPass,
         workouts: HuaweiWorkoutSync,
         checkIn: HuaweiBandCheckIn,
-    ) : this(registry, store, sessions, day, sleep, stress, dictionary, workouts, checkIn, Instant::now)
+    ) : this(registry, store, sessions, day, sleep, stress, ecg, dictionary, workouts, checkIn, Instant::now)
 
     private val log = HuaweiLog
 
@@ -141,9 +143,10 @@ class HuaweiSyncService(
         val days = capabilities.supports(HuaweiFitnessData.SERVICE, HuaweiFitnessData.STEP_COUNT) || !capabilities.hasService(HuaweiFitnessData.SERVICE)
         val nights = sleep.applies(capabilities)
         val stressed = stress.applies(capabilities)
+        val hearts = ecg.applies(capabilities)
         val trained = workouts.applies(capabilities)
         log.log("capabilities: ${capabilities.summary()}")
-        log.log("parts: day ${asked(days)}, sleep ${asked(nights)}, stress ${asked(stressed)}, workouts ${asked(trained)}")
+        log.log("parts: day ${asked(days)}, sleep ${asked(nights)}, stress ${asked(stressed)}, ecg ${asked(hearts)}, workouts ${asked(trained)}")
         log.log(dictionary.describe(capabilities))
         if (days) {
             tally += day.sync(device, link) { done, total ->
@@ -152,6 +155,7 @@ class HuaweiSyncService(
         }
         if (nights) tally += sleep.sync(device, link, capabilities)
         if (stressed) stress.sync(device, link)
+        if (hearts) ecg.sync(device, link)
         tally.skipped += dictionary.sync(device, link, dictionary.classes(capabilities))
         if (trained) tally += workouts.sync(device, link, capabilities)
     }

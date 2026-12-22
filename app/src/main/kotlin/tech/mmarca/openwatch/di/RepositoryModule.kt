@@ -33,6 +33,7 @@ import tech.mmarca.openwatch.comaps.CoMapsNavigationRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminSleepMinuteRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminWellnessRepository
 import tech.mmarca.openwatch.data.repository.contract.HuaweiPhonePreferences
+import tech.mmarca.openwatch.data.repository.contract.HuaweiEcgRepository
 import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
 import tech.mmarca.openwatch.data.repository.contract.ScaleWeighInRepository
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
@@ -105,6 +106,11 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindWearOsEcgRepository(impl: WearOsEcgRepositoryImpl): WearOsEcgRepository
+
+    /** Where the Huawei sync keeps a band's ECGs (:devices:huawei): the same tables. */
+    @Binds
+    @Singleton
+    abstract fun bindHuaweiEcgRepository(impl: WearOsEcgRepositoryImpl): HuaweiEcgRepository
 
     /** The body the device estimates use (:core:devices-api): declared, with Health Connect's on top. */
     @Binds

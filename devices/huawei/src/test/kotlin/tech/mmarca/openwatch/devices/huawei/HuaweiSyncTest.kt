@@ -15,6 +15,7 @@ import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.FakeHealthRecordStore
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
+import tech.mmarca.openwatch.data.repository.contract.HuaweiEcgRepository
 import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
 import tech.mmarca.openwatch.devices.core.pairing.WatchBondResult
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncResult
@@ -26,6 +27,9 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
 import tech.mmarca.openwatch.domain.model.HuaweiWellnessMetric
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
+import tech.mmarca.openwatch.wearlink.WearLinkEcg
+import tech.mmarca.openwatch.wearlink.WearLinkEcgChunk
+import tech.mmarca.openwatch.wearlink.WearLinkEcgRecording
 
 /** A paired band's sync, against the simulated Band 11. */
 class HuaweiSyncTest {
@@ -44,6 +48,8 @@ class HuaweiSyncTest {
     private val wellness = FakeHuaweiWellnessRepository()
     private val sleep = HuaweiSleepSync(store, records, reads, wellness, { clock }, { zone })
     private val stress = HuaweiStressSync(store, wellness) { clock }
+    private val ecgs = FakeEcgRepository()
+    private val ecg = HuaweiEcgSync(ecgs) { clock }
     private val dictionary = HuaweiDictionaryPass(store, records, reads, wellness, { clock }, { zone })
     private val activities = RecordingActivities()
     /** OpenVitals' elevation tiles as OpenWatch holds them: none until a test gives some. */
@@ -53,7 +59,7 @@ class HuaweiSyncTest {
         override fun elevationAt(latitude: Double, longitude: Double) = tileHeight?.invoke(latitude, longitude)
     }
     private val workoutSync = HuaweiWorkoutSync(store, activities, records, reads, RouteElevationCorrector(tiles), { clock }, { zone })
-    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, dictionary, workoutSync, HuaweiBandCheckIn(store, registry, { clock }, { zone }), { clock })
+    private val sync = HuaweiSyncService(registry, store, sessions, day, sleep, stress, ecg, dictionary, workoutSync, HuaweiBandCheckIn(store, registry, { clock }, { zone }), { clock })
 
     private suspend fun paired(): BleSensorDevice {
         val onboard = OnboardHuaweiWatchUseCase(
@@ -312,6 +318,47 @@ class HuaweiSyncTest {
         assertEquals(64, calibration.score)
         assertEquals(1_766_003_800L, calibration.endEpochSecond)
         assertEquals(figures, calibration.features)
+    }
+
+    @Test
+    fun `a band's ECGs go to the ECG tables in microvolts, asked for again from just after the newest`() = runTest {
+        // The Band 11's abilities, and the ECG's (bit 106, the third of the fourteenth byte).
+        val withEcg = Band11.EXPAND.copyOf().also { it[13] = (it[13].toInt() or 0x04).toByte() }
+        val start = clock.epochSecond - 3_600
+        val flat = HuaweiEcgReading(start, start + 30, 72, FloatArray(15_000) { 250_000f })
+        radio.configure = { band ->
+            band.commands[0x01 to 0x37] = { huaweiTlv { bytes(0x01, withEcg) } }
+            band.serveFiles({ type, _ -> EcgFiles.file(listOf(flat)).takeIf { type == HuaweiFileType.ECG } })
+        }
+        val device = paired()
+
+        sync.sync(device)
+        sync.sync(device)
+
+        val recording = ecgs.recordings.values.single()
+        assertEquals(start * 1000, recording.epochMillis)
+        assertEquals(500, recording.sampleRateHz)
+        assertEquals(15_000, recording.sampleCount)
+        // A flat trace shows no beats to count: the band's own average stands.
+        assertEquals(72, recording.bpm)
+        assertEquals(15_000 / WearLinkEcg.CHUNK_SAMPLES, ecgs.chunks.size)
+        assertEquals(250, ecgs.chunks.values.first().microvolts.first())
+        val asked = radio.sessions.last().first.received.last { it.isOf(0x2C, 0x01) && it.tlv().byte(0x02) == 0x18 }.tlv()
+        assertEquals(HuaweiEcgFile.FILE_NAME, asked.string(0x01))
+        assertEquals((start + 1).toInt(), asked.int(0x05))
+    }
+
+    /** The ECG tables, by each recording's and each chunk's start. */
+    private class FakeEcgRepository : HuaweiEcgRepository {
+        val recordings = linkedMapOf<Long, WearLinkEcgRecording>()
+        val chunks = linkedMapOf<Long, WearLinkEcgChunk>()
+
+        override suspend fun latestStart(deviceId: String): Long? = recordings.keys.maxOrNull()
+
+        override suspend fun store(deviceId: String, recordings: List<WearLinkEcgRecording>, chunks: List<WearLinkEcgChunk>) {
+            recordings.forEach { this.recordings[it.epochMillis] = it }
+            chunks.forEach { this.chunks[it.epochMillis] = it }
+        }
     }
 
     @Test
