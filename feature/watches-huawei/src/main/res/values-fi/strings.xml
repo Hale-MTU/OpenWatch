@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">Tämä ranneke ei kerro, mitä hälytyksiä siinä on. Lähettäminen korvaa ne kaikki tässä olevilla.</string>
     <string name="huawei_alarms_empty">Ei hälytyksiä.</string>
     <string name="huawei_alarms_add">Lisää hälytys</string>
-    <string name="huawei_alarms_limit">Rannekkeeseen mahtuu enintään viisi hälytystä.</string>
+    <string name="huawei_alarms_limit">Tähän rannekkeeseen ei mahdu enempää hälytyksiä.</string>
     <string name="huawei_alarms_send">Lähetä rannekkeeseen</string>
     <string name="huawei_alarms_unsent">Muutoksia ei ole vielä lähetetty.</string>
     <string name="huawei_alarms_sending">Lähetetään…</string>

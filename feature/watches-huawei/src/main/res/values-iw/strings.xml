@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">הצמיד הזה לא מדווח אילו שעונים מעוררים יש בו. השליחה מחליפה את כולם באלה שכאן.</string>
     <string name="huawei_alarms_empty">אין שעונים מעוררים.</string>
     <string name="huawei_alarms_add">הוספת שעון מעורר</string>
-    <string name="huawei_alarms_limit">צמיד שומר עד חמישה שעונים מעוררים.</string>
+    <string name="huawei_alarms_limit">הצמיד הזה לא שומר שעונים מעוררים נוספים.</string>
     <string name="huawei_alarms_send">שליחה לצמיד</string>
     <string name="huawei_alarms_unsent">השינויים עדיין לא נשלחו.</string>
     <string name="huawei_alarms_sending">שולח…</string>

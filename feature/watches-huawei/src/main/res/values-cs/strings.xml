@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">Tento náramek neuvádí, jaké budíky má. Odeslání je všechny nahradí těmi, které jsou tady.</string>
     <string name="huawei_alarms_empty">Žádné budíky.</string>
     <string name="huawei_alarms_add">Přidat budík</string>
-    <string name="huawei_alarms_limit">Náramek pojme až pět budíků.</string>
+    <string name="huawei_alarms_limit">Tento náramek už další budíky nepojme.</string>
     <string name="huawei_alarms_send">Odeslat do náramku</string>
     <string name="huawei_alarms_unsent">Změny zatím nejsou odeslané.</string>
     <string name="huawei_alarms_sending">Odesílání…</string>

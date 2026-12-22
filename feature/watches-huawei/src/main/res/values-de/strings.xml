@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">Dieses Armband gibt nicht an, welche Wecker es hat. Das Senden ersetzt sie alle durch die hier.</string>
     <string name="huawei_alarms_empty">Keine Wecker.</string>
     <string name="huawei_alarms_add">Wecker hinzufügen</string>
-    <string name="huawei_alarms_limit">Ein Armband speichert bis zu fünf Wecker.</string>
+    <string name="huawei_alarms_limit">Dieses Armband speichert keine weiteren Wecker.</string>
     <string name="huawei_alarms_send">An Armband senden</string>
     <string name="huawei_alarms_unsent">Änderungen noch nicht gesendet.</string>
     <string name="huawei_alarms_sending">Wird gesendet…</string>

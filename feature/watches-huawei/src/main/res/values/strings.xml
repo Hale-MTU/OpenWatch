@@ -53,7 +53,7 @@
     <string name="huawei_alarms_unlisted">This band does not say which alarms it has. Sending replaces them all with the ones here.</string>
     <string name="huawei_alarms_empty">No alarms.</string>
     <string name="huawei_alarms_add">Add alarm</string>
-    <string name="huawei_alarms_limit">A band keeps up to five alarms.</string>
+    <string name="huawei_alarms_limit">This band keeps no more alarms.</string>
     <string name="huawei_alarms_send">Send to band</string>
     <string name="huawei_alarms_unsent">Changes not sent yet.</string>
     <string name="huawei_alarms_sending">Sending…</string>

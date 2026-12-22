@@ -38,8 +38,10 @@ data class HuaweiAlarmsUiState(
     val unsent: Boolean = false,
     val sending: Boolean = false,
     val sent: HuaweiAlarmsSent? = null,
+    /** How many event alarms the band keeps. */
+    val slots: Int = HuaweiAlarms.SLOTS,
 ) {
-    val canAdd: Boolean get() = !loading && !readFailed && !sending && alarms.size < HuaweiAlarms.SLOTS
+    val canAdd: Boolean get() = !loading && !readFailed && !sending && alarms.size < slots
     val canSend: Boolean get() = unsent && !sending && !loading && !readFailed
 }
 
@@ -80,6 +82,7 @@ class HuaweiAlarmsViewModel internal constructor(
                         smart = book.smart,
                         hasSmart = book.hasSmart,
                         readable = book.readable,
+                        slots = book.slots,
                     )
                 }
                 .onFailure { _state.value = HuaweiAlarmsUiState(loading = false, readFailed = true) }
@@ -89,7 +92,7 @@ class HuaweiAlarmsViewModel internal constructor(
     /** Keeps [alarm] at [position] in the list, or adds it in the first free slot when [position] is null. */
     fun save(position: Int?, alarm: HuaweiAlarm) = edit { alarms ->
         if (position == null) {
-            val slot = (1..HuaweiAlarms.SLOTS).firstOrNull { slot -> alarms.none { it.index == slot } } ?: return@edit alarms
+            val slot = (1.._state.value.slots).firstOrNull { slot -> alarms.none { it.index == slot } } ?: return@edit alarms
             (alarms + alarm.copy(index = slot)).sortedBy { it.index }
         } else {
             alarms.mapIndexed { at, kept -> if (at == position) alarm.copy(index = kept.index) else kept }

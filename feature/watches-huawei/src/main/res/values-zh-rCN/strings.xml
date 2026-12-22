@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">此手环不会告知其已有哪些闹钟。发送会用这里的闹钟替换全部闹钟。</string>
     <string name="huawei_alarms_empty">没有闹钟。</string>
     <string name="huawei_alarms_add">添加闹钟</string>
-    <string name="huawei_alarms_limit">手环最多可保存 5 个闹钟。</string>
+    <string name="huawei_alarms_limit">此手环无法再保存更多闹钟。</string>
     <string name="huawei_alarms_send">发送到手环</string>
     <string name="huawei_alarms_unsent">更改尚未发送。</string>
     <string name="huawei_alarms_sending">正在发送…</string>

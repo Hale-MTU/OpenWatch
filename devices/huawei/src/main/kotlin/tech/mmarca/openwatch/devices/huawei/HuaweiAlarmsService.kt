@@ -16,6 +16,8 @@ data class HuaweiAlarmBook(
     val smart: HuaweiSmartAlarm?,
     val readable: Boolean,
     val hasSmart: Boolean,
+    /** How many event alarms the band keeps ([HuaweiAlarms.slotsFor]). */
+    val slots: Int = HuaweiAlarms.SLOTS,
 )
 
 /** Reads and replaces a band's alarms over its held link, or a link of its own. */
@@ -34,6 +36,7 @@ class HuaweiAlarmsService @Inject constructor(
             smart = if (alarms.hasSmart) alarms.readSmart() else null,
             readable = alarms.canRead,
             hasSmart = alarms.hasSmart,
+            slots = alarms.slots,
         )
     }
 
@@ -45,6 +48,7 @@ class HuaweiAlarmsService @Inject constructor(
 
     private suspend fun <T> withAlarms(deviceId: String, body: suspend (HuaweiAlarms) -> T): T {
         val device: BleSensorDevice = registry.devices.firstOrNull { it.id == deviceId } ?: throw HuaweiNotPairedException()
-        return sessions.open(device, RadioLeaseOwner.SETTINGS) { link -> body(HuaweiAlarms(link, store.capabilities(deviceId))) }
+        val slots = HuaweiAlarms.slotsFor(store.bandInfo(deviceId)?.model, device.bluetoothName ?: device.displayName)
+        return sessions.open(device, RadioLeaseOwner.SETTINGS) { link -> body(HuaweiAlarms(link, store.capabilities(deviceId), slots)) }
     }
 }

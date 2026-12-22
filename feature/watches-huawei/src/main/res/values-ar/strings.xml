@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">لا يُخبر هذا السوار بالمنبّهات الموجودة عليه. يستبدلها الإرسال كلها بالمنبّهات الموجودة هنا.</string>
     <string name="huawei_alarms_empty">لا توجد منبّهات.</string>
     <string name="huawei_alarms_add">إضافة منبّه</string>
-    <string name="huawei_alarms_limit">يتسع السوار لخمسة منبّهات كحد أقصى.</string>
+    <string name="huawei_alarms_limit">لا يتسع هذا السوار لمزيد من المنبّهات.</string>
     <string name="huawei_alarms_send">إرسال إلى السوار</string>
     <string name="huawei_alarms_unsent">لم تُرسَل التغييرات بعد.</string>
     <string name="huawei_alarms_sending">جارٍ الإرسال…</string>

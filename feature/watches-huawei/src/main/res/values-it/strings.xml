@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">Questo braccialetto non indica quali sveglie ha. L\'invio le sostituisce tutte con quelle presenti qui.</string>
     <string name="huawei_alarms_empty">Nessuna sveglia.</string>
     <string name="huawei_alarms_add">Aggiungi sveglia</string>
-    <string name="huawei_alarms_limit">Un braccialetto conserva fino a cinque sveglie.</string>
+    <string name="huawei_alarms_limit">Questo braccialetto non conserva altre sveglie.</string>
     <string name="huawei_alarms_send">Invia al braccialetto</string>
     <string name="huawei_alarms_unsent">Modifiche non ancora inviate.</string>
     <string name="huawei_alarms_sending">Invio…</string>

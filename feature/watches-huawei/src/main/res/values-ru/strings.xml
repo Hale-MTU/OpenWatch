@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">Этот браслет не сообщает, какие на нём будильники. Отправка заменит их все на те, что указаны здесь.</string>
     <string name="huawei_alarms_empty">Будильников нет.</string>
     <string name="huawei_alarms_add">Добавить будильник</string>
-    <string name="huawei_alarms_limit">Браслет вмещает до пяти будильников.</string>
+    <string name="huawei_alarms_limit">Этот браслет больше будильников не вмещает.</string>
     <string name="huawei_alarms_send">Отправить на браслет</string>
     <string name="huawei_alarms_unsent">Изменения ещё не отправлены.</string>
     <string name="huawei_alarms_sending">Отправка…</string>
