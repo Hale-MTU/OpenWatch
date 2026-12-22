@@ -7,6 +7,21 @@ public class HuaweiWorkoutIndex(
     public val paceBlocks: Int,
     /** Whether the band says it kept a route for it. */
     public val hasRoute: Boolean,
+    /** How many messages of a swim's laps it kept ([HuaweiWorkouts.swimLaps]). */
+    public val swimSegments: Int = 0,
+)
+
+/**
+ * One length of a pool swim: its distance in metres, the stroke ([stroke]: 1 breaststroke,
+ * 2 freestyle, 3 butterfly, 4 backstroke, 5 medley, as Gadgetbridge reads them), the strokes
+ * counted and its SWOLF where the band gave them, and its time in seconds.
+ */
+public class HuaweiSwimLap(
+    public val distanceMeters: Int,
+    public val stroke: Int,
+    public val strokes: Int?,
+    public val swolf: Int?,
+    public val seconds: Int,
 )
 
 /** A workout's totals as the band summed them. A figure it did not give is null. */
@@ -76,7 +91,7 @@ public class HuaweiWorkouts(private val link: HuaweiLink) {
             val number = entry.int(0x06) ?: return@mapNotNull null
             val samples = entry.int(0x07) ?: 0
             if (number == 0 && samples == 0) return@mapNotNull null
-            HuaweiWorkoutIndex(number, samples, entry.int(0x08) ?: 0, (entry.byte(0x0E) ?: 0) != 0)
+            HuaweiWorkoutIndex(number, samples, entry.int(0x08) ?: 0, (entry.byte(0x0E) ?: 0) != 0, entry.int(0x09) ?: 0)
         }
         val failed = 0x7F in answer || (count != listed.size && count > 0)
         if (!failed) return listed.sortedBy { it.number }
@@ -119,6 +134,26 @@ public class HuaweiWorkouts(private val link: HuaweiLink) {
         )
     }
 
+    /**
+     * The laps in message [segment] of swim [number], in metres: the band gives each lap twice,
+     * in metres and in yards (unit 1), and only the metric one is kept, as Gadgetbridge shows it.
+     * Empty for a message the band refuses.
+     */
+    public suspend fun swimLaps(number: Int, segment: Int): List<HuaweiSwimLap> {
+        val answer = link.request(SERVICE, SWIM_LAPS, huaweiTlv { child(0x81) { short(0x02, number); short(0x08, segment) } }).tlv()
+        if (0x7F in answer) return emptyList()
+        return answer.child(0x81)?.children(0x83).orEmpty().mapNotNull { lap ->
+            if ((lap.byte(0x05) ?: 0) != METRIC) return@mapNotNull null
+            HuaweiSwimLap(
+                distanceMeters = lap.int(0x04)?.takeIf { it > 0 } ?: return@mapNotNull null,
+                stroke = lap.byte(0x0A) ?: FREESTYLE,
+                strokes = lap.int(0x0B)?.takeIf { it >= 0 },
+                swolf = lap.int(0x0C)?.takeIf { it > 0 },
+                seconds = lap.int(0x0D)?.takeIf { it > 0 } ?: return@mapNotNull null,
+            )
+        }
+    }
+
     /** The samples of block [index] of workout [number]; empty for a block the band refuses. */
     public suspend fun samples(number: Int, index: Int, newSteps: Boolean): List<HuaweiWorkoutSample> {
         val answer = link.request(
@@ -143,6 +178,9 @@ public class HuaweiWorkouts(private val link: HuaweiLink) {
         public const val COUNT: Int = 0x07
         internal const val TOTALS = 0x08
         internal const val SAMPLES = 0x0A
+        internal const val SWIM_LAPS = 0x0E
+        private const val METRIC = 0
+        private const val FREESTYLE = 2
         public const val CAPABILITY: Int = 0x15
         private const val MAX_HALVINGS = 5
 

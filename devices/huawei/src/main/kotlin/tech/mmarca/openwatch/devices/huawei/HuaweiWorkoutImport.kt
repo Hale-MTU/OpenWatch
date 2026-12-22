@@ -1,13 +1,16 @@
 package tech.mmarca.openwatch.devices.huawei
 
+import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import java.time.Instant
 import java.time.ZoneId
+import tech.mmarca.healthcalculations.model.ExerciseLapData
 import tech.mmarca.healthcalculations.model.ExerciseRoutePoint
 import tech.mmarca.openwatch.devices.core.saltedRecordId
+import tech.mmarca.openwatch.domain.model.ActivityExerciseSegmentWrite
 import tech.mmarca.openwatch.domain.model.ActivityRecordSource
 import tech.mmarca.openwatch.domain.model.ActivityWriteRequest
 import tech.mmarca.openwatch.domain.model.BleCyclingCadenceSample
@@ -37,6 +40,7 @@ object HuaweiWorkoutImport {
         salt: String,
         route: List<ExerciseRoutePoint> = emptyList(),
         routeAscentMeters: Double? = null,
+        swimLaps: List<HuaweiSwimLap> = emptyList(),
     ): ActivityWriteRequest? {
         val start = Instant.ofEpochSecond(totals.startEpochSecond)
         val end = Instant.ofEpochSecond(totals.endEpochSecond)
@@ -44,7 +48,10 @@ object HuaweiWorkoutImport {
         val exerciseType = exerciseType(totals.type)
         val inside = samples.filter { it.epochSecond in totals.startEpochSecond..totals.endEpochSecond }
         val running = exerciseType in RUNNING_TYPES
+        val lengths = if (exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL) swimLengths(start, end, swimLaps) else emptyList()
         return ActivityWriteRequest(
+            laps = lengths.map { (from, to, lap) -> ExerciseLapData(from, to, lap.distanceMeters.toDouble()) },
+            exerciseSegments = lengths.map { (from, to, lap) -> ActivityExerciseSegmentWrite(from, to, strokeSegment(lap.stroke), repetitions = lap.strokes ?: 0) },
             exerciseType = exerciseType,
             startTime = start,
             endTime = end,
@@ -91,6 +98,28 @@ object HuaweiWorkoutImport {
     }
 
     private val ALTITUDES = -1_000.0..10_000.0
+
+    /**
+     * A pool swim's lengths laid end to end from its start, each its own time long, as a lap and
+     * a segment of its stroke (Gadgetbridge's #7287 marked them all breaststroke): none past the
+     * workout's end, so Health Connect takes them.
+     */
+    private fun swimLengths(start: Instant, end: Instant, laps: List<HuaweiSwimLap>): List<Triple<Instant, Instant, HuaweiSwimLap>> {
+        var at = start
+        return laps.mapNotNull { lap ->
+            val to = at.plusSeconds(lap.seconds.toLong())
+            if (to.isAfter(end)) return@mapNotNull null
+            Triple(at, to, lap).also { at = to }
+        }
+    }
+
+    private fun strokeSegment(stroke: Int): Int = when (stroke) {
+        1 -> ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE
+        3 -> ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BUTTERFLY
+        4 -> ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BACKSTROKE
+        5 -> ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_MIXED
+        else -> ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE
+    }
 
     /** The furthest a sample may lie from a route point to give it its altitude. */
     private const val ALTITUDE_SAMPLE_GAP_SECONDS = 60L

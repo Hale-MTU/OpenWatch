@@ -82,6 +82,7 @@ class HuaweiWorkoutSync(
                 device.idSalt,
                 route = corrected ?: route,
                 routeAscentMeters = corrected?.let(RouteElevation::routeElevationGain),
+                swimLaps = (0 until index.swimSegments).flatMap { segment -> workouts.swimLaps(index.number, segment) },
             )?.let { totals to it }
         }
         if (fetched.isEmpty()) {
