@@ -115,6 +115,10 @@
     <string name="huawei_settings_wearing">Uso</string>
     <string name="huawei_settings_raise">Levantar para activar</string>
     <string name="huawei_settings_left">Llevada en la muñeca izquierda</string>
+    <string name="huawei_settings_unlisted">Ajustes que la pulsera no indica</string>
+    <string name="huawei_settings_unlisted_body">Algunas pulseras aceptan un ajuste que no indican. Si lo activas aquí, el ajuste aparece arriba y se envía; la pulsera puede ignorarlo igualmente.</string>
+    <string name="huawei_settings_unlisted_heart_rate">Ofrecer frecuencia cardiaca continua</string>
+    <string name="huawei_settings_unlisted_spo2">Ofrecer medición automática del oxígeno en sangre</string>
     <string name="huawei_settings_account">Huawei ID</string>
     <string name="huawei_settings_account_body">Para una pulsera que también se usa con la app Huawei Health: el número de 17 cifras de tu Huawei ID, para que la pulsera siga vinculada a él y vuelva a esa app sin restablecerla. Si no, déjalo vacío.</string>
     <string name="huawei_settings_account_sent">Guardado. La pulsera te pide confirmar el cambio en su pantalla.</string>

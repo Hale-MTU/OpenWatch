@@ -113,6 +113,10 @@
     <string name="huawei_settings_wearing">Ranteessa</string>
     <string name="huawei_settings_raise">Herätä nostamalla</string>
     <string name="huawei_settings_left">Vasemmassa ranteessa</string>
+    <string name="huawei_settings_unlisted">Asetukset, joita ranneke ei luettele</string>
+    <string name="huawei_settings_unlisted_body">Jotkin rannekkeet hyväksyvät asetuksen, jota ne eivät luettele. Kun asetus kytketään tässä päälle, se näkyy yllä ja lähetetään; ranneke voi silti jättää sen huomiotta.</string>
+    <string name="huawei_settings_unlisted_heart_rate">Tarjoa jatkuva syke</string>
+    <string name="huawei_settings_unlisted_spo2">Tarjoa automaattinen veren happimittaus</string>
     <string name="huawei_settings_account">Huawei ID</string>
     <string name="huawei_settings_account_body">Ranneke, jota käytetään myös Huawei Health -sovelluksen kanssa: Huawei ID:si 17-numeroinen tunnus, jotta ranneke pysyy siihen sidottuna ja palaa sovellukseen ilman palautusta. Jätä muuten tyhjäksi.</string>
     <string name="huawei_settings_account_sent">Tallennettu. Ranneke pyytää vahvistamaan muutoksen näytöllään.</string>

@@ -117,6 +117,10 @@
     <string name="huawei_settings_wearing">Ношение</string>
     <string name="huawei_settings_raise">Активация экрана поднятием руки</string>
     <string name="huawei_settings_left">На левом запястье</string>
+    <string name="huawei_settings_unlisted">Настройки, которых браслет не указывает</string>
+    <string name="huawei_settings_unlisted_body">Некоторые браслеты принимают настройку, которую не указывают. Если включить её здесь, она появится выше и будет отправлена; браслет всё равно может её проигнорировать.</string>
+    <string name="huawei_settings_unlisted_heart_rate">Предлагать непрерывный пульс</string>
+    <string name="huawei_settings_unlisted_spo2">Предлагать автоматическое измерение кислорода в крови</string>
     <string name="huawei_settings_account">Huawei ID</string>
     <string name="huawei_settings_account_body">Для браслета, который используется и с приложением Huawei Health: 17-значный номер вашего Huawei ID, чтобы браслет оставался привязан к нему и возвращался в это приложение без сброса. В остальных случаях оставьте поле пустым.</string>
     <string name="huawei_settings_account_sent">Сохранено. Браслет попросит подтвердить изменение на своём экране.</string>

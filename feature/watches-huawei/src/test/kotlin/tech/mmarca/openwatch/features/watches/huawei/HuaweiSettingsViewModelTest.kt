@@ -36,7 +36,7 @@ class HuaweiSettingsViewModelTest {
         routeHandle(HuaweiSettings("band")),
         mainDispatcherRule.dispatcherProvider,
         read = { HuaweiChoices(lowSpo2Alert = 90) },
-        takes = { setOf(HuaweiBandSettings.AUTO_SPO2, HuaweiBandSettings.LOW_SPO2_ALERT) },
+        takes = { setOf(HuaweiBandSettings.AUTO_SPO2, HuaweiBandSettings.LOW_SPO2_ALERT) + forced },
         save = { _, choices ->
             saved += choices
             held
@@ -56,7 +56,15 @@ class HuaweiSettingsViewModelTest {
             },
             switchOn = { switchOn },
         ),
+        forcing = HuaweiForcing(
+            forcible = { setOf(HuaweiBandSettings.AUTO_HEART_RATE) },
+            forced = { forced },
+            set = { _, command, on -> forced = if (on) forced + command else forced - command },
+        ),
     )
+
+    /** The settings the band does not list that the wearer has offered anyway. */
+    private var forced = setOf<Int>()
 
     /** How the band takes the switch alone: by default it wants a first measurement. */
     private var switchOn = HuaweiStressSwitch.NEEDS_CALIBRATION
@@ -166,5 +174,19 @@ class HuaweiSettingsViewModelTest {
         viewModel.startCalibration()
         assertEquals(HuaweiStressCalibrationUi.Done(61, 3, kept = true), viewModel.state.value.calibration)
         assertEquals(true, viewModel.state.value.choices.autoStress)
+    }
+
+    @Test
+    fun `a setting the band does not list is offered at the wearer's word, and shows with the others`() {
+        val viewModel = viewModel()
+        assertEquals(setOf(HuaweiBandSettings.AUTO_HEART_RATE), viewModel.state.value.forcible)
+        assertTrue(HuaweiBandSettings.AUTO_HEART_RATE !in viewModel.state.value.takes)
+
+        viewModel.setForced(HuaweiBandSettings.AUTO_HEART_RATE, true)
+        assertTrue(HuaweiBandSettings.AUTO_HEART_RATE in viewModel.state.value.takes)
+        assertEquals(setOf(HuaweiBandSettings.AUTO_HEART_RATE), viewModel.state.value.forced)
+
+        viewModel.setForced(HuaweiBandSettings.AUTO_HEART_RATE, false)
+        assertTrue(HuaweiBandSettings.AUTO_HEART_RATE !in viewModel.state.value.takes)
     }
 }

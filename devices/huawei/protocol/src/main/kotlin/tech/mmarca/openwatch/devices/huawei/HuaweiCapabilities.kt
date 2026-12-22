@@ -17,6 +17,10 @@ public class HuaweiCapabilities(
     /** Whether the band takes [commandId] of [serviceId]. */
     public fun supports(serviceId: Int, commandId: Int): Boolean = commands[serviceId]?.contains(commandId) == true
 
+    /** These abilities with [commandIds] of [serviceId] taken too: settings the wearer has sent though the band does not list them. */
+    public fun plus(serviceId: Int, commandIds: Set<Int>): HuaweiCapabilities =
+        if (commandIds.isEmpty()) this else HuaweiCapabilities(commands + (serviceId to commands[serviceId].orEmpty() + commandIds), expand, fileBits)
+
     /** Whether the band has the service at all. */
     public fun hasService(serviceId: Int): Boolean = serviceId in commands
 

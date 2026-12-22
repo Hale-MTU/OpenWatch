@@ -120,6 +120,10 @@
     <string name="huawei_settings_wearing">Wearing</string>
     <string name="huawei_settings_raise">Raise to wake</string>
     <string name="huawei_settings_left">Worn on the left wrist</string>
+    <string name="huawei_settings_unlisted">Settings the band does not list</string>
+    <string name="huawei_settings_unlisted_body">Some bands take a setting they do not list. Switched on here, the setting shows above and is sent; the band may still ignore it.</string>
+    <string name="huawei_settings_unlisted_heart_rate">Offer continuous heart rate</string>
+    <string name="huawei_settings_unlisted_spo2">Offer automatic blood oxygen</string>
     <string name="huawei_settings_account">Huawei ID</string>
     <string name="huawei_settings_account_body">For a band also used with the Huawei Health app: the 17-digit number of your Huawei ID, so the band stays tied to it and goes back to that app without a reset. Leave it empty otherwise.</string>
     <string name="huawei_settings_account_sent">Saved. The band asks you to confirm the change on its screen.</string>
