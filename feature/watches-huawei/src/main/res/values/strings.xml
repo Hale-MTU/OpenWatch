@@ -201,6 +201,14 @@
     <string name="huawei_data_altitude">Altitude</string>
     <string name="huawei_data_altitude_range">lowest %1$s, highest %2$s</string>
     <string name="huawei_data_altitude_note">From the band\'s barometer, which the weather moves too: a reading can change by some metres with no step taken.</string>
+    <string name="huawei_data_rhythm">Heart rhythm</string>
+    <string name="huawei_data_rhythm_latest">Latest check</string>
+    <string name="huawei_data_rhythm_normal">nothing irregular</string>
+    <string name="huawei_data_rhythm_premature">premature beats suspected</string>
+    <string name="huawei_data_rhythm_afib">atrial fibrillation suspected</string>
+    <string name="huawei_data_rhythm_afib_risk">risk of atrial fibrillation</string>
+    <string name="huawei_data_rhythm_premature_risk">risk of premature beats</string>
+    <string name="huawei_data_rhythm_note">The band\'s own check of your pulse with its light sensor, not a diagnosis. Talk to a doctor about any concern.</string>
     <string name="huawei_data_metres">%1$d m</string>
     <string name="huawei_data_feet">%1$d ft</string>
 </resources>

@@ -53,6 +53,10 @@ data class HuaweiNightSummary(
 @Immutable
 data class HuaweiMoodSummary(val state: Long, val at: Instant)
 
+/** The band's newest check of the pulse's rhythm: its finding ([HuaweiWellnessMetric.ARRHYTHMIA]). */
+@Immutable
+data class HuaweiRhythmSummary(val finding: Long, val at: Instant)
+
 /** The band's altitude, in centimetres: the newest reading, and today's lowest and highest; shown in feet when [imperial]. */
 @Immutable
 data class HuaweiAltitudeSummary(
@@ -73,8 +77,9 @@ data class HuaweiBandDataUiState(
     val night: HuaweiNightSummary? = null,
     val mood: HuaweiMoodSummary? = null,
     val altitude: HuaweiAltitudeSummary? = null,
+    val rhythm: HuaweiRhythmSummary? = null,
 ) {
-    val isEmpty: Boolean get() = stress == null && night == null && mood == null && altitude == null
+    val isEmpty: Boolean get() = stress == null && night == null && mood == null && altitude == null && rhythm == null
 }
 
 /** Loads what the route's band measured that Health Connect has no type for. */
@@ -115,6 +120,7 @@ class HuaweiBandDataViewModel(
             night = night(::latest),
             mood = latest(HuaweiWellnessMetric.EMOTION)?.let { HuaweiMoodSummary(it.value, it.end) },
             altitude = altitude(),
+            rhythm = latest(HuaweiWellnessMetric.ARRHYTHMIA)?.let { HuaweiRhythmSummary(it.value, it.end) },
         )
     }
 

@@ -348,6 +348,37 @@ class HuaweiSyncTest {
         assertEquals((start + 1).toInt(), asked.int(0x05))
     }
 
+    @Test
+    fun `the band's checks of the rhythm go to its own table, and a finding with no known meaning is left out`() = runTest {
+        val at = clock.toEpochMilli() - 3_600_000
+        radio.configure = { band ->
+            band.answerDictionary(
+                mapOf(
+                    HuaweiDictionarySync.ARRHYTHMIA_CLASS to listOf(
+                        FakeDictionaryEntry(at, at + 30_000, mapOf(HuaweiDictionarySync.ARRHYTHMIA_FINDING to 3.0)),
+                        FakeDictionaryEntry(at + 60_000, at + 90_000, mapOf(HuaweiDictionarySync.ARRHYTHMIA_FINDING to 1.0), asFloats = true),
+                        FakeDictionaryEntry(at + 120_000, at + 120_000, mapOf(HuaweiDictionarySync.ARRHYTHMIA_FINDING to 9.0)),
+                    ),
+                ),
+            )
+        }
+        val device = paired()
+
+        sync.sync(device)
+
+        assertEquals(listOf(3L, 1L), wellness.of(HuaweiWellnessMetric.ARRHYTHMIA))
+    }
+
+    @Test
+    fun `a check of the rhythm with no start is placed when it was saved, in seconds or milliseconds`() {
+        val savedSeconds = 1_766_000_000L
+        fun saved(value: Long) = HuaweiDictionaryEntry(0, 0, 0, mapOf(HuaweiDictionarySync.ARRHYTHMIA_FINDING to 2.0, HuaweiDictionarySync.ARRHYTHMIA_SAVED to value.toDouble()), emptyMap())
+
+        assertEquals(savedSeconds * 1000, HuaweiDictionaryPass.arrhythmia(saved(savedSeconds)).single().start.toEpochMilli())
+        assertEquals(savedSeconds * 1000, HuaweiDictionaryPass.arrhythmia(saved(savedSeconds * 1000)).single().start.toEpochMilli())
+        assertTrue(HuaweiDictionaryPass.arrhythmia(HuaweiDictionaryEntry(0, 0, 0, mapOf(HuaweiDictionarySync.ARRHYTHMIA_FINDING to 2.0), emptyMap())).isEmpty())
+    }
+
     /** The ECG tables, by each recording's and each chunk's start. */
     private class FakeEcgRepository : HuaweiEcgRepository {
         val recordings = linkedMapOf<Long, WearLinkEcgRecording>()

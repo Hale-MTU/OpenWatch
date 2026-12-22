@@ -204,6 +204,14 @@
     <string name="huawei_data_altitude">الارتفاع</string>
     <string name="huawei_data_altitude_range">الأدنى %1$s، الأعلى %2$s</string>
     <string name="huawei_data_altitude_note">من مقياس الضغط في السوار، الذي يتأثر بالطقس أيضًا: قد تتغير القراءة بضعة أمتار دون أي حركة.</string>
+    <string name="huawei_data_rhythm">نظم القلب</string>
+    <string name="huawei_data_rhythm_latest">آخر فحص</string>
+    <string name="huawei_data_rhythm_normal">لا شيء غير منتظم</string>
+    <string name="huawei_data_rhythm_premature">يُشتبه في ضربات مبكرة</string>
+    <string name="huawei_data_rhythm_afib">يُشتبه في رجفان أذيني</string>
+    <string name="huawei_data_rhythm_afib_risk">خطر الرجفان الأذيني</string>
+    <string name="huawei_data_rhythm_premature_risk">خطر الضربات المبكرة</string>
+    <string name="huawei_data_rhythm_note">فحص السوار لنبضك بمستشعره الضوئي، وليس تشخيصًا. تحدث إلى طبيب بشأن أي قلق.</string>
     <string name="huawei_data_metres">%1$d م</string>
     <string name="huawei_data_feet">%1$d قدم</string>
 </resources>

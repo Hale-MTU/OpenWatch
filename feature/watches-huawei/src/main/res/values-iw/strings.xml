@@ -192,6 +192,14 @@
     <string name="huawei_data_altitude">גובה</string>
     <string name="huawei_data_altitude_range">הנמוך ביותר %1$s, הגבוה ביותר %2$s</string>
     <string name="huawei_data_altitude_note">לפי הברומטר של הצמיד, שגם מזג האוויר משפיע עליו: קריאה יכולה להשתנות בכמה מטרים בלי לזוז.</string>
+    <string name="huawei_data_rhythm">קצב הלב</string>
+    <string name="huawei_data_rhythm_latest">הבדיקה האחרונה</string>
+    <string name="huawei_data_rhythm_normal">לא נמצא דבר לא סדיר</string>
+    <string name="huawei_data_rhythm_premature">חשד לפעימות מוקדמות</string>
+    <string name="huawei_data_rhythm_afib">חשד לפרפור פרוזדורים</string>
+    <string name="huawei_data_rhythm_afib_risk">סיכון לפרפור פרוזדורים</string>
+    <string name="huawei_data_rhythm_premature_risk">סיכון לפעימות מוקדמות</string>
+    <string name="huawei_data_rhythm_note">הבדיקה של הצמיד לדופק שלך בעזרת חיישן האור שלו, לא אבחנה. פנו לרופא בכל חשש.</string>
     <string name="huawei_data_metres">%1$d מ׳</string>
     <string name="huawei_data_feet">%1$d רגל</string>
 </resources>

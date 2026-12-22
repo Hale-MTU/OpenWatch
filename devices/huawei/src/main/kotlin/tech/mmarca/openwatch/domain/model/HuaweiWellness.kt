@@ -38,6 +38,13 @@ enum class HuaweiWellnessMetric(val storageName: String) {
 
     /** The altitude the band's barometer read, outside a workout: centimetres above sea level. */
     ALTITUDE("altitude"),
+
+    /**
+     * The band's check of the pulse's rhythm from its light sensor: 1 nothing irregular, 2 premature
+     * beats suspected, 3 atrial fibrillation suspected, 4 a risk of atrial fibrillation, 5 a risk of
+     * premature beats. The band's own reading, not a diagnosis; the codes as one other port read them.
+     */
+    ARRHYTHMIA("arrhythmia"),
     ;
 
     companion object {

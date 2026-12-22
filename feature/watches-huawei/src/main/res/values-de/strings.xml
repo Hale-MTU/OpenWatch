@@ -188,6 +188,14 @@
     <string name="huawei_data_altitude">Höhe</string>
     <string name="huawei_data_altitude_range">niedrigste %1$s, höchste %2$s</string>
     <string name="huawei_data_altitude_note">Vom Barometer des Armbands, auf das auch das Wetter wirkt: Ein Wert kann sich um einige Meter ändern, ohne dass du einen Schritt gehst.</string>
+    <string name="huawei_data_rhythm">Herzrhythmus</string>
+    <string name="huawei_data_rhythm_latest">Letzte Prüfung</string>
+    <string name="huawei_data_rhythm_normal">nichts Unregelmäßiges</string>
+    <string name="huawei_data_rhythm_premature">Verdacht auf Extrasystolen</string>
+    <string name="huawei_data_rhythm_afib">Verdacht auf Vorhofflimmern</string>
+    <string name="huawei_data_rhythm_afib_risk">Risiko für Vorhofflimmern</string>
+    <string name="huawei_data_rhythm_premature_risk">Risiko für Extrasystolen</string>
+    <string name="huawei_data_rhythm_note">Die eigene Prüfung deines Pulses durch das Armband mit seinem Lichtsensor, keine Diagnose. Sprich bei Bedenken mit einer Ärztin oder einem Arzt.</string>
     <string name="huawei_data_metres">%1$d m</string>
     <string name="huawei_data_feet">%1$d ft</string>
 </resources>

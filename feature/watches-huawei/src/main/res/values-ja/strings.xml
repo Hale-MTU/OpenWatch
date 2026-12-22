@@ -184,6 +184,14 @@
     <string name="huawei_data_altitude">高度</string>
     <string name="huawei_data_altitude_range">最低 %1$s、最高 %2$s</string>
     <string name="huawei_data_altitude_note">バンドの気圧計による値で、天気によっても変わります。動いていなくても数メートル変わることがあります。</string>
+    <string name="huawei_data_rhythm">心拍リズム</string>
+    <string name="huawei_data_rhythm_latest">最新のチェック</string>
+    <string name="huawei_data_rhythm_normal">不整なし</string>
+    <string name="huawei_data_rhythm_premature">期外収縮の疑い</string>
+    <string name="huawei_data_rhythm_afib">心房細動の疑い</string>
+    <string name="huawei_data_rhythm_afib_risk">心房細動のリスク</string>
+    <string name="huawei_data_rhythm_premature_risk">期外収縮のリスク</string>
+    <string name="huawei_data_rhythm_note">バンドが光センサーで脈を確認した結果で、診断ではありません。気になる点は医師にご相談ください。</string>
     <string name="huawei_data_metres">%1$d m</string>
     <string name="huawei_data_feet">%1$d ft</string>
 </resources>

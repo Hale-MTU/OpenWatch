@@ -46,7 +46,7 @@ class HuaweiDictionaryPass(
     /** The classes a band with [capabilities] keeps, by the ability bit that says so. */
     fun classes(capabilities: HuaweiCapabilities): List<Int> {
         if (!capabilities.supports(HuaweiP2P.SERVICE, HuaweiP2P.COMMAND)) return emptyList()
-        return KNOWN.filter { capabilities.expands(it.bit) }.map { it.dictionaryClass }
+        return KNOWN.filter { known -> known.bits.any(capabilities::expands) }.map { it.dictionaryClass }
     }
 
     /**
@@ -56,7 +56,7 @@ class HuaweiDictionaryPass(
     fun describe(capabilities: HuaweiCapabilities): String {
         if (!capabilities.supports(HuaweiP2P.SERVICE, HuaweiP2P.COMMAND)) return "series: none, the band has no P2P service"
         return "series: " + KNOWN.joinToString(", ") { known ->
-            "${known.name} ${if (capabilities.expands(known.bit)) "offered" else "not offered"} (bit ${known.bit})"
+            "${known.name} ${if (known.bits.any(capabilities::expands)) "offered" else "not offered"} (bit ${known.bits.joinToString("/")})"
         }
     }
 
@@ -131,13 +131,14 @@ class HuaweiDictionaryPass(
                     ?.takeIf { it in ALTITUDE_METRES_RANGE }
                     ?.let { Math.round(it * CENTIMETRES_A_METRE).toDouble() },
             )
+            HuaweiDictionarySync.ARRHYTHMIA_CLASS -> return arrhythmia(entry)
             else -> emptyList()
         }
         return values.mapNotNull { (metric, value) -> value?.let { HuaweiWellnessSample(metric, start, end, it.toLong()) } }
     }
 
-    /** A series the pass knows: its class, the ability bit that says a band keeps it, and its name in the log. */
-    private class KnownSeries(val dictionaryClass: Int, val bit: Int, val name: String)
+    /** A series the pass knows: its class, the ability bits of which any says a band keeps it, and its name in the log. */
+    private class KnownSeries(val dictionaryClass: Int, val bits: List<Int>, val name: String)
 
     companion object {
         const val HRV_PREFIX = "huawei_hrv_"
@@ -145,16 +146,33 @@ class HuaweiDictionaryPass(
         private const val EMOTION_BIT = 206
         private const val APNEA_BIT = 107
         private const val ALTITUDE_BIT = 72
+
+        /** The rhythm checks in each market's build: Europe's, China's and the rest's. */
+        private val ARRHYTHMIA_BITS = listOf(255, 168, 113)
+
+        /** A time below this is in seconds (before 1973 in milliseconds). */
+        private const val MILLIS_FROM = 100_000_000_000L
         private val ALTITUDE_METRES_RANGE = -1_000.0..10_000.0
         private const val CENTIMETRES_A_METRE = 100
         private val HRV_WRITE = HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class)
 
         private val KNOWN = listOf(
-            KnownSeries(HuaweiDictionarySync.HRV_CLASS, HRV_BIT, "hrv"),
-            KnownSeries(HuaweiDictionarySync.EMOTION_CLASS, EMOTION_BIT, "mood"),
-            KnownSeries(HuaweiDictionarySync.APNEA_CLASS, APNEA_BIT, "apnea"),
-            KnownSeries(HuaweiDictionarySync.ALTITUDE_CLASS, ALTITUDE_BIT, "altitude"),
+            KnownSeries(HuaweiDictionarySync.HRV_CLASS, listOf(HRV_BIT), "hrv"),
+            KnownSeries(HuaweiDictionarySync.EMOTION_CLASS, listOf(EMOTION_BIT), "mood"),
+            KnownSeries(HuaweiDictionarySync.APNEA_CLASS, listOf(APNEA_BIT), "apnea"),
+            KnownSeries(HuaweiDictionarySync.ALTITUDE_CLASS, listOf(ALTITUDE_BIT), "altitude"),
+            KnownSeries(HuaweiDictionarySync.ARRHYTHMIA_CLASS, ARRHYTHMIA_BITS, "rhythm"),
         )
+
+        /** A check of the rhythm, at its start, or when it was saved where the band gave no start (seconds or milliseconds). */
+        internal fun arrhythmia(entry: HuaweiDictionaryEntry): List<HuaweiWellnessSample> {
+            val finding = entry.numbers[HuaweiDictionarySync.ARRHYTHMIA_FINDING]?.takeIf { it in 1.0..5.0 } ?: return emptyList()
+            val saved = entry.numbers[HuaweiDictionarySync.ARRHYTHMIA_SAVED]?.toLong()?.let { if (it < MILLIS_FROM) it * 1000 else it }
+            val startMillis = entry.startMillis.takeIf { it > 0 } ?: saved?.takeIf { it > 0 } ?: return emptyList()
+            val start = Instant.ofEpochMilli(startMillis)
+            val end = Instant.ofEpochMilli(maxOf(entry.endMillis, startMillis))
+            return listOf(HuaweiWellnessSample(HuaweiWellnessMetric.ARRHYTHMIA, start, end, finding.toLong()))
+        }
 
         private fun nameOf(dictionaryClass: Int): String =
             KNOWN.firstOrNull { it.dictionaryClass == dictionaryClass }?.name ?: "class $dictionaryClass"

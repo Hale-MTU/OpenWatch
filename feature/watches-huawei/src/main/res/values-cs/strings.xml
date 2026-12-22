@@ -196,6 +196,14 @@
     <string name="huawei_data_altitude">Nadmořská výška</string>
     <string name="huawei_data_altitude_range">nejnižší %1$s, nejvyšší %2$s</string>
     <string name="huawei_data_altitude_note">Z barometru náramku, který ovlivňuje i počasí: údaj se může změnit o několik metrů, aniž byste udělali krok.</string>
+    <string name="huawei_data_rhythm">Srdeční rytmus</string>
+    <string name="huawei_data_rhythm_latest">Poslední kontrola</string>
+    <string name="huawei_data_rhythm_normal">nic nepravidelného</string>
+    <string name="huawei_data_rhythm_premature">podezření na předčasné stahy</string>
+    <string name="huawei_data_rhythm_afib">podezření na fibrilaci síní</string>
+    <string name="huawei_data_rhythm_afib_risk">riziko fibrilace síní</string>
+    <string name="huawei_data_rhythm_premature_risk">riziko předčasných stahů</string>
+    <string name="huawei_data_rhythm_note">Vlastní kontrola tepu náramkem pomocí jeho světelného senzoru, nikoli diagnóza. S jakýmikoli obavami se obraťte na lékaře.</string>
     <string name="huawei_data_metres">%1$d m</string>
     <string name="huawei_data_feet">%1$d ft</string>
 </resources>

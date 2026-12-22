@@ -196,6 +196,14 @@
     <string name="huawei_data_altitude">Wysokość</string>
     <string name="huawei_data_altitude_range">najniżej %1$s, najwyżej %2$s</string>
     <string name="huawei_data_altitude_note">Z barometru opaski, na który wpływa też pogoda: odczyt może zmienić się o kilka metrów bez jednego kroku.</string>
+    <string name="huawei_data_rhythm">Rytm serca</string>
+    <string name="huawei_data_rhythm_latest">Ostatnie sprawdzenie</string>
+    <string name="huawei_data_rhythm_normal">nic nieregularnego</string>
+    <string name="huawei_data_rhythm_premature">podejrzenie przedwczesnych pobudzeń</string>
+    <string name="huawei_data_rhythm_afib">podejrzenie migotania przedsionków</string>
+    <string name="huawei_data_rhythm_afib_risk">ryzyko migotania przedsionków</string>
+    <string name="huawei_data_rhythm_premature_risk">ryzyko przedwczesnych pobudzeń</string>
+    <string name="huawei_data_rhythm_note">Własne sprawdzenie tętna przez opaskę jej czujnikiem światła, a nie diagnoza. W razie obaw porozmawiaj z lekarzem.</string>
     <string name="huawei_data_metres">%1$d m</string>
     <string name="huawei_data_feet">%1$d ft</string>
 </resources>

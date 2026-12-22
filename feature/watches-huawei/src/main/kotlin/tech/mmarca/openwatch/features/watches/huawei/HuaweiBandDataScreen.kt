@@ -34,7 +34,7 @@ fun HuaweiBandDataRoute(viewModel: HuaweiBandDataViewModel = hiltViewModel()) {
     HuaweiBandDataScreen(state)
 }
 
-/** What the band measures that Health Connect has no type for: its stress, its nights' figures, its reading of the mood, its altitude through the day. */
+/** What the band measures that Health Connect has no type for: its stress, its nights' figures, its reading of the mood, its altitude through the day, its checks of the rhythm. */
 @Composable
 fun HuaweiBandDataScreen(state: HuaweiBandDataUiState, modifier: Modifier = Modifier) {
     when {
@@ -56,6 +56,7 @@ fun HuaweiBandDataScreen(state: HuaweiBandDataUiState, modifier: Modifier = Modi
             state.night?.let { NightCard(it) }
             state.mood?.let { MoodCard(it) }
             state.altitude?.let { AltitudeCard(it) }
+            state.rhythm?.let { RhythmCard(it) }
         }
     }
 }
@@ -106,6 +107,18 @@ private fun MoodCard(mood: HuaweiMoodSummary) {
         Column(Modifier.fillMaxWidth().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Figure(stringResource(R.string.huawei_data_mood_latest), stringResource(moodState(mood.state)))
             Note(stringResource(R.string.huawei_data_measured_at, formatDeviceTime(mood.at)))
+        }
+    }
+}
+
+@Composable
+private fun RhythmCard(rhythm: HuaweiRhythmSummary) {
+    SectionHeader(stringResource(R.string.huawei_data_rhythm))
+    OpenWatchCard {
+        Column(Modifier.fillMaxWidth().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Figure(stringResource(R.string.huawei_data_rhythm_latest), stringResource(rhythmFinding(rhythm.finding)))
+            Note(stringResource(R.string.huawei_data_measured_at, formatDeviceTime(rhythm.at)))
+            Note(stringResource(R.string.huawei_data_rhythm_note))
         }
     }
 }
@@ -168,6 +181,15 @@ private fun apneaRisk(level: Long): Int = when (level) {
     2L -> R.string.huawei_data_apnea_mild
     3L -> R.string.huawei_data_apnea_moderate
     else -> R.string.huawei_data_apnea_high
+}
+
+private fun rhythmFinding(finding: Long): Int = when (finding) {
+    1L -> R.string.huawei_data_rhythm_normal
+    2L -> R.string.huawei_data_rhythm_premature
+    3L -> R.string.huawei_data_rhythm_afib
+    4L -> R.string.huawei_data_rhythm_afib_risk
+    5L -> R.string.huawei_data_rhythm_premature_risk
+    else -> R.string.huawei_data_mood_unknown
 }
 
 private fun moodState(state: Long): Int = when (state) {

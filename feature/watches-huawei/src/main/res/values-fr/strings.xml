@@ -192,6 +192,14 @@
     <string name="huawei_data_altitude">Altitude</string>
     <string name="huawei_data_altitude_range">minimum %1$s, maximum %2$s</string>
     <string name="huawei_data_altitude_note">D\'après le baromètre du bracelet, que la météo fait aussi varier : une mesure peut changer de quelques mètres sans un pas.</string>
+    <string name="huawei_data_rhythm">Rythme cardiaque</string>
+    <string name="huawei_data_rhythm_latest">Dernière vérification</string>
+    <string name="huawei_data_rhythm_normal">rien d\'irrégulier</string>
+    <string name="huawei_data_rhythm_premature">extrasystoles suspectées</string>
+    <string name="huawei_data_rhythm_afib">fibrillation auriculaire suspectée</string>
+    <string name="huawei_data_rhythm_afib_risk">risque de fibrillation auriculaire</string>
+    <string name="huawei_data_rhythm_premature_risk">risque d\'extrasystoles</string>
+    <string name="huawei_data_rhythm_note">La vérification de votre pouls par le bracelet avec son capteur optique, pas un diagnostic. Parlez à un médecin de toute inquiétude.</string>
     <string name="huawei_data_metres">%1$d m</string>
     <string name="huawei_data_feet">%1$d ft</string>
 </resources>

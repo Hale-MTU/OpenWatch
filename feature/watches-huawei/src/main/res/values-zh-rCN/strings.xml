@@ -184,6 +184,14 @@
     <string name="huawei_data_altitude">海拔</string>
     <string name="huawei_data_altitude_range">最低 %1$s，最高 %2$s</string>
     <string name="huawei_data_altitude_note">来自手环的气压计，天气也会影响它：即使没有走动，读数也可能变化几米。</string>
+    <string name="huawei_data_rhythm">心律</string>
+    <string name="huawei_data_rhythm_latest">最近一次检测</string>
+    <string name="huawei_data_rhythm_normal">未见异常</string>
+    <string name="huawei_data_rhythm_premature">疑似早搏</string>
+    <string name="huawei_data_rhythm_afib">疑似房颤</string>
+    <string name="huawei_data_rhythm_afib_risk">房颤风险</string>
+    <string name="huawei_data_rhythm_premature_risk">早搏风险</string>
+    <string name="huawei_data_rhythm_note">这是手环用光学传感器对你脉搏的检测，并非诊断。如有任何担忧，请咨询医生。</string>
     <string name="huawei_data_metres">%1$d 米</string>
     <string name="huawei_data_feet">%1$d 英尺</string>
 </resources>

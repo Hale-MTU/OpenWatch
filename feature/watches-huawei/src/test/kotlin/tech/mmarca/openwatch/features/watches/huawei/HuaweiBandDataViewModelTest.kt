@@ -80,7 +80,7 @@ class HuaweiBandDataViewModelTest {
     }
 
     @Test
-    fun `the newest night's figures, and the newest mood`() = runTest {
+    fun `the newest night's figures, the newest mood and the newest check of the rhythm`() = runTest {
         val state = viewModel(
             listOf(
                 sample(HuaweiWellnessMetric.SLEEP_SCORE, "2026-12-16T22:00:00Z", 60, minutes = 480),
@@ -88,6 +88,8 @@ class HuaweiBandDataViewModelTest {
                 sample(HuaweiWellnessMetric.SLEEP_EFFICIENCY, "2026-12-17T22:00:00Z", 91, minutes = 480),
                 sample(HuaweiWellnessMetric.SLEEP_APNEA, "2026-12-17T22:00:00Z", 1, minutes = 480),
                 sample(HuaweiWellnessMetric.EMOTION, "2026-12-18T12:00:00Z", 3),
+                sample(HuaweiWellnessMetric.ARRHYTHMIA, "2026-12-18T09:00:00Z", 2),
+                sample(HuaweiWellnessMetric.ARRHYTHMIA, "2026-12-18T13:00:00Z", 1),
             ),
         ).uiState.value
 
@@ -97,6 +99,7 @@ class HuaweiBandDataViewModelTest {
         assertEquals(1L, night.apneaRisk)
         assertNull(night.wakeCount)
         assertEquals(3L, state.mood!!.state)
+        assertEquals(1L, state.rhythm!!.finding)
     }
 
     @Test

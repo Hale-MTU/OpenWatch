@@ -70,6 +70,10 @@ public class HuaweiDictionarySync(private val p2p: HuaweiP2P) {
         public const val APNEA_LEVEL: Int = 500002847
 
         /** The barometer's altitude through the day, in metres. */
+        /** The band's checks of the pulse's rhythm: its finding, and when it was saved where the entry has no start. */
+        public const val ARRHYTHMIA_CLASS: Int = 500007
+        public const val ARRHYTHMIA_FINDING: Int = 2200
+        public const val ARRHYTHMIA_SAVED: Int = 500007278
         public const val ALTITUDE_CLASS: Int = 200003
         public const val ALTITUDE_METRES: Int = 200003586
 

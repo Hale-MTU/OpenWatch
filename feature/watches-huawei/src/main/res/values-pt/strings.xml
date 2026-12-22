@@ -192,6 +192,14 @@
     <string name="huawei_data_altitude">Altitude</string>
     <string name="huawei_data_altitude_range">mínima %1$s, máxima %2$s</string>
     <string name="huawei_data_altitude_note">Do barómetro da pulseira, que o tempo também faz variar: uma leitura pode mudar alguns metros sem dar um passo.</string>
+    <string name="huawei_data_rhythm">Ritmo cardíaco</string>
+    <string name="huawei_data_rhythm_latest">Última verificação</string>
+    <string name="huawei_data_rhythm_normal">nada irregular</string>
+    <string name="huawei_data_rhythm_premature">suspeita de batimentos prematuros</string>
+    <string name="huawei_data_rhythm_afib">suspeita de fibrilhação auricular</string>
+    <string name="huawei_data_rhythm_afib_risk">risco de fibrilhação auricular</string>
+    <string name="huawei_data_rhythm_premature_risk">risco de batimentos prematuros</string>
+    <string name="huawei_data_rhythm_note">A verificação do seu pulso feita pela pulseira com o sensor de luz, não um diagnóstico. Fale com um médico sobre qualquer preocupação.</string>
     <string name="huawei_data_metres">%1$d m</string>
     <string name="huawei_data_feet">%1$d ft</string>
 </resources>

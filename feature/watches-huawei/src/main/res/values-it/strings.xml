@@ -192,6 +192,14 @@
     <string name="huawei_data_altitude">Altitudine</string>
     <string name="huawei_data_altitude_range">minima %1$s, massima %2$s</string>
     <string name="huawei_data_altitude_note">Dal barometro del braccialetto, che risente anche del meteo: una lettura può cambiare di qualche metro senza fare un passo.</string>
+    <string name="huawei_data_rhythm">Ritmo cardiaco</string>
+    <string name="huawei_data_rhythm_latest">Ultimo controllo</string>
+    <string name="huawei_data_rhythm_normal">nulla di irregolare</string>
+    <string name="huawei_data_rhythm_premature">sospetti battiti prematuri</string>
+    <string name="huawei_data_rhythm_afib">sospetta fibrillazione atriale</string>
+    <string name="huawei_data_rhythm_afib_risk">rischio di fibrillazione atriale</string>
+    <string name="huawei_data_rhythm_premature_risk">rischio di battiti prematuri</string>
+    <string name="huawei_data_rhythm_note">Il controllo del polso fatto dal braccialetto con il suo sensore ottico, non una diagnosi. Parla con un medico di qualsiasi dubbio.</string>
     <string name="huawei_data_metres">%1$d m</string>
     <string name="huawei_data_feet">%1$d ft</string>
 </resources>
