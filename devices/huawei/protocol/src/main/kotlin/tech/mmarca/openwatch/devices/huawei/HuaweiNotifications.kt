@@ -39,6 +39,8 @@ public class HuaweiNotificationTerms(
     public val textFormat: Int,
     /** Whether a call's number is shown apart from its name. */
     public val showsNumber: Boolean,
+    /** Whether a notification's title is shown; where it is not, the title leads the text. */
+    public val showsTitle: Boolean = true,
 ) {
     public companion object {
         /** What is assumed of a band that does not say. */
@@ -56,16 +58,7 @@ public class HuaweiNotifications(private val link: HuaweiLink, private val capab
     /** What the band can show, asked where the band has the question. */
     public suspend fun terms(): HuaweiNotificationTerms {
         if (!capabilities.supports(SERVICE, CONSTRAINTS)) return HuaweiNotificationTerms.DEFAULT
-        val answer = link.request(SERVICE, CONSTRAINTS, huaweiTlv { empty(0x01) }).tlv()
-        val entries = answer.child(0x81)?.child(0x82)?.child(0x90)?.children(0x91).orEmpty()
-        var terms = HuaweiNotificationTerms.DEFAULT
-        for (entry in entries) {
-            when (entry.byte(0x12)) {
-                0x01 -> terms = HuaweiNotificationTerms(entry.int(0x14)?.takeIf { it > MIN_TEXT } ?: terms.maxText, 2, terms.showsNumber)
-                0x07 -> terms = HuaweiNotificationTerms(terms.maxText, terms.textFormat, showsNumber = true)
-            }
-        }
-        return terms
+        return terms(link.request(SERVICE, CONSTRAINTS, huaweiTlv { empty(0x01) }).tlv())
     }
 
     public suspend fun send(notification: HuaweiNotification, terms: HuaweiNotificationTerms) {
@@ -115,6 +108,23 @@ public class HuaweiNotifications(private val link: HuaweiLink, private val capab
         /** Whether a band with [capabilities] takes one notification off on its own, by its key. */
         public fun removesSingle(capabilities: HuaweiCapabilities): Boolean = capabilities.expands(94) || capabilities.expands(120)
 
+        /**
+         * The band's [answer] about what it shows: an entry for each kind of text it has, with the
+         * most characters it takes (a Band 11 lists text, sender, title, number and two more). A
+         * band that lists texts but no title shows none.
+         */
+        internal fun terms(answer: HuaweiTlv): HuaweiNotificationTerms {
+            val entries = answer.child(0x81)?.child(0x82)?.child(0x90)?.children(0x91).orEmpty()
+            val kinds = entries.mapNotNull { it.byte(0x12) }
+            val maxText = entries.firstOrNull { it.byte(0x12) == TEXT }?.int(0x14)?.takeIf { it > MIN_TEXT }
+            return HuaweiNotificationTerms(
+                maxText = maxText ?: HuaweiNotificationTerms.DEFAULT.maxText,
+                textFormat = HuaweiNotificationTerms.DEFAULT.textFormat,
+                showsNumber = NUMBER in kinds,
+                showsTitle = kinds.isEmpty() || TITLE in kinds,
+            )
+        }
+
         internal fun body(notification: HuaweiNotification, terms: HuaweiNotificationTerms, capabilities: HuaweiCapabilities): HuaweiTlv = huaweiTlv {
             short(0x01, notification.messageId and 0xFF)
             byte(0x02, notification.type.code)
@@ -133,7 +143,7 @@ public class HuaweiNotifications(private val link: HuaweiLink, private val capab
                 } else {
                     add(TITLE to notification.title)
                     add(SENDER to notification.sender)
-                    add(TEXT to notification.text?.let { cut(it, terms.maxText) })
+                    add(TEXT to textOf(notification, terms)?.let { cut(it, terms.maxText) })
                 }
             }
             child(0x84) {
@@ -159,6 +169,17 @@ public class HuaweiNotifications(private val link: HuaweiLink, private val capab
         }
 
         /** [text] cut to [max] characters, the cut marked, never inside a pair of surrogates. */
+        /** The text, led by the title on a band that shows none (as a calendar reminder's event name, its text being the time). */
+        private fun textOf(notification: HuaweiNotification, terms: HuaweiNotificationTerms): String? {
+            val title = notification.title?.takeIf { !terms.showsTitle && it.isNotBlank() && it != notification.sender } ?: return notification.text
+            val text = notification.text
+            return when {
+                text.isNullOrBlank() -> title
+                text.startsWith(title) -> text
+                else -> "$title\n$text"
+            }
+        }
+
         internal fun cut(text: String, max: Int): String {
             if (text.length <= max) return text
             var end = max - ELLIPSIS.length

@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.huawei
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +30,39 @@ class HuaweiNotificationsTest {
         assertEquals("42", band11.string(0x18))
         assertEquals("42", band11.string(0x19))
         assertEquals(42, band11.int(0x1A))
+    }
+
+    @Test
+    fun `the band's terms say what it shows, and a band that shows no title has it lead the text`() {
+        // A Band 11's answer: text (500), sender (120), title (60), and kinds 5, 7 (the number) and 6.
+        val band11 = HuaweiNotifications.terms(
+            HuaweiTlv.parse(
+                ("8151824F03017F84009048910A120101130103140201F4910A12010213010314020078910A1201031301031402003C" +
+                    "910A1201051301031402001E910A1201071301031402001E910A1201061301031402001E").huaweiHexBytes(),
+            ),
+        )
+        assertEquals(500, band11.maxText)
+        assertTrue(band11.showsNumber && band11.showsTitle)
+
+        val noTitle = HuaweiNotifications.terms(huaweiTlv {
+            child(0x81) {
+                child(0x82) {
+                    child(0x90) {
+                        for (kind in listOf(1, 2)) child(0x91) { byte(0x12, kind); byte(0x13, 3); short(0x14, 120) }
+                    }
+                }
+            }
+        })
+        assertFalse(noTitle.showsTitle)
+        val reminder = HuaweiNotification(
+            messageId = 301, type = HuaweiNotificationType.GENERIC, title = "Dentist", sender = "Calendar", text = "10:00 - 10:30",
+            packageName = "org.example.calendar", key = "43", notificationId = 43, replyable = false,
+        )
+        val texts = HuaweiNotifications.body(reminder, noTitle, Band11.CAPABILITIES).child(0x84)!!.child(0x8C)!!.children(0x8D)
+        assertEquals(listOf("Dentist", "Calendar", "Dentist\n10:00 - 10:30"), texts.map { it.string(0x10) })
+        // A band that shows the title gets the text as it is.
+        val shown = HuaweiNotifications.body(reminder, band11, Band11.CAPABILITIES).child(0x84)!!.child(0x8C)!!.children(0x8D)
+        assertEquals("10:00 - 10:30", shown.last().string(0x10))
     }
 
     @Test
