@@ -42,7 +42,12 @@
     <string name="huawei_phone_workout_title">スマホのワークアウトをバンドに表示</string>
     <string name="huawei_phone_workout_body">OpenVitals など別のアプリが記録するランニング、ウォーキング、サイクリングを、バンドの心拍数とともに進行中にバンドに表示します。最初はオフです。Watch GT 4 では表示されず、バンド自体のワークアウトには影響しません。</string>
     <string name="huawei_ephemeris_title">GPS 用衛星データ（試験運用）</string>
-    <string name="huawei_ephemeris_body">ウォッチは GPS で数秒以内に位置を特定するために衛星データを要求します。オンにすると、weinav-forge などのツールでそのモデル用に作成され、2 時間以内のここでインポートしたパッケージを送信します。ウォッチは受け取ったデータを確認せず、誤ったデータでウォッチの GPS が使えなくなった例があります。パッケージがお使いのウォッチに合うとわかっていない限り、オフのままにしてください。</string>
+    <string name="huawei_ephemeris_body">ウォッチは GPS で数秒以内に位置を特定するために衛星データを要求します。オンにすると、OpenBridge が公開データから作るデータ、またはここでインポートした、そのモデル用で 2 時間以内のパッケージを送信します。ウォッチは受け取ったデータを確認せず、誤ったデータでウォッチの GPS が使えなくなった例があります。まだウォッチで試されていないため、試す場合にのみオンにしてください。</string>
+    <string name="huawei_ephemeris_bridge_missing">公開データから作られる衛星データには OpenBridge をインストールするか、下でパッケージをインポートしてください。</string>
+    <string name="huawei_ephemeris_bridge_waiting">次にウォッチが要求したとき、OpenBridge が公開データからデータを作成します。OpenBridge の Satellite data for watches をオンにしておく必要があります。</string>
+    <string name="huawei_ephemeris_bridge_ready">OpenBridge が最後に新しいデータを提供: %1$s</string>
+    <string name="huawei_ephemeris_bridge_off">OpenBridge の Satellite data for watches がオフです。OpenBridge でオンにしてください。</string>
+    <string name="huawei_ephemeris_bridge_failed">%1$s に OpenBridge が新しいデータを作成できませんでした。ネットワーク接続が必要です。</string>
     <string name="huawei_ephemeris_import">衛星データパッケージをインポート</string>
     <string name="huawei_ephemeris_none">パッケージはインポートされていません。</string>
     <string name="huawei_ephemeris_held">パッケージの作成: %1$s</string>

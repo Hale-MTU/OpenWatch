@@ -42,7 +42,12 @@
     <string name="huawei_phone_workout_title">Treinos do telemóvel na pulseira</string>
     <string name="huawei_phone_workout_body">Uma corrida, caminhada ou volta de bicicleta registada por outra app, como a OpenVitals, aparece na pulseira à medida que decorre, com o ritmo cardíaco da pulseira. Desativado de início: um Watch GT 4 não a mostrou, e os treinos da própria pulseira não mudam.</string>
     <string name="huawei_ephemeris_title">Dados de satélite para o GPS (experimental)</string>
-    <string name="huawei_ephemeris_body">O relógio pede dados de satélite para que o seu GPS encontre a posição em segundos. Ativado, recebe o pacote importado aqui, feito para o seu modelo com uma ferramenta como o weinav-forge e com menos de duas horas. O relógio não verifica o que recebe, e dados errados já deixaram um relógio sem GPS: deixe desativado a menos que saiba que o pacote serve para o seu relógio.</string>
+    <string name="huawei_ephemeris_body">O relógio pede dados de satélite para que o seu GPS encontre a posição em segundos. Ativado, recebe o que o OpenBridge faz a partir de dados públicos, ou um pacote importado aqui, feito para o seu modelo e com menos de duas horas. O relógio não verifica o que recebe, e dados errados já deixaram um relógio sem GPS: ainda não foi experimentado num relógio, por isso ative-o apenas para experimentar.</string>
+    <string name="huawei_ephemeris_bridge_missing">Instale o OpenBridge para ter dados de satélite feitos a partir de dados públicos, ou importe um pacote abaixo.</string>
+    <string name="huawei_ephemeris_bridge_waiting">O OpenBridge faz os dados a partir de dados públicos quando o relógio os pedir; a opção Satellite data for watches tem de estar ativada.</string>
+    <string name="huawei_ephemeris_bridge_ready">O OpenBridge deu dados recentes pela última vez às %1$s.</string>
+    <string name="huawei_ephemeris_bridge_off">Satellite data for watches está desativado no OpenBridge: ative-o lá.</string>
+    <string name="huawei_ephemeris_bridge_failed">O OpenBridge não conseguiu fazer dados recentes às %1$s: precisa de ligação à rede.</string>
     <string name="huawei_ephemeris_import">Importar um pacote de dados de satélite</string>
     <string name="huawei_ephemeris_none">Nenhum pacote importado.</string>
     <string name="huawei_ephemeris_held">Pacote criado %1$s.</string>

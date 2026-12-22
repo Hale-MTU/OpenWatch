@@ -42,7 +42,12 @@
     <string name="huawei_phone_workout_title">在手环上显示手机运动</string>
     <string name="huawei_phone_workout_body">其他应用（如 OpenVitals）记录的跑步、步行或骑行会在进行中显示在手环上，并附带手环测得的心率。默认关闭：Watch GT 4 未能显示，手环自身的运动不受影响。</string>
     <string name="huawei_ephemeris_title">GPS 卫星数据（实验性）</string>
-    <string name="huawei_ephemeris_body">手表会请求卫星数据，以便其 GPS 在几秒内定位。开启后，会向手表发送此处导入的数据包，该数据包须由 weinav-forge 等工具为其型号生成，且不超过两小时。手表不会校验收到的数据，错误的数据曾导致手表 GPS 无法使用：除非确定数据包适合你的手表，否则请保持关闭。</string>
+    <string name="huawei_ephemeris_body">手表会请求卫星数据，以便其 GPS 在几秒内定位。开启后，会向手表发送 OpenBridge 用公开数据生成的数据，或此处导入的、为其型号生成且不超过两小时的数据包。手表不会校验收到的数据，错误的数据曾导致手表 GPS 无法使用：此功能尚未在手表上试用，请仅在想尝试时开启。</string>
+    <string name="huawei_ephemeris_bridge_missing">安装 OpenBridge 以获取由公开数据生成的卫星数据，或在下方导入数据包。</string>
+    <string name="huawei_ephemeris_bridge_waiting">手表下次请求时，OpenBridge 会用公开数据生成数据；须在 OpenBridge 中开启 Satellite data for watches。</string>
+    <string name="huawei_ephemeris_bridge_ready">OpenBridge 上次于 %1$s 提供了最新数据。</string>
+    <string name="huawei_ephemeris_bridge_off">OpenBridge 的 Satellite data for watches 已关闭，请在其中开启。</string>
+    <string name="huawei_ephemeris_bridge_failed">OpenBridge 于 %1$s 未能生成最新数据：需要网络连接。</string>
     <string name="huawei_ephemeris_import">导入卫星数据包</string>
     <string name="huawei_ephemeris_none">尚未导入数据包。</string>
     <string name="huawei_ephemeris_held">数据包生成于 %1$s。</string>

@@ -42,7 +42,12 @@
     <string name="huawei_phone_workout_title">אימוני הטלפון בצמיד</string>
     <string name="huawei_phone_workout_body">ריצה, הליכה או רכיבה שאפליקציה אחרת מקליטה, כמו OpenVitals, מוצגת בצמיד תוך כדי, עם הדופק של הצמיד. כבוי בהתחלה: שעון Watch GT 4 לא הציג אותה, והאימונים של הצמיד עצמו לא מושפעים.</string>
     <string name="huawei_ephemeris_title">נתוני לוויינים ל-GPS (ניסיוני)</string>
-    <string name="huawei_ephemeris_body">השעון מבקש נתוני לוויינים כדי שה-GPS שלו ימצא מיקום בתוך שניות. כשהאפשרות מופעלת, נשלחת אליו החבילה שיובאה כאן, שנוצרה לדגם שלו בכלי כמו weinav-forge ואינה ישנה משעתיים. השעון אינו בודק את מה שהוא מקבל, ונתונים שגויים כבר השביתו את ה-GPS של שעון: השאירו כבוי אלא אם אתם יודעים שהחבילה מתאימה לשעון שלכם.</string>
+    <string name="huawei_ephemeris_body">השעון מבקש נתוני לוויינים כדי שה-GPS שלו ימצא מיקום בתוך שניות. כשהאפשרות מופעלת, נשלח אליו מה ש-OpenBridge יוצר מנתונים ציבוריים, או חבילה שיובאה כאן, שנוצרה לדגם שלו ואינה ישנה משעתיים. השעון אינו בודק את מה שהוא מקבל, ונתונים שגויים כבר השביתו את ה-GPS של שעון: זה עוד לא נוסה על שעון, אז הפעילו רק כדי לנסות.</string>
+    <string name="huawei_ephemeris_bridge_missing">התקינו את OpenBridge לנתוני לוויינים שנוצרים מנתונים ציבוריים, או יבאו חבילה למטה.</string>
+    <string name="huawei_ephemeris_bridge_waiting">OpenBridge יוצר את הנתונים מנתונים ציבוריים בפעם הבאה שהשעון יבקש; האפשרות Satellite data for watches בו חייבת להיות מופעלת.</string>
+    <string name="huawei_ephemeris_bridge_ready">OpenBridge נתן לאחרונה נתונים עדכניים ב-%1$s.</string>
+    <string name="huawei_ephemeris_bridge_off">Satellite data for watches כבוי ב-OpenBridge: הפעילו אותו שם.</string>
+    <string name="huawei_ephemeris_bridge_failed">OpenBridge לא הצליח ליצור נתונים עדכניים ב-%1$s: הוא צריך חיבור לרשת.</string>
     <string name="huawei_ephemeris_import">ייבוא חבילת נתוני לוויינים</string>
     <string name="huawei_ephemeris_none">לא יובאה חבילה.</string>
     <string name="huawei_ephemeris_held">החבילה נוצרה %1$s.</string>

@@ -191,6 +191,9 @@
         <provider android:authorities="app.comaps.fdroid.debug.provider.navigation" />
         <provider android:authorities="app.comaps.google.debug.provider.navigation" />
         <provider android:authorities="app.comaps.huawei.debug.provider.navigation" />
+        <!-- OpenBridge, which makes a Huawei watch's satellite data from public data for OpenWatch. -->
+        <provider android:authorities="tech.mmarca.openvitals.bridge.satellites" />
+        <provider android:authorities="tech.mmarca.openvitals.bridge.debug.satellites" />
         <intent>
             <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
         </intent>

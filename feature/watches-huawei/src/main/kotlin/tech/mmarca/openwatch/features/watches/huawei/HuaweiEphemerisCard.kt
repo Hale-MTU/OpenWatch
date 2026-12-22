@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import tech.mmarca.openwatch.devices.huawei.HuaweiBridgeAgnss
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisImport
 import tech.mmarca.openwatch.ui.components.OpenWatchOutlinedButton
 import tech.mmarca.openwatch.ui.components.SwitchCard
@@ -40,6 +41,17 @@ internal fun HuaweiEphemerisCard(section: HuaweiEphemerisSection) {
         body = stringResource(R.string.huawei_ephemeris_body),
     )
     if (!state.on) return
+    val bridgeAt = state.bridgeAt?.let(::formatDeviceTime)
+    Note(
+        when {
+            !state.bridgeInstalled -> stringResource(R.string.huawei_ephemeris_bridge_missing)
+            state.bridge is HuaweiBridgeAgnss.Ready && bridgeAt != null -> stringResource(R.string.huawei_ephemeris_bridge_ready, bridgeAt)
+            state.bridge is HuaweiBridgeAgnss.Off -> stringResource(R.string.huawei_ephemeris_bridge_off)
+            state.bridge is HuaweiBridgeAgnss.Failed && bridgeAt != null -> stringResource(R.string.huawei_ephemeris_bridge_failed, bridgeAt)
+            else -> stringResource(R.string.huawei_ephemeris_bridge_waiting)
+        },
+        error = state.bridge is HuaweiBridgeAgnss.Off || state.bridge is HuaweiBridgeAgnss.Failed,
+    )
     OpenWatchOutlinedButton(onClick = section.onImport, modifier = Modifier.fillMaxWidth()) {
         Icon(imageVector = Icons.Outlined.SatelliteAlt, contentDescription = null, modifier = Modifier.size(IconSize))
         Spacer(modifier = Modifier.width(Spacing.sm))

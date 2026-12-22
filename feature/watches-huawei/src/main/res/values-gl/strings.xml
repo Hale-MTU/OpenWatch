@@ -42,7 +42,12 @@
     <string name="huawei_phone_workout_title">Adestramentos do teléfono na pulseira</string>
     <string name="huawei_phone_workout_body">Unha carreira, paseo ou saída en bici que rexistra outra app, como OpenVitals, móstrase na pulseira mentres avanza, co pulso da pulseira. Desactivado ao principio: un Watch GT 4 non o mostrou, e os adestramentos propios da pulseira non cambian.</string>
     <string name="huawei_ephemeris_title">Datos de satélites para o GPS (experimental)</string>
-    <string name="huawei_ephemeris_body">O reloxo pide datos de satélites para que o seu GPS atope a posición en segundos. Activado, envíaselle o paquete importado aquí, creado para o seu modelo cunha ferramenta como weinav-forge e con menos de dúas horas. O reloxo non comproba o que recibe, e datos erróneos deixaron sen GPS a un reloxo: déixao desactivado salvo que saibas que o paquete serve para o teu reloxo.</string>
+    <string name="huawei_ephemeris_body">O reloxo pide datos de satélites para que o seu GPS atope a posición en segundos. Activado, envíaselle o que OpenBridge fai con datos públicos, ou un paquete importado aquí, creado para o seu modelo e con menos de dúas horas. O reloxo non comproba o que recibe, e datos erróneos deixaron sen GPS a un reloxo: aínda non se probou nun reloxo, así que actívao só para probalo.</string>
+    <string name="huawei_ephemeris_bridge_missing">Instala OpenBridge para ter datos de satélites feitos con datos públicos, ou importa un paquete abaixo.</string>
+    <string name="huawei_ephemeris_bridge_waiting">OpenBridge fai os datos con datos públicos cando o reloxo os pida; a súa opción Satellite data for watches debe estar activada.</string>
+    <string name="huawei_ephemeris_bridge_ready">OpenBridge deu datos frescos por última vez ás %1$s.</string>
+    <string name="huawei_ephemeris_bridge_off">Satellite data for watches está desactivado en OpenBridge: actívao alí.</string>
+    <string name="huawei_ephemeris_bridge_failed">OpenBridge non puido facer datos frescos ás %1$s: precisa conexión á rede.</string>
     <string name="huawei_ephemeris_import">Importar un paquete de datos de satélites</string>
     <string name="huawei_ephemeris_none">Non hai ningún paquete importado.</string>
     <string name="huawei_ephemeris_held">Paquete creado %1$s.</string>

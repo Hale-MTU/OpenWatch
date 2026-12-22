@@ -36,6 +36,13 @@ class HuaweiEphemerisRelayTest {
     private val rtcm = ByteArray(700) { (it * 7).toByte() }
     private val extra = ByteArray(90) { 1 }
 
+    /** OpenBridge, as installed or not, and what it gives. */
+    private var bridgeAnswer: HuaweiBridgeAgnss = HuaweiBridgeAgnss.Missing
+    private val bridge = object : HuaweiBridgeSatellites {
+        override fun installed() = bridgeAnswer != HuaweiBridgeAgnss.Missing
+        override suspend fun agnss() = bridgeAnswer
+    }
+
     /** What the watch was sent of each file, put together from its units, and what it was answered. */
     private val units = ByteArrayOutputStream()
     private var status: Int? = null
@@ -67,7 +74,7 @@ class HuaweiEphemerisRelayTest {
         )
         val found = BleDiscoveredDevice("64:79:24:8A:A3:F7", "HUAWEI WATCH GT 4-3F7", null, emptySet(), classicServiceUuids = setOf(HuaweiWatches.SERIAL_SERVICE))
         val device = (onboard(found, "Watch") as HuaweiOnboardOutcome.Succeeded).device
-        val relay = HuaweiEphemerisRelay(store, packages, backgroundScope, dispatchers()) { now }
+        val relay = HuaweiEphemerisRelay(store, packages, bridge, backgroundScope, dispatchers()) { now }
         backgroundScope.launch {
             val responder = HuaweiBandResponder(registry, store, held, setOf(relay))
             sessions.hold(device, answer = { link -> responder.answer(device, link) }) { link ->
@@ -134,5 +141,36 @@ class HuaweiEphemerisRelayTest {
         band.ask()
         runCurrent()
         assertEquals(HuaweiEphemeris.NONE, status)
+    }
+
+    @Test
+    fun `with no package kept, the broadcast kind comes from OpenBridge, fresh, and only that kind`() = runTest {
+        bridgeAnswer = HuaweiBridgeAgnss.Ready(rtcm, now - 60_000)
+        val (band, id) = held()
+        store.putSendsEphemeris(id, true)
+
+        band.ask()
+        runCurrent()
+        assertEquals(HuaweiEphemeris.READY, status)
+        band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.LIST, huaweiTlv { byte(0x02, 1) })
+        band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.TERMS, huaweiTlv { string(0x01, "1.0"); short(0x03, 256); int(0x04, 1_024); byte(0x06, 1) })
+        band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.FILE_INFO, huaweiTlv { string(0x01, "HW_AGNSS_RTCM_33") })
+        band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.PART, huaweiTlv { string(0x01, "HW_AGNSS_RTCM_33"); int(0x02, 0); int(0x03, 1_024) })
+        runCurrent()
+        assertEquals("HW_AGNSS_RTCM_33", band.last(HuaweiEphemeris.LIST).string(0x01))
+        assertArrayEquals(rtcm, units.toByteArray())
+        assertTrue(packages.bridge.value!!.first is HuaweiBridgeAgnss.Ready)
+
+        // A file older than half an hour, or OpenBridge switched off, gives the watch nothing.
+        bridgeAnswer = HuaweiBridgeAgnss.Ready(rtcm, now - 40 * 60_000)
+        band.ask()
+        runCurrent()
+        assertEquals(HuaweiEphemeris.NONE, status)
+        status = null
+        bridgeAnswer = HuaweiBridgeAgnss.Off
+        band.ask()
+        runCurrent()
+        assertEquals(HuaweiEphemeris.NONE, status)
+        assertEquals(HuaweiBridgeAgnss.Off, packages.bridge.value!!.first)
     }
 }

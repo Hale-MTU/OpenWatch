@@ -42,7 +42,12 @@
     <string name="huawei_phone_workout_title">Tréninky z telefonu na náramku</string>
     <string name="huawei_phone_workout_body">Běh, chůze nebo jízda, kterou zaznamenává jiná aplikace, například OpenVitals, se průběžně zobrazuje na náramku s tepem z náramku. Zpočátku vypnuto: hodinky Watch GT 4 ho nezobrazily a vlastní tréninky náramku se nemění.</string>
     <string name="huawei_ephemeris_title">Satelitní data pro GPS (experimentální)</string>
-    <string name="huawei_ephemeris_body">Hodinky žádají satelitní data, aby GPS našla polohu během pár sekund. Po zapnutí se jim pošle zde importovaný balíček, vytvořený pro jejich model nástrojem jako weinav-forge a ne starší než dvě hodiny. Hodinky nekontrolují, co dostanou, a chybná data už GPS jedněch hodinek vyřadila: nechte vypnuté, pokud nevíte, že balíček vašim hodinkám vyhovuje.</string>
+    <string name="huawei_ephemeris_body">Hodinky žádají satelitní data, aby GPS našla polohu během pár sekund. Po zapnutí dostanou to, co OpenBridge vytvoří z veřejných dat, nebo zde importovaný balíček vytvořený pro jejich model a ne starší než dvě hodiny. Hodinky nekontrolují, co dostanou, a chybná data už GPS jedněch hodinek vyřadila: na hodinkách to zatím vyzkoušené není, zapněte to jen na zkoušku.</string>
+    <string name="huawei_ephemeris_bridge_missing">Nainstalujte OpenBridge pro satelitní data z veřejných zdrojů, nebo níže importujte balíček.</string>
+    <string name="huawei_ephemeris_bridge_waiting">OpenBridge vytvoří data z veřejných zdrojů, až o ně hodinky příště požádají; musí v něm být zapnuto Satelitní data pro hodinky.</string>
+    <string name="huawei_ephemeris_bridge_ready">OpenBridge naposledy poskytl čerstvá data v %1$s.</string>
+    <string name="huawei_ephemeris_bridge_off">Satellite data for watches v OpenBridge je vypnuté: zapněte ho tam.</string>
+    <string name="huawei_ephemeris_bridge_failed">OpenBridge v %1$s nedokázal vytvořit čerstvá data: potřebuje připojení k síti.</string>
     <string name="huawei_ephemeris_import">Importovat balíček satelitních dat</string>
     <string name="huawei_ephemeris_none">Žádný balíček není importován.</string>
     <string name="huawei_ephemeris_held">Balíček vytvořen %1$s.</string>

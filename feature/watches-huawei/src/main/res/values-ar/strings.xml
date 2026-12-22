@@ -42,7 +42,12 @@
     <string name="huawei_phone_workout_title">تمارين الهاتف على السوار</string>
     <string name="huawei_phone_workout_body">يظهر الجري أو المشي أو ركوب الدراجة الذي يسجله تطبيق آخر، مثل OpenVitals، على السوار أثناء التمرين مع نبض السوار. معطّل في البداية: لم تعرضه ساعة Watch GT 4، ولا يتأثر تمارين السوار نفسه.</string>
     <string name="huawei_ephemeris_title">بيانات الأقمار الصناعية لنظام GPS (تجريبي)</string>
-    <string name="huawei_ephemeris_body">تطلب الساعة بيانات الأقمار الصناعية كي يحدد نظام GPS فيها الموقع في ثوانٍ. عند التشغيل، تُرسل إليها الحزمة المستوردة هنا، المصنوعة لطرازها بأداة مثل weinav-forge والتي لا يزيد عمرها على ساعتين. لا تتحقق الساعة مما تتلقاه، وقد أوقفت بيانات خاطئة نظام GPS في ساعة: اتركه معطّلًا ما لم تكن متأكدًا من أن الحزمة تناسب ساعتك.</string>
+    <string name="huawei_ephemeris_body">تطلب الساعة بيانات الأقمار الصناعية كي يحدد نظام GPS فيها الموقع في ثوانٍ. عند التشغيل، يُرسل إليها ما يصنعه OpenBridge من بيانات عامة، أو حزمة مستوردة هنا مصنوعة لطرازها ولا يزيد عمرها على ساعتين. لا تتحقق الساعة مما تتلقاه، وقد أوقفت بيانات خاطئة نظام GPS في ساعة: لم تُجرَّب هذه الميزة على ساعة بعد، فشغّلها فقط لتجربتها.</string>
+    <string name="huawei_ephemeris_bridge_missing">ثبّت OpenBridge للحصول على بيانات أقمار صناعية مصنوعة من بيانات عامة، أو استورد حزمة أدناه.</string>
+    <string name="huawei_ephemeris_bridge_waiting">يصنع OpenBridge البيانات من بيانات عامة عندما تطلبها الساعة في المرة القادمة؛ ويجب تشغيل خيار بيانات الأقمار الصناعية للساعات فيه.</string>
+    <string name="huawei_ephemeris_bridge_ready">أعطى OpenBridge آخر بيانات حديثة في %1$s.</string>
+    <string name="huawei_ephemeris_bridge_off">خيار Satellite data for watches في OpenBridge معطّل: شغّله هناك.</string>
+    <string name="huawei_ephemeris_bridge_failed">تعذر على OpenBridge صنع بيانات حديثة في %1$s: يحتاج إلى اتصال بالشبكة.</string>
     <string name="huawei_ephemeris_import">استيراد حزمة بيانات الأقمار الصناعية</string>
     <string name="huawei_ephemeris_none">لم تُستورد أي حزمة.</string>
     <string name="huawei_ephemeris_held">حزمة صُنعت %1$s.</string>

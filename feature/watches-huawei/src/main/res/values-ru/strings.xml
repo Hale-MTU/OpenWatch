@@ -42,7 +42,12 @@
     <string name="huawei_phone_workout_title">Тренировки телефона на браслете</string>
     <string name="huawei_phone_workout_body">Бег, ходьба или поездка, которые записывает другое приложение, например OpenVitals, отображаются на браслете по ходу тренировки вместе с пульсом браслета. Сначала выключено: Watch GT 4 их не показывал, а собственные тренировки браслета не затрагиваются.</string>
     <string name="huawei_ephemeris_title">Спутниковые данные для GPS (экспериментально)</string>
-    <string name="huawei_ephemeris_body">Часы запрашивают спутниковые данные, чтобы их GPS находил положение за секунды. Если включено, им отправляется импортированный здесь пакет, созданный для их модели инструментом вроде weinav-forge и не старше двух часов. Часы не проверяют полученные данные, и неверные данные уже выводили из строя GPS часов: не включайте, если не уверены, что пакет подходит вашим часам.</string>
+    <string name="huawei_ephemeris_body">Часы запрашивают спутниковые данные, чтобы их GPS находил положение за секунды. Если включено, им отправляется то, что OpenBridge создаёт из открытых данных, или импортированный здесь пакет, созданный для их модели и не старше двух часов. Часы не проверяют полученные данные, и неверные данные уже выводили из строя GPS часов: на часах это ещё не проверено, включайте только чтобы попробовать.</string>
+    <string name="huawei_ephemeris_bridge_missing">Установите OpenBridge для спутниковых данных из открытых источников или импортируйте пакет ниже.</string>
+    <string name="huawei_ephemeris_bridge_waiting">OpenBridge создаст данные из открытых источников при следующем запросе часов; в нём должна быть включена опция Satellite data for watches.</string>
+    <string name="huawei_ephemeris_bridge_ready">OpenBridge последний раз выдал свежие данные в %1$s.</string>
+    <string name="huawei_ephemeris_bridge_off">В OpenBridge выключено Satellite data for watches: включите его там.</string>
+    <string name="huawei_ephemeris_bridge_failed">OpenBridge не смог создать свежие данные в %1$s: нужно подключение к сети.</string>
     <string name="huawei_ephemeris_import">Импортировать пакет спутниковых данных</string>
     <string name="huawei_ephemeris_none">Пакет не импортирован.</string>
     <string name="huawei_ephemeris_held">Пакет создан %1$s.</string>

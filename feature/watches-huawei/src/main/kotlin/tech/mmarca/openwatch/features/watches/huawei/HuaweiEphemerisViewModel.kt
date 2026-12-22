@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.devices.huawei.HuaweiBridgeAgnss
+import tech.mmarca.openwatch.devices.huawei.HuaweiBridgeSatellites
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisHeld
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisImport
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisStore
@@ -32,6 +34,10 @@ data class HuaweiEphemerisUiState(
     val on: Boolean = false,
     val held: HuaweiEphemerisHeld? = null,
     val imported: HuaweiEphemerisImport? = null,
+    /** Whether OpenBridge is installed, and what it last gave and when. */
+    val bridgeInstalled: Boolean = false,
+    val bridge: HuaweiBridgeAgnss? = null,
+    val bridgeAt: Instant? = null,
 )
 
 /** The panel's satellite data section: the switch, the package's import, what the watch asks for. */
@@ -44,8 +50,13 @@ class HuaweiEphemerisViewModel internal constructor(
 ) : ViewModel() {
 
     @Inject
-    constructor(savedStateHandle: SavedStateHandle, dispatchers: DispatcherProvider, store: HuaweiStore, packages: HuaweiEphemerisStore) :
-        this(savedStateHandle, dispatchers, store, HuaweiEphemerisPackages(packages::import, { packages.held.value }))
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        dispatchers: DispatcherProvider,
+        store: HuaweiStore,
+        packages: HuaweiEphemerisStore,
+        bridge: HuaweiBridgeSatellites,
+    ) : this(savedStateHandle, dispatchers, store, HuaweiEphemerisPackages(packages::import, { packages.held.value }, { packages.bridge.value }, bridge::installed))
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
 
@@ -76,6 +87,9 @@ class HuaweiEphemerisViewModel internal constructor(
             wanted = asked?.second,
             on = store.sendsEphemeris(deviceId),
             held = packages.held(),
+            bridgeInstalled = packages.installed(),
+            bridge = packages.bridge()?.first,
+            bridgeAt = packages.bridge()?.second?.let(Instant::ofEpochMilli),
         )
     }
 }
@@ -84,4 +98,6 @@ class HuaweiEphemerisViewModel internal constructor(
 class HuaweiEphemerisPackages(
     val import: (Uri) -> HuaweiEphemerisImport = { HuaweiEphemerisImport.UNREADABLE },
     val held: () -> HuaweiEphemerisHeld? = { null },
+    val bridge: () -> Pair<HuaweiBridgeAgnss, Long>? = { null },
+    val installed: () -> Boolean = { false },
 )

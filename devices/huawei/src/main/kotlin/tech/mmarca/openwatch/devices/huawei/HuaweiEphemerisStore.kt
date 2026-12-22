@@ -64,6 +64,15 @@ class HuaweiEphemerisStore internal constructor(
         return HuaweiEphemerisImport.IMPORTED
     }
 
+    private val _bridge = MutableStateFlow<Pair<HuaweiBridgeAgnss, Long>?>(null)
+
+    /** What OpenBridge last gave, and when: for the panel. */
+    val bridge: StateFlow<Pair<HuaweiBridgeAgnss, Long>?> = _bridge.asStateFlow()
+
+    fun noteBridge(answer: HuaweiBridgeAgnss, atMillis: Long) {
+        _bridge.value = answer to atMillis
+    }
+
     fun forget() {
         file.delete()
         _held.value = null
