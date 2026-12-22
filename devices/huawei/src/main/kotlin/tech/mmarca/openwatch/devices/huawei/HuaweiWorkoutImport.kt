@@ -72,14 +72,17 @@ object HuaweiWorkoutImport {
     /**
      * The points of a route file that fall within the workout, as Health Connect takes a route:
      * none for fewer than two. An altitude no barometer or GPS on the Earth gives is dropped.
+     * Where the file holds none (a Hike's, while a Mountain hike's does: Gadgetbridge's #4293), a
+     * point takes the altitude of the workout's sample nearest it, within [ALTITUDE_SAMPLE_GAP_SECONDS].
      */
-    fun routePoints(totals: HuaweiWorkoutTotals, route: List<HuaweiRoutePoint>): List<ExerciseRoutePoint> {
+    fun routePoints(totals: HuaweiWorkoutTotals, route: List<HuaweiRoutePoint>, samples: List<HuaweiWorkoutSample> = emptyList()): List<ExerciseRoutePoint> {
+        val heights = samples.filter { it.altitudeMeters?.let { metres -> metres in ALTITUDES } == true }.sortedBy { it.epochSecond }
         val inside = route.filter { it.epochSecond >= totals.startEpochSecond && it.epochSecond < totals.endEpochSecond }.map { point ->
             ExerciseRoutePoint(
                 time = Instant.ofEpochSecond(point.epochSecond),
                 latitude = point.latitude,
                 longitude = point.longitude,
-                altitudeMeters = point.altitudeMeters?.takeIf { it in ALTITUDES },
+                altitudeMeters = point.altitudeMeters?.takeIf { it in ALTITUDES } ?: nearestAltitude(heights, point.epochSecond),
                 horizontalAccuracyMeters = null,
                 verticalAccuracyMeters = null,
             )
@@ -88,6 +91,17 @@ object HuaweiWorkoutImport {
     }
 
     private val ALTITUDES = -1_000.0..10_000.0
+
+    /** The furthest a sample may lie from a route point to give it its altitude. */
+    private const val ALTITUDE_SAMPLE_GAP_SECONDS = 60L
+
+    /** The altitude of the sample in [heights] (sorted, each with one) nearest [epochSecond], or null with none near. */
+    private fun nearestAltitude(heights: List<HuaweiWorkoutSample>, epochSecond: Long): Double? {
+        if (heights.isEmpty()) return null
+        val at = heights.binarySearchBy(epochSecond) { it.epochSecond }.let { if (it >= 0) it else -it - 1 }
+        val nearest = listOfNotNull(heights.getOrNull(at - 1), heights.getOrNull(at)).minBy { kotlin.math.abs(it.epochSecond - epochSecond) }
+        return nearest.altitudeMeters.takeIf { kotlin.math.abs(nearest.epochSecond - epochSecond) <= ALTITUDE_SAMPLE_GAP_SECONDS }
+    }
     private const val MIN_ROUTE_POINTS = 2
 
     /** The workout's VO2 max at its end, where the band gave one Health Connect takes. */

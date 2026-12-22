@@ -73,7 +73,7 @@ class HuaweiWorkoutSync(
                 return@mapNotNull null
             }
             val samples = (0 until index.sampleBlocks).flatMap { block -> workouts.samples(index.number, block, newSteps) }
-            val route = HuaweiWorkoutImport.routePoints(totals, route(link, index, capabilities, device.id))
+            val route = HuaweiWorkoutImport.routePoints(totals, route(link, index, capabilities, device.id), samples)
             // Where OpenVitals' elevation tiles cover the whole route, its altitudes and ascent are the tiles', as for a Garmin watch.
             val corrected = elevation.correctedPoints(route) { outcome -> if (outcome != RouteElevationOutcome.NOT_TRIED) log.log("route altitudes: $outcome") }
             HuaweiWorkoutImport.request(
