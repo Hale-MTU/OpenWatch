@@ -476,6 +476,27 @@ class HuaweiSyncTest {
     }
 
     @Test
+    fun `a band working in China's datum has its route turned into WGS-84, the datum kept from its answer`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val walk = FakeWorkout(4, start, start + 1800, 2, 120, 1500, 2000, listOf(Triple(100, 14, 110)), hasRoute = true)
+        radio.configure = { band ->
+            band.answerWorkouts(listOf(walk))
+            band.serveFiles({ type, _ -> huaweiRouteFile(start, 39.915, 116.404, listOf(FakeRouteStep(1, 0f, 0f), FakeRouteStep(5, 0f, 20f))).takeIf { type == HuaweiFileType.GPS } })
+            // Its GPS parameters say it takes positions in China's datum (bit 0x20).
+            band.commands[0x18 to 0x01] = { huaweiTlv { child(0x81) { byte(0x02, 0x3F) } } }
+        }
+
+        sync.sync(device)
+
+        val first = activities.written.single().routePoints.first()
+        val (latitude, longitude) = HuaweiChinaCoordinates.toWgs84(39.915, 116.404)
+        assertEquals(latitude, first.latitude, 1e-6)
+        assertEquals(longitude, first.longitude, 1e-6)
+        assertEquals(true, store.chinaDatum(device.id))
+    }
+
+    @Test
     fun `where OpenVitals' tiles cover the whole route, its altitudes and ascent are the tiles'`() = runTest {
         val device = paired()
         val start = clock.epochSecond - 7200
