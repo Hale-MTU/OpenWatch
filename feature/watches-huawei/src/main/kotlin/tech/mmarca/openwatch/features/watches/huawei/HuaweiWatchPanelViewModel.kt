@@ -27,6 +27,7 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiGps
 import tech.mmarca.openwatch.devices.huawei.HuaweiGpsRelay
 import tech.mmarca.openwatch.devices.huawei.HuaweiHeldLinks
 import tech.mmarca.openwatch.devices.huawei.HuaweiCalendarSync
+import tech.mmarca.openwatch.devices.huawei.HuaweiLinkedWorkout
 import tech.mmarca.openwatch.devices.huawei.HuaweiFindBand
 import tech.mmarca.openwatch.devices.huawei.HuaweiLog
 import tech.mmarca.openwatch.devices.huawei.HuaweiOnboardFailure
@@ -67,6 +68,9 @@ data class HuaweiBandRow(
     val phoneGps: Boolean = false,
     /** Whether the band is told the phone is a Huawei phone: an experiment for older bands' Outdoor cycle. */
     val asHuaweiPhone: Boolean = false,
+    /** Whether the band can show another app's workout as it records, and whether it does. */
+    val hasPhoneWorkout: Boolean = false,
+    val phoneWorkout: Boolean = false,
 )
 
 /** Pairing the band again in place: the step that runs, or why the last try did not finish, with its lines to send. */
@@ -204,6 +208,15 @@ class HuaweiWatchPanelViewModel internal constructor(
         }
     }
 
+    /** Whether another app's workout (OpenVitals' run, walk or ride) shows on the band; it takes effect at the next recording. */
+    fun setPhoneWorkout(on: Boolean) {
+        _band.value = _band.value.copy(phoneWorkout = on)
+        viewModelScope.launch(dispatchers.io) {
+            store.putShowsPhoneWorkout(deviceId, on)
+            HuaweiLog.log("linked workout: switched ${if (on) "on" else "off"}")
+        }
+    }
+
     /** Has the band alert, or stops it: one control for both, as the band alerts for a minute unless stopped. */
     fun toggleFind(device: BleSensorDevice) {
         if (_find.value.alerting) {
@@ -247,6 +260,8 @@ class HuaweiWatchPanelViewModel internal constructor(
             hasGps = HuaweiGps.available(store.capabilities(deviceId)),
             phoneGps = store.phoneGps(deviceId),
             asHuaweiPhone = store.asHuaweiPhone(deviceId),
+            hasPhoneWorkout = HuaweiLinkedWorkout.available(store.capabilities(deviceId)),
+            phoneWorkout = store.showsPhoneWorkout(deviceId),
         )
     }
 }

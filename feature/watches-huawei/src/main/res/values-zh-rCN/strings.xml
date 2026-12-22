@@ -39,6 +39,8 @@
     <string name="huawei_gps_disclosure_continue">继续</string>
     <string name="huawei_calendar_title">手环日历</string>
     <string name="huawei_calendar_body">将手机日历中未来一周的事项发送到手环日历，并在手环连接期间保持更新。已取消和已拒绝的事项不包括在内。</string>
+    <string name="huawei_phone_workout_title">在手环上显示手机运动</string>
+    <string name="huawei_phone_workout_body">其他应用（如 OpenVitals）记录的跑步、步行或骑行会在进行中显示在手环上，并附带手环测得的心率。默认关闭：Watch GT 4 未能显示，手环自身的运动不受影响。</string>
     <string name="huawei_find">查找手环</string>
     <string name="huawei_find_stop">停止</string>
     <string name="huawei_find_alerting">手环会提醒一分钟，或直到你在此处或手环上将其停止。</string>

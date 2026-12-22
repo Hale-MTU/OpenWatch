@@ -39,6 +39,8 @@
     <string name="huawei_gps_disclosure_continue">Continuar</string>
     <string name="huawei_calendar_title">Calendario en la pulsera</string>
     <string name="huawei_calendar_body">Envía la próxima semana del calendario del teléfono al calendario de la pulsera y lo mantiene al día mientras la pulsera está conectada. Los eventos cancelados y rechazados se dejan fuera.</string>
+    <string name="huawei_phone_workout_title">Entrenamientos del teléfono en la pulsera</string>
+    <string name="huawei_phone_workout_body">Una carrera, paseo o salida en bici que registra otra app, como OpenVitals, se muestra en la pulsera mientras avanza, con el pulso de la pulsera. Desactivado al principio: un Watch GT 4 no lo mostró, y los entrenamientos propios de la pulsera no cambian.</string>
     <string name="huawei_find">Buscar pulsera</string>
     <string name="huawei_find_stop">Parar</string>
     <string name="huawei_find_alerting">La pulsera avisa durante un minuto, hasta que la detengas aquí o en la pulsera.</string>

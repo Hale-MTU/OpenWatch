@@ -39,6 +39,8 @@
     <string name="huawei_gps_disclosure_continue">Weiter</string>
     <string name="huawei_calendar_title">Kalender auf dem Armband</string>
     <string name="huawei_calendar_body">Sendet die kommende Woche aus dem Kalender des Telefons an den Kalender des Armbands und hält ihn aktuell, solange das Armband verbunden ist. Abgesagte und abgelehnte Termine bleiben außen vor.</string>
+    <string name="huawei_phone_workout_title">Handy-Trainings auf dem Armband</string>
+    <string name="huawei_phone_workout_body">Ein Lauf, Spaziergang oder eine Radtour, die eine andere App wie OpenVitals aufzeichnet, erscheint während des Trainings auf dem Armband, mit dessen Herzfrequenz. Zunächst aus: Eine Watch GT 4 zeigte es nicht an, und die eigenen Trainings des Armbands bleiben unberührt.</string>
     <string name="huawei_find">Armband finden</string>
     <string name="huawei_find_stop">Stopp</string>
     <string name="huawei_find_alerting">Das Armband meldet sich eine Minute lang, bis du es hier oder am Armband stoppst.</string>

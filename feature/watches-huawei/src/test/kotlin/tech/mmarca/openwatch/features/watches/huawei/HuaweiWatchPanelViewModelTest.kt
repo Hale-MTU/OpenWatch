@@ -211,4 +211,16 @@ class HuaweiWatchPanelViewModelTest {
         assertFalse(store.asHuaweiPhone("band"))
         assertEquals(listOf("band", "band"), asHuaweiSwitched)
     }
+
+    @Test
+    fun `another app's workout on the band is off until switched on, and kept`() {
+        val viewModel = viewModel()
+        assertFalse(viewModel.band.value.phoneWorkout)
+
+        viewModel.setPhoneWorkout(true)
+        assertTrue(store.showsPhoneWorkout("band"))
+        assertTrue(viewModel.band.value.phoneWorkout)
+        viewModel.setPhoneWorkout(false)
+        assertFalse(store.showsPhoneWorkout("band"))
+    }
 }

@@ -56,12 +56,20 @@ class HuaweiLinkedWorkoutRunner internal constructor(
     fun cadence(deviceId: String): Flow<LiveReading> = _cadence.filter { it.first == deviceId }.map { it.second }
 
     /** Whether [device] can show another app's workout at all. */
-    fun shows(device: BleSensorDevice): Boolean = HuaweiLinkedWorkout.available(store.capabilities(device.id))
+    fun can(device: BleSensorDevice): Boolean = HuaweiLinkedWorkout.available(store.capabilities(device.id))
+
+    /** Whether [device] shows another app's workout: it can, and the wearer switched it on (off at first, as a GT 4 did not show one). */
+    fun shows(device: BleSensorDevice): Boolean = can(device) && store.showsPhoneWorkout(device.id)
 
     suspend fun show(device: BleSensorDevice, recording: ShownRecording): Unit = coroutineScope {
         val sport = HuaweiLinkedWorkout.sport(recording.exerciseType)
         if (sport == null || !shows(device)) {
-            log.log("linked workout: not shown, ${if (sport == null) "not a run, walk or ride" else "the band shows none"}")
+            val why = when {
+                sport == null -> "not a run, walk or ride"
+                can(device) -> "switched off for the band"
+                else -> "the band shows none"
+            }
+            log.log("linked workout: not shown, $why")
             return@coroutineScope
         }
         val latest = MutableStateFlow<RecordingProgress?>(null)

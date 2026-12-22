@@ -42,6 +42,8 @@
     <string name="huawei_gps_disclosure_continue">Continue</string>
     <string name="huawei_calendar_title">Calendar on the band</string>
     <string name="huawei_calendar_body">Sends the coming week of the phone\'s calendar to the band\'s calendar, and keeps it up to date while the band is connected. Cancelled and declined events are left out.</string>
+    <string name="huawei_phone_workout_title">Phone workouts on the band</string>
+    <string name="huawei_phone_workout_body">A run, walk or ride another app records, such as OpenVitals, shows on the band as it goes, with the band\'s heart rate. Off at first: a Watch GT 4 did not show it, and the band\'s own workouts are not affected.</string>
     <string name="huawei_find">Find band</string>
     <string name="huawei_find_stop">Stop</string>
     <string name="huawei_find_alerting">The band alerts for a minute, until you stop it here or on the band.</string>

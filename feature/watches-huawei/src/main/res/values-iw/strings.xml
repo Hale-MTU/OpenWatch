@@ -39,6 +39,8 @@
     <string name="huawei_gps_disclosure_continue">המשך</string>
     <string name="huawei_calendar_title">יומן בצמיד</string>
     <string name="huawei_calendar_body">השבוע הקרוב ביומן של הטלפון נשלח ליומן בצמיד, ומתעדכן כל עוד הצמיד מחובר. אירועים שבוטלו או נדחו לא נכללים.</string>
+    <string name="huawei_phone_workout_title">אימוני הטלפון בצמיד</string>
+    <string name="huawei_phone_workout_body">ריצה, הליכה או רכיבה שאפליקציה אחרת מקליטה, כמו OpenVitals, מוצגת בצמיד תוך כדי, עם הדופק של הצמיד. כבוי בהתחלה: שעון Watch GT 4 לא הציג אותה, והאימונים של הצמיד עצמו לא מושפעים.</string>
     <string name="huawei_find">איתור הצמיד</string>
     <string name="huawei_find_stop">עצירה</string>
     <string name="huawei_find_alerting">הצמיד מתריע במשך דקה, או עד שעוצרים אותו כאן או בצמיד.</string>

@@ -39,6 +39,8 @@
     <string name="huawei_gps_disclosure_continue">続行</string>
     <string name="huawei_calendar_title">バンドのカレンダー</string>
     <string name="huawei_calendar_body">スマートフォンのカレンダーから今後 1 週間分の予定をバンドのカレンダーに送り、バンドの接続中は最新の状態に保ちます。キャンセルした予定と辞退した予定は含みません。</string>
+    <string name="huawei_phone_workout_title">スマホのワークアウトをバンドに表示</string>
+    <string name="huawei_phone_workout_body">OpenVitals など別のアプリが記録するランニング、ウォーキング、サイクリングを、バンドの心拍数とともに進行中にバンドに表示します。最初はオフです。Watch GT 4 では表示されず、バンド自体のワークアウトには影響しません。</string>
     <string name="huawei_find">バンドを探す</string>
     <string name="huawei_find_stop">停止</string>
     <string name="huawei_find_alerting">バンドは 1 分間、またはここかバンドで止めるまでアラートを出します。</string>

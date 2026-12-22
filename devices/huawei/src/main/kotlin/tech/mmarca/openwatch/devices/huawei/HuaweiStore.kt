@@ -181,6 +181,11 @@ class HuaweiStore @Inject constructor(
     fun putQuickReplies(deviceId: String, replies: List<String>) =
         state.put(deviceId, KEY_QUICK_REPLIES, replies.joinToString("\n").takeIf(String::isNotEmpty))
 
+    /** Whether another app's workout shows on the band as it records: off until the wearer switches it on. */
+    fun showsPhoneWorkout(deviceId: String): Boolean = state.get(deviceId, KEY_PHONE_WORKOUT) == "1"
+
+    fun putShowsPhoneWorkout(deviceId: String, on: Boolean) = state.put(deviceId, KEY_PHONE_WORKOUT, "1".takeIf { on })
+
     /** Whether the phone's calendar goes to the band: off until the wearer switches it on. */
     fun calendar(deviceId: String): Boolean = state.get(deviceId, KEY_CALENDAR) == "1"
 
@@ -206,6 +211,7 @@ class HuaweiStore @Inject constructor(
         const val KEY_CHINA_DATUM = "huawei.china_datum"
         const val KEY_AS_HUAWEI_PHONE = "huawei.as_huawei_phone"
         const val KEY_CALENDAR = "huawei.calendar"
+        const val KEY_PHONE_WORKOUT = "huawei.phone_workout"
         const val KEY_QUICK_REPLIES = "huawei.quick_replies"
         const val KEY_STRESS_CALIBRATION = "huawei.stress_calibration"
         const val KEY_STRESS_SWITCH_ALONE = "huawei.stress_switch_alone"

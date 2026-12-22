@@ -39,6 +39,8 @@
     <string name="huawei_gps_disclosure_continue">Continuer</string>
     <string name="huawei_calendar_title">Calendrier sur le bracelet</string>
     <string name="huawei_calendar_body">Envoie la semaine à venir du calendrier du téléphone vers le calendrier du bracelet, et le tient à jour tant que le bracelet est connecté. Les événements annulés et refusés sont exclus.</string>
+    <string name="huawei_phone_workout_title">Entraînements du téléphone sur le bracelet</string>
+    <string name="huawei_phone_workout_body">Une course, une marche ou une sortie à vélo enregistrée par une autre app, comme OpenVitals, s\'affiche sur le bracelet au fil de l\'activité, avec la fréquence cardiaque du bracelet. Désactivé au départ : une Watch GT 4 ne l\'a pas affichée, et les entraînements du bracelet lui-même ne changent pas.</string>
     <string name="huawei_find">Localiser le bracelet</string>
     <string name="huawei_find_stop">Arrêter</string>
     <string name="huawei_find_alerting">Le bracelet émet une alerte pendant une minute, jusqu\'à ce que vous l\'arrêtiez ici ou sur le bracelet.</string>

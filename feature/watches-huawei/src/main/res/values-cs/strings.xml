@@ -39,6 +39,8 @@
     <string name="huawei_gps_disclosure_continue">Pokračovat</string>
     <string name="huawei_calendar_title">Kalendář na náramku</string>
     <string name="huawei_calendar_body">Posílá události z kalendáře telefonu na nadcházející týden do kalendáře náramku a udržuje je aktuální, dokud je náramek připojený. Zrušené a odmítnuté události se vynechávají.</string>
+    <string name="huawei_phone_workout_title">Tréninky z telefonu na náramku</string>
+    <string name="huawei_phone_workout_body">Běh, chůze nebo jízda, kterou zaznamenává jiná aplikace, například OpenVitals, se průběžně zobrazuje na náramku s tepem z náramku. Zpočátku vypnuto: hodinky Watch GT 4 ho nezobrazily a vlastní tréninky náramku se nemění.</string>
     <string name="huawei_find">Najít náramek</string>
     <string name="huawei_find_stop">Zastavit</string>
     <string name="huawei_find_alerting">Náramek upozorňuje po dobu jedné minuty, pokud ho dřív nezastavíte tady nebo na náramku.</string>

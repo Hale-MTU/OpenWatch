@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.openwatch.core.security.testSeal
@@ -38,7 +39,8 @@ class HuaweiLinkedWorkoutRunnerTest {
     private val progress = MutableStateFlow<RecordingProgress?>(null)
     private val run = ShownRecording(exerciseType = 56, startedAtMillis = 1_797_761_646_000L, progress = progress.filterNotNull())
 
-    private suspend fun TestScope.heldBand(): Pair<FakeHuaweiBand, BleSensorDevice> {
+    /** A held band; [showing] is the wearer's switch for showing another app's workout on it. */
+    private suspend fun TestScope.heldBand(showing: Boolean = true): Pair<FakeHuaweiBand, BleSensorDevice> {
         radio.configure = { band ->
             val done = { _: HuaweiTlv -> huaweiTlv { int(0x7F, 100_000) } }
             for (command in listOf(HuaweiLinkedWorkout.STATUS, HuaweiLinkedWorkout.PREPARE, HuaweiLinkedWorkout.LINK, HuaweiLinkedWorkout.CONTROL)) {
@@ -52,6 +54,7 @@ class HuaweiLinkedWorkoutRunnerTest {
         )
         val found = BleDiscoveredDevice("64:79:24:8A:A3:F7", "HUAWEI Band 11-3F7", null, emptySet(), classicServiceUuids = setOf(HuaweiWatches.SERIAL_SERVICE))
         val device = (onboard(found, "Band") as HuaweiOnboardOutcome.Succeeded).device
+        store.putShowsPhoneWorkout(device.id, showing)
         backgroundScope.launch {
             val responder = HuaweiBandResponder(registry, store, held, emptySet())
             sessions.hold(device, answer = { link -> responder.answer(device, link) }) { link ->
@@ -150,6 +153,17 @@ class HuaweiLinkedWorkoutRunnerTest {
         val (band, device) = heldBand()
 
         runner.show(device, ShownRecording(exerciseType = 74, startedAtMillis = 0, progress = progress.filterNotNull()))
+
+        assertTrue(band.workout().isEmpty())
+    }
+
+    @Test
+    fun `a band switched off for it shows no other app's workout, and says so to the apps`() = runTest {
+        val (band, device) = heldBand(showing = false)
+
+        assertTrue(runner.can(device))
+        assertFalse(runner.shows(device))
+        runner.show(device, ShownRecording(exerciseType = 56, startedAtMillis = 0, progress = progress.filterNotNull()))
 
         assertTrue(band.workout().isEmpty())
     }

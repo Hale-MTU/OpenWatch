@@ -39,6 +39,8 @@
     <string name="huawei_gps_disclosure_continue">Jatka</string>
     <string name="huawei_calendar_title">Kalenteri rannekkeessa</string>
     <string name="huawei_calendar_body">Lähettää puhelimen kalenterista tulevan viikon rannekkeen kalenteriin ja pitää sen ajan tasalla, kun ranneke on yhdistettynä. Perutut ja hylätyt tapahtumat jätetään pois.</string>
+    <string name="huawei_phone_workout_title">Puhelimen harjoitukset rannekkeessa</string>
+    <string name="huawei_phone_workout_body">Toisen sovelluksen, kuten OpenVitalsin, tallentama juoksu, kävely tai pyöräily näkyy rannekkeessa sen edetessä rannekkeen sykkeen kanssa. Aluksi pois päältä: Watch GT 4 ei näyttänyt sitä, eikä se vaikuta rannekkeen omiin harjoituksiin.</string>
     <string name="huawei_find">Etsi ranneke</string>
     <string name="huawei_find_stop">Lopeta</string>
     <string name="huawei_find_alerting">Ranneke hälyttää minuutin ajan, kunnes lopetat sen täältä tai rannekkeesta.</string>
