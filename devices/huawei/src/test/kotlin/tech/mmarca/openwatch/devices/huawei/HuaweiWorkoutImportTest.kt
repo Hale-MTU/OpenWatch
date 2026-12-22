@@ -64,4 +64,21 @@ class HuaweiWorkoutImportTest {
         assertEquals(2_800L, vo2.time.epochSecond)
         assertNull(HuaweiWorkoutImport.vo2(totals(type = 1, vo2 = null), ZoneId.of("UTC"), "", device))
     }
+
+    @Test
+    fun `a route whose file holds no altitude takes the nearest sample's, and one that holds its own keeps it`() {
+        val heights = listOf(HuaweiWorkoutSample(1_100, altitudeMeters = 650.0), HuaweiWorkoutSample(1_160, altitudeMeters = 655.0))
+        val bare = listOf(
+            HuaweiRoutePoint(1_105, 40.0, -3.0, null, paused = false),
+            HuaweiRoutePoint(1_150, 40.001, -3.0, null, paused = false),
+            // Further than a minute from any sample: no altitude.
+            HuaweiRoutePoint(1_400, 40.002, -3.0, null, paused = false),
+        )
+
+        val points = HuaweiWorkoutImport.routePoints(totals(type = 1), bare, heights)
+        assertEquals(listOf(650.0, 655.0, null), points.map { it.altitudeMeters })
+
+        val own = bare.map { HuaweiRoutePoint(it.epochSecond, it.latitude, it.longitude, 700.0, it.paused) }
+        assertTrue(HuaweiWorkoutImport.routePoints(totals(type = 1), own, heights).all { it.altitudeMeters == 700.0 })
+    }
 }
