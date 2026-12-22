@@ -84,6 +84,40 @@ class HuaweiWorkoutsTest {
     }
 
     @Test
+    fun `a swim's laps come in metres, each with its stroke, the yards' copy left out`() = runTest {
+        val band = FakeHuaweiBand().apply {
+            commands[0x17 to 0x0E] = { asked ->
+                val segment = asked.child(0x81)!!.int(0x08)!!
+                huaweiTlv {
+                    child(0x81) {
+                        short(0x02, 7)
+                        short(0x08, segment)
+                        for ((unit, distance) in listOf(0 to 25, 1 to 27)) {
+                            child(0x83) {
+                                short(0x04, distance)
+                                byte(0x05, unit)
+                                int(0x06, 160)
+                                short(0x09, segment)
+                                byte(0x0A, if (segment == 0) 1 else 4)
+                                short(0x0B, 18)
+                                short(0x0C, 52)
+                                int(0x0D, 34)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        val laps = session(band) { workouts -> (0 until 2).flatMap { workouts.swimLaps(7, it) } }
+
+        assertEquals(listOf(25, 25), laps.map { it.distanceMeters })
+        assertEquals(listOf(1, 4), laps.map { it.stroke })
+        assertEquals(listOf(18, 18), laps.map { it.strokes })
+        assertEquals(listOf(34, 34), laps.map { it.seconds })
+    }
+
+    @Test
     fun `a range the band will not list is asked in halves`() = runTest {
         val second = FakeWorkout(9, 1_766_500_000, 1_766_501_000, 2, 80, 1200, 1500, emptyList())
         val band = FakeHuaweiBand().apply { answerWorkouts(listOf(run, second), maxListSpan = 600_000) }

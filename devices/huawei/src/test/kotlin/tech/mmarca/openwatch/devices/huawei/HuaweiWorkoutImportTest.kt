@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.devices.huawei
 
+import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -80,5 +81,28 @@ class HuaweiWorkoutImportTest {
 
         val own = bare.map { HuaweiRoutePoint(it.epochSecond, it.latitude, it.longitude, 700.0, it.paused) }
         assertTrue(HuaweiWorkoutImport.routePoints(totals(type = 1), own, heights).all { it.altitudeMeters == 700.0 })
+    }
+
+    @Test
+    fun `a pool swim's lengths are laps and segments of their strokes, laid from its start, none past its end`() {
+        val laps = listOf(
+            HuaweiSwimLap(25, stroke = 1, strokes = 18, swolf = 52, seconds = 40),
+            HuaweiSwimLap(25, stroke = 2, strokes = 16, swolf = 48, seconds = 35),
+            HuaweiSwimLap(25, stroke = 4, strokes = null, swolf = null, seconds = 3_000),
+        )
+
+        val swim = HuaweiWorkoutImport.request(totals(type = 6, start = 1_000, end = 1_200), emptyList(), salt = "", swimLaps = laps)!!
+
+        assertEquals(
+            listOf(ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_BREASTSTROKE, ExerciseSegment.EXERCISE_SEGMENT_TYPE_SWIMMING_FREESTYLE),
+            swim.exerciseSegments.map { it.segmentType },
+        )
+        assertEquals(listOf(1_000L, 1_040L), swim.laps.map { it.startTime.epochSecond })
+        assertEquals(1_075L, swim.laps.last().endTime.epochSecond)
+        assertEquals(listOf(25.0, 25.0), swim.laps.map { it.lengthMeters })
+        assertEquals(18, swim.exerciseSegments.first().repetitions)
+
+        // A run has no lengths, whatever came.
+        assertTrue(HuaweiWorkoutImport.request(totals(type = 1), emptyList(), salt = "", swimLaps = laps)!!.laps.isEmpty())
     }
 }
