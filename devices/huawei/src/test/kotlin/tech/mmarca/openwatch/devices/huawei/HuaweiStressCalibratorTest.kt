@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -185,10 +186,36 @@ class HuaweiStressCalibratorTest {
         store.putStressCalibration(device.id, HuaweiStressCalibration(40, List(12) { it.toFloat() }, 1_766_000_000))
         assertEquals(HuaweiStressSwitch.ON, settings.switchStressOn(device.id))
 
-        // The switch alone twice, refused; then the calibration kept.
+        // The switch alone, refused; then the calibration kept, without the switch alone before it.
         val sent = band.sent(0x20, 0x09).map { it.tlv() }
-        assertEquals(listOf(null, null, 40), sent.map { it.byte(0x02) })
+        assertEquals(listOf(null, 40), sent.map { it.byte(0x02) })
         assertEquals(true, store.choices(device.id).autoStress)
+    }
+
+    @Test
+    fun `a calibrated band is never sent the switch alone, and one that was is sent its calibration once`() = runTest {
+        readsMood = false
+        val (device, band) = held()
+        assertTrue(calibrator().calibrate(device.id) {} is HuaweiStressOutcome.Calibrated)
+        val link = held.linkFor(device.id)!!
+
+        // Its links leave it as it is, as Gadgetbridge does: the switch alone dropped a Band 9's calibration.
+        settings.whileHeld(device, link)
+        settings.whileHeld(device, link)
+        assertEquals(1, band.sent(0x20, 0x09).size)
+
+        // A band an earlier version sent the switch alone since its calibration: the calibration again, once.
+        store.putStressSwitchAlone(device.id)
+        settings.whileHeld(device, link)
+        settings.whileHeld(device, link)
+        val sent = band.sent(0x20, 0x09).map { it.tlv() }
+        assertEquals(2, sent.size)
+        assertEquals(sent[0].byte(0x02), sent[1].byte(0x02))
+        assertEquals(48, sent[1].bytes(0x03)!!.size)
+        assertFalse(store.stressSwitchAlone(device.id))
+        // Switched on again from the screen: the calibration, not the switch alone.
+        assertEquals(HuaweiStressSwitch.ON, settings.switchStressOn(device.id))
+        assertEquals(sent[0].byte(0x02), band.sent(0x20, 0x09).last().tlv().byte(0x02))
     }
 
     @Test
