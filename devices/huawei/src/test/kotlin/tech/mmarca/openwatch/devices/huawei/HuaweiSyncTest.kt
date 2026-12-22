@@ -434,6 +434,25 @@ class HuaweiSyncTest {
     }
 
     @Test
+    fun `a workout whose samples the band does not answer for is written with its totals, and the next is still read`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val walk = FakeWorkout(4, start, start + 1800, 2, 120, 1500, 2000, listOf(Triple(100, 14, 110)))
+        val run = FakeWorkout(5, start + 3600, start + 5400, 1, 300, 5000, 6000, listOf(Triple(140, 28, 160)))
+        radio.configure = { band ->
+            band.answerWorkouts(listOf(walk, run))
+            // An older band that goes silent when asked a workout's samples.
+            band.commands[0x17 to 0x0A] = { null }
+        }
+
+        sync.sync(device)
+
+        assertEquals(2, activities.written.size)
+        assertTrue(activities.written.all { it.bleSamples.heartRateSamples.isEmpty() })
+        assertEquals(listOf(1500.0, 5000.0), activities.written.map { it.distanceMeters })
+    }
+
+    @Test
     fun `a workout the band showed for another app is left to that app, and the next sync passes it by`() = runTest {
         val device = paired()
         val start = clock.epochSecond - 7200
