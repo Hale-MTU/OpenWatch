@@ -39,6 +39,7 @@ class HuaweiStore @Inject constructor(
         val hex = key.toHexString()
         state.put(deviceId, KEY_AUTH, seal.seal(hex) ?: hex)
         putRefused(deviceId, false)
+        putKeyRefusals(deviceId, 0)
     }
 
     /** The Huawei ID the wearer named for the band, when pairing it or in its settings, told to it at every session; null for none. */
@@ -52,6 +53,11 @@ class HuaweiStore @Inject constructor(
     fun isRefused(deviceId: String): Boolean = state.get(deviceId, KEY_REFUSED) != null
 
     fun putRefused(deviceId: String, refused: Boolean) = state.put(deviceId, KEY_REFUSED, "1".takeIf { refused })
+
+    /** How many sessions in a row the band refused the kept key: a band can refuse a good one for a while ([HuaweiSessions]). */
+    fun keyRefusals(deviceId: String): Int = state.get(deviceId, KEY_KEY_REFUSALS)?.toIntOrNull() ?: 0
+
+    fun putKeyRefusals(deviceId: String, refusals: Int) = state.put(deviceId, KEY_KEY_REFUSALS, refusals.takeIf { it > 0 }?.toString())
 
     /** Whether the band is reached over Bluetooth Classic's serial channel, not its GATT service. */
     fun isClassic(deviceId: String): Boolean = state.get(deviceId, KEY_TRANSPORT) != TRANSPORT_LE
@@ -230,6 +236,7 @@ class HuaweiStore @Inject constructor(
         const val KEY_AUTH = "huawei.key"
         const val KEY_ACCOUNT = "huawei.account"
         const val KEY_REFUSED = "huawei.refused"
+        const val KEY_KEY_REFUSALS = "huawei.key_refusals"
         const val KEY_TRANSPORT = "huawei.transport"
         const val KEY_MODEL = "huawei.model"
         const val KEY_SOFTWARE = "huawei.software"

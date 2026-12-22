@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -171,18 +172,22 @@ class HuaweiLinkHubTest {
     }
 
     @Test
-    fun `a band that refused its key is not dialled again`() = runTest {
+    fun `a band that refuses its key is dialled again, and no more once it refused it three times in a row`() = runTest {
         val device = paired()
         radio.tokens.clear()
         val hub = hub()
 
         hub.start()
         runCurrent()
-        val dials = radio.sessions.size
+        assertFalse(store.isRefused(device.id))
         advanceTimeBy(600_000)
         runCurrent()
 
         assertTrue(store.isRefused(device.id))
+        assertEquals(3, store.keyRefusals(device.id))
+        val dials = radio.sessions.size
+        advanceTimeBy(600_000)
+        runCurrent()
         assertEquals(dials, radio.sessions.size)
         assertNull(held.linkFor(device.id))
     }

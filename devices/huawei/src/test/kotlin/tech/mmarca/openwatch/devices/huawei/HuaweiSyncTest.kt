@@ -135,15 +135,35 @@ class HuaweiSyncTest {
     }
 
     @Test
-    fun `a band that was reset asks to be paired again, and is marked so until a session goes through`() = runTest {
+    fun `a band that refuses the key three times in a row asks to be paired again, and is marked so until a session goes through`() = runTest {
         val device = paired()
         radio.tokens.clear()
 
+        // A band can refuse a good key for a while: the first two refusals are worth another try.
+        repeat(2) {
+            assertEquals(SyncFailure.Interrupted, (sync.sync(device) as DeviceSyncResult.Failed).failure)
+            assertFalse(store.isRefused(device.id))
+        }
         val result = sync.sync(device) as DeviceSyncResult.Failed
 
         assertEquals(SyncFailure.Described(R.string.huawei_sync_pair_again), result.failure)
         assertTrue(store.isRefused(device.id))
         assertEquals(null, registry.devices.single().lastSyncedAt)
+    }
+
+    @Test
+    fun `a key refused once and taken again is a good one, the count of refusals started over`() = runTest {
+        val device = paired()
+        val tokens = radio.tokens.toMap()
+        radio.tokens.clear()
+
+        assertEquals(SyncFailure.Interrupted, (sync.sync(device) as DeviceSyncResult.Failed).failure)
+        assertEquals(1, store.keyRefusals(device.id))
+        radio.tokens += tokens
+
+        assertTrue(sync.sync(device) is DeviceSyncResult.Succeeded)
+        assertEquals(0, store.keyRefusals(device.id))
+        assertFalse(store.isRefused(device.id))
     }
 
     @Test

@@ -10,6 +10,9 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
 /** A band that has no key kept, or that refused the one kept: it must be added again. */
 class HuaweiNotPairedException(cause: Throwable? = null) : HuaweiProtocolException("the band must be paired again", cause)
 
+/** The band refused the kept key, not yet often enough to take the pairing as lost: worth another try. */
+class HuaweiKeyRefusedException(cause: Throwable? = null) : HuaweiProtocolException("the band refused the kept key, for now", cause)
+
 /**
  * Opens sessions with a band: the link, the handshake with what the phone keeps for it, and
  * the body run on the sealed link. Each message's direction, command and size go to
@@ -113,10 +116,19 @@ class HuaweiSessions @Inject constructor(
         try {
             HuaweiHandshake(link, identity, device.address, storedKey = key, mayPair = false).run()
         } catch (lost: HuaweiPairingLostException) {
-            log.log("the band refused the kept key")
+            // A band can refuse a good key for a while (a Watch Fit 4 did, after a night out of reach,
+            // and took the same key minutes later): the pairing is taken as lost only at the third refusal in a row.
+            val refusals = store.keyRefusals(device.id) + 1
+            store.putKeyRefusals(device.id, refusals)
+            if (refusals < REFUSALS_BEFORE_LOST) {
+                log.log("the band refused the kept key ($refusals of $REFUSALS_BEFORE_LOST): tried again at the next dial")
+                throw HuaweiKeyRefusedException(lost)
+            }
+            log.log("the band refused the kept key $refusals times in a row")
             store.putRefused(device.id, true)
             throw HuaweiNotPairedException(lost)
         }
+        if (store.keyRefusals(device.id) > 0) store.putKeyRefusals(device.id, 0)
         if (store.isRefused(device.id)) store.putRefused(device.id, false)
     }
 
@@ -134,5 +146,10 @@ class HuaweiSessions @Inject constructor(
             log.log("paired by handshake ${start.params.deviceSupportType}")
             answeringCloud(link) { body(link, start) }
         }
+    }
+
+    private companion object {
+        /** Refusals of the kept key in a row before the pairing is taken as lost. */
+        const val REFUSALS_BEFORE_LOST = 3
     }
 }
