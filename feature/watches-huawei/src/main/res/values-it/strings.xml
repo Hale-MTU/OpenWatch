@@ -115,6 +115,10 @@
     <string name="huawei_settings_wearing">Al polso</string>
     <string name="huawei_settings_raise">Solleva per attivare</string>
     <string name="huawei_settings_left">Indossato al polso sinistro</string>
+    <string name="huawei_settings_unlisted">Impostazioni che il braccialetto non elenca</string>
+    <string name="huawei_settings_unlisted_body">Alcuni braccialetti accettano un\'impostazione che non elencano. Attivata qui, l\'impostazione compare sopra e viene inviata; il braccialetto può comunque ignorarla.</string>
+    <string name="huawei_settings_unlisted_heart_rate">Offri la frequenza cardiaca continua</string>
+    <string name="huawei_settings_unlisted_spo2">Offri la misurazione automatica dell\'ossigeno nel sangue</string>
     <string name="huawei_settings_account">Huawei ID</string>
     <string name="huawei_settings_account_body">Per un braccialetto usato anche con l\'app Huawei Health: il numero di 17 cifre del tuo Huawei ID, così il braccialetto vi resta legato e torna a quell\'app senza ripristino. Altrimenti lascia vuoto.</string>
     <string name="huawei_settings_account_sent">Salvato. Il braccialetto ti chiede di confermare la modifica sul suo schermo.</string>

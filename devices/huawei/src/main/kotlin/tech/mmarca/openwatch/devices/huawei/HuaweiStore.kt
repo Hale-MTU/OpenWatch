@@ -72,8 +72,22 @@ class HuaweiStore @Inject constructor(
     }
 
     /** What the band can do, as it said for the software it had then; [HuaweiCapabilities.NONE] before it was asked. */
+    /** What the band said it can do, with the settings the wearer sends though it does not list them ([forced]). */
     fun capabilities(deviceId: String): HuaweiCapabilities =
+        listedCapabilities(deviceId).plus(HuaweiBandSettings.FORCIBLE_SERVICE, forced(deviceId))
+
+    /** What the band said it can do, as it said it. */
+    fun listedCapabilities(deviceId: String): HuaweiCapabilities =
         state.get(deviceId, KEY_CAPABILITIES)?.let(HuaweiCapabilities::decode) ?: HuaweiCapabilities.NONE
+
+    /** The settings ([HuaweiBandSettings.FORCIBLE]) the wearer has OpenWatch offer and send though the band does not list them. */
+    fun forced(deviceId: String): Set<Int> =
+        state.get(deviceId, KEY_FORCED)?.split(',')?.mapNotNull { it.toIntOrNull() }?.filter { it in HuaweiBandSettings.FORCIBLE }?.toSet().orEmpty()
+
+    fun putForced(deviceId: String, commandId: Int, on: Boolean) {
+        val forced = if (on) forced(deviceId) + commandId else forced(deviceId) - commandId
+        state.put(deviceId, KEY_FORCED, forced.sorted().joinToString(",").ifEmpty { null })
+    }
 
     /** The software the kept capabilities were asked under: another one is asked again. */
     fun capabilitiesSoftware(deviceId: String): String? = state.get(deviceId, KEY_CAPABILITIES_SOFTWARE)
@@ -200,6 +214,7 @@ class HuaweiStore @Inject constructor(
         const val KEY_SOFTWARE = "huawei.software"
         const val KEY_NAME = "huawei.name"
         const val KEY_CAPABILITIES = "huawei.capabilities"
+        const val KEY_FORCED = "huawei.forced_settings"
         const val KEY_CAPABILITIES_SOFTWARE = "huawei.capabilities_software"
         const val KEY_CHARGING = "huawei.charging"
         const val TRANSPORT_BR = "br"

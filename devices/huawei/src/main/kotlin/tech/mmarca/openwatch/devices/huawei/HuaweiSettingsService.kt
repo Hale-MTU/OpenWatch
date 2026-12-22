@@ -114,6 +114,20 @@ class HuaweiSettingsService internal constructor(
     }
 
     /** Which of the wearer's choices the band takes. */
+    /** The settings the band does not list that the wearer may have OpenWatch offer and send anyway ([HuaweiStore.forced]). */
+    fun forcible(deviceId: String): Set<Int> {
+        val listed = store.listedCapabilities(deviceId)
+        return HuaweiBandSettings.FORCIBLE.filterNot { listed.supports(HuaweiBandSettings.FORCIBLE_SERVICE, it) }.toSet()
+    }
+
+    fun forced(deviceId: String): Set<Int> = store.forced(deviceId)
+
+    /** Offers and sends [commandId] though the band does not list it, or no longer; logged by its command, as the band's abilities are. */
+    fun setForced(deviceId: String, commandId: Int, on: Boolean) {
+        store.putForced(deviceId, commandId, on)
+        log.log("settings: ${"%02x".format(commandId)} ${if (on) "offered though the band does not list it" else "no longer offered"}")
+    }
+
     fun takes(deviceId: String): Set<Int> {
         val capabilities = store.capabilities(deviceId)
         return HuaweiChoices().settings().filter { HuaweiBandSettings.supported(it, capabilities) }.map { it.commandId }.toSet()

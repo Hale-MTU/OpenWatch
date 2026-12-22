@@ -111,6 +111,10 @@
     <string name="huawei_settings_wearing">佩戴</string>
     <string name="huawei_settings_raise">抬腕亮屏</string>
     <string name="huawei_settings_left">佩戴在左手腕</string>
+    <string name="huawei_settings_unlisted">手环未列出的设置</string>
+    <string name="huawei_settings_unlisted_body">部分手环会接受未列出的设置。在此开启后，该设置会显示在上方并发送到手环；手环仍可能忽略它。</string>
+    <string name="huawei_settings_unlisted_heart_rate">提供连续心率</string>
+    <string name="huawei_settings_unlisted_spo2">提供自动血氧测量</string>
     <string name="huawei_settings_account">华为帐号 ID</string>
     <string name="huawei_settings_account_body">适用于同时与华为运动健康 App 配合使用的手环：填写你的华为帐号 ID（17 位数字），手环会保持与该帐号的绑定，无需重置即可回到该 App。否则请留空。</string>
     <string name="huawei_settings_account_sent">已保存。手环会在屏幕上请你确认此更改。</string>

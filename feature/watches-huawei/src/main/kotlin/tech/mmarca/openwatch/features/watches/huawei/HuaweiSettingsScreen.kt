@@ -63,6 +63,7 @@ fun HuaweiSettingsRoute(viewModel: HuaweiSettingsViewModel = hiltViewModel()) {
         stress = stress,
         onConfirmAccount = viewModel::confirmAccount,
         onCancelAccount = viewModel::cancelAccount,
+        onForced = viewModel::setForced,
     )
 }
 
@@ -77,6 +78,7 @@ fun HuaweiSettingsScreen(
     stress: HuaweiStressActions = HuaweiStressActions(),
     onConfirmAccount: () -> Unit = {},
     onCancelAccount: () -> Unit = {},
+    onForced: (Int, Boolean) -> Unit = { _, _ -> },
 ) {
     val choices = state.choices
     val takes = state.takes
@@ -114,6 +116,20 @@ fun HuaweiSettingsScreen(
         Section(R.string.huawei_settings_wearing, takes.any { it in WEARING }) {
             Switch(HuaweiBandSettings.RAISE_TO_WAKE in takes, R.string.huawei_settings_raise, null, choices.raiseToWake) { on -> onChange { it.copy(raiseToWake = on) } }
             Switch(HuaweiBandSettings.WEAR_SIDE in takes, R.string.huawei_settings_left, null, choices.wearLeft) { on -> onChange { it.copy(wearLeft = on) } }
+        }
+        Section(R.string.huawei_settings_unlisted, state.forcible.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.huawei_settings_unlisted_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+            )
+            Switch(HuaweiBandSettings.AUTO_HEART_RATE in state.forcible, R.string.huawei_settings_unlisted_heart_rate, null, HuaweiBandSettings.AUTO_HEART_RATE in state.forced) { on ->
+                onForced(HuaweiBandSettings.AUTO_HEART_RATE, on)
+            }
+            Switch(HuaweiBandSettings.AUTO_SPO2 in state.forcible, R.string.huawei_settings_unlisted_spo2, null, HuaweiBandSettings.AUTO_SPO2 in state.forced) { on ->
+                onForced(HuaweiBandSettings.AUTO_SPO2, on)
+            }
         }
         Account(state, onAccountInput, onSaveAccount)
         if (state.confirmingAccount) AccountConfirmation(onConfirmAccount, onCancelAccount)

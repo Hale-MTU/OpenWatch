@@ -112,6 +112,29 @@ class HuaweiSettingsServiceTest {
     }
 
     @Test
+    fun `a setting the band does not list is offered and sent once the wearer asks for it, and no longer when they stop`() = runTest {
+        val (device, band) = held()
+        // A band that lists automatic heart rate but not automatic blood oxygen.
+        store.putCapabilities(device.id, HuaweiCapabilities(mapOf(0x07 to setOf(0x01, 0x02, 0x17)), ByteArray(32), 0), "1.0")
+        assertEquals(setOf(HuaweiBandSettings.AUTO_SPO2), service.forcible(device.id))
+        val before = band.sent(0x07, 0x24).size
+        service.save(device.id, HuaweiChoices(autoSpo2 = true))
+        assertEquals(before, band.sent(0x07, 0x24).size)
+
+        service.setForced(device.id, HuaweiBandSettings.AUTO_SPO2, true)
+        assertTrue(HuaweiBandSettings.AUTO_SPO2 in service.takes(device.id))
+        service.save(device.id, HuaweiChoices(autoSpo2 = false))
+        assertEquals(before + 1, band.sent(0x07, 0x24).size)
+        assertEquals(0, band.sent(0x07, 0x24).last().tlv().byte(0x01))
+        // What the band listed is kept apart from what the wearer added.
+        assertFalse(store.listedCapabilities(device.id).supports(0x07, 0x24))
+
+        service.setForced(device.id, HuaweiBandSettings.AUTO_SPO2, false)
+        assertTrue(HuaweiBandSettings.AUTO_SPO2 !in service.takes(device.id))
+        assertEquals(emptySet<Int>(), service.forced(device.id))
+    }
+
+    @Test
     fun `a Huawei ID named after pairing is kept, and the held link let go so the next session tells the band`() = runTest {
         val (device, _) = held()
         val link = held.linkFor(device.id)!!

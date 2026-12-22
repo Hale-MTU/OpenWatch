@@ -45,6 +45,14 @@ public object HuaweiBandSettings {
     public const val LANGUAGE: Int = 0x01
     public const val DISCONNECT_ALERT: Int = 0x03
 
+    /**
+     * The settings a wearer may have sent though the band does not list them, as Gadgetbridge
+     * offers ("force"): automatic heart rate and blood oxygen, which some bands take unlisted.
+     * All of the fitness service ([FORCIBLE_SERVICE]).
+     */
+    public val FORCIBLE: Set<Int> = setOf(AUTO_HEART_RATE, AUTO_SPO2)
+    public const val FORCIBLE_SERVICE: Int = FITNESS
+
     private const val UNKNOWN_SEX_BIT = 0x57
     private const val PRECISE_WEIGHT_BIT = 0xB3
     private const val DEFAULT_HEIGHT_CM = 175

@@ -47,6 +47,9 @@ data class HuaweiSettingsUiState(
     val choices: HuaweiChoices = HuaweiChoices(),
     /** The commands of the settings the band takes; one it does not take is not shown. */
     val takes: Set<Int> = emptySet(),
+    /** The settings the band does not list that may be offered anyway, and those that are ([HuaweiForcing]). */
+    val forcible: Set<Int> = emptySet(),
+    val forced: Set<Int> = emptySet(),
     val saved: HuaweiSettingsSaved? = null,
     /** Whether the band measures stress on its own once calibrated: its switch is shown. */
     val takesStress: Boolean = false,
@@ -77,8 +80,10 @@ class HuaweiSettingsViewModel internal constructor(
     readAccount: (String) -> String? = { null },
     private val saveAccount: suspend (String, String?) -> Boolean = { _, _ -> false },
     stress: HuaweiStressSetting = HuaweiStressSetting(),
+    private val forcing: HuaweiForcing = HuaweiForcing(),
 ) : ViewModel() {
     private val switchOn = stress.switchOn
+    private val takesOf = takes
 
     @Inject
     constructor(
@@ -90,6 +95,7 @@ class HuaweiSettingsViewModel internal constructor(
     ) : this(
         savedStateHandle, dispatchers, store::choices, service::takes, service::save, service::account, service::saveAccount,
         HuaweiStressSetting(service::takesStress, service::stressCalibrated, calibrator::calibrate, service::switchStressOn),
+        HuaweiForcing(service::forcible, service::forced, service::setForced),
     )
 
     private val deviceId: String = savedStateHandle.toRoute<HuaweiSettings>().deviceId
@@ -101,6 +107,8 @@ class HuaweiSettingsViewModel internal constructor(
                 read(deviceId),
                 takes(deviceId),
                 takesStress = stress.takes(deviceId),
+                forcible = forcing.forcible(deviceId),
+                forced = forcing.forced(deviceId),
                 stressCalibrated = stress.calibrated(deviceId),
                 account = account,
                 accountInput = account,
@@ -145,6 +153,14 @@ class HuaweiSettingsViewModel internal constructor(
                     openCalibration()
                 }
             }
+        }
+    }
+
+    /** Offers [commandId] though the band does not list it, or no longer: its setting shows above, or goes. */
+    fun setForced(commandId: Int, on: Boolean) {
+        viewModelScope.launch(dispatchers.io) {
+            forcing.set(deviceId, commandId, on)
+            _state.update { it.copy(takes = takesOf(deviceId), forced = forcing.forced(deviceId)) }
         }
     }
 
@@ -220,3 +236,10 @@ class HuaweiStressSetting(
 )
 
 private const val CALIBRATION_SECONDS = 60
+
+/** The settings a band does not list, offered anyway at the wearer's word, as Gadgetbridge's "force" does. */
+class HuaweiForcing(
+    val forcible: (String) -> Set<Int> = { emptySet() },
+    val forced: (String) -> Set<Int> = { emptySet() },
+    val set: (String, Int, Boolean) -> Unit = { _, _, _ -> },
+)
