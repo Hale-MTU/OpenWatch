@@ -150,10 +150,14 @@ class HuaweiStore @Inject constructor(
 
     fun putStressCalibration(deviceId: String, calibration: HuaweiStressCalibration) = state.put(deviceId, KEY_STRESS_CALIBRATION, calibration.encode())
 
-    /** Whether the band once took the stress switch alone ([HuaweiStress.switchOn]): it needs no calibration, and a later answer of another code means it was on already. */
+    /**
+     * Whether the band was last switched on with the stress switch alone ([HuaweiStress.switchOn]) and took it:
+     * with no calibration kept, it needs none, and a later answer of another code means it was on already;
+     * with one kept, the switch alone took the calibration's place, and the calibration goes again.
+     */
     fun stressSwitchAlone(deviceId: String): Boolean = state.get(deviceId, KEY_STRESS_SWITCH_ALONE) == "1"
 
-    fun putStressSwitchAlone(deviceId: String) = state.put(deviceId, KEY_STRESS_SWITCH_ALONE, "1")
+    fun putStressSwitchAlone(deviceId: String, alone: Boolean = true) = state.put(deviceId, KEY_STRESS_SWITCH_ALONE, "1".takeIf { alone })
 
     /** Whether the phone's calendar goes to the band: off until the wearer switches it on. */
     fun calendar(deviceId: String): Boolean = state.get(deviceId, KEY_CALENDAR) == "1"
