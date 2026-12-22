@@ -33,7 +33,9 @@ class HuaweiBandSetupTest {
         assertEquals(0, sent[1].tlv().byte(0x01))
         assertEquals(1, sent[1].tlv().byte(0x03))
         val agreements = sent[2].tlv().child(0x81)!!.children(0x82)
-        assertEquals(listOf("software_update_service_statement", "device_information_management", "user_license_agreement"), agreements.map { it.string(0x03) })
+        // As Huawei Health sends them: the licence at its 2025 version, no software update statement.
+        assertEquals(listOf("user_license_agreement", "device_information_management"), agreements.map { it.string(0x03) })
+        assertEquals(listOf("20250716-20250716-20250716-0", "20230508-20230508-0-0"), agreements.map { it.string(0x05) })
         assertTrue(agreements.all { it.byte(0x04) == 1 && it.string(0x06) == "1766000000000" })
         assertEquals("HUAWEI Band 11-3F7", sent[4].tlv().string(0x02))
         assertEquals(1, sent[4].tlv().byte(0x01))

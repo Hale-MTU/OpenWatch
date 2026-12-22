@@ -83,9 +83,17 @@ public class HuaweiBandSetup(
 
         private val WAIT: Duration = 2.seconds
 
-        /** The agreements the vendor's app has the wearer accept, and the version Gadgetbridge accepts them at. */
-        private val AGREEMENT_NAMES = listOf("software_update_service_statement", "device_information_management", "user_license_agreement")
-        private const val AGREEMENT_VERSION = "20230508-20230508-0-0"
+        /**
+         * The agreements accepted, each at its version, as Huawei Health 17.0.11 sends them at each
+         * connection (a capture of 2026-12-20): the licence at its 2025 version, the device
+         * information one at its 2023 one, and no software update statement. Gadgetbridge's set,
+         * all three at the 2023 version, had a band announce an agreement update after each reboot
+         * (its #3822).
+         */
+        private val ACCEPTED = listOf(
+            "user_license_agreement" to "20250716-20250716-20250716-0",
+            "device_information_management" to "20230508-20230508-0-0",
+        )
 
         /** What the phone's app says it can do, as Gadgetbridge says it. */
         private val PHONE_CAPABILITIES = byteArrayOf(0xFD.toByte(), 0xF7.toByte(), 0x33, 0xFA.toByte(), 0x29, 0x37)
@@ -98,11 +106,11 @@ public class HuaweiBandSetup(
 
         public fun agreements(nowMillis: Long): HuaweiTlv = huaweiTlv {
             child(0x81) {
-                for (name in AGREEMENT_NAMES) {
+                for ((name, version) in ACCEPTED) {
                     child(0x82) {
                         string(0x03, name)
                         byte(0x04, 1)
-                        string(0x05, AGREEMENT_VERSION)
+                        string(0x05, version)
                         string(0x06, nowMillis.toString())
                     }
                 }
