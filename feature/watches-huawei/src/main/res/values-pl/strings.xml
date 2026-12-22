@@ -117,6 +117,8 @@
     <string name="huawei_settings_wearing">Noszenie</string>
     <string name="huawei_settings_raise">Podnieś, aby wybudzić</string>
     <string name="huawei_settings_left">Noszona na lewym nadgarstku</string>
+    <string name="huawei_settings_quick_replies">Szybkie odpowiedzi</string>
+    <string name="huawei_settings_quick_replies_body">Co opaska proponuje przy odpowiadaniu na wiadomość: jedna odpowiedź w wierszu, najwyżej dziesięć. Zostaw puste, aby użyć domyślnych.</string>
     <string name="huawei_settings_unlisted">Ustawienia, których opaska nie podaje</string>
     <string name="huawei_settings_unlisted_body">Niektóre opaski przyjmują ustawienie, którego nie podają. Po włączeniu tutaj ustawienie pojawia się powyżej i jest wysyłane; opaska może je mimo to zignorować.</string>
     <string name="huawei_settings_unlisted_heart_rate">Oferuj ciągły pomiar tętna</string>

@@ -113,6 +113,8 @@
     <string name="huawei_settings_wearing">Tragen</string>
     <string name="huawei_settings_raise">Zum Aktivieren anheben</string>
     <string name="huawei_settings_left">Am linken Handgelenk getragen</string>
+    <string name="huawei_settings_quick_replies">Schnellantworten</string>
+    <string name="huawei_settings_quick_replies_body">Was das Armband anbietet, wenn du auf eine Nachricht antwortest: eine Antwort pro Zeile, höchstens zehn. Leer lassen für die Standardantworten.</string>
     <string name="huawei_settings_unlisted">Einstellungen, die das Armband nicht anführt</string>
     <string name="huawei_settings_unlisted_body">Manche Armbänder nehmen eine Einstellung an, die sie nicht anführen. Hier eingeschaltet, erscheint sie oben und wird gesendet; das Armband kann sie trotzdem ignorieren.</string>
     <string name="huawei_settings_unlisted_heart_rate">Kontinuierliche Herzfrequenz anbieten</string>

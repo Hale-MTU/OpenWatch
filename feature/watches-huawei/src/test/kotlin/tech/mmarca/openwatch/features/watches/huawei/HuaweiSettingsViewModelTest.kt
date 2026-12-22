@@ -61,7 +61,18 @@ class HuaweiSettingsViewModelTest {
             forced = { forced },
             set = { _, command, on -> forced = if (on) forced + command else forced - command },
         ),
+        quickReplies = HuaweiQuickReplySetting(
+            takes = { true },
+            text = { replies.ifEmpty { "OK\nYes" } },
+            save = { _, text ->
+                replies = text.lines().filter(String::isNotBlank).joinToString("\n")
+                held
+            },
+        ),
     )
+
+    /** The quick replies kept for the band, one a line; empty for the default ones. */
+    private var replies = ""
 
     /** The settings the band does not list that the wearer has offered anyway. */
     private var forced = setOf<Int>()
@@ -188,5 +199,27 @@ class HuaweiSettingsViewModelTest {
 
         viewModel.setForced(HuaweiBandSettings.AUTO_HEART_RATE, false)
         assertTrue(HuaweiBandSettings.AUTO_HEART_RATE !in viewModel.state.value.takes)
+    }
+
+    @Test
+    fun `quick replies show the kept list, save what the field holds, and an empty field brings the default ones back`() {
+        val viewModel = viewModel()
+        assertTrue(viewModel.state.value.takesQuickReplies)
+        assertEquals("OK\nYes", viewModel.state.value.quickRepliesInput)
+        assertFalse(viewModel.state.value.quickRepliesChanged)
+
+        viewModel.updateQuickRepliesInput("Running late\n\nCall you soon")
+        assertTrue(viewModel.state.value.quickRepliesChanged)
+        viewModel.saveQuickReplies()
+        assertEquals("Running late\nCall you soon", viewModel.state.value.quickReplies)
+        assertEquals(viewModel.state.value.quickReplies, viewModel.state.value.quickRepliesInput)
+        assertEquals(HuaweiSettingsSaved.SENT, viewModel.state.value.quickRepliesSaved)
+
+        held = false
+        viewModel.updateQuickRepliesInput("")
+        assertNull(viewModel.state.value.quickRepliesSaved)
+        viewModel.saveQuickReplies()
+        assertEquals("OK\nYes", viewModel.state.value.quickRepliesInput)
+        assertEquals(HuaweiSettingsSaved.KEPT, viewModel.state.value.quickRepliesSaved)
     }
 }

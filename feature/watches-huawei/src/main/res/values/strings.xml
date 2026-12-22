@@ -120,6 +120,8 @@
     <string name="huawei_settings_wearing">Wearing</string>
     <string name="huawei_settings_raise">Raise to wake</string>
     <string name="huawei_settings_left">Worn on the left wrist</string>
+    <string name="huawei_settings_quick_replies">Quick replies</string>
+    <string name="huawei_settings_quick_replies_body">What the band offers when you answer a message: one reply a line, up to ten. Leave it empty for the default ones.</string>
     <string name="huawei_settings_unlisted">Settings the band does not list</string>
     <string name="huawei_settings_unlisted_body">Some bands take a setting they do not list. Switched on here, the setting shows above and is sent; the band may still ignore it.</string>
     <string name="huawei_settings_unlisted_heart_rate">Offer continuous heart rate</string>

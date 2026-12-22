@@ -117,6 +117,8 @@
     <string name="huawei_settings_wearing">Nošení</string>
     <string name="huawei_settings_raise">Probuzení zvednutím zápěstí</string>
     <string name="huawei_settings_left">Nošený na levém zápěstí</string>
+    <string name="huawei_settings_quick_replies">Rychlé odpovědi</string>
+    <string name="huawei_settings_quick_replies_body">Co náramek nabídne, když odpovídáte na zprávu: jedna odpověď na řádek, nejvýše deset. Nechte prázdné pro výchozí odpovědi.</string>
     <string name="huawei_settings_unlisted">Nastavení, která náramek neuvádí</string>
     <string name="huawei_settings_unlisted_body">Některé náramky přijmou nastavení, které neuvádějí. Po zapnutí zde se nastavení zobrazí výše a odešle se; náramek ho přesto může ignorovat.</string>
     <string name="huawei_settings_unlisted_heart_rate">Nabízet nepřetržitou tepovou frekvenci</string>

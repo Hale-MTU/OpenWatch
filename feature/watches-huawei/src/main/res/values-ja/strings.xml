@@ -111,6 +111,8 @@
     <string name="huawei_settings_wearing">装着</string>
     <string name="huawei_settings_raise">手首を上げて画面をオン</string>
     <string name="huawei_settings_left">左手首に装着</string>
+    <string name="huawei_settings_quick_replies">クイック返信</string>
+    <string name="huawei_settings_quick_replies_body">メッセージに返信するときにバンドが表示する文。1行に1つ、最大10個。空にすると既定の返信になります。</string>
     <string name="huawei_settings_unlisted">バンドが示さない設定</string>
     <string name="huawei_settings_unlisted_body">一部のバンドは、示していない設定を受け付けます。ここでオンにすると、その設定が上に表示されて送信されますが、バンドが無視することもあります。</string>
     <string name="huawei_settings_unlisted_heart_rate">連続心拍数を表示する</string>

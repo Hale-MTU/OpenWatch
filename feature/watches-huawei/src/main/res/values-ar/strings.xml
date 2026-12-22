@@ -121,6 +121,8 @@
     <string name="huawei_settings_wearing">الارتداء</string>
     <string name="huawei_settings_raise">الرفع لتنشيط الشاشة</string>
     <string name="huawei_settings_left">يُرتدى على المعصم الأيسر</string>
+    <string name="huawei_settings_quick_replies">الردود السريعة</string>
+    <string name="huawei_settings_quick_replies_body">ما يعرضه السوار عند الرد على رسالة: رد واحد في كل سطر، حتى عشرة. اتركه فارغًا للردود الافتراضية.</string>
     <string name="huawei_settings_unlisted">إعدادات لا يذكرها السوار</string>
     <string name="huawei_settings_unlisted_body">بعض الأساور تقبل إعدادًا لا تذكره. عند تشغيله هنا يظهر الإعداد في الأعلى ويُرسَل، وقد يتجاهله السوار مع ذلك.</string>
     <string name="huawei_settings_unlisted_heart_rate">عرض نبض القلب المستمر</string>

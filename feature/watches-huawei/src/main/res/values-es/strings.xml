@@ -115,6 +115,8 @@
     <string name="huawei_settings_wearing">Uso</string>
     <string name="huawei_settings_raise">Levantar para activar</string>
     <string name="huawei_settings_left">Llevada en la muñeca izquierda</string>
+    <string name="huawei_settings_quick_replies">Respuestas rápidas</string>
+    <string name="huawei_settings_quick_replies_body">Lo que ofrece la pulsera al contestar un mensaje: una respuesta por línea, hasta diez. Déjalo vacío para las predeterminadas.</string>
     <string name="huawei_settings_unlisted">Ajustes que la pulsera no indica</string>
     <string name="huawei_settings_unlisted_body">Algunas pulseras aceptan un ajuste que no indican. Si lo activas aquí, el ajuste aparece arriba y se envía; la pulsera puede ignorarlo igualmente.</string>
     <string name="huawei_settings_unlisted_heart_rate">Ofrecer frecuencia cardiaca continua</string>

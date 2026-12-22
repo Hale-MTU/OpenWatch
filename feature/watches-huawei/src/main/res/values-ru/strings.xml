@@ -117,6 +117,8 @@
     <string name="huawei_settings_wearing">Ношение</string>
     <string name="huawei_settings_raise">Активация экрана поднятием руки</string>
     <string name="huawei_settings_left">На левом запястье</string>
+    <string name="huawei_settings_quick_replies">Быстрые ответы</string>
+    <string name="huawei_settings_quick_replies_body">Что браслет предлагает при ответе на сообщение: один ответ в строке, не больше десяти. Оставьте пустым для ответов по умолчанию.</string>
     <string name="huawei_settings_unlisted">Настройки, которых браслет не указывает</string>
     <string name="huawei_settings_unlisted_body">Некоторые браслеты принимают настройку, которую не указывают. Если включить её здесь, она появится выше и будет отправлена; браслет всё равно может её проигнорировать.</string>
     <string name="huawei_settings_unlisted_heart_rate">Предлагать непрерывный пульс</string>

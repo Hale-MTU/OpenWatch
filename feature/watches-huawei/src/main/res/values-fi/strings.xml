@@ -113,6 +113,8 @@
     <string name="huawei_settings_wearing">Ranteessa</string>
     <string name="huawei_settings_raise">Herätä nostamalla</string>
     <string name="huawei_settings_left">Vasemmassa ranteessa</string>
+    <string name="huawei_settings_quick_replies">Pikavastaukset</string>
+    <string name="huawei_settings_quick_replies_body">Mitä ranneke tarjoaa, kun vastaat viestiin: yksi vastaus riviä kohden, enintään kymmenen. Jätä tyhjäksi oletusvastauksia varten.</string>
     <string name="huawei_settings_unlisted">Asetukset, joita ranneke ei luettele</string>
     <string name="huawei_settings_unlisted_body">Jotkin rannekkeet hyväksyvät asetuksen, jota ne eivät luettele. Kun asetus kytketään tässä päälle, se näkyy yllä ja lähetetään; ranneke voi silti jättää sen huomiotta.</string>
     <string name="huawei_settings_unlisted_heart_rate">Tarjoa jatkuva syke</string>

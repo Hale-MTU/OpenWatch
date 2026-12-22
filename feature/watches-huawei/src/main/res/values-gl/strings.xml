@@ -113,6 +113,8 @@
     <string name="huawei_settings_wearing">No pulso</string>
     <string name="huawei_settings_raise">Levantar para activar</string>
     <string name="huawei_settings_left">Levada no pulso esquerdo</string>
+    <string name="huawei_settings_quick_replies">Respostas rápidas</string>
+    <string name="huawei_settings_quick_replies_body">O que ofrece a pulseira ao contestar unha mensaxe: unha resposta por liña, ata dez. Déixao baleiro para as predeterminadas.</string>
     <string name="huawei_settings_unlisted">Axustes que a pulseira non indica</string>
     <string name="huawei_settings_unlisted_body">Algunhas pulseiras aceptan un axuste que non indican. Se o activas aquí, o axuste aparece arriba e envíase; a pulseira pode ignoralo igualmente.</string>
     <string name="huawei_settings_unlisted_heart_rate">Ofrecer frecuencia cardíaca continua</string>

@@ -64,8 +64,12 @@ fun HuaweiSettingsRoute(viewModel: HuaweiSettingsViewModel = hiltViewModel()) {
         onConfirmAccount = viewModel::confirmAccount,
         onCancelAccount = viewModel::cancelAccount,
         onForced = viewModel::setForced,
+        quickReplies = remember(viewModel) { HuaweiQuickReplyActions(viewModel::updateQuickRepliesInput, viewModel::saveQuickReplies) },
     )
 }
+
+/** The quick replies' field and its Save. */
+class HuaweiQuickReplyActions(val onInput: (String) -> Unit = {}, val onSave: () -> Unit = {})
 
 /** A band's own settings, each shown only where the band takes it, each change saved at once. */
 @Composable
@@ -79,6 +83,7 @@ fun HuaweiSettingsScreen(
     onConfirmAccount: () -> Unit = {},
     onCancelAccount: () -> Unit = {},
     onForced: (Int, Boolean) -> Unit = { _, _ -> },
+    quickReplies: HuaweiQuickReplyActions = HuaweiQuickReplyActions(),
 ) {
     val choices = state.choices
     val takes = state.takes
@@ -131,6 +136,7 @@ fun HuaweiSettingsScreen(
                 onForced(HuaweiBandSettings.AUTO_SPO2, on)
             }
         }
+        if (state.takesQuickReplies) QuickReplies(state, quickReplies)
         Account(state, onAccountInput, onSaveAccount)
         if (state.confirmingAccount) AccountConfirmation(onConfirmAccount, onCancelAccount)
     }
@@ -167,6 +173,30 @@ private fun Account(state: HuaweiSettingsUiState, onInput: (String) -> Unit, onS
             when (state.accountSaved) {
                 HuaweiSettingsSaved.SENT -> Hint(stringResource(R.string.huawei_settings_account_sent))
                 HuaweiSettingsSaved.KEPT -> Hint(stringResource(R.string.huawei_settings_account_kept))
+                null -> Unit
+            }
+        }
+    }
+}
+
+/** The replies the band offers for answering a message: one a line in a field, and its Save. */
+@Composable
+private fun QuickReplies(state: HuaweiSettingsUiState, actions: HuaweiQuickReplyActions) {
+    SectionHeader(stringResource(R.string.huawei_settings_quick_replies))
+    OpenWatchCard {
+        Column(modifier = Modifier.fillMaxWidth().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            OutlinedTextField(
+                value = state.quickRepliesInput,
+                onValueChange = actions.onInput,
+                label = { Text(stringResource(R.string.huawei_settings_quick_replies)) },
+                supportingText = { Text(stringResource(R.string.huawei_settings_quick_replies_body)) },
+                minLines = QUICK_REPLY_LINES,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextButton(onClick = actions.onSave, enabled = state.quickRepliesChanged) { Text(stringResource(UiR.string.action_save)) }
+            when (state.quickRepliesSaved) {
+                HuaweiSettingsSaved.SENT -> Hint(stringResource(R.string.huawei_settings_sent))
+                HuaweiSettingsSaved.KEPT -> Hint(stringResource(R.string.huawei_settings_kept))
                 null -> Unit
             }
         }
@@ -297,6 +327,7 @@ private fun Hint(text: String) {
 }
 
 private const val OFF = 0
+private const val QUICK_REPLY_LINES = 4
 private val HIGH_HEART_RATES = listOf(100, 110, 120, 130, 140, 150)
 private val LOW_HEART_RATES = listOf(40, 45, 50)
 private val LOW_SPO2 = listOf(85, 88, 90, 92, 95)

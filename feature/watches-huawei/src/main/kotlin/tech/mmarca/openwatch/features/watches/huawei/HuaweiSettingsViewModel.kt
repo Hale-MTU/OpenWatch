@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.devices.huawei.HuaweiChoices
+import tech.mmarca.openwatch.devices.huawei.HuaweiQuickRepliesRelay
 import tech.mmarca.openwatch.devices.huawei.HuaweiSettingsService
 import tech.mmarca.openwatch.devices.huawei.HuaweiStore
 import tech.mmarca.openwatch.devices.huawei.HuaweiStressCalibrator
@@ -65,8 +66,15 @@ data class HuaweiSettingsUiState(
     val accountSaved: HuaweiSettingsSaved? = null,
     /** A changed Huawei ID waits for the wearer's word: the band asks to erase its data once told it. */
     val confirmingAccount: Boolean = false,
+    /** Whether the band takes the replies it offers for a message from the phone. */
+    val takesQuickReplies: Boolean = false,
+    /** Those replies as kept, one a line, and as they stand in their field. */
+    val quickReplies: String = "",
+    val quickRepliesInput: String = "",
+    val quickRepliesSaved: HuaweiSettingsSaved? = null,
 ) {
     val accountChanged: Boolean get() = accountInput != account
+    val quickRepliesChanged: Boolean get() = quickRepliesInput != quickReplies
 }
 
 /** A band's own settings: each change kept at once and sent over the held link, or at the band's next link. Its Huawei ID is kept when saved. */
@@ -81,6 +89,7 @@ class HuaweiSettingsViewModel internal constructor(
     private val saveAccount: suspend (String, String?) -> Boolean = { _, _ -> false },
     stress: HuaweiStressSetting = HuaweiStressSetting(),
     private val forcing: HuaweiForcing = HuaweiForcing(),
+    private val quickReplies: HuaweiQuickReplySetting = HuaweiQuickReplySetting(),
 ) : ViewModel() {
     private val switchOn = stress.switchOn
     private val takesOf = takes
@@ -92,10 +101,12 @@ class HuaweiSettingsViewModel internal constructor(
         store: HuaweiStore,
         service: HuaweiSettingsService,
         calibrator: HuaweiStressCalibrator,
+        replies: HuaweiQuickRepliesRelay,
     ) : this(
         savedStateHandle, dispatchers, store::choices, service::takes, service::save, service::account, service::saveAccount,
         HuaweiStressSetting(service::takesStress, service::stressCalibrated, calibrator::calibrate, service::switchStressOn),
         HuaweiForcing(service::forcible, service::forced, service::setForced),
+        HuaweiQuickReplySetting(replies::available, replies::text, replies::save),
     )
 
     private val deviceId: String = savedStateHandle.toRoute<HuaweiSettings>().deviceId
@@ -112,7 +123,7 @@ class HuaweiSettingsViewModel internal constructor(
                 stressCalibrated = stress.calibrated(deviceId),
                 account = account,
                 accountInput = account,
-            )
+            ).withQuickReplies(quickReplies.takes(deviceId), quickReplies.text(deviceId))
         },
     )
     val state: StateFlow<HuaweiSettingsUiState> = _state.asStateFlow()
@@ -193,6 +204,20 @@ class HuaweiSettingsViewModel internal constructor(
         _state.update { it.copy(calibration = null) }
     }
 
+    fun updateQuickRepliesInput(value: String) {
+        _state.update { it.copy(quickRepliesInput = value, quickRepliesSaved = null) }
+    }
+
+    /** Keeps the replies in the field and sends them, or at the band's next link; an empty field brings the default ones back. */
+    fun saveQuickReplies() {
+        val input = _state.value.quickRepliesInput
+        viewModelScope.launch(dispatchers.io) {
+            val sent = runSuspendCatching { quickReplies.save(deviceId, input) }.getOrDefault(false)
+            val kept = quickReplies.text(deviceId)
+            _state.update { it.copy(quickReplies = kept, quickRepliesInput = kept, quickRepliesSaved = if (sent) HuaweiSettingsSaved.SENT else HuaweiSettingsSaved.KEPT) }
+        }
+    }
+
     private fun HuaweiSettingsUiState.calibrated(done: HuaweiStressCalibrationUi.Done) =
         copy(choices = choices.copy(autoStress = true), stressCalibrated = true, calibration = done)
 
@@ -236,6 +261,16 @@ class HuaweiStressSetting(
 )
 
 private const val CALIBRATION_SECONDS = 60
+
+private fun HuaweiSettingsUiState.withQuickReplies(takes: Boolean, text: String) =
+    copy(takesQuickReplies = takes, quickReplies = text, quickRepliesInput = text)
+
+/** What the settings screen needs of a band's quick replies: whether it takes them, the list one a line, and its save (true when sent at once). */
+class HuaweiQuickReplySetting(
+    val takes: (String) -> Boolean = { false },
+    val text: (String) -> String = { "" },
+    val save: suspend (String, String) -> Boolean = { _, _ -> false },
+)
 
 /** The settings a band does not list, offered anyway at the wearer's word. */
 class HuaweiForcing(

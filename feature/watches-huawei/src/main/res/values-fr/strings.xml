@@ -115,6 +115,8 @@
     <string name="huawei_settings_wearing">Port</string>
     <string name="huawei_settings_raise">Lever pour activer</string>
     <string name="huawei_settings_left">Porté au poignet gauche</string>
+    <string name="huawei_settings_quick_replies">Réponses rapides</string>
+    <string name="huawei_settings_quick_replies_body">Ce que le bracelet propose quand vous répondez à un message : une réponse par ligne, dix au plus. Laissez vide pour les réponses par défaut.</string>
     <string name="huawei_settings_unlisted">Réglages que le bracelet n\'indique pas</string>
     <string name="huawei_settings_unlisted_body">Certains bracelets acceptent un réglage qu\'ils n\'indiquent pas. Activé ici, le réglage apparaît plus haut et est envoyé ; le bracelet peut tout de même l\'ignorer.</string>
     <string name="huawei_settings_unlisted_heart_rate">Proposer la fréquence cardiaque en continu</string>

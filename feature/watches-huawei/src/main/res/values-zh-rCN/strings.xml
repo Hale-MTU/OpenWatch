@@ -111,6 +111,8 @@
     <string name="huawei_settings_wearing">佩戴</string>
     <string name="huawei_settings_raise">抬腕亮屏</string>
     <string name="huawei_settings_left">佩戴在左手腕</string>
+    <string name="huawei_settings_quick_replies">快捷回复</string>
+    <string name="huawei_settings_quick_replies_body">回复消息时手环提供的内容：每行一条，最多十条。留空则使用默认回复。</string>
     <string name="huawei_settings_unlisted">手环未列出的设置</string>
     <string name="huawei_settings_unlisted_body">部分手环会接受未列出的设置。在此开启后，该设置会显示在上方并发送到手环；手环仍可能忽略它。</string>
     <string name="huawei_settings_unlisted_heart_rate">提供连续心率</string>

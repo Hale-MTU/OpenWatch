@@ -113,6 +113,8 @@
     <string name="huawei_settings_wearing">Kandmine</string>
     <string name="huawei_settings_raise">Tõsta äratamiseks</string>
     <string name="huawei_settings_left">Kantakse vasakul randmel</string>
+    <string name="huawei_settings_quick_replies">Kiirvastused</string>
+    <string name="huawei_settings_quick_replies_body">Mida käevõru sõnumile vastates pakub: üks vastus rea kohta, kuni kümme. Jäta tühjaks vaikevastuste jaoks.</string>
     <string name="huawei_settings_unlisted">Seaded, mida käevõru ei loetle</string>
     <string name="huawei_settings_unlisted_body">Mõned käevõrud võtavad vastu seade, mida nad ei loetle. Siin sisse lülitatuna ilmub seade ülal ja saadetakse; käevõru võib seda siiski eirata.</string>
     <string name="huawei_settings_unlisted_heart_rate">Paku pidevat pulssi</string>

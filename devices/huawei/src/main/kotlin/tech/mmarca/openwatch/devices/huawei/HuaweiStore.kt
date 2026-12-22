@@ -173,6 +173,14 @@ class HuaweiStore @Inject constructor(
 
     fun putStressSwitchAlone(deviceId: String, alone: Boolean = true) = state.put(deviceId, KEY_STRESS_SWITCH_ALONE, "1".takeIf { alone })
 
+    /** The quick replies the wearer set for the band, one an entry; null before they set any. */
+    fun quickReplies(deviceId: String): List<String>? =
+        state.get(deviceId, KEY_QUICK_REPLIES)?.let { kept -> kept.split('\n').filter(String::isNotEmpty) }
+
+    /** Kept one a line, as a reply is a single line ([HuaweiQuickReplies.replies]); none brings the default ones back. */
+    fun putQuickReplies(deviceId: String, replies: List<String>) =
+        state.put(deviceId, KEY_QUICK_REPLIES, replies.joinToString("\n").takeIf(String::isNotEmpty))
+
     /** Whether the phone's calendar goes to the band: off until the wearer switches it on. */
     fun calendar(deviceId: String): Boolean = state.get(deviceId, KEY_CALENDAR) == "1"
 
@@ -198,6 +206,7 @@ class HuaweiStore @Inject constructor(
         const val KEY_CHINA_DATUM = "huawei.china_datum"
         const val KEY_AS_HUAWEI_PHONE = "huawei.as_huawei_phone"
         const val KEY_CALENDAR = "huawei.calendar"
+        const val KEY_QUICK_REPLIES = "huawei.quick_replies"
         const val KEY_STRESS_CALIBRATION = "huawei.stress_calibration"
         const val KEY_STRESS_SWITCH_ALONE = "huawei.stress_switch_alone"
         const val KEY_CHOICES = "huawei.choices"

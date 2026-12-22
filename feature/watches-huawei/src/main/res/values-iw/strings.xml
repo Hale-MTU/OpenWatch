@@ -115,6 +115,8 @@
     <string name="huawei_settings_wearing">ענידה</string>
     <string name="huawei_settings_raise">הרמת היד להפעלת המסך</string>
     <string name="huawei_settings_left">ענוד על פרק כף היד השמאלי</string>
+    <string name="huawei_settings_quick_replies">תשובות מהירות</string>
+    <string name="huawei_settings_quick_replies_body">מה שהצמיד מציע כשעונים להודעה: תשובה אחת בכל שורה, עד עשר. השאירו ריק לתשובות ברירת המחדל.</string>
     <string name="huawei_settings_unlisted">הגדרות שהצמיד לא מציין</string>
     <string name="huawei_settings_unlisted_body">חלק מהצמידים מקבלים הגדרה שהם לא מציינים. כשמפעילים אותה כאן, ההגדרה מופיעה למעלה ונשלחת; הצמיד עדיין עשוי להתעלם ממנה.</string>
     <string name="huawei_settings_unlisted_heart_rate">להציע דופק רציף</string>
