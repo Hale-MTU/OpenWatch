@@ -107,13 +107,22 @@ class HuaweiWorkoutSync(
 
     /**
      * The route the band kept for the workout at [index], from its file on the newer file
-     * service; none where the band kept none or the file could not be had. A session the band
+     * service, or from the files an older band names on its older one; none where the band kept
+     * none or the file could not be had. A session the band
      * revoked, or a link that dropped, is not swallowed: the sync goes on in a new one.
      */
     private suspend fun route(link: HuaweiLink, index: HuaweiWorkoutIndex, capabilities: HuaweiCapabilities, deviceId: String): List<HuaweiRoutePoint> {
-        if (!index.hasRoute || !capabilities.routesOnFileService) return emptyList()
+        if (!index.hasRoute) return emptyList()
+        val older = HuaweiOlderFileDownload.keepsRoutes(capabilities)
+        if (!capabilities.routesOnFileService && !older) return emptyList()
         return try {
-            val points = HuaweiRouteFile.parse(HuaweiFileDownload(link).download(routeFileName(index.number), HuaweiFileType.GPS, 0, 0))
+            val points = if (older) {
+                // An older band (a MagicWatch 2) names the files of the workout's route on its older service.
+                val older = HuaweiOlderFileDownload(link)
+                older.routeFileNames(index.number).flatMap { name -> HuaweiRouteFile.parse(older.download(name)) }.sortedBy { it.epochSecond }
+            } else {
+                HuaweiRouteFile.parse(HuaweiFileDownload(link).download(routeFileName(index.number), HuaweiFileType.GPS, 0, 0))
+            }
             val china = chinaDatum(link, capabilities, deviceId)
             log.log("route: ${points.size} point(s)${if (china) ", from China's datum" else ""}")
             if (china) points.map(HuaweiChinaCoordinates::toWgs84) else points

@@ -476,6 +476,31 @@ class HuaweiSyncTest {
     }
 
     @Test
+    fun `an older band's route comes from the files it names on its older file service`() = runTest {
+        // A band whose routes are not on the newer file service (no bit 8 among its file bits).
+        radio.configure = { band -> band.commands[0x01 to 0x31] = { huaweiTlv { byte(0x01, 0x0F); byte(0x02, 0x06); byte(0x03, 0x03) } } }
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val walk = FakeWorkout(4, start, start + 1800, 2, 120, 1500, 2000, listOf(Triple(100, 14, 110)), hasRoute = true)
+        val first = huaweiRouteFile(start, 40.4168, -3.7038, listOf(FakeRouteStep(1, 0f, 0f, 650), FakeRouteStep(5, 0f, 20f, 651)))
+        val second = huaweiRouteFile(start + 60, 40.4170, -3.7038, listOf(FakeRouteStep(1, 0f, 0f, 655), FakeRouteStep(5, 0f, 20f, 656)))
+        radio.configure = { band ->
+            band.commands[0x01 to 0x31] = { huaweiTlv { byte(0x01, 0x0F); byte(0x02, 0x06); byte(0x03, 0x03) } }
+            band.answerWorkouts(listOf(walk))
+            band.serveOlderFiles(
+                routes = { number -> if (number == 4) listOf("4_a.bin", "4_b.bin") else emptyList() },
+                files = { name -> mapOf("4_a.bin" to first, "4_b.bin" to second)[name] },
+            )
+        }
+
+        sync.sync(device)
+
+        val written = activities.written.single()
+        assertEquals(listOf(start + 1, start + 6, start + 61, start + 66), written.routePoints.map { it.time.epochSecond })
+        assertEquals(listOf(650.0, 651.0, 655.0, 656.0), written.routePoints.map { it.altitudeMeters })
+    }
+
+    @Test
     fun `a band working in China's datum has its route turned into WGS-84, the datum kept from its answer`() = runTest {
         val device = paired()
         val start = clock.epochSecond - 7200
