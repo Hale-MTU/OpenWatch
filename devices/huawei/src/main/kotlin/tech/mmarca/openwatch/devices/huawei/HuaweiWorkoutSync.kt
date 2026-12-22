@@ -72,7 +72,7 @@ class HuaweiWorkoutSync(
                 log.log("workouts: one shown for another app, left to it")
                 return@mapNotNull null
             }
-            val samples = (0 until index.sampleBlocks).flatMap { block -> workouts.samples(index.number, block, newSteps) }
+            val samples = details(link, "samples") { (0 until index.sampleBlocks).flatMap { block -> workouts.samples(index.number, block, newSteps) } }
             val route = HuaweiWorkoutImport.routePoints(totals, route(link, index, capabilities, device.id), samples)
             // Where OpenVitals' elevation tiles cover the whole route, its altitudes and ascent are the tiles', as for a Garmin watch.
             val corrected = elevation.correctedPoints(route) { outcome -> if (outcome != RouteElevationOutcome.NOT_TRIED) log.log("route altitudes: $outcome") }
@@ -82,7 +82,7 @@ class HuaweiWorkoutSync(
                 device.idSalt,
                 route = corrected ?: route,
                 routeAscentMeters = corrected?.let(RouteElevation::routeElevationGain),
-                swimLaps = (0 until index.swimSegments).flatMap { segment -> workouts.swimLaps(index.number, segment) },
+                swimLaps = details(link, "swim laps") { (0 until index.swimSegments).flatMap { segment -> workouts.swimLaps(index.number, segment) } },
             )?.let { totals to it }
         }
         if (fetched.isEmpty()) {
@@ -132,6 +132,20 @@ class HuaweiWorkoutSync(
             log.log("route not read: ${error::class.simpleName}")
             emptyList()
         }
+    }
+
+    /**
+     * A workout's details ([what]: its samples, a swim's laps): none where the band does not
+     * answer for them or refuses, as an older band does (Gadgetbridge's #5941, #4572, #7364), so
+     * the workout is still written with its totals and the sync goes on to the next. A session the
+     * band revoked, or a link that dropped, is not swallowed: the sync goes on in a new one.
+     */
+    private suspend fun <T> details(link: HuaweiLink, what: String, read: suspend () -> List<T>): List<T> = try {
+        read()
+    } catch (error: HuaweiProtocolException) {
+        if (link.isRevoked || error is HuaweiLinkLostException) throw error
+        log.log("workout $what not read: ${error::class.simpleName}")
+        emptyList()
     }
 
     /**
