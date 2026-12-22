@@ -64,6 +64,17 @@ class HuaweiAlarmsViewModelTest {
     }
 
     @Test
+    fun `a band adds alarms up to the slots it keeps`() {
+        book = HuaweiAlarmBook((1..9).map { HuaweiAlarm(it, true, 7, 0) }, null, readable = true, hasSmart = false, slots = 10)
+        val viewModel = viewModel()
+        assertTrue(viewModel.state.value.canAdd)
+
+        viewModel.save(null, HuaweiAlarm(0, true, 6, 15))
+        assertEquals(10, viewModel.state.value.alarms.last().index)
+        assertFalse(viewModel.state.value.canAdd)
+    }
+
+    @Test
     fun `a band out of reach says so on reading and on sending, and keeps the edits`() {
         book = null
         val unread = viewModel()

@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">このバンドは設定済みのアラームを伝えません。送信すると、すべてここにあるアラームに置き換わります。</string>
     <string name="huawei_alarms_empty">アラームはありません。</string>
     <string name="huawei_alarms_add">アラームを追加</string>
-    <string name="huawei_alarms_limit">バンドに保存できるアラームは最大 5 件です。</string>
+    <string name="huawei_alarms_limit">このバンドにはこれ以上アラームを保存できません。</string>
     <string name="huawei_alarms_send">バンドに送信</string>
     <string name="huawei_alarms_unsent">変更はまだ送信されていません。</string>
     <string name="huawei_alarms_sending">送信中…</string>

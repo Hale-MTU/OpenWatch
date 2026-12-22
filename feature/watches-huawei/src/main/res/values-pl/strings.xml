@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">Ta opaska nie podaje, jakie ma alarmy. Wysłanie zastąpi je wszystkie tymi, które są tutaj.</string>
     <string name="huawei_alarms_empty">Brak alarmów.</string>
     <string name="huawei_alarms_add">Dodaj alarm</string>
-    <string name="huawei_alarms_limit">Opaska mieści do pięciu alarmów.</string>
+    <string name="huawei_alarms_limit">Ta opaska nie pomieści więcej alarmów.</string>
     <string name="huawei_alarms_send">Wyślij na opaskę</string>
     <string name="huawei_alarms_unsent">Zmiany nie zostały jeszcze wysłane.</string>
     <string name="huawei_alarms_sending">Wysyłanie…</string>

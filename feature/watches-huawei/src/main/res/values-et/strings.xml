@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">See käevõru ei ütle, millised äratused sellel on. Saatmine asendab need kõik siinsetega.</string>
     <string name="huawei_alarms_empty">Äratusi pole.</string>
     <string name="huawei_alarms_add">Lisa äratus</string>
-    <string name="huawei_alarms_limit">Käevõru mahutab kuni viis äratust.</string>
+    <string name="huawei_alarms_limit">See käevõru rohkem äratusi ei mahuta.</string>
     <string name="huawei_alarms_send">Saada käevõrule</string>
     <string name="huawei_alarms_unsent">Muudatusi pole veel saadetud.</string>
     <string name="huawei_alarms_sending">Saadan…</string>

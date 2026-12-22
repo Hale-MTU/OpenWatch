@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">Ce bracelet n\'indique pas quelles alarmes il contient. L\'envoi les remplace toutes par celles d\'ici.</string>
     <string name="huawei_alarms_empty">Aucune alarme.</string>
     <string name="huawei_alarms_add">Ajouter une alarme</string>
-    <string name="huawei_alarms_limit">Un bracelet contient jusqu\'à cinq alarmes.</string>
+    <string name="huawei_alarms_limit">Ce bracelet ne contient pas plus d\'alarmes.</string>
     <string name="huawei_alarms_send">Envoyer au bracelet</string>
     <string name="huawei_alarms_unsent">Modifications pas encore envoyées.</string>
     <string name="huawei_alarms_sending">Envoi…</string>

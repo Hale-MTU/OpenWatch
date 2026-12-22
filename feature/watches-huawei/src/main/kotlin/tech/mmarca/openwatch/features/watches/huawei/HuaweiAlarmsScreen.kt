@@ -54,7 +54,6 @@ import tech.mmarca.openwatch.core.presentation.joinParts
 import tech.mmarca.openwatch.core.presentation.localizedList
 import tech.mmarca.openwatch.core.ui.R as UiR
 import tech.mmarca.openwatch.devices.huawei.HuaweiAlarm
-import tech.mmarca.openwatch.devices.huawei.HuaweiAlarms
 import tech.mmarca.openwatch.devices.huawei.HuaweiSmartAlarm
 import tech.mmarca.openwatch.ui.components.OpenWatchButton
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
@@ -137,7 +136,7 @@ fun HuaweiAlarmsScreen(
             Spacer(modifier = Modifier.width(Spacing.sm))
             Text(stringResource(R.string.huawei_alarms_add))
         }
-        if (state.alarms.size >= HuaweiAlarms.SLOTS) Hint(stringResource(R.string.huawei_alarms_limit))
+        if (state.alarms.size >= state.slots) Hint(stringResource(R.string.huawei_alarms_limit))
         if (state.hasSmart) SmartSection(state, onEditingChange, actions)
         OpenWatchButton(onClick = actions.onSend, enabled = state.canSend, modifier = Modifier.fillMaxWidth()) {
             if (state.sending) {

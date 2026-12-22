@@ -29,11 +29,15 @@ public data class HuaweiSmartAlarm(
 }
 
 /**
- * Service 8, the band's alarms: up to [SLOTS] event alarms, read and replaced as a whole, and
- * on bands that have one, a single smart alarm. A band that cannot list its alarms
+ * Service 8, the band's alarms: up to [slots] event alarms ([slotsFor]), read and replaced as a
+ * whole, and on bands that have one, a single smart alarm. A band that cannot list its alarms
  * ([canRead] false) is only written to.
  */
-public class HuaweiAlarms(private val link: HuaweiLink, private val capabilities: HuaweiCapabilities) {
+public class HuaweiAlarms(
+    private val link: HuaweiLink,
+    private val capabilities: HuaweiCapabilities,
+    public val slots: Int = SLOTS,
+) {
 
     public val canWrite: Boolean get() = capabilities.supports(SERVICE, EVENT_ALARMS)
     public val canRead: Boolean get() = capabilities.supports(SERVICE, EVENT_LIST)
@@ -53,7 +57,7 @@ public class HuaweiAlarms(private val link: HuaweiLink, private val capabilities
 
     /** Replaces every event alarm on the band with [alarms]. */
     public suspend fun write(alarms: List<HuaweiAlarm>) {
-        link.request(SERVICE, EVENT_ALARMS, eventBody(alarms))
+        link.request(SERVICE, EVENT_ALARMS, eventBody(alarms, slots))
     }
 
     public suspend fun writeSmart(alarm: HuaweiSmartAlarm) {
@@ -68,19 +72,33 @@ public class HuaweiAlarms(private val link: HuaweiLink, private val capabilities
         public const val EVENT_LIST: Int = 0x03
         public const val SMART_LIST: Int = 0x04
 
-        /** How many event alarms a band keeps. */
+        /** How many event alarms a band keeps where nothing says otherwise. */
         public const val SLOTS: Int = 5
+
+        /**
+         * How many event alarms the band of [model] (its code, as `Candy-B19FB`) and [bluetoothName]
+         * keeps. A band does not say: the Huawei app knows it by model. It sent a Band 11 forty slots
+         * in a capture (2026-12-20), Gadgetbridge's #6677 counts ten on a Band 10; five for the rest.
+         */
+        public fun slotsFor(model: String?, bluetoothName: String?): Int = when {
+            model?.startsWith("Candy-", ignoreCase = true) == true || bluetoothName?.contains("HUAWEI Band 11", ignoreCase = true) == true -> BAND_11_SLOTS
+            bluetoothName?.contains("HUAWEI Band 10", ignoreCase = true) == true -> BAND_10_SLOTS
+            else -> SLOTS
+        }
+
+        private const val BAND_11_SLOTS = 40
+        private const val BAND_10_SLOTS = 10
 
         /** The days as the band's bits: Monday the lowest. */
         public fun dayBits(days: Set<DayOfWeek>): Int = days.fold(0) { bits, day -> bits or (1 shl (day.value - 1)) }
 
         public fun days(bits: Int): Set<DayOfWeek> = DayOfWeek.entries.filter { bits and (1 shl (it.value - 1)) != 0 }.toSet()
 
-        /** All the event alarms in one message; none is sent as an empty first slot, which clears them. */
-        public fun eventBody(alarms: List<HuaweiAlarm>): HuaweiTlv = huaweiTlv {
+        /** All the event alarms in one message, at most [slots]; none is sent as an empty first slot, which clears them. */
+        public fun eventBody(alarms: List<HuaweiAlarm>, slots: Int = SLOTS): HuaweiTlv = huaweiTlv {
             child(0x81) {
                 if (alarms.isEmpty()) child(0x82) { byte(0x03, 1) }
-                for (alarm in alarms.take(SLOTS)) {
+                for (alarm in alarms.take(slots)) {
                     child(0x82) {
                         byte(0x03, alarm.index)
                         bool(0x04, alarm.enabled)

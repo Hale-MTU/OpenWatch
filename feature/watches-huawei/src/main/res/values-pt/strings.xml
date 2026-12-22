@@ -48,7 +48,7 @@
     <string name="huawei_alarms_unlisted">Esta pulseira não indica que alarmes tem. Enviar substitui-os todos pelos que estão aqui.</string>
     <string name="huawei_alarms_empty">Sem alarmes.</string>
     <string name="huawei_alarms_add">Adicionar alarme</string>
-    <string name="huawei_alarms_limit">Uma pulseira guarda até cinco alarmes.</string>
+    <string name="huawei_alarms_limit">Esta pulseira não guarda mais alarmes.</string>
     <string name="huawei_alarms_send">Enviar para a pulseira</string>
     <string name="huawei_alarms_unsent">Alterações ainda não enviadas.</string>
     <string name="huawei_alarms_sending">A enviar…</string>

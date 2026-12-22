@@ -34,12 +34,19 @@ class HuaweiAlarmsTest {
     }
 
     @Test
-    fun `no alarms is an empty first slot, and at most five are sent`() {
+    fun `no alarms is an empty first slot, and at most the band's slots are sent, five where the model is not known`() {
         val cleared = HuaweiAlarms.eventBody(emptyList()).child(0x81)!!.children(0x82)
         assertEquals(listOf(listOf(0x03)), cleared.map { entry -> entry.entries.map { it.tag } })
 
-        val many = (1..7).map { HuaweiAlarm(it, true, 7, 0) }
+        val many = (1..12).map { HuaweiAlarm(it, true, 7, 0) }
         assertEquals(5, HuaweiAlarms.eventBody(many).child(0x81)!!.children(0x82).size)
+        assertEquals(10, HuaweiAlarms.eventBody(many, slots = 10).child(0x81)!!.children(0x82).size)
+
+        // Forty for a Band 11, as the Huawei app sent it; ten for a Band 10; five for the rest.
+        assertEquals(40, HuaweiAlarms.slotsFor("Candy-B19FB", null))
+        assertEquals(10, HuaweiAlarms.slotsFor(null, "HUAWEI Band 10-1A2"))
+        assertEquals(5, HuaweiAlarms.slotsFor("Kimi-B19FY", "HUAWEI Band 9-1DC"))
+        assertEquals(5, HuaweiAlarms.slotsFor(null, null))
     }
 
     @Test
