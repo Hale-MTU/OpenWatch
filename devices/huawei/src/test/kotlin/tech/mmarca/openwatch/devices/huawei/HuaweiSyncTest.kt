@@ -39,7 +39,7 @@ class HuaweiSyncTest {
     private val store = HuaweiStore(state, testSeal())
     private val radio = FakeHuaweiRadio()
     private val sessions = HuaweiSessions(radio, store, HuaweiHeldLinks())
-    private val clock = Instant.parse("2026-12-18T16:00:00Z")
+    private var clock = Instant.parse("2026-12-18T16:00:00Z")
     private val zone = ZoneId.of("Europe/Madrid")
     private val records = FakeHealthRecordStore()
     private var granted = HuaweiDayTestData.ALL_WRITES
@@ -521,14 +521,79 @@ class HuaweiSyncTest {
         radio.configure = { band -> band.answerWorkouts(listOf(run)) }
 
         val result = sync.sync(device) as DeviceSyncResult.Succeeded
-        sync.sync(device)
+        // The band lists it again, as it ended after the start of the range asked.
+        clock = clock.plusSeconds(1_800)
+        val next = sync.sync(device) as DeviceSyncResult.Succeeded
 
         assertEquals(1, result.written[SyncTally.WORKOUTS])
+        assertEquals(null, next.written[SyncTally.WORKOUTS])
+        assertEquals(1, radio.sessions.sumOf { (band, _) -> band.received.count { it.isOf(0x17, 0x0A) } })
         val written = activities.written.single()
         assertEquals(androidx.health.connect.client.records.ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, written.exerciseType)
         assertEquals(listOf(120L, 130L), written.bleSamples.heartRateSamples.map { it.beatsPerMinute })
         assertEquals(start, store.workoutCursor(device.id))
         assertTrue(records.stored.values.any { it is androidx.health.connect.client.records.Vo2MaxRecord })
+    }
+
+    @Test
+    fun `a workout whose route did not come is read again until it does, and then no more`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val walk = FakeWorkout(4, start, start + 1800, 2, 120, 1500, 2000, listOf(Triple(100, 14, 110)), hasRoute = true)
+        val file = huaweiRouteFile(start, latitude = 40.4168, longitude = -3.7038, steps = listOf(FakeRouteStep(1, 0f, 0f, 650), FakeRouteStep(5, 0f, 20f, 651)))
+        var answers = false
+        radio.configure = { band ->
+            band.answerWorkouts(listOf(walk))
+            band.serveFiles({ type, _ -> file.takeIf { answers && type == HuaweiFileType.GPS } })
+        }
+
+        sync.sync(device)
+        answers = true
+        repeat(2) {
+            clock = clock.plusSeconds(1_800)
+            sync.sync(device)
+        }
+
+        assertEquals(listOf(0, 2), activities.written.map { it.routePoints.size })
+    }
+
+    @Test
+    fun `a workout missing something is let go a day after it ended`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val walk = FakeWorkout(4, start, start + 1800, 2, 120, 1500, 2000, listOf(Triple(100, 14, 110)))
+        radio.configure = { band ->
+            band.answerWorkouts(listOf(walk))
+            band.commands[0x17 to 0x0A] = { null }
+        }
+
+        repeat(4) {
+            sync.sync(device)
+            clock = clock.plusSeconds(43_200)
+        }
+
+        // At once, half a day later and a day later, when it is past its day; then no more.
+        assertEquals(3, activities.written.size)
+        assertEquals(clock.epochSecond - 43_200 - 86_400 - 1, store.workoutCursor(device.id))
+    }
+
+    @Test
+    fun `a long workout begun before the newest one written is written once it ends`() = runTest {
+        val device = paired()
+        val start = clock.epochSecond - 7200
+        val run = FakeWorkout(5, start, start + 1800, 1, 310, 5021, 5400, listOf(Triple(120, 28, 160)))
+        val hike = FakeWorkout(4, start - 7200, start + 9000, 2, 900, 20_000, 30_000, listOf(Triple(110, 14, 110)))
+        val kept = mutableListOf(run)
+        radio.configure = { band -> band.answerWorkouts(kept) }
+
+        sync.sync(device)
+        kept += hike
+        clock = clock.plusSeconds(3_600)
+        sync.sync(device)
+        sync.sync(device)
+
+        assertEquals(listOf(5021.0, 20_000.0), activities.written.map { it.distanceMeters })
+        assertEquals(start, store.workoutCursor(device.id))
     }
 
     @Test

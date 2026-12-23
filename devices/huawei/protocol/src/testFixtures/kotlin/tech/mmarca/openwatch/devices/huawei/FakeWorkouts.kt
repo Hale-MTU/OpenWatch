@@ -18,8 +18,8 @@ public class FakeWorkout(
 )
 
 /**
- * Makes [this] band answer for its workouts as a band does: the listing (failing for a range
- * longer than [maxListSpan], so the phone halves it), the totals and the samples, in blocks of
+ * Makes [this] band answer for its workouts as a band does: the listing (every workout with any part
+ * in the range, failing for one longer than [maxListSpan], so the phone halves it), the totals and the samples, in blocks of
  * [perBlock].
  */
 public fun FakeHuaweiBand.answerWorkouts(workouts: List<FakeWorkout>, perBlock: Int = 3, maxListSpan: Long = Long.MAX_VALUE) {
@@ -31,7 +31,7 @@ public fun FakeHuaweiBand.answerWorkouts(workouts: List<FakeWorkout>, perBlock: 
         if (to - from > maxListSpan) {
             huaweiTlv { int(0x7F, 0x0001E079) }
         } else {
-            val listed = workouts.filter { it.start in from..to }
+            val listed = workouts.filter { it.end >= from && it.start <= to }
             huaweiTlv {
                 child(0x81) {
                     short(0x02, listed.size)

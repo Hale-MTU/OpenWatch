@@ -146,6 +146,19 @@ class HuaweiStore @Inject constructor(
     fun isLinkedWorkout(deviceId: String, startEpochSecond: Long): Boolean =
         linkedWorkouts(deviceId).any { kotlin.math.abs(it - startEpochSecond) <= LINKED_SLACK_SECONDS }
 
+    /**
+     * The starts, in epoch seconds, of the band's workouts written with all it had of them, in the
+     * order written: a band lists a workout again for as long as it ended within the range asked,
+     * and one of these is not read again. The last [WRITTEN_KEPT].
+     */
+    fun writtenWorkouts(deviceId: String): List<Long> =
+        state.get(deviceId, KEY_WRITTEN_WORKOUTS)?.split(',')?.mapNotNull { it.toLongOrNull() }.orEmpty()
+
+    fun putWrittenWorkouts(deviceId: String, startEpochSeconds: List<Long>) {
+        val kept = (writtenWorkouts(deviceId) - startEpochSeconds.toSet() + startEpochSeconds).takeLast(WRITTEN_KEPT)
+        state.put(deviceId, KEY_WRITTEN_WORKOUTS, kept.joinToString(","))
+    }
+
     /** Whether the phone's notifications go to the band: so, unless switched off for it. */
     fun showsNotifications(deviceId: String): Boolean = state.get(deviceId, KEY_NOTIFICATIONS) != OFF
 
@@ -242,6 +255,8 @@ class HuaweiStore @Inject constructor(
         const val KEY_WORKOUT_CURSOR = "huawei.cursor.workout"
         const val KEY_LINKED_WORKOUTS = "huawei.linked_workouts"
         const val LINKED_KEPT = 20
+        const val KEY_WRITTEN_WORKOUTS = "huawei.written_workouts"
+        const val WRITTEN_KEPT = 20
         const val LINKED_SLACK_SECONDS = 60L
         const val KEY_DICTIONARY_CURSOR = "huawei.cursor.dictionary."
         const val KEY_SLEEP_CURSOR = "huawei.cursor.sleep"

@@ -16,6 +16,7 @@ import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.devices.core.sync.SkipReason
 import tech.mmarca.openwatch.devices.core.sync.SkippedSeries
 import tech.mmarca.openwatch.devices.core.sync.SyncTally
+import tech.mmarca.openwatch.domain.model.ActivityWriteRequest
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
@@ -24,7 +25,12 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectReads
  * the last [HuaweiDaySync.FIRST_SYNC]), each with its totals and samples, as exercise sessions
  * with their series, down the same activity write the app's other watches use, and each one's
  * VO2 max. The cursor moves only past what was written: a workout held back for a missing grant
- * is fetched again once it is given. With none listed it moves to a day back.
+ * is fetched again once it is given. With none listed, or none new, it moves to a day back.
+ *
+ * A band lists a workout by its end, so the newest one written, asked for from after its start, is
+ * listed at every sync: one written with all the band had of it ([HuaweiStore.writtenWorkouts]) is
+ * not read again. One missing something (a route that did not come, a grant for its VO2 max) is,
+ * for a day after its end.
  */
 @Singleton
 class HuaweiWorkoutSync(
@@ -47,6 +53,9 @@ class HuaweiWorkoutSync(
 
     private val log = HuaweiLog
 
+    /** A workout read from the band; [whole] when the band answered for all it says it has of it. */
+    private class Fetched(val totals: HuaweiWorkoutTotals, val request: ActivityWriteRequest, val whole: Boolean)
+
     fun applies(capabilities: HuaweiCapabilities): Boolean = capabilities.supports(HuaweiWorkouts.SERVICE, HuaweiWorkouts.COUNT)
 
     suspend fun sync(device: BleSensorDevice, link: HuaweiLink, capabilities: HuaweiCapabilities): HuaweiDayOutcome {
@@ -54,65 +63,85 @@ class HuaweiWorkoutSync(
         val start = store.workoutCursor(device.id)?.plus(1) ?: end.minus(HuaweiDaySync.FIRST_SYNC).epochSecond
         val workouts = HuaweiWorkouts(link)
         val listed = workouts.list(start, end.epochSecond)
+        // With nothing left to write the next sync asks from a day back (a workout still running is
+        // listed once it ends), not the whole first window again, which a band with none refuses range by range.
+        val dayBack = end.minus(OVERLAP).epochSecond
         if (listed.isEmpty()) {
-            // None: the next sync asks from a day back (a workout still running is listed once it
-            // ends), not the whole first window again, which a band with none refuses range by range.
-            val dayBack = end.minus(OVERLAP).epochSecond
-            if (dayBack > start) store.putWorkoutCursor(device.id, dayBack - 1)
+            moveCursor(device.id, dayBack - 1)
             log.log("workouts: none in the range asked")
             return HuaweiDayOutcome(emptyMap(), emptySet())
         }
         val newSteps = capabilities.supports(HuaweiWorkouts.SERVICE, HuaweiWorkouts.CAPABILITY) && workouts.countsStepsNewWay()
         // A workout the band showed for another app is that app's to record: passed by, the cursor moving past it.
         var passedBy: Long? = null
+        val written = store.writtenWorkouts(device.id)
+        var held = 0
+        var linked = 0
         val fetched = listed.mapNotNull { index ->
             val totals = workouts.totals(index.number) ?: return@mapNotNull null
             if (store.isLinkedWorkout(device.id, totals.startEpochSecond)) {
+                linked++
                 passedBy = maxOf(passedBy ?: 0, totals.startEpochSecond)
                 log.log("workouts: one shown for another app, left to it")
                 return@mapNotNull null
             }
+            if (totals.startEpochSecond in written) {
+                held++
+                return@mapNotNull null
+            }
             val samples = details(link, "samples") { (0 until index.sampleBlocks).flatMap { block -> workouts.samples(index.number, block, newSteps) } }
-            val route = HuaweiWorkoutImport.routePoints(totals, route(link, index, capabilities, device.id), samples)
+            val points = route(link, index, capabilities, device.id)
+            val route = HuaweiWorkoutImport.routePoints(totals, points.orEmpty(), samples.orEmpty())
             // Where OpenVitals' elevation tiles cover the whole route, its altitudes and ascent are the tiles', as for a Garmin watch.
             val corrected = elevation.correctedPoints(route) { outcome -> if (outcome != RouteElevationOutcome.NOT_TRIED) log.log("route altitudes: $outcome") }
+            val laps = details(link, "swim laps") { (0 until index.swimSegments).flatMap { segment -> workouts.swimLaps(index.number, segment) } }
             HuaweiWorkoutImport.request(
                 totals,
-                samples,
+                samples.orEmpty(),
                 device.idSalt,
                 route = corrected ?: route,
                 routeAscentMeters = corrected?.let(RouteElevation::routeElevationGain),
-                swimLaps = details(link, "swim laps") { (0 until index.swimSegments).flatMap { segment -> workouts.swimLaps(index.number, segment) } },
-            )?.let { totals to it }
+                swimLaps = laps.orEmpty(),
+            )?.let { Fetched(totals, it, whole = samples != null && points != null && laps != null) }
         }
+        if (held > 0) log.log("workouts: $held written before, not read again")
         if (fetched.isEmpty()) {
-            passedBy?.let { store.putWorkoutCursor(device.id, it) }
+            passedBy?.let { moveCursor(device.id, it) }
+            if (held + linked == listed.size) moveCursor(device.id, dayBack - 1)
             return HuaweiDayOutcome(emptyMap(), emptySet())
         }
-        val missing = fetched.flatMapTo(sortedSetOf()) { (_, request) -> activities.activityWritePermissions(request) } - healthConnect.grantedPermissions()
+        val missing = fetched.flatMapTo(sortedSetOf()) { activities.activityWritePermissions(it.request) } - healthConnect.grantedPermissions()
         if (missing.isNotEmpty()) {
             log.log("workouts: ${fetched.size} held back, ${missing.size} grant(s) missing")
             return HuaweiDayOutcome(emptyMap(), setOf(SkippedSeries(HealthSeries.WORKOUTS, SkipReason.PERMISSION, missing)))
         }
-        activities.writeActivityEntries(fetched.map { it.second })
+        activities.writeActivityEntries(fetched.map { it.request })
         val bandDevice = HuaweiDayImport.device(device.bluetoothName, store.bandInfo(device.id)?.name)
         val skipped = mutableSetOf<SkippedSeries>()
-        val vo2 = fetched.mapNotNull { (totals, _) -> HuaweiWorkoutImport.vo2(totals, zone(), device.idSalt, bandDevice) }
-        if (vo2.isNotEmpty()) {
-            if (VO2_WRITE in healthConnect.grantedPermissions()) records.insertNewer(vo2) else skipped += SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(VO2_WRITE))
+        val vo2 = fetched.associateWith { HuaweiWorkoutImport.vo2(it.totals, zone(), device.idSalt, bandDevice) }
+        val vo2Granted = VO2_WRITE in healthConnect.grantedPermissions()
+        if (vo2.values.any { it != null }) {
+            if (vo2Granted) records.insertNewer(vo2.values.filterNotNull()) else skipped += SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(VO2_WRITE))
         }
-        store.putWorkoutCursor(device.id, maxOf(fetched.maxOf { it.first.startEpochSecond }, passedBy ?: 0))
+        val done = fetched.filter { (it.whole && (vo2Granted || vo2[it] == null)) || it.totals.endEpochSecond < dayBack }
+        store.putWrittenWorkouts(device.id, done.map { it.totals.startEpochSecond })
+        moveCursor(device.id, maxOf(fetched.maxOf { it.totals.startEpochSecond }, passedBy ?: 0))
         log.log("workouts: ${fetched.size} written")
         return HuaweiDayOutcome(mapOf(SyncTally.WORKOUTS to fetched.size), skipped)
+    }
+
+    /** Moves the cursor on to [epochSecond], never back: a long workout may have begun before the newest one written. */
+    private fun moveCursor(deviceId: String, epochSecond: Long) {
+        if (epochSecond > (store.workoutCursor(deviceId) ?: Long.MIN_VALUE)) store.putWorkoutCursor(deviceId, epochSecond)
     }
 
     /**
      * The route the band kept for the workout at [index], from its file on the newer file
      * service, or from the files an older band names on its older one; none where the band kept
-     * none or the file could not be had. A session the band
+     * none, null where it says it kept one and its file did not come or was empty. A session the band
      * revoked, or a link that dropped, is not swallowed: the sync goes on in a new one.
      */
-    private suspend fun route(link: HuaweiLink, index: HuaweiWorkoutIndex, capabilities: HuaweiCapabilities, deviceId: String): List<HuaweiRoutePoint> {
+    private suspend fun route(link: HuaweiLink, index: HuaweiWorkoutIndex, capabilities: HuaweiCapabilities, deviceId: String): List<HuaweiRoutePoint>? {
         if (!index.hasRoute) return emptyList()
         val older = HuaweiOlderFileDownload.keepsRoutes(capabilities)
         if (!capabilities.routesOnFileService && !older) return emptyList()
@@ -126,26 +155,26 @@ class HuaweiWorkoutSync(
             }
             val china = chinaDatum(link, capabilities, deviceId)
             log.log("route: ${points.size} point(s)${if (china) ", from China's datum" else ""}")
-            if (china) points.map(HuaweiChinaCoordinates::toWgs84) else points
+            (if (china) points.map(HuaweiChinaCoordinates::toWgs84) else points).ifEmpty { null }
         } catch (error: HuaweiProtocolException) {
             if (link.isRevoked || error is HuaweiLinkLostException) throw error
             log.log("route not read: ${error::class.simpleName}")
-            emptyList()
+            null
         }
     }
 
     /**
-     * A workout's details ([what]: its samples, a swim's laps): none where the band does not
+     * A workout's details ([what]: its samples, a swim's laps): null where the band does not
      * answer for them or refuses, as an older band does (a Band 6, an Honor Band 5), so
      * the workout is still written with its totals and the sync goes on to the next. A session the
      * band revoked, or a link that dropped, is not swallowed: the sync goes on in a new one.
      */
-    private suspend fun <T> details(link: HuaweiLink, what: String, read: suspend () -> List<T>): List<T> = try {
+    private suspend fun <T> details(link: HuaweiLink, what: String, read: suspend () -> List<T>): List<T>? = try {
         read()
     } catch (error: HuaweiProtocolException) {
         if (link.isRevoked || error is HuaweiLinkLostException) throw error
         log.log("workout $what not read: ${error::class.simpleName}")
-        emptyList()
+        null
     }
 
     /**
