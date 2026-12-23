@@ -67,8 +67,8 @@ public class HuaweiEphemerisPackage(
 /**
  * The watch's questions for satellite assistance data, and the phone's answers, as the vendor's
  * app gives them. The watch asks (0x1F 01); the phone says it has data and asks which kind and
- * version the watch wants (02), and says whether it has that (03: 3 ready, 5 not). The watch then
- * leads the transfer on service 0x1C: the list of files (01), its terms (02: the unit size and the
+ * version the watch wants (02), and says whether it has that (03: 2 still working on it, 3 ready, 4
+ * an error). The watch then leads the transfer on service 0x1C: the list of files (01), its terms (02: the unit size and the
  * most a request covers), each file's size and checksum (03), each part of a file (04, answered with
  * the part in numbered units, 05), and the end (06).
  */
@@ -89,11 +89,15 @@ public object HuaweiEphemeris {
     public const val OK: Int = 100_000
     public const val REFUSED: Int = 100_001
 
+    /** To the watch's question itself: the phone cannot download, and there the update stops. */
+    public const val CANNOT_DOWNLOAD: Int = 100_007
+
     /** What the watch's question asks for: a new download. */
     public const val DOWNLOAD: Int = 1
 
+    public const val WORKING: Int = 2
     public const val READY: Int = 3
-    public const val NONE: Int = 5
+    public const val NONE: Int = 4
 
     /** The kind of transfer this answers: files named by the kind of data. */
     public const val NAMED_FILES: Int = 1
@@ -112,7 +116,7 @@ public object HuaweiEphemeris {
         return tag to (fields.byte(0x05) ?: return null)
     }
 
-    /** The time the answer to [consult] names, in seconds: the vendor's app reads it as how long the watch gives the phone. */
+    /** How often the watch wants to hear that the phone is still working on it ([WORKING]), in seconds: from the answer to [consult]. */
     public fun consultSeconds(answer: HuaweiTlv): Int? = answer.child(0x81)?.byte(0x04)
 
     public fun status(status: Int): HuaweiTlv = huaweiTlv { byte(0x01, status) }

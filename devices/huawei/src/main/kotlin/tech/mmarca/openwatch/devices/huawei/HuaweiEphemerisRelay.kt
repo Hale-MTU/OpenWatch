@@ -5,6 +5,8 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
@@ -53,6 +55,16 @@ class HuaweiEphemerisRelay(
 
     private val transfers = ConcurrentHashMap<HuaweiLink, Transfer>()
 
+    /** What a kind asked for came to: here, or not, and then whether asking again soon could bring it. */
+    private sealed interface Found {
+        class Here(val pack: HuaweiEphemerisPackage, val entry: HuaweiEphemerisPackage.Entry) : Found
+        data object NotNow : Found
+        data object Never : Found
+    }
+
+    /** When each watch was last told there is none of a kind that asking again will not bring, and on which link. */
+    private val refusals = ConcurrentHashMap<String, Pair<HuaweiLink, Long>>()
+
     /** The whole of both services: what is not answered is still written down. */
     override fun handles(packet: HuaweiPacket): Boolean =
         packet.serviceId == HuaweiEphemeris.SERVICE || packet.serviceId == HuaweiEphemeris.FILES
@@ -83,6 +95,18 @@ class HuaweiEphemerisRelay(
             // The vendor's app is silent where it has nothing: so is the phone.
             return log.log("aGPS: not answered: no fresh package imported and no OpenBridge installed")
         }
+        // A watch told there is none asks again some twenty seconds later, three times over, before it
+        // gives up; it says what it wants only once the phone says it can download. Told here that
+        // it cannot, it stops.
+        val refused = refusals.remove(device.id)
+        if (refused != null && refused.first === link && askedAt - refused.second in 0..REPEAT.toMillis()) {
+            log.log("aGPS: asked again ${askedAt - refused.second} ms after told there is none: told it cannot be downloaded")
+            scope.launch(dispatchers.io) {
+                runSuspendCatching { link.send(HuaweiEphemeris.SERVICE, HuaweiEphemeris.OPERATION, HuaweiEphemeris.answer(HuaweiEphemeris.CANNOT_DOWNLOAD)) }
+                    .onFailure { log.log("aGPS: stopped while refusing: ${it::class.simpleName}") }
+            }
+            return
+        }
         scope.launch(dispatchers.io) { offer(device, link, pack, withBridge, askedAt) }
     }
 
@@ -96,22 +120,38 @@ class HuaweiEphemerisRelay(
             val (tag, version) = HuaweiEphemeris.wanted(consulted)
                 ?: return@runSuspendCatching log.log("aGPS: the watch did not say what it wants [${consulted.layout()}]")
             store.putEphemerisAsked(device.id, askedAt, "$tag v$version")
-            val seconds = HuaweiEphemeris.consultSeconds(consulted)?.let { ", its time $it s" }.orEmpty()
-            log.log("aGPS: the watch wants $tag v$version$seconds, ${since(askedAt)}")
-            val fromPackage = pack?.entry(tag)?.takeIf { it.version == version }?.let { pack to it }
+            val seconds = HuaweiEphemeris.consultSeconds(consulted)
+            log.log("aGPS: the watch wants $tag v$version${seconds?.let { ", word every $it s" }.orEmpty()}, ${since(askedAt)}")
+            val fromPackage = pack?.entry(tag)?.takeIf { it.version == version }?.let { Found.Here(pack, it) }
             if (pack != null && fromPackage == null) log.log("aGPS: the imported package has no $tag v$version")
             step = "waiting for OpenBridge"
-            val chosen = fromPackage ?: if (withBridge) bridgePackage(tag, version) else null
+            val found = fromPackage ?: if (withBridge) keepingWatchTold(link, seconds, askedAt) { bridgePackage(tag, version) } else Found.Never
             step = "telling the watch"
-            if (chosen == null) {
+            if (found !is Found.Here) {
                 val answer = link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.NONE))
+                if (found is Found.Never) refusals[device.id] = link to now()
                 return@runSuspendCatching log.log("aGPS: told the watch there is none (it answered ${code(answer)}), ${since(askedAt)}")
             }
-            val (source, entry) = chosen
-            transfers[link] = Transfer(source, entry, version, askedAt)
+            transfers[link] = Transfer(found.pack, found.entry, version, askedAt)
             val answer = link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.READY))
-            log.log("aGPS: told the watch ${entry.files.size} file(s) are ready (it answered ${code(answer)}), ${since(askedAt)}")
+            log.log("aGPS: told the watch ${found.entry.files.size} file(s) are ready (it answered ${code(answer)}), ${since(askedAt)}")
         }.onFailure { log.log("aGPS: stopped while $step: ${it::class.simpleName}, ${since(askedAt)}") }
+    }
+
+    /** Runs [work], telling the watch the phone is still at it as often as it asked to hear. */
+    private suspend fun <T> keepingWatchTold(link: HuaweiLink, seconds: Int?, askedAt: Long, work: suspend () -> T): T = coroutineScope {
+        val word = launch {
+            while (true) {
+                delay((seconds?.takeIf { it > 0 } ?: WORD_SECONDS) * 1_000L)
+                runSuspendCatching { link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.WORKING)) }
+                    .onSuccess { log.log("aGPS: told the watch it is still coming (it answered ${code(it)}), ${since(askedAt)}") }
+            }
+        }
+        try {
+            work()
+        } finally {
+            word.cancel()
+        }
     }
 
     /**
@@ -119,43 +159,43 @@ class HuaweiEphemerisRelay(
      * ([BRIDGE_TAG]) and the three-day predicted orbits ([PREDICTED_TAG]), each fresh. It is asked
      * only for those, once the watch has said which it wants; the outcome is noted for the panel.
      */
-    private suspend fun bridgePackage(tag: String, version: Int): Pair<HuaweiEphemerisPackage, HuaweiEphemerisPackage.Entry>? = when {
-        version != BRIDGE_VERSION -> null.also { log.log("aGPS: OpenBridge makes v$BRIDGE_VERSION only, not v$version, not asked") }
+    private suspend fun bridgePackage(tag: String, version: Int): Found = when {
+        version != BRIDGE_VERSION -> Found.Never.also { log.log("aGPS: OpenBridge makes v$BRIDGE_VERSION only, not v$version, not asked") }
         tag.endsWith(BRIDGE_TAG) -> broadcastPackage(tag, version)
         PREDICTED_TAG in tag && SEVEN_DAYS !in tag -> predictedPackage(tag, version)
-        else -> null.also { log.log("aGPS: OpenBridge does not make $tag, not asked") }
+        else -> Found.Never.also { log.log("aGPS: OpenBridge does not make $tag, not asked") }
     }
 
-    private suspend fun broadcastPackage(tag: String, version: Int): Pair<HuaweiEphemerisPackage, HuaweiEphemerisPackage.Entry>? {
+    private suspend fun broadcastPackage(tag: String, version: Int): Found {
         val started = now()
         val answer = bridge.agnss()
-        if (answer is HuaweiBridgeAgnss.Missing) return null
+        if (answer is HuaweiBridgeAgnss.Missing) return Found.Never
         packages.noteBridge(answer, now())
         log.log("aGPS: OpenBridge answered in ${now() - started} ms: ${describe(answer)}")
-        if (answer !is HuaweiBridgeAgnss.Ready) return null
+        if (answer !is HuaweiBridgeAgnss.Ready) return if (answer is HuaweiBridgeAgnss.Failed) Found.NotNow else Found.Never
         if (!fresh(answer.madeAtMillis, BRIDGE_MAX_AGE)) {
             log.log("aGPS: OpenBridge's file is ${minutesOld(answer.madeAtMillis)} min old, too old to send")
-            return null
+            return Found.NotNow
         }
         val entry = HuaweiEphemerisPackage.Entry(version, BRIDGE_FOLDER, listOf(BRIDGE_FILE))
         val pack = HuaweiEphemerisPackage(answer.madeAtMillis, mapOf(tag to entry), mapOf("$BRIDGE_FOLDER/$BRIDGE_FILE" to answer.file))
-        return pack to entry
+        return Found.Here(pack, entry)
     }
 
-    private suspend fun predictedPackage(tag: String, version: Int): Pair<HuaweiEphemerisPackage, HuaweiEphemerisPackage.Entry>? {
+    private suspend fun predictedPackage(tag: String, version: Int): Found {
         val started = now()
         val answer = bridge.predicted()
-        if (answer is HuaweiBridgePredicted.Missing) return null
+        if (answer is HuaweiBridgePredicted.Missing) return Found.Never
         packages.notePredicted(answer, now())
         log.log("aGPS: OpenBridge answered in ${now() - started} ms: ${describe(answer)}")
-        if (answer !is HuaweiBridgePredicted.Ready) return null
+        if (answer !is HuaweiBridgePredicted.Ready) return if (answer is HuaweiBridgePredicted.Failed) Found.NotNow else Found.Never
         if (!fresh(answer.madeAtMillis, PREDICTED_MAX_AGE)) {
             log.log("aGPS: OpenBridge's predicted orbits are ${minutesOld(answer.madeAtMillis)} min old, too old to send")
-            return null
+            return Found.NotNow
         }
         val entry = HuaweiEphemerisPackage.Entry(version, PREDICTED_FOLDER, answer.files.map { it.first })
         val pack = HuaweiEphemerisPackage(answer.madeAtMillis, mapOf(tag to entry), answer.files.associate { (name, bytes) -> "$PREDICTED_FOLDER/$name" to bytes })
-        return pack to entry
+        return Found.Here(pack, entry)
     }
 
     private fun describe(answer: HuaweiBridgeAgnss): String = when (answer) {
@@ -274,6 +314,12 @@ class HuaweiEphemerisRelay(
 
         /** OpenBridge makes a set for each two-hour slot; its first record is for the slot's end. */
         val PREDICTED_MAX_AGE: Duration = Duration.ofHours(2)
+
+        /** A watch's repeat comes some twenty seconds after it was told there is none; a wearer's own try later than this is heard out. */
+        val REPEAT: Duration = Duration.ofSeconds(30)
+
+        /** How often a watch that does not say is told the phone is still working on it, as the vendor's app does. */
+        const val WORD_SECONDS = 30
 
         /** The versions of the named-files transfer the vendor's app is known to serve. */
         val KNOWN_VERSIONS = 1..3

@@ -5,9 +5,11 @@ import java.nio.file.Files
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
@@ -32,18 +34,23 @@ class HuaweiEphemerisRelayTest {
     private val held = HuaweiHeldLinks()
     private val sessions = HuaweiSessions(radio, store, held)
     private val packages = HuaweiEphemerisStore(Files.createTempDirectory("ephemeris").toFile()) { null }
-    private val now = 1_766_400_000_000L
+    private var now = 1_766_400_000_000L
     private val rtcm = ByteArray(700) { (it * 7).toByte() }
     private val extra = ByteArray(90) { 1 }
 
     /** OpenBridge, as installed or not, what it gives, and what it was asked for. */
     private var bridgeAnswer: HuaweiBridgeAgnss = HuaweiBridgeAgnss.Missing
     private var predictedAnswer: HuaweiBridgePredicted = HuaweiBridgePredicted.Missing
+    private var predictedTakesMillis = 0L
     private val bridgeAsked = ArrayList<String>()
     private val bridge = object : HuaweiBridgeSatellites {
         override fun installed() = bridgeAnswer != HuaweiBridgeAgnss.Missing
         override suspend fun agnss() = bridgeAnswer.also { bridgeAsked += "agnss" }
-        override suspend fun predicted() = predictedAnswer.also { bridgeAsked += "predicted" }
+        override suspend fun predicted(): HuaweiBridgePredicted {
+            bridgeAsked += "predicted"
+            delay(predictedTakesMillis)
+            return predictedAnswer
+        }
     }
 
     /** The kind the watch says it wants. */
@@ -52,6 +59,7 @@ class HuaweiEphemerisRelayTest {
     /** What the watch was sent of each file, put together from its units, and what it was answered. */
     private val units = ByteArrayOutputStream()
     private var status: Int? = null
+    private val statuses = ArrayList<Int?>()
 
     private fun TestScope.dispatchers(): DispatcherProvider {
         val dispatcher = StandardTestDispatcher(testScheduler)
@@ -70,6 +78,7 @@ class HuaweiEphemerisRelayTest {
             }
             band.commands[HuaweiEphemeris.SERVICE to HuaweiEphemeris.STATUS] = { asked ->
                 status = asked.byte(0x01)
+                statuses += status
                 huaweiTlv { int(0x7F, 100_000) }
             }
             band.rawReceived = { packet -> if (packet.isOf(HuaweiEphemeris.FILES, HuaweiEphemeris.UNIT)) units.write(packet.body, 1, packet.body.size - 1) }
@@ -206,7 +215,7 @@ class HuaweiEphemerisRelayTest {
         assertLogged(
             logSince(mark),
             "aGPS: the watch asks, operation 1 [81{02:1,03:4}]",
-            "aGPS: the watch wants ${EphemerisPackages.AGNSS_TAG} v3, its time 30 s, 0 ms after the watch asked",
+            "aGPS: the watch wants ${EphemerisPackages.AGNSS_TAG} v3, word every 30 s, 0 ms after the watch asked",
             "aGPS: OpenBridge answered in 0 ms: a file of 700 byte(s), made 1 min ago",
             "aGPS: told the watch 1 file(s) are ready (it answered 100000)",
             "aGPS: the watch asks for the file list: 1 file(s)",
@@ -269,7 +278,7 @@ class HuaweiEphemerisRelayTest {
         assertTrue(packages.predicted.value!!.first is HuaweiBridgePredicted.Ready)
         assertLogged(
             logSince(mark),
-            "aGPS: the watch wants $PREDICTED_TAG v3, its time 30 s",
+            "aGPS: the watch wants $PREDICTED_TAG v3, word every 30 s",
             "aGPS: OpenBridge answered in 0 ms: 2 predicted file(s), 1590 byte(s), made 30 min ago from Huawei's file 20261223060319",
             "aGPS: told the watch 2 file(s) are ready (it answered 100000)",
             "aGPS: file 2 of 2 sent (result 1)",
@@ -279,11 +288,13 @@ class HuaweiEphemerisRelayTest {
         for (answer in listOf(HuaweiBridgePredicted.Off, HuaweiBridgePredicted.Old)) {
             predictedAnswer = answer
             status = null
+            now += 60_000
             band.ask()
             runCurrent()
             assertEquals(HuaweiEphemeris.NONE, status)
             assertEquals(answer, packages.predicted.value!!.first)
         }
+        now += 60_000
         predictedAnswer = HuaweiBridgePredicted.Ready(listOf("HW_PGNSS_GPS" to gps), now - 3 * 3_600_000, "20261223060319")
         band.ask()
         runCurrent()
@@ -293,6 +304,7 @@ class HuaweiEphemerisRelayTest {
         for (kind in listOf("$PREDICTED_TAG;SEVEN", "com.huawei.higeo_dataModule_PGNSSConfig?type=HW_EE/HW_PRECSION_ION")) {
             wanted = kind
             status = null
+            now += 60_000
             band.ask()
             runCurrent()
             assertEquals(HuaweiEphemeris.NONE, status)
@@ -305,6 +317,61 @@ class HuaweiEphemerisRelayTest {
             "aGPS: OpenBridge's predicted orbits are 180 min old, too old to send",
             "aGPS: OpenBridge does not make $PREDICTED_TAG;SEVEN, not asked",
         )
+    }
+
+    @Test
+    fun `a watch told there is none is refused when it asks again at once, unless asking again could bring it`() = runTest {
+        bridgeAnswer = HuaweiBridgeAgnss.Ready(rtcm, now - 60_000)
+        predictedAnswer = HuaweiBridgePredicted.Off
+        wanted = PREDICTED_TAG
+        val (band, id) = held()
+        store.putSendsEphemeris(id, true)
+        fun operations() = band.received.filter { it.isOf(HuaweiEphemeris.SERVICE, HuaweiEphemeris.OPERATION) }.map { it.tlv().int(0x7F) }
+
+        band.ask()
+        runCurrent()
+        assertEquals(4, status)
+        now += 20_000
+        band.ask()
+        runCurrent()
+        assertEquals(listOf(100_000, 100_007), operations())
+        assertEquals(1, bridgeAsked.size)
+
+        // Refused once: the next ask, or one half a minute on, is heard out, as the switch may be on by then.
+        now += 20_000
+        predictedAnswer = HuaweiBridgePredicted.Failed
+        band.ask()
+        runCurrent()
+        assertEquals(100_000, operations().last())
+        // OpenBridge could not make it just now: it may the next time the watch asks.
+        now += 20_000
+        predictedAnswer = HuaweiBridgePredicted.Ready(listOf("HW_PGNSS_EXTRA" to extra), now, "20261223060319")
+        band.ask()
+        runCurrent()
+        assertEquals(100_000, operations().last())
+        assertEquals(HuaweiEphemeris.READY, status)
+    }
+
+    @Test
+    fun `while OpenBridge works on it the watch is told so as often as it asked to hear`() = runTest {
+        bridgeAnswer = HuaweiBridgeAgnss.Ready(rtcm, now - 60_000)
+        predictedAnswer = HuaweiBridgePredicted.Ready(listOf("HW_PGNSS_EXTRA" to extra), now, "20261223060319")
+        predictedTakesMillis = 70_000
+        wanted = PREDICTED_TAG
+        val (band, id) = held()
+        store.putSendsEphemeris(id, true)
+
+        band.ask()
+        advanceTimeBy(29_000)
+        runCurrent()
+        assertEquals(emptyList<Int?>(), statuses)
+        advanceTimeBy(42_000)
+        runCurrent()
+        assertEquals(listOf(HuaweiEphemeris.WORKING, HuaweiEphemeris.WORKING, HuaweiEphemeris.READY), statuses)
+        // Told it is ready, the watch hears no more of the work.
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertEquals(3, statuses.size)
     }
 
     private companion object {
