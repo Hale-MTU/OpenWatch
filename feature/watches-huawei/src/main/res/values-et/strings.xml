@@ -42,12 +42,16 @@
     <string name="huawei_phone_workout_title">Telefoni treeningud käevõrul</string>
     <string name="huawei_phone_workout_body">Jooks, kõnd või sõit, mida salvestab mõni teine rakendus, näiteks OpenVitals, kuvatakse käevõrul jooksvalt koos käevõru pulsiga. Alguses väljas: Watch GT 4 seda ei näidanud ja käevõru enda treeninguid see ei mõjuta.</string>
     <string name="huawei_ephemeris_title">Satelliidiandmed GPS-i jaoks (katseline)</string>
-    <string name="huawei_ephemeris_body">Kell küsib satelliidiandmeid, et tema GPS leiaks asukoha sekunditega. Sisse lülitatuna saadetakse kellale see, mida OpenBridge avalikest andmetest teeb, või siia imporditud pakett, mis on tehtud tema mudelile ega ole vanem kui kaks tundi. Kell ei kontrolli, mida ta saab, ja valed andmed on juba ühe kella GPS-i rivist välja viinud: kellal pole seda veel proovitud, nii et lülita see sisse ainult proovimiseks.</string>
+    <string name="huawei_ephemeris_body">Kell küsib satelliidiandmeid, et tema GPS leiaks asukoha sekunditega. Sisse lülitatuna saadetakse kellale see, mida OpenBridge teeb: praegused orbiidid avalikest andmetest ja, kui see on seal sisse lülitatud, ennustatud orbiidid Huawei failist. Või siia imporditud pakett, mis on tehtud tema mudelile ega ole vanem kui kaks tundi. Kell ei kontrolli, mida ta saab, ja valed andmed on kellasid jäädavalt rikkunud: OpenBridge kontrollib, mida ta teeb, kuid lülita see sisse ainult proovimiseks.</string>
     <string name="huawei_ephemeris_bridge_missing">Paigalda OpenBridge avalikest andmetest tehtud satelliidiandmete jaoks või impordi allpool pakett.</string>
     <string name="huawei_ephemeris_bridge_waiting">OpenBridge teeb andmed avalikest andmetest, kui kell järgmine kord küsib; selle valik Satellite data for watches peab olema sees.</string>
     <string name="huawei_ephemeris_bridge_ready">OpenBridge andis viimati värsked andmed %1$s.</string>
     <string name="huawei_ephemeris_bridge_off">OpenBridge\'i Satellite data for watches on väljas: lülita see seal sisse.</string>
     <string name="huawei_ephemeris_bridge_failed">OpenBridge ei saanud %1$s värskeid andmeid teha: see vajab võrguühendust.</string>
+    <string name="huawei_ephemeris_predicted_ready">OpenBridge andis viimati ennustatud orbiidid %1$s.</string>
+    <string name="huawei_ephemeris_predicted_off">Kell küsib ka ennustatud orbiite: lülita OpenBridge\'is sisse Predicted orbits from Huawei, muidu lõpeb kella uuendus aegumisega.</string>
+    <string name="huawei_ephemeris_predicted_old">Kell küsib ka ennustatud orbiite: uuenda OpenBridge versioonile, mis neid teeb, muidu lõpeb kella uuendus aegumisega.</string>
+    <string name="huawei_ephemeris_predicted_failed">OpenBridge ei suutnud %1$s teha ennustatud orbiite, mis läbiksid tema kontrolli: põhjus on tema esimesel ekraanil.</string>
     <string name="huawei_ephemeris_import">Impordi satelliidiandmete pakett</string>
     <string name="huawei_ephemeris_none">Ühtegi paketti pole imporditud.</string>
     <string name="huawei_ephemeris_held">Pakett tehtud %1$s.</string>

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.devices.huawei.HuaweiBridgeAgnss
+import tech.mmarca.openwatch.devices.huawei.HuaweiBridgePredicted
 import tech.mmarca.openwatch.devices.huawei.HuaweiBridgeSatellites
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisHeld
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisImport
@@ -40,6 +41,9 @@ data class HuaweiEphemerisUiState(
     val bridgeInstalled: Boolean = false,
     val bridge: HuaweiBridgeAgnss? = null,
     val bridgeAt: Instant? = null,
+    /** What OpenBridge last gave for the predicted orbits, and when. */
+    val predicted: HuaweiBridgePredicted? = null,
+    val predictedAt: Instant? = null,
 )
 
 /** The panel's satellite data section: the switch, the package's import, what the watch asks for. */
@@ -59,7 +63,7 @@ class HuaweiEphemerisViewModel internal constructor(
         store: HuaweiStore,
         packages: HuaweiEphemerisStore,
         bridge: HuaweiBridgeSatellites,
-    ) : this(savedStateHandle, dispatchers, store, HuaweiEphemerisPackages(packages::import, { packages.held.value }, { packages.bridge.value }, bridge::installed))
+    ) : this(savedStateHandle, dispatchers, store, HuaweiEphemerisPackages(packages::import, { packages.held.value }, { packages.bridge.value }, bridge::installed, { packages.predicted.value }))
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
 
@@ -107,6 +111,8 @@ class HuaweiEphemerisViewModel internal constructor(
             bridgeInstalled = packages.installed(),
             bridge = packages.bridge()?.first,
             bridgeAt = packages.bridge()?.second?.let(Instant::ofEpochMilli),
+            predicted = packages.predicted()?.first,
+            predictedAt = packages.predicted()?.second?.let(Instant::ofEpochMilli),
         )
     }
 }
@@ -117,4 +123,5 @@ class HuaweiEphemerisPackages(
     val held: () -> HuaweiEphemerisHeld? = { null },
     val bridge: () -> Pair<HuaweiBridgeAgnss, Long>? = { null },
     val installed: () -> Boolean = { false },
+    val predicted: () -> Pair<HuaweiBridgePredicted, Long>? = { null },
 )

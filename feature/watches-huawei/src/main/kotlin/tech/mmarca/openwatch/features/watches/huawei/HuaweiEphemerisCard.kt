@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openwatch.devices.huawei.HuaweiBridgeAgnss
+import tech.mmarca.openwatch.devices.huawei.HuaweiBridgePredicted
 import tech.mmarca.openwatch.devices.huawei.HuaweiEphemerisImport
 import tech.mmarca.openwatch.features.watches.SyncDetailsDialog
 import tech.mmarca.openwatch.features.watches.syncDetailsReport
@@ -73,6 +74,7 @@ private fun SwitchedOn(state: HuaweiEphemerisUiState, onImport: () -> Unit) {
         },
         error = state.bridge is HuaweiBridgeAgnss.Off || state.bridge is HuaweiBridgeAgnss.Failed,
     )
+    PredictedNote(state)
     OpenWatchOutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) {
         Icon(imageVector = Icons.Outlined.SatelliteAlt, contentDescription = null, modifier = Modifier.size(IconSize))
         Spacer(modifier = Modifier.width(Spacing.sm))
@@ -89,6 +91,19 @@ private fun SwitchedOn(state: HuaweiEphemerisUiState, onImport: () -> Unit) {
         HuaweiEphemerisImport.NOT_A_PACKAGE -> Note(stringResource(R.string.huawei_ephemeris_not_a_package), error = true)
         HuaweiEphemerisImport.UNREADABLE -> Note(stringResource(R.string.huawei_ephemeris_unreadable), error = true)
         null -> Unit
+    }
+}
+
+/** What OpenBridge last gave for the predicted orbits the watch asks for after the current ones; nothing before it was asked. */
+@Composable
+private fun PredictedNote(state: HuaweiEphemerisUiState) {
+    val at = state.predictedAt?.let(::formatDeviceTime) ?: return
+    when (state.predicted) {
+        is HuaweiBridgePredicted.Ready -> Note(stringResource(R.string.huawei_ephemeris_predicted_ready, at))
+        HuaweiBridgePredicted.Off -> Note(stringResource(R.string.huawei_ephemeris_predicted_off), error = true)
+        HuaweiBridgePredicted.Old -> Note(stringResource(R.string.huawei_ephemeris_predicted_old), error = true)
+        HuaweiBridgePredicted.Failed -> Note(stringResource(R.string.huawei_ephemeris_predicted_failed, at), error = true)
+        HuaweiBridgePredicted.Missing, null -> Unit
     }
 }
 

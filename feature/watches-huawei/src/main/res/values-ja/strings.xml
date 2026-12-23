@@ -42,12 +42,16 @@
     <string name="huawei_phone_workout_title">スマホのワークアウトをバンドに表示</string>
     <string name="huawei_phone_workout_body">OpenVitals など別のアプリが記録するランニング、ウォーキング、サイクリングを、バンドの心拍数とともに進行中にバンドに表示します。最初はオフです。Watch GT 4 では表示されず、バンド自体のワークアウトには影響しません。</string>
     <string name="huawei_ephemeris_title">GPS 用衛星データ（試験運用）</string>
-    <string name="huawei_ephemeris_body">ウォッチは GPS で数秒以内に位置を特定するために衛星データを要求します。オンにすると、OpenBridge が公開データから作るデータ、またはここでインポートした、そのモデル用で 2 時間以内のパッケージを送信します。ウォッチは受け取ったデータを確認せず、誤ったデータでウォッチの GPS が使えなくなった例があります。まだウォッチで試されていないため、試す場合にのみオンにしてください。</string>
+    <string name="huawei_ephemeris_body">ウォッチは GPS で数秒以内に位置を特定するために衛星データを要求します。オンにすると、OpenBridge が作るデータ（公開データからの現在の軌道と、OpenBridge でオンにしている場合は Huawei のファイルからの予測軌道）、またはここでインポートした、そのモデル用で 2 時間以内のパッケージを送信します。ウォッチは受け取ったデータを確認せず、誤ったデータでウォッチが恒久的に壊れた例があります。OpenBridge は作ったデータを検査しますが、試す場合にのみオンにしてください。</string>
     <string name="huawei_ephemeris_bridge_missing">公開データから作られる衛星データには OpenBridge をインストールするか、下でパッケージをインポートしてください。</string>
     <string name="huawei_ephemeris_bridge_waiting">次にウォッチが要求したとき、OpenBridge が公開データからデータを作成します。OpenBridge の Satellite data for watches をオンにしておく必要があります。</string>
     <string name="huawei_ephemeris_bridge_ready">OpenBridge が最後に新しいデータを提供: %1$s</string>
     <string name="huawei_ephemeris_bridge_off">OpenBridge の Satellite data for watches がオフです。OpenBridge でオンにしてください。</string>
     <string name="huawei_ephemeris_bridge_failed">%1$s に OpenBridge が新しいデータを作成できませんでした。ネットワーク接続が必要です。</string>
+    <string name="huawei_ephemeris_predicted_ready">OpenBridge が最後に予測軌道を提供: %1$s</string>
+    <string name="huawei_ephemeris_predicted_off">ウォッチは予測軌道も要求します。OpenBridge で Predicted orbits from Huawei をオンにしないと、ウォッチの更新はタイムアウトで終わります。</string>
+    <string name="huawei_ephemeris_predicted_old">ウォッチは予測軌道も要求します。予測軌道を作るバージョンに OpenBridge を更新しないと、ウォッチの更新はタイムアウトで終わります。</string>
+    <string name="huawei_ephemeris_predicted_failed">OpenBridge は %1$s に検査を通る予測軌道を作れませんでした。理由は OpenBridge の最初の画面に表示されます。</string>
     <string name="huawei_ephemeris_import">衛星データパッケージをインポート</string>
     <string name="huawei_ephemeris_none">パッケージはインポートされていません。</string>
     <string name="huawei_ephemeris_held">パッケージの作成: %1$s</string>

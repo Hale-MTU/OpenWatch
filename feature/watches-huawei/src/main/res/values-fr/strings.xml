@@ -42,12 +42,16 @@
     <string name="huawei_phone_workout_title">Entraînements du téléphone sur le bracelet</string>
     <string name="huawei_phone_workout_body">Une course, une marche ou une sortie à vélo enregistrée par une autre app, comme OpenVitals, s\'affiche sur le bracelet au fil de l\'activité, avec la fréquence cardiaque du bracelet. Désactivé au départ : une Watch GT 4 ne l\'a pas affichée, et les entraînements du bracelet lui-même ne changent pas.</string>
     <string name="huawei_ephemeris_title">Données satellites pour le GPS (expérimental)</string>
-    <string name="huawei_ephemeris_body">La montre demande des données satellites pour que son GPS trouve une position en quelques secondes. Activé, elle reçoit ce qu\'OpenBridge fait à partir de données publiques, ou un paquet importé ici, fait pour son modèle et vieux de deux heures au plus. La montre ne vérifie pas ce qu\'elle reçoit, et des données erronées ont déjà bloqué le GPS d\'une montre : ce n\'est pas encore essayé sur une montre, activez-le seulement pour l\'essayer.</string>
+    <string name="huawei_ephemeris_body">La montre demande des données satellites pour que son GPS trouve une position en quelques secondes. Activé, elle reçoit ce qu\'OpenBridge fait : les orbites actuelles à partir de données publiques et, si c\'est activé là-bas, les orbites prévues à partir du fichier de Huawei. Ou un paquet importé ici, fait pour son modèle et vieux de deux heures au plus. La montre ne vérifie pas ce qu\'elle reçoit, et des données erronées ont abîmé des montres pour de bon : OpenBridge vérifie ce qu\'il fait, mais activez-le seulement pour l\'essayer.</string>
     <string name="huawei_ephemeris_bridge_missing">Installez OpenBridge pour des données satellites faites à partir de données publiques, ou importez un paquet ci-dessous.</string>
     <string name="huawei_ephemeris_bridge_waiting">OpenBridge fait les données à partir de données publiques à la prochaine demande de la montre ; son option Satellite data for watches doit être activée.</string>
     <string name="huawei_ephemeris_bridge_ready">OpenBridge a fourni des données récentes pour la dernière fois à %1$s.</string>
     <string name="huawei_ephemeris_bridge_off">Satellite data for watches est désactivé dans OpenBridge : activez-le là-bas.</string>
     <string name="huawei_ephemeris_bridge_failed">OpenBridge n\'a pas pu faire de données récentes à %1$s : il lui faut une connexion réseau.</string>
+    <string name="huawei_ephemeris_predicted_ready">OpenBridge a fourni des orbites prévues pour la dernière fois à %1$s.</string>
+    <string name="huawei_ephemeris_predicted_off">La montre demande aussi les orbites prévues : activez Predicted orbits from Huawei dans OpenBridge, sinon sa mise à jour se termine par un délai dépassé.</string>
+    <string name="huawei_ephemeris_predicted_old">La montre demande aussi les orbites prévues : mettez à jour OpenBridge vers une version qui les fait, sinon sa mise à jour se termine par un délai dépassé.</string>
+    <string name="huawei_ephemeris_predicted_failed">OpenBridge n\'a pas pu faire à %1$s des orbites prévues qui passent sa vérification : son premier écran dit pourquoi.</string>
     <string name="huawei_ephemeris_import">Importer un paquet de données satellites</string>
     <string name="huawei_ephemeris_none">Aucun paquet importé.</string>
     <string name="huawei_ephemeris_held">Paquet créé %1$s.</string>

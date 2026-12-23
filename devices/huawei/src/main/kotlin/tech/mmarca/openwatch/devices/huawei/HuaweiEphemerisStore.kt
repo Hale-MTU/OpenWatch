@@ -73,6 +73,15 @@ class HuaweiEphemerisStore internal constructor(
         _bridge.value = answer to atMillis
     }
 
+    private val _predicted = MutableStateFlow<Pair<HuaweiBridgePredicted, Long>?>(null)
+
+    /** What OpenBridge last gave for the predicted orbits, and when: for the panel. */
+    val predicted: StateFlow<Pair<HuaweiBridgePredicted, Long>?> = _predicted.asStateFlow()
+
+    fun notePredicted(answer: HuaweiBridgePredicted, atMillis: Long) {
+        _predicted.value = answer to atMillis
+    }
+
     fun forget() {
         file.delete()
         _held.value = null

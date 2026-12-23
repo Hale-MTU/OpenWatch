@@ -36,12 +36,18 @@ class HuaweiEphemerisRelayTest {
     private val rtcm = ByteArray(700) { (it * 7).toByte() }
     private val extra = ByteArray(90) { 1 }
 
-    /** OpenBridge, as installed or not, and what it gives. */
+    /** OpenBridge, as installed or not, what it gives, and what it was asked for. */
     private var bridgeAnswer: HuaweiBridgeAgnss = HuaweiBridgeAgnss.Missing
+    private var predictedAnswer: HuaweiBridgePredicted = HuaweiBridgePredicted.Missing
+    private val bridgeAsked = ArrayList<String>()
     private val bridge = object : HuaweiBridgeSatellites {
         override fun installed() = bridgeAnswer != HuaweiBridgeAgnss.Missing
-        override suspend fun agnss() = bridgeAnswer
+        override suspend fun agnss() = bridgeAnswer.also { bridgeAsked += "agnss" }
+        override suspend fun predicted() = predictedAnswer.also { bridgeAsked += "predicted" }
     }
+
+    /** The kind the watch says it wants. */
+    private var wanted = EphemerisPackages.AGNSS_TAG
 
     /** What the watch was sent of each file, put together from its units, and what it was answered. */
     private val units = ByteArrayOutputStream()
@@ -60,7 +66,7 @@ class HuaweiEphemerisRelayTest {
     private suspend fun TestScope.held(): Pair<FakeHuaweiBand, String> {
         radio.configure = { band ->
             band.commands[HuaweiEphemeris.SERVICE to HuaweiEphemeris.CONSULT] = {
-                huaweiTlv { child(0x81) { byte(0x04, 30); byte(0x05, 3); string(0x06, EphemerisPackages.AGNSS_TAG) } }
+                huaweiTlv { child(0x81) { byte(0x04, 30); byte(0x05, 3); string(0x06, wanted) } }
             }
             band.commands[HuaweiEphemeris.SERVICE to HuaweiEphemeris.STATUS] = { asked ->
                 status = asked.byte(0x01)
@@ -226,5 +232,82 @@ class HuaweiEphemerisRelayTest {
             "aGPS: OpenBridge's file is 40 min old, too old to send",
             "aGPS: OpenBridge answered in 0 ms: its satellite data is switched off",
         )
+    }
+
+    @Test
+    fun `the predicted orbits come from OpenBridge's set, each file in turn, and another kind is not asked of it`() = runTest {
+        bridgeAnswer = HuaweiBridgeAgnss.Ready(rtcm, now - 60_000)
+        val gps = ByteArray(1_500) { (it * 3).toByte() }
+        predictedAnswer = HuaweiBridgePredicted.Ready(listOf("HW_PGNSS_GPS" to gps, "HW_PGNSS_EXTRA" to extra), now - 30 * 60_000, "20261223060319")
+        wanted = PREDICTED_TAG
+        val (band, id) = held()
+        store.putSendsEphemeris(id, true)
+        val mark = HuaweiLog.mark()
+
+        band.ask()
+        runCurrent()
+        assertEquals(HuaweiEphemeris.READY, status)
+        assertEquals(listOf("predicted"), bridgeAsked)
+        band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.LIST, huaweiTlv { byte(0x02, 1) })
+        runCurrent()
+        assertEquals("HW_PGNSS_GPS;HW_PGNSS_EXTRA", band.last(HuaweiEphemeris.LIST).string(0x01))
+        for ((name, bytes) in listOf("HW_PGNSS_GPS" to gps, "HW_PGNSS_EXTRA" to extra)) {
+            units.reset()
+            // The watch says its terms again before each file.
+            band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.TERMS, huaweiTlv { string(0x01, "1.0"); short(0x03, 256); int(0x04, 1_024); byte(0x06, 1) })
+            band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.FILE_INFO, huaweiTlv { string(0x01, name) })
+            var offset = 0
+            while (offset < bytes.size) {
+                band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.PART, huaweiTlv { string(0x01, name); int(0x02, offset); int(0x03, 1_024) })
+                offset += 1_024
+            }
+            runCurrent()
+            assertArrayEquals(bytes, units.toByteArray())
+            band.push(HuaweiEphemeris.FILES, HuaweiEphemeris.DONE, huaweiTlv { byte(0x01, 1) })
+            runCurrent()
+        }
+        assertTrue(packages.predicted.value!!.first is HuaweiBridgePredicted.Ready)
+        assertLogged(
+            logSince(mark),
+            "aGPS: the watch wants $PREDICTED_TAG v3, its time 30 s",
+            "aGPS: OpenBridge answered in 0 ms: 2 predicted file(s), 1590 byte(s), made 30 min ago from Huawei's file 20261223060319",
+            "aGPS: told the watch 2 file(s) are ready (it answered 100000)",
+            "aGPS: file 2 of 2 sent (result 1)",
+        )
+
+        // OpenBridge's set switched off, or too old, or OpenBridge too old to make one: none, and the panel told.
+        for (answer in listOf(HuaweiBridgePredicted.Off, HuaweiBridgePredicted.Old)) {
+            predictedAnswer = answer
+            status = null
+            band.ask()
+            runCurrent()
+            assertEquals(HuaweiEphemeris.NONE, status)
+            assertEquals(answer, packages.predicted.value!!.first)
+        }
+        predictedAnswer = HuaweiBridgePredicted.Ready(listOf("HW_PGNSS_GPS" to gps), now - 3 * 3_600_000, "20261223060319")
+        band.ask()
+        runCurrent()
+
+        // The seven-day kind, and a kind OpenBridge does not make, are answered at once, OpenBridge not asked.
+        bridgeAsked.clear()
+        for (kind in listOf("$PREDICTED_TAG;SEVEN", "com.huawei.higeo_dataModule_PGNSSConfig?type=HW_EE/HW_PRECSION_ION")) {
+            wanted = kind
+            status = null
+            band.ask()
+            runCurrent()
+            assertEquals(HuaweiEphemeris.NONE, status)
+        }
+        assertEquals(emptyList<String>(), bridgeAsked)
+        assertLogged(
+            logSince(mark),
+            "aGPS: OpenBridge answered in 0 ms: its predicted orbits are switched off",
+            "aGPS: OpenBridge answered in 0 ms: it is too old to make predicted orbits",
+            "aGPS: OpenBridge's predicted orbits are 180 min old, too old to send",
+            "aGPS: OpenBridge does not make $PREDICTED_TAG;SEVEN, not asked",
+        )
+    }
+
+    private companion object {
+        const val PREDICTED_TAG = "com.huawei.higeo_dataModule_PGNSSConfig?type=HW_EE/HW_PGNSS_PRED;"
     }
 }

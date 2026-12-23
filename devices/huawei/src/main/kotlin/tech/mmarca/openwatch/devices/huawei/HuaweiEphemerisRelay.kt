@@ -5,8 +5,6 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
@@ -89,13 +87,7 @@ class HuaweiEphemerisRelay(
     }
 
     /** Says there is data, asks the watch which kind and version it wants, and says whether that is here. */
-    private suspend fun offer(device: BleSensorDevice, link: HuaweiLink, pack: HuaweiEphemerisPackage?, withBridge: Boolean, askedAt: Long) = coroutineScope {
-        // OpenBridge may download first: it is asked at once, while the watch says what it wants.
-        val fromBridge = async {
-            if (!withBridge) return@async HuaweiBridgeAgnss.Missing to 0L
-            val started = now()
-            bridge.agnss() to now() - started
-        }
+    private suspend fun offer(device: BleSensorDevice, link: HuaweiLink, pack: HuaweiEphemerisPackage?, withBridge: Boolean, askedAt: Long) {
         var step = "answering the watch"
         runSuspendCatching {
             link.send(HuaweiEphemeris.SERVICE, HuaweiEphemeris.OPERATION, HuaweiEphemeris.answer(HuaweiEphemeris.OK))
@@ -106,10 +98,10 @@ class HuaweiEphemerisRelay(
             store.putEphemerisAsked(device.id, askedAt, "$tag v$version")
             val seconds = HuaweiEphemeris.consultSeconds(consulted)?.let { ", its time $it s" }.orEmpty()
             log.log("aGPS: the watch wants $tag v$version$seconds, ${since(askedAt)}")
-            step = "waiting for OpenBridge"
             val fromPackage = pack?.entry(tag)?.takeIf { it.version == version }?.let { pack to it }
             if (pack != null && fromPackage == null) log.log("aGPS: the imported package has no $tag v$version")
-            val chosen = fromPackage ?: bridgePackage(tag, version, fromBridge.await())
+            step = "waiting for OpenBridge"
+            val chosen = fromPackage ?: if (withBridge) bridgePackage(tag, version) else null
             step = "telling the watch"
             if (chosen == null) {
                 val answer = link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.NONE))
@@ -120,23 +112,26 @@ class HuaweiEphemerisRelay(
             val answer = link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.READY))
             log.log("aGPS: told the watch ${entry.files.size} file(s) are ready (it answered ${code(answer)}), ${since(askedAt)}")
         }.onFailure { log.log("aGPS: stopped while $step: ${it::class.simpleName}, ${since(askedAt)}") }
-        fromBridge.cancel()
     }
 
     /**
-     * OpenBridge's file as a package for [tag], where the watch asks for the broadcast kind in the
-     * version it is made for ([BRIDGE_TAG], [BRIDGE_VERSION]) and the file is fresh; the outcome is
-     * noted for the panel either way.
+     * What OpenBridge makes of the kind [tag] in [version], as a package: the broadcast kind
+     * ([BRIDGE_TAG]) and the three-day predicted orbits ([PREDICTED_TAG]), each fresh. It is asked
+     * only for those, once the watch has said which it wants; the outcome is noted for the panel.
      */
-    private fun bridgePackage(tag: String, version: Int, answered: Pair<HuaweiBridgeAgnss, Long>): Pair<HuaweiEphemerisPackage, HuaweiEphemerisPackage.Entry>? {
-        val (answer, tookMillis) = answered
+    private suspend fun bridgePackage(tag: String, version: Int): Pair<HuaweiEphemerisPackage, HuaweiEphemerisPackage.Entry>? = when {
+        version != BRIDGE_VERSION -> null.also { log.log("aGPS: OpenBridge makes v$BRIDGE_VERSION only, not v$version, not asked") }
+        tag.endsWith(BRIDGE_TAG) -> broadcastPackage(tag, version)
+        PREDICTED_TAG in tag && SEVEN_DAYS !in tag -> predictedPackage(tag, version)
+        else -> null.also { log.log("aGPS: OpenBridge does not make $tag, not asked") }
+    }
+
+    private suspend fun broadcastPackage(tag: String, version: Int): Pair<HuaweiEphemerisPackage, HuaweiEphemerisPackage.Entry>? {
+        val started = now()
+        val answer = bridge.agnss()
         if (answer is HuaweiBridgeAgnss.Missing) return null
         packages.noteBridge(answer, now())
-        log.log("aGPS: OpenBridge answered in $tookMillis ms: ${describe(answer)}")
-        if (!tag.endsWith(BRIDGE_TAG) || version != BRIDGE_VERSION) {
-            log.log("aGPS: OpenBridge makes $BRIDGE_TAG v$BRIDGE_VERSION only, not what the watch wants")
-            return null
-        }
+        log.log("aGPS: OpenBridge answered in ${now() - started} ms: ${describe(answer)}")
         if (answer !is HuaweiBridgeAgnss.Ready) return null
         if (!fresh(answer.madeAtMillis, BRIDGE_MAX_AGE)) {
             log.log("aGPS: OpenBridge's file is ${minutesOld(answer.madeAtMillis)} min old, too old to send")
@@ -147,11 +142,37 @@ class HuaweiEphemerisRelay(
         return pack to entry
     }
 
+    private suspend fun predictedPackage(tag: String, version: Int): Pair<HuaweiEphemerisPackage, HuaweiEphemerisPackage.Entry>? {
+        val started = now()
+        val answer = bridge.predicted()
+        if (answer is HuaweiBridgePredicted.Missing) return null
+        packages.notePredicted(answer, now())
+        log.log("aGPS: OpenBridge answered in ${now() - started} ms: ${describe(answer)}")
+        if (answer !is HuaweiBridgePredicted.Ready) return null
+        if (!fresh(answer.madeAtMillis, PREDICTED_MAX_AGE)) {
+            log.log("aGPS: OpenBridge's predicted orbits are ${minutesOld(answer.madeAtMillis)} min old, too old to send")
+            return null
+        }
+        val entry = HuaweiEphemerisPackage.Entry(version, PREDICTED_FOLDER, answer.files.map { it.first })
+        val pack = HuaweiEphemerisPackage(answer.madeAtMillis, mapOf(tag to entry), answer.files.associate { (name, bytes) -> "$PREDICTED_FOLDER/$name" to bytes })
+        return pack to entry
+    }
+
     private fun describe(answer: HuaweiBridgeAgnss): String = when (answer) {
         is HuaweiBridgeAgnss.Ready -> "a file of ${answer.file.size} byte(s), made ${minutesOld(answer.madeAtMillis)} min ago"
         HuaweiBridgeAgnss.Off -> "its satellite data is switched off"
         HuaweiBridgeAgnss.Failed -> "it could not make the file"
         HuaweiBridgeAgnss.Missing -> "not installed"
+    }
+
+    private fun describe(answer: HuaweiBridgePredicted): String = when (answer) {
+        is HuaweiBridgePredicted.Ready ->
+            "${answer.files.size} predicted file(s), ${answer.files.sumOf { it.second.size }} byte(s), " +
+                "made ${minutesOld(answer.madeAtMillis)} min ago from Huawei's file ${answer.seedVersion}"
+        HuaweiBridgePredicted.Off -> "its predicted orbits are switched off"
+        HuaweiBridgePredicted.Old -> "it is too old to make predicted orbits"
+        HuaweiBridgePredicted.Failed -> "it could not make predicted orbits that pass its check"
+        HuaweiBridgePredicted.Missing -> "not installed"
     }
 
     private fun fresh(madeAtMillis: Long, maxAge: Duration): Boolean {
@@ -245,6 +266,14 @@ class HuaweiEphemerisRelay(
 
         /** OpenBridge gives a file again for a quarter of an hour; GLONASS's part of it is good for half an hour. */
         val BRIDGE_MAX_AGE: Duration = Duration.ofMinutes(30)
+
+        /** The predicted orbits for three days, which OpenBridge makes from Huawei's file; the seven-day kind it does not make. */
+        const val PREDICTED_TAG = "/HW_PGNSS_PRED"
+        const val SEVEN_DAYS = "SEVEN"
+        const val PREDICTED_FOLDER = "openbridge-predicted"
+
+        /** OpenBridge makes a set for each two-hour slot; its first record is for the slot's end. */
+        val PREDICTED_MAX_AGE: Duration = Duration.ofHours(2)
 
         /** The versions of the named-files transfer the vendor's app is known to serve. */
         val KNOWN_VERSIONS = 1..3
