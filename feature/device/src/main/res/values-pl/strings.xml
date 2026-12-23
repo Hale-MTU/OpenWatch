@@ -114,6 +114,7 @@
     <string name="devices_last_reading">Ostatni odczyt %1$s</string>
     <string name="devices_no_reading">Brak odczytu</string>
     <string name="devices_live_only">Otwórz, aby zobaczyć tętno na żywo</string>
+    <string name="devices_live_sensor_only">Otwórz, aby zobaczyć odczyty na żywo</string>
     <string name="device_live_section">Na żywo</string>
     <string name="device_live_waiting">Oczekiwanie na odczyt…</string>
     <string name="device_live_grant">To tętno jest odczytywane z Health Connect, gdzie zapisuje je inna aplikacja. Zezwól OpenWatch na odczyt tętna, także w tle, aby aplikacja, z którą nagrywasz, otrzymywała je, gdy OpenWatch jest zamknięty.</string>

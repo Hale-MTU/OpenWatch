@@ -109,6 +109,7 @@
     <string name="devices_last_reading">Dernière mesure %1$s</string>
     <string name="devices_no_reading">Aucune mesure pour l\'instant</string>
     <string name="devices_live_only">Ouvrez pour voir la fréquence cardiaque en direct</string>
+    <string name="devices_live_sensor_only">Ouvrez pour voir ses mesures en direct</string>
     <string name="device_live_section">En direct</string>
     <string name="device_live_waiting">En attente d\'une mesure…</string>
     <string name="device_live_grant">Cette fréquence cardiaque est lue dans Santé Connect, où une autre application l\'écrit. Autorisez OpenWatch à lire la fréquence cardiaque, y compris en arrière-plan, pour qu\'une application avec laquelle vous enregistrez la reçoive pendant qu\'OpenWatch est fermé.</string>

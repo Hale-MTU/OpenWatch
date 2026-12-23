@@ -89,6 +89,7 @@
     <string name="devices_last_reading">קריאה אחרונה %1$s</string>
     <string name="devices_no_reading">אין עדיין קריאה</string>
     <string name="devices_live_only">יש לפתוח כדי לראות את הדופק בזמן אמת</string>
+    <string name="devices_live_sensor_only">יש לפתוח כדי לראות את הקריאות בזמן אמת</string>
     <string name="device_live_section">בזמן אמת</string>
     <string name="device_live_waiting">ממתין לקריאה…</string>
     <string name="device_live_grant">הדופק הזה נקרא מ-Health Connect, שבו אפליקציה אחרת כותבת אותו. יש לאשר ל-OpenWatch לקרוא דופק, גם ברקע, כדי שאפליקציה שאיתה מקליטים תקבל אותו כש-OpenWatch סגורה.</string>
@@ -157,4 +158,6 @@
     <string name="settings_watch_sync_details_close">סגירה</string>
     <string name="settings_watch_pair_details_show">הצגת מה שקרה</string>
     <string name="settings_watch_pair_details_title">פרטי הצימוד</string>
+    <string name="settings_sensors_wheel_circumference">היקף הגלגל (מ״מ)</string>
+    <string name="settings_sensors_wheel_circumference_hint">יש להזין מספר שלם מ-%1$d עד %2$d.</string>
 </resources>

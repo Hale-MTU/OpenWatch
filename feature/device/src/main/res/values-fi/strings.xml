@@ -104,6 +104,7 @@
     <string name="devices_last_reading">Viimeisin lukema %1$s</string>
     <string name="devices_no_reading">Ei vielä lukemaa</string>
     <string name="devices_live_only">Avaa nähdäksesi sykkeen reaaliajassa</string>
+    <string name="devices_live_sensor_only">Avaa nähdäksesi lukemat reaaliajassa</string>
     <string name="device_live_section">Reaaliajassa</string>
     <string name="device_live_waiting">Odotetaan lukemaa…</string>
     <string name="device_live_grant">Tämä syke luetaan Health Connectista, johon toinen sovellus sen kirjoittaa. Salli OpenWatchin lukea syke, myös taustalla, jotta sovellus, jolla tallennat, saa sen, kun OpenWatch on suljettu.</string>

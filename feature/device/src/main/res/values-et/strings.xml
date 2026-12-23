@@ -104,6 +104,7 @@
     <string name="devices_last_reading">Viimane näit %1$s</string>
     <string name="devices_no_reading">Näitu veel pole</string>
     <string name="devices_live_only">Ava, et näha pulssi reaalajas</string>
+    <string name="devices_live_sensor_only">Ava, et näha näite reaalajas</string>
     <string name="device_live_section">Reaalajas</string>
     <string name="device_live_waiting">Näidu ootamine…</string>
     <string name="device_live_grant">Seda pulssi loetakse Health Connectist, kuhu selle kirjutab teine rakendus. Luba OpenWatchil pulssi lugeda, ka taustal, et rakendus, millega salvestad, saaks selle ka siis, kui OpenWatch on suletud.</string>

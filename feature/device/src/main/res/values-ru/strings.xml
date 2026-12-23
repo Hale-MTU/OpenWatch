@@ -114,6 +114,7 @@
     <string name="devices_last_reading">Последнее измерение: %1$s</string>
     <string name="devices_no_reading">Измерений пока нет</string>
     <string name="devices_live_only">Откройте, чтобы видеть пульс в реальном времени</string>
+    <string name="devices_live_sensor_only">Откройте, чтобы видеть измерения в реальном времени</string>
     <string name="device_live_section">В реальном времени</string>
     <string name="device_live_waiting">Ожидание измерения…</string>
     <string name="device_live_grant">Этот пульс читается из Health Connect, куда его записывает другое приложение. Разрешите OpenWatch читать пульс, в том числе в фоне, чтобы приложение, с которым вы записываете, получало его, когда OpenWatch закрыт.</string>

@@ -102,6 +102,7 @@
     <string name="devices_last_reading">上次读数 %1$s</string>
     <string name="devices_no_reading">暂无读数</string>
     <string name="devices_live_only">打开即可实时查看心率</string>
+    <string name="devices_live_sensor_only">打开即可实时查看读数</string>
     <string name="device_live_section">实时</string>
     <string name="device_live_waiting">正在等待读数…</string>
     <string name="device_live_grant">此心率读取自 Health Connect，由另一个应用写入。请允许 OpenWatch 读取心率（包括在后台），以便你用来记录的应用在 OpenWatch 关闭时也能收到。</string>
