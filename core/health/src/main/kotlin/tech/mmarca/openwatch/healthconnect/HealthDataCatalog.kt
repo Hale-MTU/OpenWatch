@@ -141,6 +141,7 @@ object HealthDataCatalog {
             write(SleepSessionRecord::class),
             write(RespiratoryRateRecord::class),
             write(HeartRateVariabilityRmssdRecord::class),
+            write(BloodPressureRecord::class),
             write(ExerciseSessionRecord::class),
             HealthDataEntry(HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE),
             write(SpeedRecord::class),

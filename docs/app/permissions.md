@@ -25,6 +25,10 @@ Skin temperature is one record per night, the difference from the wearer's own u
 taken over the time asleep, not the whole bedtime schedule.
 A Garmin watch's oxygen saturation and respiratory rate come with its files.
 
+A Huawei watch with a cuff (a WATCH D2 or D3) also writes `WRITE_BLOOD_PRESSURE` for each reading,
+with the pulse as `WRITE_HEART_RATE`. Without the blood pressure grant the watch is not asked for
+its readings, so they wait on it, and the sync names the missing grant.
+
 What the entries made on a Wear OS watch write, each when the phone pulls it: `WRITE_HYDRATION`,
 `WRITE_WEIGHT`, `WRITE_BLOOD_PRESSURE`, `WRITE_BODY_FAT`, `WRITE_OXYGEN_SATURATION`,
 `WRITE_RESPIRATORY_RATE`, `WRITE_BODY_TEMPERATURE`, `WRITE_BLOOD_GLUCOSE`, `WRITE_HEIGHT`,

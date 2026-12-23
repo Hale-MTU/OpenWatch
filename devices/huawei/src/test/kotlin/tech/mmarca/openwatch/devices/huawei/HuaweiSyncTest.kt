@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.devices.huawei
 
+import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.time.Instant
@@ -436,6 +438,80 @@ class HuaweiSyncTest {
         assertEquals(listOf(2L), wellness.of(HuaweiWellnessMetric.EMOTION_VALENCE))
         assertEquals(listOf(1L), wellness.of(HuaweiWellnessMetric.SLEEP_APNEA))
         assertEquals(at + 60_000, store.dictionaryCursor(device.id, HuaweiDictionarySync.HRV_CLASS))
+    }
+
+    /** Makes the watch one with a cuff (bit 59, the fourth of the eighth byte) that holds [readings], at a batch each. */
+    private fun withCuff(vararg readings: FakeDictionaryEntry) {
+        val abilities = Band11.EXPAND.copyOf().also { it[7] = (it[7].toInt() or 0x08).toByte() }
+        radio.configure = { band ->
+            band.commands[0x01 to 0x37] = { huaweiTlv { bytes(0x01, abilities) } }
+            band.answerDictionary(mapOf(HuaweiDictionarySync.BLOOD_PRESSURE_CLASS to readings.toList()), batch = 1)
+        }
+    }
+
+    private fun reading(at: Long, systolic: Double, diastolic: Double, pulse: Double) = FakeDictionaryEntry(
+        at,
+        at,
+        mapOf(
+            HuaweiDictionarySync.BLOOD_PRESSURE_SYSTOLIC to systolic,
+            HuaweiDictionarySync.BLOOD_PRESSURE_DIASTOLIC to diastolic,
+            HuaweiDictionarySync.BLOOD_PRESSURE_PULSE to pulse,
+        ),
+    )
+
+    @Test
+    fun `a cuff's readings reach Health Connect with their pulse, and one it cannot hold is left out`() = runTest {
+        val at = clock.toEpochMilli() - 3_600_000
+        // The second is over the 200 mmHg a Health Connect record takes.
+        withCuff(reading(at, 124.0, 79.0, 66.0), reading(at + 60_000, 214.0, 121.0, 88.0), reading(at + 120_000, 118.0, 76.0, 0.0))
+        val device = paired()
+
+        val first = sync.sync(device) as DeviceSyncResult.Succeeded
+        val second = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        val pressures = records.stored.values.filterIsInstance<BloodPressureRecord>().sortedBy { it.time }
+        assertEquals(listOf(124.0, 118.0), pressures.map { it.systolic.inMillimetersOfMercury })
+        assertEquals(listOf(79.0, 76.0), pressures.map { it.diastolic.inMillimetersOfMercury })
+        assertEquals(listOf(at, at + 120_000), pressures.map { it.time.toEpochMilli() })
+        val pulse = records.stored.values.filterIsInstance<HeartRateRecord>().single()
+        assertEquals(listOf(66L), pulse.samples.map { it.beatsPerMinute })
+        assertEquals(2, first.written[SyncTally.READINGS])
+        assertEquals(null, second.written[SyncTally.READINGS])
+        assertEquals(at + 120_000, store.dictionaryCursor(device.id, HuaweiDictionarySync.BLOOD_PRESSURE_CLASS))
+    }
+
+    @Test
+    fun `without the grant a cuff's readings wait on the watch, and come once it is given`() = runTest {
+        val at = clock.toEpochMilli() - 3_600_000
+        val grant = HuaweiDayTestData.write(BloodPressureRecord::class)
+        withCuff(reading(at, 124.0, 79.0, 66.0))
+        granted = HuaweiDayTestData.ALL_WRITES - grant
+        val device = paired()
+
+        val withheld = sync.sync(device) as DeviceSyncResult.Succeeded
+
+        assertTrue(records.stored.values.none { it is BloodPressureRecord })
+        assertEquals(setOf(grant), withheld.skipped.single { it.series == HealthSeries.RECORDS }.permissions)
+        assertEquals(null, store.dictionaryCursor(device.id, HuaweiDictionarySync.BLOOD_PRESSURE_CLASS))
+
+        granted = HuaweiDayTestData.ALL_WRITES
+        sync.sync(device)
+
+        assertEquals(124.0, records.stored.values.filterIsInstance<BloodPressureRecord>().single().systolic.inMillimetersOfMercury, 0.0)
+    }
+
+    @Test
+    fun `a band with no cuff is not asked for blood pressure`() = runTest {
+        radio.configure = { band -> band.answerDictionary(emptyMap()) }
+        val device = paired()
+
+        sync.sync(device)
+
+        val asked = radio.sessions.last().first.received.mapNotNull { packet -> packet.takeIf { it.isOf(HuaweiP2P.SERVICE, HuaweiP2P.COMMAND) }?.let { HuaweiP2P.parse(it.tlv()) } }
+            .filter { it.command == HuaweiP2P.DATA }
+            .map { HuaweiTlv.parse(it.data!!, 1).int(0x02) }
+        assertTrue(HuaweiDictionarySync.HRV_CLASS in asked)
+        assertFalse(HuaweiDictionarySync.BLOOD_PRESSURE_CLASS in asked)
     }
 
     @Test

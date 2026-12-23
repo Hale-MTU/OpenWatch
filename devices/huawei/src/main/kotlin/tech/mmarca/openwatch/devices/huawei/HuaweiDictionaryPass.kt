@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.huawei
 
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.metadata.Device
@@ -10,12 +11,15 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
+import tech.mmarca.openwatch.data.repository.RecordWrite
 import tech.mmarca.openwatch.data.repository.contract.HuaweiWellnessRepository
 import tech.mmarca.openwatch.data.repository.insertNewer
+import tech.mmarca.openwatch.data.repository.partitionByWriteGrant
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.devices.core.sync.SkipReason
 import tech.mmarca.openwatch.devices.core.sync.SkippedSeries
+import tech.mmarca.openwatch.devices.core.sync.SyncTally
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.HuaweiWellnessMetric
 import tech.mmarca.openwatch.domain.model.HuaweiWellnessSample
@@ -23,10 +27,11 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
 /**
  * A band's dictionary series, each where the band says it has it: its heart rate variability
- * (RMSSD, which Health Connect holds) and its reading of the wearer's mood, of a night's sleep
- * apnea risk and of the altitude through the day (which it does not hold, so they go to the
- * band's own table: Health Connect keeps an altitude only on a workout's route). Each class is
- * asked for from just after the newest entry taken, or [HuaweiDaySync.FIRST_SYNC] back.
+ * (RMSSD) and a cuff's blood pressure, which Health Connect holds, and its reading of the
+ * wearer's mood, of a night's sleep apnea risk and of the altitude through the day (which it does
+ * not hold, so they go to the band's own table: Health Connect keeps an altitude only on a
+ * workout's route). Each class is asked for from just after the newest entry taken, or
+ * [HuaweiDaySync.FIRST_SYNC] back.
  */
 @Singleton
 class HuaweiDictionaryPass(
@@ -60,24 +65,36 @@ class HuaweiDictionaryPass(
         }
     }
 
-    /** What was left out for a missing grant. */
-    suspend fun sync(device: BleSensorDevice, link: HuaweiLink, classes: List<Int>): Set<SkippedSeries> {
-        if (classes.isEmpty()) return emptySet()
+    /** What was written of the readings taken one at a time, and what was left out for a missing grant. */
+    suspend fun sync(device: BleSensorDevice, link: HuaweiLink, classes: List<Int>): HuaweiDayOutcome {
+        if (classes.isEmpty()) return HuaweiDayOutcome(emptyMap(), emptySet())
         val dictionary = HuaweiDictionarySync(HuaweiP2P(link))
         if (!dictionary.available()) {
             log.log("the band's file-sync app did not answer")
-            return emptySet()
+            return HuaweiDayOutcome(emptyMap(), emptySet())
         }
         log.log("series asked for: ${classes.joinToString(", ") { nameOf(it) }}")
+        val written = mutableMapOf<SyncTally, Int>()
         val skipped = mutableSetOf<SkippedSeries>()
         val end = now()
         for (dictionaryClass in classes) {
+            if (dictionaryClass == HuaweiDictionarySync.BLOOD_PRESSURE_CLASS && PRESSURE_WRITE !in healthConnect.grantedPermissions()) {
+                // Not asked, so its cursor stays: each reading was taken on purpose, and waits on the watch for the grant.
+                log.log("${nameOf(dictionaryClass)}: not asked, its grant is missing")
+                skipped += SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(PRESSURE_WRITE))
+                continue
+            }
             val from = store.dictionaryCursor(device.id, dictionaryClass)?.plus(1) ?: end.minus(HuaweiDaySync.FIRST_SYNC).toEpochMilli()
             var taken = 0
             // Each batch is kept as it comes, and the next sync goes on after it: a long series survives a link that drops.
             val answered = dictionary.batches(dictionaryClass, from, end.toEpochMilli()) { entries ->
                 when (dictionaryClass) {
                     HuaweiDictionarySync.HRV_CLASS -> skipped += writeHrv(device, entries)
+                    HuaweiDictionarySync.BLOOD_PRESSURE_CLASS -> {
+                        val outcome = writeBloodPressure(device, entries)
+                        outcome.written.forEach { (kind, count) -> written.merge(kind, count, Int::plus) }
+                        skipped += outcome.skipped
+                    }
                     else -> wellness.upsert(device.id, entries.flatMap { samples(dictionaryClass, it) })
                 }
                 store.putDictionaryCursor(device.id, dictionaryClass, HuaweiDictionarySync.newest(entries))
@@ -85,7 +102,24 @@ class HuaweiDictionaryPass(
             }
             log.log("${nameOf(dictionaryClass)}: $taken entr(ies)" + if (answered) "" else ", then no answer")
         }
-        return skipped
+        return HuaweiDayOutcome(written, skipped)
+    }
+
+    private suspend fun writeBloodPressure(device: BleSensorDevice, entries: List<HuaweiDictionaryEntry>): HuaweiDayOutcome {
+        val watch = HuaweiDayImport.device(device.bluetoothName, store.bandInfo(device.id)?.name)
+        val readings = entries.map { it to HuaweiBloodPressureImport.records(it, zone(), device.idSalt, watch) }
+        val unread = readings.filter { it.second.isEmpty() }.map { it.first }
+        if (unread.isNotEmpty()) {
+            // The numbers its values go by, never a value: enough to tell another layout from a reading out of range.
+            val numbers = unread.flatMap { it.numbers.keys }.toSortedSet()
+            log.log("blood pressure: ${unread.size} of ${entries.size} left out, their values numbered ${numbers.joinToString(", ")}")
+        }
+        val (allowed, withheld) = partitionByWriteGrant(readings.flatMap { it.second }, healthConnect.grantedPermissions())
+        val writes = records.insertNewer(allowed)
+        return HuaweiDayOutcome(
+            written = mapOf(SyncTally.READINGS to allowed.zip(writes).count { (record, write) -> record is BloodPressureRecord && write == RecordWrite.WRITTEN }),
+            skipped = withheld.mapTo(mutableSetOf()) { SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(it)) },
+        )
     }
 
     private suspend fun writeHrv(device: BleSensorDevice, entries: List<HuaweiDictionaryEntry>): Set<SkippedSeries> {
@@ -146,6 +180,7 @@ class HuaweiDictionaryPass(
         private const val EMOTION_BIT = 206
         private const val APNEA_BIT = 107
         private const val ALTITUDE_BIT = 72
+        private const val BLOOD_PRESSURE_BIT = 59
 
         /** The rhythm checks in each market's build: Europe's, China's and the rest's. */
         private val ARRHYTHMIA_BITS = listOf(255, 168, 113)
@@ -155,8 +190,11 @@ class HuaweiDictionaryPass(
         private val ALTITUDE_METRES_RANGE = -1_000.0..10_000.0
         private const val CENTIMETRES_A_METRE = 100
         private val HRV_WRITE = HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class)
+        private val PRESSURE_WRITE = HealthPermission.getWritePermission(BloodPressureRecord::class)
 
+        /** In the order they are asked: a few readings before the series with one entry a minute. */
         private val KNOWN = listOf(
+            KnownSeries(HuaweiDictionarySync.BLOOD_PRESSURE_CLASS, listOf(BLOOD_PRESSURE_BIT), "blood pressure"),
             KnownSeries(HuaweiDictionarySync.HRV_CLASS, listOf(HRV_BIT), "hrv"),
             KnownSeries(HuaweiDictionarySync.EMOTION_CLASS, listOf(EMOTION_BIT), "mood"),
             KnownSeries(HuaweiDictionarySync.APNEA_CLASS, listOf(APNEA_BIT), "apnea"),

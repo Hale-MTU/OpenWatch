@@ -29,7 +29,8 @@ object HuaweiWatches {
      * The names the bands and watches of the plain Huawei protocol advertise, each followed by
      * the end of its address. Not the Honor Band 7, 9 and 10, which
      * pair another way; not the Band A2, which talks unsealed; not the watches that only speak
-     * Bluetooth Classic. A HUAWEI Band 11 is the one checked on a real band.
+     * Bluetooth Classic ([CLASSIC_NAME_PREFIXES], or a bond's serial channel). A HUAWEI Band 11
+     * is the one checked on a real band.
      */
     val NAME_PREFIXES: List<String> = listOf(
         "huawei band 2-", "huawei band 2 pro-",
@@ -41,10 +42,22 @@ object HuaweiWatches {
         "honor band 3-", "honor band 4-", "honor band 5-", "honor band 6-", "honor watch-",
     )
 
+    /**
+     * The names of the watches with a cuff, which speak the same protocol over Bluetooth Classic
+     * alone. Claimed by name only where the Classic inquiry found them: a WATCH D3 has a second
+     * address on BLE, under the same name, that takes no pairing.
+     */
+    val CLASSIC_NAME_PREFIXES: List<String> = listOf("huawei watch d2-", "huawei watch d3-")
+
     /** Whether [name] is one a band of the family advertises. */
-    fun isBandName(name: String?): Boolean {
+    fun isBandName(name: String?): Boolean = startsWithAny(name, NAME_PREFIXES)
+
+    /** Whether [name] is one a Classic-only watch of the family answers an inquiry with. */
+    fun isClassicWatchName(name: String?): Boolean = startsWithAny(name, CLASSIC_NAME_PREFIXES)
+
+    private fun startsWithAny(name: String?, prefixes: List<String>): Boolean {
         val lower = name?.trim()?.lowercase() ?: return false
-        return NAME_PREFIXES.any { lower.startsWith(it) }
+        return prefixes.any { lower.startsWith(it) }
     }
 }
 
@@ -58,6 +71,7 @@ class HuaweiDeviceClassifier : DeviceClassifier {
     override fun classify(device: BleDiscoveredDevice): DeviceClassification? =
         if (
             HuaweiWatches.isBandName(device.name) ||
+            (device.foundOverClassic && HuaweiWatches.isClassicWatchName(device.name)) ||
             HuaweiWatches.SERIAL_SERVICE in device.classicServiceUuids ||
             HuaweiWatches.GATT_SERVICE in device.advertisedServiceUuids
         ) {

@@ -10,13 +10,14 @@ class HuaweiDeviceClassifierTest {
 
     private val classifier = HuaweiDeviceClassifier()
 
-    private fun device(name: String?, classic: Set<String> = emptySet(), advertised: Set<String> = emptySet()) = BleDiscoveredDevice(
+    private fun device(name: String?, classic: Set<String> = emptySet(), advertised: Set<String> = emptySet(), inquiry: Boolean = false) = BleDiscoveredDevice(
         address = "AA:BB:CC:DD:EE:FF",
         name = name,
         rssi = null,
         suggestedCapabilities = emptySet(),
         classicServiceUuids = classic,
         advertisedServiceUuids = advertised,
+        foundOverClassic = inquiry,
     )
 
     @Test
@@ -33,6 +34,15 @@ class HuaweiDeviceClassifierTest {
             assertEquals(HuaweiWatches.INTEGRATION, verdict.integration)
             assertEquals(BleDeviceKind.WATCH, verdict.kind)
         }
+    }
+
+    @Test
+    fun `a watch with a cuff is claimed by its name where the Classic inquiry found it, not at its second address on BLE`() {
+        for (name in listOf("HUAWEI WATCH D2-1A2", "huawei watch d3-0AB")) {
+            assertEquals(HuaweiWatches.INTEGRATION, classifier.classify(device(name, inquiry = true))?.integration)
+            assertNull(name, classifier.classify(device(name)))
+        }
+        assertNull(classifier.classify(device("HUAWEI FreeBuds 6", inquiry = true)))
     }
 
     @Test

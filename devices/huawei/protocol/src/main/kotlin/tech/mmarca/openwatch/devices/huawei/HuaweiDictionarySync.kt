@@ -13,9 +13,9 @@ public class HuaweiDictionaryEntry(
 )
 
 /**
- * The band's dictionary series (HRV, emotions, sleep apnea, altitude and the like), asked for one class at
- * a time over P2P from the band's file-sync app: entries changed from a time on, a batch at a
- * time, until a batch comes back empty.
+ * The band's dictionary series (HRV, emotions, sleep apnea, altitude, blood pressure and the
+ * like), asked for one class at a time over P2P from the band's file-sync app: entries changed
+ * from a time on, a batch at a time, until a batch comes back empty.
  */
 public class HuaweiDictionarySync(private val p2p: HuaweiP2P) {
 
@@ -76,6 +76,12 @@ public class HuaweiDictionarySync(private val p2p: HuaweiP2P) {
         public const val ARRHYTHMIA_SAVED: Int = 500007278
         public const val ALTITUDE_CLASS: Int = 200003
         public const val ALTITUDE_METRES: Int = 200003586
+
+        /** The readings of a watch with a cuff (a WATCH D2 or D3): the pressures in mmHg, and the pulse counted with them. */
+        public const val BLOOD_PRESSURE_CLASS: Int = 10002
+        public const val BLOOD_PRESSURE_SYSTOLIC: Int = 2006
+        public const val BLOOD_PRESSURE_DIASTOLIC: Int = 2007
+        public const val BLOOD_PRESSURE_PULSE: Int = 10002537
 
         private const val MAX_BATCHES = 100
 

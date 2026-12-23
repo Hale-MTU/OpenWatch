@@ -96,6 +96,37 @@ class HuaweiDictionarySyncTest {
     }
 
     @Test
+    fun `a cuff's reading reads as the watch lays it out, its class in four bytes, no end and flags of its own`() {
+        // The layout a WATCH D3 answers in; the figures are made up.
+        val at = 1_766_000_000_000L
+        val answer = byteArrayOf(1) + huaweiTlv {
+            int(0x01, 1)
+            int(0x02, HuaweiDictionarySync.BLOOD_PRESSURE_CLASS)
+            child(0x83) {
+                child(0x84) {
+                    long(0x05, at)
+                    long(0x0C, at)
+                    child(0x87) {
+                        for ((id, value) in listOf(2006 to 124.0, 2007 to 79.0, 10_002_537 to 66.0, 10_002_789 to 1.0, 10_002_462 to 4096.0)) {
+                            child(0x88) {
+                                int(0x09, id)
+                                long(0x0A, java.lang.Double.doubleToLongBits(value))
+                            }
+                        }
+                    }
+                }
+            }
+        }.encode()
+
+        val entry = HuaweiDictionarySync.parse(answer, HuaweiDictionarySync.BLOOD_PRESSURE_CLASS)!!.single()
+
+        assertEquals(listOf(at, at, at), listOf(entry.startMillis, entry.endMillis, entry.modifiedMillis))
+        assertEquals(124.0, entry.numbers[HuaweiDictionarySync.BLOOD_PRESSURE_SYSTOLIC])
+        assertEquals(79.0, entry.numbers[HuaweiDictionarySync.BLOOD_PRESSURE_DIASTOLIC])
+        assertEquals(66.0, entry.numbers[HuaweiDictionarySync.BLOOD_PRESSURE_PULSE])
+    }
+
+    @Test
     fun `the class goes as few bytes as hold it`() {
         assertEquals("07A1EC", HuaweiDictionarySync.minimal(500_204).huaweiHex())
         assertEquals("0C", HuaweiDictionarySync.minimal(12).huaweiHex())

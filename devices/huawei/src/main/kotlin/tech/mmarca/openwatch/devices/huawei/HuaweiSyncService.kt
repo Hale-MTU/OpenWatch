@@ -156,7 +156,7 @@ class HuaweiSyncService(
         if (nights) tally += sleep.sync(device, link, capabilities)
         if (stressed) stress.sync(device, link)
         if (hearts) ecg.sync(device, link)
-        tally.skipped += dictionary.sync(device, link, dictionary.classes(capabilities))
+        tally += dictionary.sync(device, link, dictionary.classes(capabilities))
         if (trained) tally += workouts.sync(device, link, capabilities)
     }
 
