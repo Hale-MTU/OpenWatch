@@ -114,6 +114,7 @@
     <string name="devices_last_reading">Poslední měření %1$s</string>
     <string name="devices_no_reading">Zatím žádné měření</string>
     <string name="devices_live_only">Otevřete pro živý tep</string>
+    <string name="devices_live_sensor_only">Otevřete pro živá měření</string>
     <string name="device_live_section">Živě</string>
     <string name="device_live_waiting">Čeká se na měření…</string>
     <string name="device_live_grant">Tento tep se čte z Health Connect, kam ho zapisuje jiná aplikace. Povolte OpenWatch číst tep, i na pozadí, aby ho aplikace, se kterou zaznamenáváte, dostávala, i když je OpenWatch zavřený.</string>

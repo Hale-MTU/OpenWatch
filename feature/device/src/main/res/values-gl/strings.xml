@@ -104,6 +104,7 @@
     <string name="devices_last_reading">Última lectura %1$s</string>
     <string name="devices_no_reading">Aínda sen lecturas</string>
     <string name="devices_live_only">Abre para ver a frecuencia cardíaca en directo</string>
+    <string name="devices_live_sensor_only">Abre para ver as súas lecturas en directo</string>
     <string name="device_live_section">En directo</string>
     <string name="device_live_waiting">Agardando por unha lectura…</string>
     <string name="device_live_grant">Esta frecuencia cardíaca lese de Health Connect, onde a escribe outra app. Permite que OpenWatch lea a frecuencia cardíaca, tamén en segundo plano, para que unha app coa que gravas a reciba mentres OpenWatch está pechado.</string>

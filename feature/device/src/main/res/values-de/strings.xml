@@ -105,6 +105,7 @@
     <string name="devices_last_reading">Letzter Messwert %1$s</string>
     <string name="devices_no_reading">Noch kein Messwert</string>
     <string name="devices_live_only">Öffnen, um die Herzfrequenz live zu sehen</string>
+    <string name="devices_live_sensor_only">Öffnen, um die Messwerte live zu sehen</string>
     <string name="device_live_section">Live</string>
     <string name="device_live_waiting">Warte auf einen Messwert…</string>
     <string name="device_live_grant">Diese Herzfrequenz wird aus Health Connect gelesen, wo eine andere App sie schreibt. Erlaube OpenWatch, die Herzfrequenz zu lesen, auch im Hintergrund, damit eine App, mit der du aufzeichnest, sie erhält, während OpenWatch geschlossen ist.</string>
