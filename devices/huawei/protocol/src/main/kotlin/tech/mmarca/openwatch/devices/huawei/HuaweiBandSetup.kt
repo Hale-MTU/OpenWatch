@@ -84,15 +84,16 @@ public class HuaweiBandSetup(
         private val WAIT: Duration = 2.seconds
 
         /**
-         * The agreements accepted, each at its version, as Huawei Health 17.0.11 sends them at each
-         * connection (a capture of 2026-12-20): the licence at its 2025 version, the device
-         * information one at its 2023 one, and no software update statement. The older set,
-         * all three at the 2023 version, had a band announce an agreement update after each reboot
-         * (its #3822).
+         * The agreements accepted, each at its version. Huawei Health 17.0.11 sends a Band 11 the
+         * first two (a capture of 2026-12-20): the licence at its 2025 version and the device
+         * information one. The software update statement is for a watch that updates itself: a GT 4
+         * told only the two announced a "Basic Service Statement update" (2026-12-23). A Watch 4 Pro
+         * told all three with the licence at its 2023 version announced a licence update after each reboot.
          */
         private val ACCEPTED = listOf(
             "user_license_agreement" to "20250716-20250716-20250716-0",
             "device_information_management" to "20230508-20230508-0-0",
+            "software_update_service_statement" to "20230508-20230508-0-0",
         )
 
         /** What the phone's app says it can do: six bytes of bits, the vendor's app sending nine. */
