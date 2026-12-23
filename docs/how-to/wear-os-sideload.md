@@ -117,7 +117,7 @@ Verified on 2026-10-08 on a Galaxy Watch8 (Wear OS on Android 16) that had been 
 
 1. On the phone, Bluetooth settings: pair the watch. A dual-mode watch appears twice, once per radio; either entry bonds both.
 2. In OpenWatch: on the home screen, add a watch. The scan offers the watch as a Wear OS watch once its service list names the OpenWatch watch app.
-3. On the watch's screen in OpenWatch, "Validate Wear OS App" should answer, and the Heart Rate Sync card pulls what the watch has recorded.
+3. On the watch's screen in OpenWatch, "Validate Wear OS app" should answer, and the Heart Rate Sync card pulls what the watch has recorded.
 
 ## 7. Turn off the other apps (optional)
 
