@@ -320,7 +320,7 @@ class HuaweiEphemerisRelayTest {
     }
 
     @Test
-    fun `a watch told there is none is refused when it asks again at once, unless asking again could bring it`() = runTest {
+    fun `a watch told there is none is heard out each time it asks again, and served once there is`() = runTest {
         bridgeAnswer = HuaweiBridgeAgnss.Ready(rtcm, now - 60_000)
         predictedAnswer = HuaweiBridgePredicted.Off
         wanted = PREDICTED_TAG
@@ -334,21 +334,15 @@ class HuaweiEphemerisRelayTest {
         now += 20_000
         band.ask()
         runCurrent()
-        assertEquals(listOf(100_000, 100_007), operations())
-        assertEquals(1, bridgeAsked.size)
+        assertEquals(listOf(100_000, 100_000), operations())
+        assertEquals(listOf(HuaweiEphemeris.NONE, HuaweiEphemeris.NONE), statuses)
 
-        // Refused once: the next ask, or one half a minute on, is heard out, as the switch may be on by then.
-        now += 20_000
-        predictedAnswer = HuaweiBridgePredicted.Failed
-        band.ask()
-        runCurrent()
-        assertEquals(100_000, operations().last())
-        // OpenBridge could not make it just now: it may the next time the watch asks.
+        // The wearer switched it on meanwhile.
         now += 20_000
         predictedAnswer = HuaweiBridgePredicted.Ready(listOf("HW_PGNSS_EXTRA" to extra), now, "20261223060319")
         band.ask()
         runCurrent()
-        assertEquals(100_000, operations().last())
+        assertEquals(listOf(100_000, 100_000, 100_000), operations())
         assertEquals(HuaweiEphemeris.READY, status)
     }
 

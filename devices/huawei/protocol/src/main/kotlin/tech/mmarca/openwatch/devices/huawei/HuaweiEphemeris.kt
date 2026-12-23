@@ -89,9 +89,6 @@ public object HuaweiEphemeris {
     public const val OK: Int = 100_000
     public const val REFUSED: Int = 100_001
 
-    /** To the watch's question itself: the phone cannot download, and there the update stops. */
-    public const val CANNOT_DOWNLOAD: Int = 100_007
-
     /** What the watch's question asks for: a new download. */
     public const val DOWNLOAD: Int = 1
 
