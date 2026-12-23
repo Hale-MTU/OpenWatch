@@ -12,11 +12,14 @@ import java.time.Instant
  * set of keys a session starts with is from before it, and a file with no key has none at all.
  *
  * Last comes one pass over the whole directory. A listing holds only what the watch counts as
- * new, and a Fenix 6X does not count a workout it recorded away from the phone, in either file
- * protocol, though it never handed it over (#144). So the sync reads every file the watch
- * holds and takes the workouts recorded since [wholeSince] that the phone does not hold,
- * whatever the watch's flag says. Older ones are the business of whatever app had the watch
- * before.
+ * new, so the sync asks for every file the watch holds and takes the workouts recorded since
+ * [wholeSince] that the phone does not hold, whatever the watch's flag says. Older ones are
+ * the business of whatever app had the watch before.
+ *
+ * It was written for a Fenix 6X whose workouts recorded away from the phone never came (#144).
+ * The cause was elsewhere: with a Wi-Fi network saved the watch uploads such a workout to
+ * Garmin itself and marks it synced, and its whole directory held the same four records as
+ * its listing of new files. So the pass has found nothing on the one watch it was seen on.
  */
 internal class GarminListingPasses(
     /** The most extra passes one sync makes. A watch that announces after every listing must not loop it. */

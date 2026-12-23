@@ -144,7 +144,7 @@ class GarminGattRadio @Inject constructor(
                 hydration = hydrationStore.log(device.id),
             ),
             trace = trace,
-            // Workouts the watch holds and never handed over, since it was added (#144).
+            // The whole directory is searched for workouts since the watch was added (#144).
             wholeDirectorySince = device.addedAt,
         )
 

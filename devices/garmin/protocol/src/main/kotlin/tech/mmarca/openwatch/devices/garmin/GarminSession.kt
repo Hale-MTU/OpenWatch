@@ -716,7 +716,7 @@ public class GarminSession(
                 return
             }
             if (passes.takeWholePass()) {
-                // A watch may not count a workout as new that it never handed over (#144).
+                // For a workout the watch marks synced that the phone never got. Not seen to list one yet (#144).
                 note("listing all")
                 startListing(all = true)
                 return
