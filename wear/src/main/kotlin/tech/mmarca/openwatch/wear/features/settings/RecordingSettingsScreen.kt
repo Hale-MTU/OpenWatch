@@ -92,6 +92,7 @@ internal class RecordingSettingsActions(
     val onSweatLoss: (Boolean) -> Unit = {},
     val onPlatformMotion: (Boolean) -> Unit = {},
     val onMoveReminder: (Boolean) -> Unit = {},
+    val onGpsSaver: (Boolean) -> Unit = {},
     val onPoolLength: (Int) -> Unit = {},
 )
 
@@ -151,6 +152,7 @@ internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (Record
             onPoolLength = viewModel::setPoolLength,
             onAutoStartWorkout = viewModel::setAutoStartWorkout,
             onMoveReminder = viewModel::setMoveReminder,
+            onGpsSaver = viewModel::setGpsSaver,
             onSweatLoss = viewModel::setSweatLoss,
             onPlatformMotion = viewModel::setPlatformMotion,
         )
@@ -258,6 +260,7 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
             }
             RecordingPage.WORKOUTS -> {
                 add(Toggle(R.string.settings_toggle_auto_pause, R.string.settings_auto_pause_explained, settings.autoPause, Icons.Outlined.PauseCircle, actions.onAutoPause))
+                add(Toggle(R.string.settings_toggle_gps_saver, R.string.settings_gps_saver_explained, settings.gpsSaver, Icons.Outlined.BatterySaver, actions.onGpsSaver))
                 add(Toggle(R.string.settings_toggle_auto_detect, R.string.settings_auto_detect_explained, settings.autoDetect, Icons.AutoMirrored.Outlined.DirectionsWalk, actions.onAutoDetect))
                 // Starting by itself follows detecting.
                 if (settings.autoDetect) add(Toggle(R.string.settings_toggle_auto_start, R.string.settings_auto_start_explained, settings.autoStartWorkout, Icons.Outlined.PlayCircle, actions.onAutoStartWorkout))
