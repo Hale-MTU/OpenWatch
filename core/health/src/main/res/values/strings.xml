@@ -4,8 +4,9 @@
     <string name="health_data_section_wearos">Written from a Wear OS watch</string>
     <string name="health_data_section_huawei">Written from a Huawei band or watch</string>
     <string name="health_data_section_fitbit">Written from a Fitbit tracker</string>
-    <string name="health_data_note_fitbit_steps">What the tracker counted since the last sync, as one record.</string>
-    <string name="health_data_note_fitbit_heart_rate">One reading each time the tracker is synced.</string>
+    <string name="health_data_note_fitbit_steps">What the tracker counted since the last sync, as one record; every five minutes while it is recorded all day.</string>
+    <string name="health_data_note_fitbit_calories">All the calories the tracker counted since the last sync, those burned at rest too, as one record; every five minutes while it is recorded all day.</string>
+    <string name="health_data_note_fitbit_heart_rate">One reading each time the tracker is synced; about one a minute while it is recorded all day.</string>
     <string name="health_data_section_scale">Written from the scale</string>
     <string name="health_data_section_omron">Written from an Omron blood pressure monitor</string>
     <string name="health_data_note_omron_blood_pressure">Each reading taken since the monitor was added, when you sync it.</string>

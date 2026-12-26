@@ -117,6 +117,14 @@ public class FakeTracker(
         return frame
     }
 
+    /** Whether the link was last told it may go slowly. */
+    public var resting: Boolean = false
+        private set
+
+    override fun rest(resting: Boolean) {
+        this.resting = resting
+    }
+
     override suspend fun write(frame: ByteArray) {
         check(frame.size <= maxFrame) { "a frame of ${frame.size} bytes on a link of $maxFrame" }
         if (!speaks) return
@@ -412,8 +420,22 @@ public class FakeTracker(
         private val PHONE = bytes(169, 254, 0, 2)
 
         /** `liveactivity`, with the fields a test names. */
-        public fun live(steps: Int? = null, distanceMillimetres: Int? = null, heartRate: Int? = null): ByteArray =
-            fields(*listOfNotNull(1 to 1_798_300_800, steps?.let { 2 to it }, distanceMillimetres?.let { 3 to it }, heartRate?.let { 7 to it }).toTypedArray())
+        public fun live(
+            steps: Int? = null,
+            distanceMillimetres: Int? = null,
+            heartRate: Int? = null,
+            calories: Int? = null,
+            confidence: Int? = null,
+        ): ByteArray = fields(
+            *listOfNotNull(
+                1 to 1_798_300_800,
+                steps?.let { 2 to it },
+                distanceMillimetres?.let { 3 to it },
+                calories?.let { 4 to it },
+                heartRate?.let { 7 to it },
+                confidence?.let { 8 to it },
+            ).toTypedArray(),
+        )
 
         /** A protobuf message of [fields]: a number each, or a text. */
         public fun fields(vararg fields: Pair<Int, Any>): ByteArray {

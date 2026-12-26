@@ -27,6 +27,9 @@ public interface FitbitTransport {
 
     /** The tracker's next frame. Fails once the link is gone. */
     public suspend fun read(): ByteArray
+
+    /** Whether the link may go slowly, to spare both batteries, as nobody waits for an answer. A link that knows one pace ignores it. */
+    public fun rest(resting: Boolean) {}
 }
 
 /** Where opening a session stands, for a screen to show. */

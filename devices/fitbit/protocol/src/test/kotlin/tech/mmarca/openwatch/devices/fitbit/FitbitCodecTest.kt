@@ -76,6 +76,13 @@ class FitbitCodecTest {
     }
 
     @Test
+    fun `the calories are read, and whether the tracker stands by its heart rate`() {
+        fun said(confidence: Int?) = checkNotNull(FitbitLiveActivity.parse(FakeTracker.live(steps = 0, heartRate = 64, calories = 95, confidence = confidence)))
+        assertEquals(FitbitLiveActivity(0, null, 64, caloriesToday = 95, isHeartRateSure = true), said(2))
+        assertEquals(listOf(false, false, true, true, true), listOf(0, 1, 2, 3, null).map { said(it).isHeartRateSure })
+    }
+
+    @Test
     fun `a path segment of 13 bytes and more has its length in a byte of its own`() {
         val request = Coap(Coap.CONFIRMABLE, Coap.GET, 1, ByteArray(0), "aspen/saved_devices")
         val bytes = request.encode()

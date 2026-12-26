@@ -25,7 +25,7 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
  * A tracker's heart rate and the day's steps, asked for each second while someone collects them
  * (the device screen, an app over OpenLink), one stream per tracker however many do. The link is up
  * for as long and a few seconds after, and dialled again if it drops. A tracker that refuses its
- * key is not: only another key helps. One still to be set up is asked again now and then. Nothing here is written to Health Connect.
+ * key is not: only another key helps. One still to be set up is asked again now and then. Nothing here is written to Health Connect: that is the [FitbitRecorder]'s.
  */
 @Singleton
 class FitbitLiveStream(

@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.devices.fitbit
 import android.Manifest
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Context
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
@@ -20,7 +21,8 @@ import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
 /**
  * Reads what the one tracker added answers, over `adb shell content call --method read`, with one of
  * [READS] as its argument, or none for all of them. The ci build only. It asks and never writes: a
- * path not in [READS] is refused. The answers are the caller's alone, and in no log.
+ * path not in [READS] is refused. The answers are the caller's alone, and in no log. `--method record`
+ * with `on` or `off` turns the switch of the tracker's screen, for a trial on a phone nobody is at.
  */
 class FitbitProbeProvider : ContentProvider() {
 
@@ -29,6 +31,7 @@ class FitbitProbeProvider : ContentProvider() {
     internal interface Dependencies {
         fun registry(): DeviceRegistry
         fun sessions(): FitbitSessions
+        fun recorder(): FitbitRecorder
     }
 
     override fun onCreate(): Boolean = true
@@ -36,12 +39,21 @@ class FitbitProbeProvider : ContentProvider() {
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         val context = checkNotNull(context)
         context.enforceCallingPermission(Manifest.permission.DUMP, null)
+        if (method == "record") return Bundle().apply { putString("result", record(context, arg)) }
         val paths = if (arg == null) READS else READS.filter { it == arg }
         val answer = if (method != "read" || paths.isEmpty()) "UNKNOWN" else {
             val app = EntryPointAccessors.fromApplication(context.applicationContext, Dependencies::class.java)
             runBlocking { withTimeoutOrNull(PATIENCE) { read(app, paths) } ?: "TIMEOUT" }
         }
         return Bundle().apply { putString("result", answer) }
+    }
+
+    private fun record(context: Context, arg: String?): String {
+        val app = EntryPointAccessors.fromApplication(context.applicationContext, Dependencies::class.java)
+        val device = app.registry().devices.singleOrNull { it.integration == FitbitTrackers.INTEGRATION && it.enabled } ?: return "not one tracker"
+        if (arg != "on" && arg != "off") return "UNKNOWN"
+        app.recorder().setRecorded(device.id, arg == "on")
+        return "recorded: $arg"
     }
 
     private suspend fun read(app: Dependencies, paths: List<String>): String {

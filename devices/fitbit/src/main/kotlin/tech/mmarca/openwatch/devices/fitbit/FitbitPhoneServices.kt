@@ -18,15 +18,18 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.withTimeoutOrNull
 import tech.mmarca.openwatch.devices.core.ble.GattLinkException
 
 /**
  * The GATT services a tracker looks for on the phone it is connected to, as its vendor's app
  * offers them: one for a location, which this app never gives, and one whose value the tracker
- * is notified of every few seconds, by which it knows the phone's side is alive. They hold
- * nothing: every answer is zeros. Up for the length of one link, for the tracker at [address];
- * any other device connected to the phone is refused.
+ * is notified of every few seconds: how fast the phone would have the link, by which it knows too
+ * that the phone's side is alive. They hold nothing else: every answer is zeros. Up for the
+ * length of one link, for the tracker at [address]; any other device connected to the phone is
+ * refused.
  */
 @SuppressLint("MissingPermission")
 internal class FitbitPhoneServices(
@@ -36,6 +39,8 @@ internal class FitbitPhoneServices(
 ) {
     /** The tracker while it is to be told the phone is alive; null while it is not connected, or asked not to be. */
     private val listener = MutableStateFlow<BluetoothDevice?>(null)
+
+    private val resting = MutableStateFlow(false)
 
     @Volatile
     private var server: BluetoothGattServer? = null
@@ -106,16 +111,21 @@ internal class FitbitPhoneServices(
         }
     }
 
-    /** Tells the tracker the phone is alive for as long as it is connected. Runs until cancelled. */
+    /** Tells the tracker the phone is alive, and the pace it would have, for as long as it is connected. Runs until cancelled. */
     suspend fun stayAlive() {
-        listener.collectLatest { tracker ->
+        combine(listener, resting, ::Pair).collectLatest { (tracker, resting) ->
             if (tracker == null) return@collectLatest
             delay(FIRST_BEAT)
             while (true) {
-                notifyAlive(tracker)
-                delay(BEAT)
+                notifyAlive(tracker, if (resting) SLOW else FAST)
+                delay(if (resting) RESTING_BEAT else BEAT)
             }
         }
+    }
+
+    /** Whether the tracker is told to take the link slowly from now on. */
+    fun rest(resting: Boolean) {
+        if (this.resting.getAndUpdate { resting } != resting) log("the link goes ${if (resting) "slow" else "fast"}")
     }
 
     fun close() {
@@ -124,13 +134,13 @@ internal class FitbitPhoneServices(
         server = null
     }
 
-    private fun notifyAlive(tracker: BluetoothDevice) {
+    private fun notifyAlive(tracker: BluetoothDevice, pace: Byte) {
         val server = server ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            server.notifyCharacteristicChanged(tracker, alive, false, byteArrayOf(0))
+            server.notifyCharacteristicChanged(tracker, alive, false, byteArrayOf(pace))
         } else {
             @Suppress("DEPRECATION")
-            alive.value = byteArrayOf(0)
+            alive.value = byteArrayOf(pace)
             @Suppress("DEPRECATION")
             server.notifyCharacteristicChanged(tracker, alive, false)
         }
@@ -189,5 +199,10 @@ internal class FitbitPhoneServices(
         val ADD = 5.seconds
         val FIRST_BEAT = 1.seconds
         val BEAT = 5.seconds
+        val RESTING_BEAT = 60.seconds
+
+        /** The paces, as the vendor's app has them. */
+        const val FAST: Byte = 0
+        const val SLOW: Byte = 1
     }
 }

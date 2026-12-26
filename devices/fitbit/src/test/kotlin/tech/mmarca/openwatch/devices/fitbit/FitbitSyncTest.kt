@@ -4,6 +4,7 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.time.Instant
@@ -77,7 +78,7 @@ class FitbitSyncTest {
 
     private fun TestScope.sessions() = FitbitSessions(radio, store, registry, backgroundScope)
 
-    private fun service(sessions: FitbitSessions) = FitbitSyncService(registry, store, sessions, sink, { now }, { zone })
+    private fun service(sessions: FitbitSessions) = FitbitSyncService(registry, sessions, FitbitReadings(store, sink) { zone }) { now }
 
     private fun synced(count: Int) = DeviceSyncResult.Succeeded(written = mapOf(SyncTally.READINGS to count))
 
@@ -140,6 +141,22 @@ class FitbitSyncTest {
         }
         assertEquals(synced(3), sync.sync(tracker))
         assertEquals(71L, (records.stored.getValue("fitbit_hr_${now.toEpochMilli()}") as HeartRateRecord).samples.single().beatsPerMinute)
+    }
+
+    @Test
+    fun `the calories are written as all that was burned, and a heart rate the tracker doubts is not`() = runTest {
+        val tracker = added()
+        granted = granted + HealthPermission.getWritePermission(TotalCaloriesBurnedRecord::class)
+        val sync = service(sessions())
+        makeTracker = { FakeTracker().apply { liveActivity = FakeTracker.live(steps, millimetres, heartRate, calories = 700) } }
+        assertEquals(synced(4), sync.sync(tracker))
+        val first = now
+        now = now.plusSeconds(3_600)
+        makeTracker = { FakeTracker().apply { liveActivity = FakeTracker.live(steps, millimetres, heartRate, calories = 771, confidence = 1) } }
+        assertEquals(synced(1), sync.sync(tracker))
+        val hour = records.stored.getValue("fitbit_calories_${first.toEpochMilli()}") as TotalCaloriesBurnedRecord
+        assertEquals(71.0, hour.energy.inKilocalories, 0.001)
+        assertEquals(now, hour.endTime)
     }
 
     @Test
@@ -240,7 +257,7 @@ class FitbitSyncTest {
     fun `a key the phone can no longer open is one to bring again`() = runTest {
         val tracker = added()
         val lost = FitbitStore(state, lostKeySeal())
-        val sync = FitbitSyncService(registry, lost, FitbitSessions(radio, lost, registry, backgroundScope), sink, { now }, { zone })
+        val sync = FitbitSyncService(registry, FitbitSessions(radio, lost, registry, backgroundScope), FitbitReadings(lost, sink) { zone }) { now }
         assertEquals(DeviceSyncResult.Failed(SyncFailure.Described(R.string.fitbit_sync_key_refused)), sync.sync(tracker))
         assertTrue(radio.links.isEmpty())
     }
@@ -298,7 +315,8 @@ class FitbitSyncTest {
         val sessions = sessions()
         val live = FitbitLiveStream(sessions, store, backgroundScope) { now }
         val pairing = FakeWatchPairing()
-        val family = FitbitDeviceFamily(state, pairing, sessions, live)
+        val recorder = FitbitRecorder(registry, store, sessions, FitbitReadings(store, sink) { zone }, FakeFitbitWakes(), backgroundScope) { now }
+        val family = FitbitDeviceFamily(state, pairing, sessions, live, recorder)
         service(sessions).sync(tracker)
         val watching = backgroundScope.launch { live.readings(tracker).collect {} }
         advanceTimeBy(5_000)

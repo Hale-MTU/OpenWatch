@@ -65,6 +65,10 @@ public data class FitbitLiveActivity(
     val stepsToday: Int?,
     val distanceTodayMillimetres: Int?,
     val heartRateBpm: Int?,
+    /** All it reckons the body burned, at rest too: it grows by the minute with nobody moving. */
+    val caloriesToday: Int? = null,
+    /** Whether the tracker stands by [heartRateBpm]. One that does not say is taken at its word. */
+    val isHeartRateSure: Boolean = true,
 ) {
     public companion object {
         internal fun parse(payload: ByteArray): FitbitLiveActivity? {
@@ -73,12 +77,19 @@ public data class FitbitLiveActivity(
                 stepsToday = fields.number(STEPS),
                 distanceTodayMillimetres = fields.number(DISTANCE),
                 heartRateBpm = fields.number(HEART_RATE)?.takeIf { it in HEART_RATES },
+                caloriesToday = fields.number(CALORIES),
+                isHeartRateSure = (fields.number(HEART_RATE_CONFIDENCE) ?: SURE) >= SURE,
             )
         }
 
         private const val STEPS = 2
         private const val DISTANCE = 3
+        private const val CALORIES = 4
         private const val HEART_RATE = 7
+        private const val HEART_RATE_CONFIDENCE = 8
+
+        /** Of 0 invalid, 1 tentative, 2 good and 3 good with the wearer still. */
+        private const val SURE = 2
         private val HEART_RATES = 25..250
     }
 }

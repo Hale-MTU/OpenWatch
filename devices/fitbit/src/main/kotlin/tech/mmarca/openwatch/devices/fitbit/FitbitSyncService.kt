@@ -1,7 +1,6 @@
 package tech.mmarca.openwatch.devices.fitbit
 
 import java.time.Instant
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
@@ -12,7 +11,6 @@ import tech.mmarca.openwatch.devices.core.RadioLeaseBusyException
 import tech.mmarca.openwatch.devices.core.RadioLeaseOwner
 import tech.mmarca.openwatch.devices.core.ble.GattLinkException
 import tech.mmarca.openwatch.devices.core.measure.MeasurementOutcome
-import tech.mmarca.openwatch.devices.core.measure.MeasurementSink
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPhase
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncProgress
@@ -26,24 +24,22 @@ import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /**
- * A tracker's sync: its battery and firmware, the steps and the distance it counted since the sync
- * before ([walkedSince]), and its heart rate now, handed to the [MeasurementSink], which keeps
- * them before Health Connect has them. What a tracker records over the day (sleep, its heart rate
- * minute by minute, workouts) it hands over in a form only its vendor's servers read.
+ * A tracker's sync: its battery and firmware, the steps, the distance and the calories it counted
+ * since the sync before, and its heart rate now, handed on ([FitbitReadings]). What a tracker
+ * records over the day (sleep, its heart rate minute by minute, workouts) it hands over in a form
+ * only its vendor's servers read; the [FitbitRecorder] asks it as it goes instead.
  */
 @Singleton
 class FitbitSyncService(
     private val registry: DeviceRegistry,
-    private val store: FitbitStore,
     private val sessions: FitbitSessions,
-    private val sink: MeasurementSink,
+    private val readings: FitbitReadings,
     private val now: () -> Instant,
-    private val zone: () -> ZoneId,
 ) : DeviceSyncPort {
 
     @Inject
-    constructor(registry: DeviceRegistry, store: FitbitStore, sessions: FitbitSessions, sink: MeasurementSink) :
-        this(registry, store, sessions, sink, Instant::now, ZoneId::systemDefault)
+    constructor(registry: DeviceRegistry, sessions: FitbitSessions, readings: FitbitReadings) :
+        this(registry, sessions, readings, Instant::now)
 
     override fun canSync(device: BleSensorDevice): Boolean = device.integration == FitbitTrackers.INTEGRATION
 
@@ -68,24 +64,19 @@ class FitbitSyncService(
         }
     }
 
-    /** What the tracker measures now, asked again for a while when it has no heart rate yet: its sensor may have been resting. */
+    /** What the tracker measures now, asked again for a while when it has no heart rate it stands by yet: its sensor may have been resting. */
     private suspend fun activity(deviceId: String, session: FitbitSession): FitbitLiveActivity {
         repeat(HEART_RATE_TRIES) {
             val activity = sessions.measured(deviceId, session)
-            if (activity.heartRateBpm != null) return activity
+            if (activity.heartRateBpm != null && activity.isHeartRateSure) return activity
             delay(HEART_RATE_PAUSE)
         }
         return sessions.measured(deviceId, session)
     }
 
     private suspend fun keep(device: BleSensorDevice, activity: FitbitLiveActivity, at: Instant): DeviceSyncResult {
-        val counters = activity.stepsToday?.let { FitbitCounters(at, it, activity.distanceTodayMillimetres) }
-        val walked = counters?.let { walkedSince(store.counters(device.id), it, zone()) }
-        val measurements = FitbitMeasurementRecords.measurements(walked, activity.heartRateBpm, at, zone())
-        val outcome = sink.accept(device, measurements)
-        // After the sink has them: a stop between the two hands the same stretch over again, under the same key.
-        counters?.let { store.putCounters(device.id, it) }
-        FitbitLog.log("${measurements.size} measurement(s), ${outcome.written} written")
+        val beat = activity.heartRateBpm?.takeIf { activity.isHeartRateSure }?.let { FitbitBeat(at, it) }
+        val outcome = readings.keepSync(device, activity.countersAt(at), beat)
         val result = outcome.asSyncResult()
         if (result is DeviceSyncResult.Succeeded) registry.markSynced(device.id, at)
         return result

@@ -1,7 +1,10 @@
 package tech.mmarca.openwatch.features.watches.fitbit
 
 import android.app.Application
+import kotlin.time.Duration
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -18,17 +21,24 @@ import org.robolectric.annotation.Config
 import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
+import tech.mmarca.openwatch.devices.core.measure.MeasurementOutcome
+import tech.mmarca.openwatch.devices.core.measure.MeasurementSink
+import tech.mmarca.openwatch.devices.core.measure.PushedMeasurement
 import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
 import tech.mmarca.openwatch.devices.fitbit.FakeTracker
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
 import tech.mmarca.openwatch.devices.fitbit.FitbitKey
 import tech.mmarca.openwatch.devices.fitbit.FitbitLiveStream
 import tech.mmarca.openwatch.devices.fitbit.FitbitRadio
+import tech.mmarca.openwatch.devices.fitbit.FitbitReadings
+import tech.mmarca.openwatch.devices.fitbit.FitbitRecorder
 import tech.mmarca.openwatch.devices.fitbit.FitbitSessions
 import tech.mmarca.openwatch.devices.fitbit.FitbitStore
 import tech.mmarca.openwatch.devices.fitbit.FitbitTrackers
 import tech.mmarca.openwatch.devices.fitbit.FitbitTransport
+import tech.mmarca.openwatch.devices.fitbit.FitbitWakes
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
+import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.navigation.DeviceDetail
 import tech.mmarca.openwatch.navigation.routeHandle
 import tech.mmarca.openwatch.util.MainDispatcherRule
@@ -62,8 +72,41 @@ class FitbitTrackerPanelViewModelTest {
 
     private fun TestScope.model(): FitbitTrackerPanelViewModel {
         val sessions = FitbitSessions(radio, store, registry, backgroundScope)
-        val family = FitbitDeviceFamily(state, FakeWatchPairing(), sessions, FitbitLiveStream(sessions, store, backgroundScope))
-        return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store)
+        val recorder = FitbitRecorder(registry, store, sessions, FitbitReadings(store, sink), wakes, backgroundScope)
+        recorder.start()
+        val family = FitbitDeviceFamily(state, FakeWatchPairing(), sessions, FitbitLiveStream(sessions, store, backgroundScope), recorder)
+        return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store, recorder)
+    }
+
+    private val sink = object : MeasurementSink {
+        override suspend fun accept(device: BleSensorDevice, measurements: List<PushedMeasurement>) = MeasurementOutcome(written = measurements.size)
+        override suspend fun retryPending(device: BleSensorDevice?) = MeasurementOutcome()
+        override val backlog = MutableStateFlow(emptyMap<String, MeasurementOutcome>())
+    }
+    private val wakes = object : FitbitWakes {
+        override suspend fun <T> awake(body: suspend () -> T): T = body()
+        override suspend fun <T> after(pause: Duration, body: suspend () -> T): T {
+            delay(pause)
+            return body()
+        }
+    }
+
+    @Test
+    fun `recording is off until switched on, and holds the link with no screen open`() = runTest(UnconfinedTestDispatcher()) {
+        val model = model()
+        assertFalse(model.recorded.value)
+        assertEquals(0, up)
+
+        model.setRecorded(true)
+        advanceTimeBy(5_000)
+        assertTrue(model.recorded.value)
+        assertTrue(store.isRecorded(device.id))
+        assertEquals(1, up)
+
+        model.setRecorded(false)
+        advanceTimeBy(5_000)
+        assertFalse(store.isRecorded(device.id))
+        assertEquals(0, up)
     }
 
     @Test

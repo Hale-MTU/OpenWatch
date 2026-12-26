@@ -5,10 +5,24 @@ import java.time.Instant
 import java.time.ZoneId
 
 /** What a tracker had counted since its midnight, as read [at]. */
-data class FitbitCounters(val at: Instant, val steps: Int, val distanceMillimetres: Int?)
+data class FitbitCounters(val at: Instant, val steps: Int, val distanceMillimetres: Int?, val calories: Int? = null) {
+
+    /**
+     * Whether the tracker began a new day since [last]: a count is lower. The calories tell it
+     * best, as they grow at rest too, where a day may begin with no step before or after.
+     */
+    fun startedAgainAfter(last: FitbitCounters): Boolean =
+        steps < last.steps || isLower(distanceMillimetres, last.distanceMillimetres) || isLower(calories, last.calories)
+
+    private fun isLower(now: Int?, before: Int?) = now != null && before != null && now < before
+}
+
+/** What [this] counted by [at]; null when the tracker said no steps. */
+internal fun FitbitLiveActivity.countersAt(at: Instant): FitbitCounters? =
+    stepsToday?.let { FitbitCounters(at, it, distanceTodayMillimetres, caloriesToday) }
 
 /** What was walked between two readings. */
-data class FitbitWalked(val from: Instant, val to: Instant, val steps: Int, val distanceMillimetres: Int?)
+data class FitbitWalked(val from: Instant, val to: Instant, val steps: Int, val distanceMillimetres: Int?, val calories: Int? = null)
 
 /**
  * What the tracker counted between [last], the reading before, and [now].
@@ -29,14 +43,19 @@ fun walkedSince(last: FitbitCounters?, now: FitbitCounters, zone: ZoneId): Fitbi
     val midnightIsPast = now.at >= midnight + MIDNIGHT_SLACK
     if (last == null) return if (midnightIsPast) all(midnight, now) else null
     if (last.at >= now.at) return null
-    val lower = now.steps < last.steps ||
-        (now.distanceMillimetres != null && last.distanceMillimetres != null && now.distanceMillimetres < last.distanceMillimetres)
-    if (lower || (last.at < midnight && midnightIsPast)) return all(maxOf(last.at, midnight), now)
-    val distance = if (now.distanceMillimetres != null && last.distanceMillimetres != null) now.distanceMillimetres - last.distanceMillimetres else null
-    return FitbitWalked(last.at, now.at, now.steps - last.steps, distance)
+    if (now.startedAgainAfter(last) || (last.at < midnight && midnightIsPast)) return all(maxOf(last.at, midnight), now)
+    return FitbitWalked(
+        from = last.at,
+        to = now.at,
+        steps = now.steps - last.steps,
+        distanceMillimetres = added(last.distanceMillimetres, now.distanceMillimetres),
+        calories = added(last.calories, now.calories),
+    )
 }
 
-private fun all(from: Instant, now: FitbitCounters) = FitbitWalked(from, now.at, now.steps, now.distanceMillimetres)
+private fun added(before: Int?, now: Int?): Int? = if (before != null && now != null) now - before else null
+
+private fun all(from: Instant, now: FitbitCounters) = FitbitWalked(from, now.at, now.steps, now.distanceMillimetres, now.calories)
 
 /** How far the tracker's midnight may be behind the phone's: more than a summer time's change, less than a night. */
 private val MIDNIGHT_SLACK: Duration = Duration.ofHours(3)

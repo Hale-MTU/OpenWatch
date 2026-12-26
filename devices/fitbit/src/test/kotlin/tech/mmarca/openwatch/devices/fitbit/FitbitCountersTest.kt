@@ -4,7 +4,9 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What was walked between two readings of a count that starts again at a midnight nobody says. */
@@ -63,6 +65,17 @@ class FitbitCountersTest {
             walked("2026-12-26T00:00", "2026-12-26T00:30", 40),
             walkedSince(read("2026-12-25T23:30", 8_000), read("2026-12-26T00:30", 40), zone),
         )
+    }
+
+    @Test
+    fun `a new day nobody has walked in yet is told by its calories`() {
+        val before = read("2026-12-25T23:58", 0).copy(calories = 1_640)
+        val after = read("2026-12-26T00:02", 0).copy(calories = 2)
+        assertTrue(after.startedAgainAfter(before))
+        assertEquals(walked("2026-12-26T00:00", "2026-12-26T00:02", 0).copy(calories = 2), walkedSince(before, after, zone))
+        assertFalse(before.copy(calories = 1_641).startedAgainAfter(before))
+        // One that says no calories is told by its steps alone.
+        assertFalse(read("2026-12-26T00:02", 0).startedAgainAfter(before))
     }
 
     @Test

@@ -83,7 +83,7 @@ The Fitbit trackers that talk to the phone over Gattlink, with a key of their ow
 
 | Tracker | Status | What was checked | Source |
 |---|---|---|---|
-| Fitbit Charge 6 | Partly tested | Pairing with its key, also right after a reset; the heart rate and steps live; a sync; and ending its setup after a reset, with an answer from Google's servers. Not yet checked: the schedule. The protocol is that of Gadgetbridge's [pull request 6273](https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/6273) | Developer |
+| Fitbit Charge 6 | Partly tested | Pairing with its key, also right after a reset; the heart rate and steps live; a sync; recording all day, for a short while only; and ending its setup after a reset, with an answer from Google's servers. Not yet checked: the schedule. The protocol is that of Gadgetbridge's [pull request 6273](https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/6273) | Developer |
 | Other Charge, Inspire, Luxe, Versa, Sense and Ace models | Expected | Recognised by name or by the service they advertise; whether they speak the same protocol is not known | |
 
 **To connect one, follow [Connect a Fitbit tracker](../how-to/fitbit-tracker.md).** There are two paths:
@@ -93,11 +93,13 @@ The Fitbit trackers that talk to the phone over Gattlink, with a key of their ow
 
 The key is the tracker's mobile-data key: `MD-`, the key's number, `-00000000:` and 32 characters. OpenWatch cannot get it for you, and keeps only the one the tracker names as its own, encrypted. To give a tracker a new key, add it again; what is kept for it stays.
 
-What works: its battery, its heart rate and the day's steps live while its screen is open or an app records with it over OpenLink, and a sync, on a tap or on the schedule. The tracker says only what it counted since its midnight, so a sync writes what was added since the last one, as one record for steps and one for distance, and one heart rate reading. Steps taken after a day's last sync are lost; a schedule keeps that small. The day starts by the tracker's own clock, which nothing sets once its app is gone: after a change of time zone or to summer time, the first sync of a day may count some steps twice or miss some.
+What works: its battery, its heart rate and the day's steps live while its screen is open or an app records with it over OpenLink, and a sync, on a tap or on the schedule. The tracker says only what it counted since its midnight, so a sync writes what was added since the last one, as one record each for steps, distance and calories, and one heart rate reading. The calories are all the tracker reckons were burned, at rest too. What it counts after a day's last sync is lost; a schedule keeps that small. The day starts by the tracker's own clock, which nothing sets once its app is gone: after a change of time zone or to summer time, the first sync of a day may count some steps twice or miss some.
+
+**Record all day** (experimental, off until you switch it on, on the tracker's screen): OpenWatch stays connected and writes the heart rate about once a minute, and the steps, distance and calories every five minutes, up to the last minute of each day. Heart rates the tracker itself is not sure of are left out, and so is the time it is out of reach. It uses more battery on the tracker and on the phone; how much is not measured yet.
 
 Without a key, a tracker that can broadcast its heart rate can still be added as a heart rate strap, under Other devices, while it broadcasts (see [Standard Bluetooth devices](#standard-bluetooth-devices)).
 
-Not supported: sleep, workouts, SpO2, heart rate variability and the heart rate through the day, which the tracker hands over in a form only Google's servers read; notifications, alarms and settings.
+Not supported: sleep, workouts, SpO2, heart rate variability and the heart rate it measured while not connected, which the tracker hands over in a form only Google's servers read. Alarms and settings are changed on the tracker: a Charge 6 takes neither from a phone. Notifications are not sent to it.
 
 ## Scales
 

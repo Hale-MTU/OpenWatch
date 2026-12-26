@@ -10,7 +10,9 @@ import javax.inject.Inject
 import kotlin.math.roundToInt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -21,6 +23,7 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.devices.core.LiveReading
 import tech.mmarca.openwatch.devices.core.LiveReadingKind
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
+import tech.mmarca.openwatch.devices.fitbit.FitbitRecorder
 import tech.mmarca.openwatch.devices.fitbit.FitbitStore
 import tech.mmarca.openwatch.navigation.DeviceDetail
 
@@ -42,8 +45,8 @@ data class FitbitLiveState(
 data class FitbitKeptState(val keyRefused: Boolean, val unmeasured: Boolean, val firmware: String?)
 
 /**
- * The Fitbit panel's state: the tracker's heart rate and steps while the screen is open, which is
- * what holds its link, and what the last session left: whether it refused its key, or to say what it
+ * The Fitbit panel's state: the tracker's heart rate and steps while the screen is open, which
+ * holds its link, the switch that has it recorded all day, and what the last session left: whether it refused its key, or to say what it
  * measures, and its firmware.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -53,6 +56,7 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     registry: DeviceRegistry,
     family: FitbitDeviceFamily,
     private val store: FitbitStore,
+    private val recorder: FitbitRecorder,
 ) : ViewModel() {
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
@@ -71,6 +75,16 @@ class FitbitTrackerPanelViewModel @Inject constructor(
         .distinctUntilChanged()
         .map { read() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(LIVE_STOP_TIMEOUT_MS), read())
+
+    private val _recorded = MutableStateFlow(store.isRecorded(deviceId))
+
+    /** Whether the tracker is recorded all day. */
+    val recorded: StateFlow<Boolean> = _recorded.asStateFlow()
+
+    fun setRecorded(recorded: Boolean) {
+        recorder.setRecorded(deviceId, recorded)
+        _recorded.value = recorded
+    }
 
     private fun read() = FitbitKeptState(
         keyRefused = store.isRefused(deviceId),

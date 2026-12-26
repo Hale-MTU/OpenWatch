@@ -14,8 +14,9 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
 /**
  * The Fitbit trackers that speak over Gattlink, as one family. A tracker is paired in the
  * add-a-watch flow with the key its wearer brings ([OnboardFitbitTrackerUseCase]), streams its
- * heart rate and steps while someone looks ([FitbitLiveStream]), and is synced on a tap, on the
- * schedule and over OpenLink ([FitbitSyncService]).
+ * heart rate and steps while someone looks ([FitbitLiveStream]), is synced on a tap, on the
+ * schedule and over OpenLink ([FitbitSyncService]), and is recorded all day for a wearer who has
+ * it so ([FitbitRecorder]).
  */
 @Singleton
 class FitbitDeviceFamily @Inject constructor(
@@ -23,6 +24,7 @@ class FitbitDeviceFamily @Inject constructor(
     private val pairingPort: WatchPairingPort,
     private val sessions: FitbitSessions,
     private val live: FitbitLiveStream,
+    private val recorder: FitbitRecorder,
 ) : DeviceFamily {
 
     override val id: String = FitbitTrackers.FAMILY_ID
@@ -39,6 +41,7 @@ class FitbitDeviceFamily @Inject constructor(
     /** The row is gone already: its session, its key and what else was kept, and the association. Records in Health Connect stay. */
     override suspend fun forget(device: BleSensorDevice, deleteHistory: Boolean) {
         live.forget(device.id)
+        recorder.forget(device.id)
         sessions.end(device.id)
         state.forget(device.id)
         runSuspendCatching { pairingPort.disassociateCompanion(device.address) }

@@ -61,7 +61,7 @@ class GattFitbitRadio @Inject constructor(
                             incoming.close(GattLinkException("link dropped"))
                         }
                         try {
-                            body(Link(gatt, write, incoming, maxFrame = mtu - ATT_HEADER))
+                            body(Link(gatt, write, incoming, maxFrame = mtu - ATT_HEADER, pace = phone::rest))
                         } finally {
                             dropped.cancel()
                         }
@@ -136,12 +136,15 @@ class GattFitbitRadio @Inject constructor(
         write: BluetoothGattCharacteristic,
         private val incoming: Channel<ByteArray>,
         override val maxFrame: Int,
+        private val pace: (Boolean) -> Unit,
     ) : FitbitTransport {
         private val write = write.apply { writeType = BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE }
 
         override suspend fun write(frame: ByteArray) = gatt.write(write, frame)
 
         override suspend fun read(): ByteArray = incoming.receive()
+
+        override fun rest(resting: Boolean) = pace(resting)
     }
 
     companion object {

@@ -35,7 +35,16 @@ class FitbitSessions @Inject constructor(
     private class Shared {
         val session = CompletableDeferred<FitbitSession>()
         var users = 0
+
+        /** Those of the [users] that wait for nothing. */
+        var resting = 0
+        var transport: FitbitTransport? = null
         lateinit var link: Job
+
+        /** The link goes slowly while nobody who uses it is in a hurry. Called under the lock. */
+        fun pace() {
+            if (users > 0) transport?.rest(resting == users)
+        }
     }
 
     /** The sessions up or opening, and the last link of each tracker, which the next waits out. Both under this map's lock. */
@@ -50,21 +59,29 @@ class FitbitSessions @Inject constructor(
     /**
      * Runs [body] with [device]'s session, opened if it is not up, holding the radio as [owner].
      * Fails with what kept it from opening; a session lost under [body] fails its next request.
+     * One that is [resting] uses it now and then, and leaves the link slow while no other user is not.
      */
-    suspend fun <T> use(device: BleSensorDevice, owner: String, body: suspend (FitbitSession) -> T): T {
+    suspend fun <T> use(device: BleSensorDevice, owner: String, resting: Boolean = false, body: suspend (FitbitSession) -> T): T {
         val shared = synchronized(open) {
             // In the map before its link starts: one that fails at once takes itself out again.
             val shared = open[device.id] ?: Shared().also {
                 open[device.id] = it
                 it.link = connect(device, owner, it)
             }
-            shared.also { it.users++ }
+            shared.also {
+                it.users++
+                if (resting) it.resting++
+                it.pace()
+            }
         }
         try {
             return body(shared.session.await())
         } finally {
             synchronized(open) {
-                if (--shared.users == 0) {
+                if (resting) shared.resting--
+                shared.users--
+                shared.pace()
+                if (shared.users == 0) {
                     open.remove(device.id, shared)
                     shared.link.cancel()
                 }
@@ -114,6 +131,10 @@ class FitbitSessions @Inject constructor(
                         store.putRefused(device.id, false)
                         _connections.update { it + (device.id to true) }
                         shared.session.complete(session)
+                        synchronized(open) {
+                            shared.transport = transport
+                            shared.pace()
+                        }
                         awaitCancellation()
                     }
                 }

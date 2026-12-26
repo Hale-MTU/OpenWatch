@@ -34,6 +34,7 @@ import tech.mmarca.openwatch.features.watches.toScreenError
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.OpenWatchOutlinedButton
 import tech.mmarca.openwatch.ui.components.SectionHeader
+import tech.mmarca.openwatch.ui.components.SwitchCard
 import tech.mmarca.openwatch.ui.components.formatDeviceTime
 import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
@@ -53,6 +54,15 @@ fun FitbitTrackerPanelRoute(
         WatchDevicePanel(
             afterHeader = {
                 FitbitSyncCard(device, sync, kept, onSync, onAllowSyncGrants)
+                if (device.enabled) {
+                    val recorded by viewModel.recorded.collectAsStateWithLifecycle()
+                    SwitchCard(
+                        title = stringResource(R.string.fitbit_record_title),
+                        checked = recorded,
+                        onCheckedChange = viewModel::setRecorded,
+                        info = stringResource(R.string.fitbit_record_info),
+                    )
+                }
                 // A tracker that refuses its key, or is still to be set up, says nothing: the card
                 // would wait for ever, and its link be held for it. A sync that works brings it back.
                 if (device.enabled && !kept.keyRefused && !kept.unmeasured) {

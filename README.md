@@ -37,13 +37,14 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   OpenVitals records shows on the band as it goes, with the band's heart rate and cadence sent back to the recording
   (not yet tried on a band). Tried on a HUAWEI Band 11; the other models of the same protocol are expected to work.
 - **Fitbit trackers**, over the tracker's own Bluetooth protocol, with no Fitbit or Google Health
-  app beside it (experimental, tried on one Charge 6): the steps and the
-  distance counted since the last sync and a heart rate, written to Health Connect; the heart rate
+  app beside it (experimental, tried on one Charge 6): the steps,
+  distance and calories counted since the last sync and a heart rate, written to Health Connect,
+  or, with a switch, all day as they are measured; the heart rate
   and the day's steps live while its screen is open or another app records with it; its battery.
   The tracker must have been set up once with its own app, and you need the key it got then, which
   OpenWatch cannot make. A tracker that was factory reset takes the same key and one more step.
   [docs/how-to/fitbit-tracker.md](docs/how-to/fitbit-tracker.md) goes through both. Sleep, workouts
-  and the heart rate through the day stay on the tracker, in a form only Google's servers read.
+  and what it measures while not connected stay on the tracker, in a form only Google's servers read.
 - **Wear OS watches**, through the OpenWatch watch app in `wear/`: heart rate, steps and
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an
   estimated sleep session per night, naps as their own sessions and the night's resting heart
