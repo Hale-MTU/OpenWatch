@@ -3,7 +3,7 @@
     <string name="fitbit_pair_key_label">Tracker\'s key</string>
     <string name="fitbit_pair_key_hint">The mobile-data key taken from the app the tracker was set up with: MD-, its number, a colon and 32 characters. You can paste several; the tracker picks its own.</string>
     <string name="fitbit_pair_title">Pair this tracker</string>
-    <string name="fitbit_pair_body">The tracker must have been set up with its own app once, and you need the key it got then. OpenWatch cannot make one. Close that app or turn its Bluetooth access off first, and keep the tracker close.</string>
+    <string name="fitbit_pair_body">All OpenWatch needs is the tracker\'s key, which it got when it was set up with its own app. OpenWatch cannot make one. Do not reset the tracker: it would have to be set up with that app again. Close that app or turn its Bluetooth access off first, and keep the tracker close.</string>
     <string name="fitbit_step_connecting">Connecting to the tracker</string>
     <string name="fitbit_step_bonding">Pairing with Android: accept it on the phone, and on the tracker if it asks</string>
     <string name="fitbit_step_pairing">Checking the key with the tracker</string>
@@ -28,13 +28,13 @@
     <string name="fitbit_live_body">Shown while this screen is open, and not saved.</string>
     <string name="fitbit_firmware">Firmware %1$s</string>
     <string name="fitbit_setup_section">Finish its setup</string>
-    <string name="fitbit_setup_body">A tracker that was reset stays on its setup screen until its maker\'s servers answer it, and OpenWatch has no internet access. Connect this phone to your computer with USB debugging on, and run 60_answer_setup.sh from fitbit-md-extractor there. It does the rest. Keep the tracker close.</string>
+    <string name="fitbit_setup_body">The tracker is still on its setup screen, as after a reset. Only its maker\'s servers can end that, so set it up once with its own app, then close that app and come back here. OpenWatch keeps the key, and a reset does not change it: there is nothing to enter again.</string>
     <string name="fitbit_setup_step_reading">Reading the tracker\'s request…</string>
     <string name="fitbit_setup_step_waiting">The computer is getting the answer…</string>
     <string name="fitbit_setup_step_writing">Writing the answer to the tracker…</string>
     <string name="fitbit_setup_step_failed">It did not work. Keep the tracker close, and run it again on the computer.</string>
-    <string name="fitbit_setup_files">Use files instead</string>
-    <string name="fitbit_setup_files_body">Save the tracker\'s request to a file, have it answered on a computer, then load the answer here soon after. The file can hold what the tracker recorded.</string>
+    <string name="fitbit_setup_computer">Use a computer instead</string>
+    <string name="fitbit_setup_computer_body">With fitbit-md-extractor on a computer, the tracker\'s own app is not needed on this phone. Connect the phone to it with USB debugging on, and run 60_answer_setup.sh there. Or save the tracker\'s request to a file, have it answered there, and load the answer here soon after. The file can hold what the tracker recorded.</string>
     <string name="fitbit_setup_save">Save the tracker\'s request</string>
     <string name="fitbit_setup_load">Load the answer</string>
     <string name="fitbit_setup_working">Talking to the tracker. Keep it close…</string>

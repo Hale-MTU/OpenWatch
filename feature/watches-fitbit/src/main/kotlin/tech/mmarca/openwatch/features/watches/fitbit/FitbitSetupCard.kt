@@ -32,7 +32,10 @@ import tech.mmarca.openwatch.ui.components.SectionHeader
 import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
 
-/** The setup of a tracker that was reset: how to have a computer do it and where that stands, and the way through files. */
+/**
+ * The setup of a tracker that was reset: its own app ends it, which needs nothing here. Folded away, a
+ * computer in place of that app, over adb or through files.
+ */
 @Composable
 internal fun FitbitSetupSection(viewModel: FitbitSetupViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -46,7 +49,7 @@ internal fun FitbitSetupSection(viewModel: FitbitSetupViewModel = hiltViewModel(
 
 @Composable
 private fun FitbitSetupCard(step: FitbitSetupStep, state: FitbitSetupUiState, onSave: () -> Unit, onLoad: () -> Unit) {
-    var showsFiles by rememberSaveable { mutableStateOf(false) }
+    var showsComputer by rememberSaveable { mutableStateOf(false) }
     val underWay = step == FitbitSetupStep.READING || step == FitbitSetupStep.WAITING || step == FitbitSetupStep.WRITING
     OpenWatchCard {
         Column(modifier = Modifier.fillMaxWidth().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -56,8 +59,8 @@ private fun FitbitSetupCard(step: FitbitSetupStep, state: FitbitSetupUiState, on
             }
             if (state.working) Outcome(R.string.fitbit_setup_working, working = true, isFailure = false)
             state.result?.let { result -> Outcome(result.text, working = false, isFailure = result.isFailure) }
-            if (showsFiles) {
-                Text(text = stringResource(R.string.fitbit_setup_files_body), style = MaterialTheme.typography.bodySmall)
+            if (showsComputer) {
+                Text(text = stringResource(R.string.fitbit_setup_computer_body), style = MaterialTheme.typography.bodySmall)
                 OpenWatchOutlinedButton(onClick = onSave, enabled = !state.working && !underWay, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.fitbit_setup_save))
                 }
@@ -65,7 +68,7 @@ private fun FitbitSetupCard(step: FitbitSetupStep, state: FitbitSetupUiState, on
                     Text(stringResource(R.string.fitbit_setup_load))
                 }
             } else {
-                TextButton(onClick = { showsFiles = true }, enabled = !underWay) { Text(stringResource(R.string.fitbit_setup_files)) }
+                TextButton(onClick = { showsComputer = true }, enabled = !underWay) { Text(stringResource(R.string.fitbit_setup_computer)) }
             }
         }
     }
