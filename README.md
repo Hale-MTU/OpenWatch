@@ -41,9 +41,9 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   distance counted since the last sync and a heart rate, written to Health Connect; the heart rate
   and the day's steps live while its screen is open or another app records with it; its battery.
   The tracker must have been set up once with its own app, and you need the key it got then, which
-  OpenWatch cannot make. After a reset its setup ends with that app, or with an answer you get from
-  Google's servers. Sleep, workouts and the heart rate through the day stay on the tracker, in a
-  form only Google's servers read.
+  OpenWatch cannot make. A tracker that was factory reset takes the same key and one more step.
+  [docs/how-to/fitbit-tracker.md](docs/how-to/fitbit-tracker.md) goes through both. Sleep, workouts
+  and the heart rate through the day stay on the tracker, in a form only Google's servers read.
 - **Wear OS watches**, through the OpenWatch watch app in `wear/`: heart rate, steps and
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an
   estimated sleep session per night, naps as their own sessions and the night's resting heart

@@ -28,13 +28,13 @@
     <string name="fitbit_live_body">Shown while this screen is open, and not saved.</string>
     <string name="fitbit_firmware">Firmware %1$s</string>
     <string name="fitbit_setup_section">Finish its setup</string>
-    <string name="fitbit_setup_body">The tracker is still on its setup screen, as after a reset. Only its maker\'s servers can end that, so set it up once with its own app, then close that app and come back here. OpenWatch keeps the key, and a reset does not change it: there is nothing to enter again.</string>
+    <string name="fitbit_setup_body">The tracker is still on its setup screen, as after a reset. Only its maker\'s servers can end that. Set it up once with its own app, close that app and come back here; if the tracker does not connect then, add it again with the same key, which a reset does not change. Or use a computer.</string>
     <string name="fitbit_setup_step_reading">Reading the tracker\'s request…</string>
     <string name="fitbit_setup_step_waiting">The computer is getting the answer…</string>
     <string name="fitbit_setup_step_writing">Writing the answer to the tracker…</string>
     <string name="fitbit_setup_step_failed">It did not work. Keep the tracker close, and run it again on the computer.</string>
     <string name="fitbit_setup_computer">Use a computer instead</string>
-    <string name="fitbit_setup_computer_body">With fitbit-md-extractor on a computer, the tracker\'s own app is not needed on this phone. Connect the phone to it with USB debugging on, and run 60_answer_setup.sh there. Or save the tracker\'s request to a file, have it answered there, and load the answer here soon after. The file can hold what the tracker recorded.</string>
+    <string name="fitbit_setup_computer_body">You need the computer you got the key with, and fitbit-md-extractor on it. Save the tracker\'s request here and copy the file to the computer. There, run 60_answer_setup.sh with that file. Copy the answer it makes back to this phone and load it here, all within a few minutes. An answer works once. The request can hold what the tracker recorded, and the computer sends it to the maker\'s servers.</string>
     <string name="fitbit_setup_save">Save the tracker\'s request</string>
     <string name="fitbit_setup_load">Load the answer</string>
     <string name="fitbit_setup_working">Talking to the tracker. Keep it close…</string>

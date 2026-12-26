@@ -2,7 +2,7 @@
 
 > **Status:** Current state, 2026-12-14. Experimental.
 > **Audience:** Users choosing or checking a device, and testers.
-> **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md).
+> **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md), [Connect a Fitbit tracker](../how-to/fitbit-tracker.md).
 
 OpenWatch talks to eight kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
 
@@ -86,18 +86,14 @@ The Fitbit trackers that talk to the phone over Gattlink, with a key of their ow
 | Fitbit Charge 6 | Partly tested | Pairing with its key, also right after a reset; the heart rate and steps live; a sync; and ending its setup after a reset, with an answer from Google's servers. Not yet checked: the schedule. The protocol is that of Gadgetbridge's [pull request 6273](https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/6273) | Developer |
 | Other Charge, Inspire, Luxe, Versa, Sense and Ace models | Expected | Recognised by name or by the service they advertise; whether they speak the same protocol is not known | |
 
-What you need first:
+**To connect one, follow [Connect a Fitbit tracker](../how-to/fitbit-tracker.md).** There are two paths:
 
-- The tracker, set up with its own app. If it works there, its key is all OpenWatch needs. Do not reset it.
-- The tracker's mobile-data key, which it got then, taken from that app. It is written `MD-`, the key's number, `-00000000:` and 32 characters. OpenWatch does not get it for you. Keep it: a Charge 6 that was reset and connected to its own app again still used the same one.
+1. **A tracker that works with the Fitbit or Google Health app:** get its key on a computer, once, and enter it in OpenWatch. That is all it needs. Do not reset it.
+2. **A tracker that was factory reset:** the same key still works, but the tracker stays on its setup screen and shares no heart rate or steps until Google's servers have answered a request it makes. OpenWatch saves that request to a file, a computer gets the answer, and OpenWatch loads it. Setting the tracker up with its own app again does the same.
 
-To add it: close the Fitbit or Google Health app, or take its Bluetooth access away, as a tracker may answer only one app. Then in OpenWatch, Home, Pair a watch, pick the tracker and paste its key. With several keys, paste them all: the tracker says which is its own, and OpenWatch keeps only that one, encrypted. Once the key has worked, Android asks to pair with the tracker, unless it already is: accept it. If the tracker was reset, forget it in Android's Bluetooth settings before you add it. If the pairing fails, Show what happened has its steps, with no key or address in them. To give a tracker a new key, add it again; what is kept for it stays.
+The key is the tracker's mobile-data key: `MD-`, the key's number, `-00000000:` and 32 characters. OpenWatch cannot get it for you, and keeps only the one the tracker names as its own, encrypted. To give a tracker a new key, add it again; what is kept for it stays.
 
 What works: its battery, its heart rate and the day's steps live while its screen is open or an app records with it over OpenLink, and a sync, on a tap or on the schedule. The tracker says only what it counted since its midnight, so a sync writes what was added since the last one, as one record for steps and one for distance, and one heart rate reading. Steps taken after a day's last sync are lost; a schedule keeps that small. The day starts by the tracker's own clock, which nothing sets once its app is gone: after a change of time zone or to summer time, the first sync of a day may count some steps twice or miss some.
-
-**After a reset** the tracker keeps its key and pairs with OpenWatch, but stays on its setup screen and shares no heart rate or steps. Only Google's servers end that, on the account the tracker belongs to, and OpenWatch has no internet access. Set the tracker up with its own app again, then close that app: OpenWatch kept the key, so there is nothing to enter again.
-
-A computer can take that app's place. Under **Finish its setup**, on the tracker's screen in OpenWatch, that is **Use a computer instead**: connect the phone with USB debugging on, and run `60_answer_setup.sh` of [fitbit-md-extractor](https://codeberg.org/mmarca-tech/fitbit-md-extractor) there. It takes under a minute, with nothing to tap on the phone. Or save the tracker's request to a file there and load the answer from one. An answer is good once, and sets the tracker's clock to when it was made, so load it soon.
 
 Without a key, a tracker that can broadcast its heart rate can still be added as a heart rate strap, under Other devices, while it broadcasts (see [Standard Bluetooth devices](#standard-bluetooth-devices)).
 

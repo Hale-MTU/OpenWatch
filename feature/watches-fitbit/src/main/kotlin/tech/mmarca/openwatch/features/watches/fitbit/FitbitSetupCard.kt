@@ -34,7 +34,7 @@ import tech.mmarca.openwatch.ui.theme.Spacing
 
 /**
  * The setup of a tracker that was reset: its own app ends it, which needs nothing here. Folded away, a
- * computer in place of that app, over adb or through files.
+ * computer in place of that app, through files; one connected over adb shows here how far it is.
  */
 @Composable
 internal fun FitbitSetupSection(viewModel: FitbitSetupViewModel = hiltViewModel()) {
