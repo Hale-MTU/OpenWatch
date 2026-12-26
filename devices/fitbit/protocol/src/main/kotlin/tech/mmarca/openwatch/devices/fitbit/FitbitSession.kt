@@ -87,6 +87,25 @@ public class FitbitSession private constructor(
     public suspend fun liveActivity(): FitbitLiveActivity = get("liveactivity", FitbitLiveActivity::parse)
 
     /**
+     * What the tracker answers a read of [path] with, as it is, for a build that looks into a
+     * tracker. Fails with a [FitbitRefusalException] that names the refusal.
+     */
+    public suspend fun read(path: String): ByteArray {
+        val content = ByteArrayOutputStream()
+        var answer = exchange(Coap.GET, path)
+        while (true) {
+            content.write(answer.payload)
+            val got = answer.asked ?: break
+            if (!got.more) break
+            if (answer.payload.size != got.size || content.size() > LARGEST_CONTENT) throw FitbitAnswerException("$path cannot be read")
+            answer = exchange(Coap.GET, path, asked = Coap.Block(content.size(), got.size, more = false))
+            if (answer.asked?.offset != content.size()) throw FitbitAnswerException("$path came out of turn")
+        }
+        log("$path -> ${content.size()} bytes")
+        return content.toByteArray()
+    }
+
+    /**
      * Has the tracker take a request to bond for the next [seconds], 255 at most. Outside of that
      * it leaves one from a phone unanswered.
      */

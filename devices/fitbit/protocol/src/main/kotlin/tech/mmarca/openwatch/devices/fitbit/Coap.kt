@@ -69,9 +69,11 @@ internal class Coap(
         out.write(token)
         path.split('/').filter { it.isNotEmpty() }.forEachIndexed { index, segment ->
             val value = segment.encodeToByteArray()
-            require(value.size < EXTENDED_BYTE) { "a path segment is short" }
+            require(value.size < EXTENDED_BYTE + 256) { "a path segment is short" }
             // An option is numbered from the one before it: the path's first segment, then no further.
-            out.write(((if (index == 0) URI_PATH else 0) shl 4) or value.size)
+            val step = if (index == 0) URI_PATH else 0
+            out.write((step shl 4) or minOf(value.size, EXTENDED_BYTE))
+            if (value.size >= EXTENDED_BYTE) out.write(value.size - EXTENDED_BYTE)
             out.write(value)
         }
         var option = URI_PATH

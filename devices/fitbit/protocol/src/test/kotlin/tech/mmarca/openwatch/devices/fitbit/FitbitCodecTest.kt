@@ -76,6 +76,16 @@ class FitbitCodecTest {
     }
 
     @Test
+    fun `a path segment of 13 bytes and more has its length in a byte of its own`() {
+        val request = Coap(Coap.CONFIRMABLE, Coap.GET, 1, ByteArray(0), "aspen/saved_devices")
+        val bytes = request.encode()
+        assertEquals("40010001" + "b5617370656e" + "0d00" + "saved_devices".encodeToByteArray().toHexString(), bytes.toHexString())
+        assertEquals("/aspen/saved_devices", Coap.parse(bytes)?.path)
+        val longest = "a".repeat(268)
+        assertEquals("/$longest", Coap.parse(Coap(Coap.CONFIRMABLE, Coap.GET, 1, ByteArray(0), longest).encode())?.path)
+    }
+
+    @Test
     fun `how the tracker's clock stands is told without the time`() {
         val now = 1_798_300_800L
         fun standing(clock: Long?) = checkNotNull(
