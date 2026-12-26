@@ -47,7 +47,7 @@ data class DevicesUiState(
      * sensor, a foot pod): no reading is kept for them either, and a recording takes what they stream.
      */
     val liveSensorOnly: Set<String> = emptySet(),
-    /** What the scan found that one of those families claims and no watch family does. */
+    /** What the scan found that one of those families claims and no watch family keeps to itself. */
     val candidates: List<DeviceCandidate> = emptyList(),
     val isScanning: Boolean = false,
     val showAddFlow: Boolean = false,
@@ -196,10 +196,13 @@ class DevicesViewModel @Inject constructor(
         sensorCoordinator.stopScan()
     }
 
-    /** Each scanned device a pairing family claims, under the first that does; never one a watch family claims. */
+    /** Each scanned device a pairing family claims, under the first that does; never one a watch family keeps to itself. */
     private fun candidates(discovered: List<BleDiscoveredDevice>): List<DeviceCandidate> =
         discovered
-            .filter { sensorCoordinator.classifyDiscoveredDevice(it) == DeviceClassification.SENSOR }
+            .filter { device ->
+                val classification = sensorCoordinator.classifyDiscoveredDevice(device)
+                classification == DeviceClassification.SENSOR || classification.alsoSensor
+            }
             .mapNotNull { device ->
                 families.pairing.entries.firstNotNullOfOrNull { (familyId, pairing) ->
                     pairing.claim(device)?.let { kind -> DeviceCandidate(device, familyId, kind) }

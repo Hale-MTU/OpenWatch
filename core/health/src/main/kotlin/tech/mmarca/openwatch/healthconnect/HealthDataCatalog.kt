@@ -41,6 +41,9 @@ enum class HealthDataSection(@param:StringRes val titleRes: Int) {
 
     /** The Huawei bands and watches (`:devices:huawei`). */
     HUAWEI_WATCH(R.string.health_data_section_huawei),
+
+    /** The Fitbit trackers (`:devices:fitbit`). */
+    FITBIT_TRACKER(R.string.health_data_section_fitbit),
     SCALE(R.string.health_data_section_scale),
 
     /** The devices of the Bluetooth standard health profiles (`:devices:ble-standard`). */
@@ -150,6 +153,11 @@ object HealthDataCatalog {
             write(FloorsClimbedRecord::class),
             write(TotalCaloriesBurnedRecord::class),
             write(Vo2MaxRecord::class),
+        ),
+        HealthDataSection.FITBIT_TRACKER to listOf(
+            write(StepsRecord::class, R.string.health_data_note_fitbit_steps),
+            write(DistanceRecord::class, R.string.health_data_note_fitbit_steps),
+            write(HeartRateRecord::class, R.string.health_data_note_fitbit_heart_rate),
         ),
         HealthDataSection.SCALE to listOf(
             write(WeightRecord::class),

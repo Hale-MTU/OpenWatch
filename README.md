@@ -1,7 +1,7 @@
 # OpenWatch
 
 The devices half of [OpenVitals](https://github.com/Hale-MTU/OpenVitals): a Wear OS
-watch app, the phone-to-watch link, and a phone app that pairs a Garmin, Huawei or Wear OS watch,
+watch app, the phone-to-watch link, and a phone app that pairs a Garmin, Huawei or Wear OS watch, a Fitbit tracker,
 a Xiaomi S400 scale and an Omron blood pressure monitor, copies what they record into Health
 Connect, and manages them. OpenVitals stays the dashboard that shows the data; OpenWatch is
 where it comes from.
@@ -36,6 +36,14 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   follow, music and a picture for its photo face can be sent from the phone. With its switch on, a run, walk or ride
   OpenVitals records shows on the band as it goes, with the band's heart rate and cadence sent back to the recording
   (not yet tried on a band). Tried on a HUAWEI Band 11; the other models of the same protocol are expected to work.
+- **Fitbit trackers**, over the tracker's own Bluetooth protocol, with no Fitbit or Google Health
+  app beside it (experimental, tried on one Charge 6): the steps and the
+  distance counted since the last sync and a heart rate, written to Health Connect; the heart rate
+  and the day's steps live while its screen is open or another app records with it; its battery.
+  The tracker must have been set up once with its own app, and you need the key it got then, which
+  OpenWatch cannot make. After a reset its setup ends with that app, or with an answer you get from
+  Google's servers. Sleep, workouts and the heart rate through the day stay on the tracker, in a
+  form only Google's servers read.
 - **Wear OS watches**, through the OpenWatch watch app in `wear/`: heart rate, steps and
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an
   estimated sleep session per night, naps as their own sessions and the night's resting heart

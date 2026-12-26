@@ -5,7 +5,7 @@ The implementation guide for anyone, agent or person, working in this repository
 ## What this is
 
 OpenWatch is the devices half of OpenVitals: the Wear OS watch app (`:wear`), the
-phone-to-watch link (`:wearlink`), and a phone app (`:app`) that pairs Garmin, Huawei and Wear OS
+phone-to-watch link (`:wearlink`), and a phone app (`:app`) that pairs Garmin, Huawei, Fitbit and Wear OS
 watches, a Xiaomi S400 scale, Omron blood pressure monitors and devices of the Bluetooth
 standard health profiles (a heart rate strap), writes what they record to Health Connect, and manages them. OpenVitals is the dashboard. The two share no code at run time; this repository's
 device code was copied from OpenVitals 2.16.0 and adapted at a few seams
@@ -37,6 +37,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `feature/monitors-omron` (`:feature:monitors-omron`) — the Omron blood pressure monitors' screens: their panel in the device screen (the sync, the monitor's last readings with what it flagged on each and why one was not written, the import of the readings from before it was added, and the switch for the sync a reading starts), bound under the family's name (`OmronFeatureModule`). It depends on `:devices:omron` and `:feature:device`.
 - `feature/scales-xiaomi` (`:feature:scales-xiaomi`) — the S400 scale's screens: Home's scale section with its add flow, and the scale's own destination, bound under the family's name (`XiaomiScaleFeatureModule`). It depends on `:devices:xiaomi` and `:feature:device`.
 - `feature/watches-huawei` (`:feature:watches-huawei`) — the Huawei bands' screens: their panel in the device screen and their pairing in the add-a-watch flow (`HuaweiFeatureModule`), the screens the panel opens (the data, the alarms, the settings, the watch faces), whose routes it declares, and the camera screen (`BandCameraActivity`, declared in the app's manifest). It depends on `:devices:huawei` and `:feature:device`.
+- `feature/watches-fitbit` (`:feature:watches-fitbit`) — the Fitbit trackers' screens: their panel in the device screen (the sync, and the heart rate and steps while it is open) and their pairing in the add-a-watch flow, whose one field is the tracker's key, bound under the family's name (`FitbitFeatureModule`). It depends on `:devices:fitbit` and `:feature:device`.
 - `feature/watches-garmin` (`:feature:watches-garmin`) — the Garmin watches' screens: their panel in the device screen and their pairing in the add-a-watch flow, bound under the family's name (`GarminFeatureModule`), and the screens the panel opens (the data, the alarms, the settings tree, the point), whose routes it declares; the notifications' apps are `:feature:device`'s. It depends on `:devices:garmin` and `:feature:device`.
 - `core/model` (`:core:model`) and `core/fit` (`:core:fit`) — pure Kotlin on the JDK, with
   the app's package names: `domain/model`, `domain/preferences` and `core/geo` (coordinate
@@ -167,6 +168,18 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   files down and up, sleep, stress, P2P and its dictionary, workouts, notifications, weather,
   alarms, settings, watch faces, calendar, camera, GPS, DataSync). Ported code
   (AGPL-3.0, the module's `NOTICE`); `FakeHuaweiBand` and its fixtures simulate a band.
+- `devices/fitbit` (`:devices:fitbit`) — the Fitbit trackers that speak over Gattlink as one
+  family, `FITBIT`: their link (`GattFitbitRadio`: `GattLink` under the radio lease, with the
+  services a tracker looks for on the phone up beside it, `FitbitPhoneServices`, the app's only
+  GATT server), the pairing (`OnboardFitbitTrackerUseCase`: the session opened with the
+  mobile-data key the wearer brings, Android's bond in it, then the association), the one session
+  a tracker's users share (`FitbitSessions`), the live heart rate and steps (`FitbitLiveStream`),
+  the sync (`FitbitSyncService`: the steps and distance counted since the last one, `walkedSince`,
+  and a heart rate) and what it keeps per tracker (`FitbitStore`: the key sealed); `FitbitModule` binds it.
+- `devices/fitbit/protocol` (`:devices:fitbit:protocol`, package `devices/fitbit`) — the trackers'
+  protocol, pure Kotlin with `explicitApi()`: Gattlink, IPv4 and UDP, the DTLS server keyed by the
+  tracker's key, CoAP and the messages, behind `FitbitSession`. Ported code (AGPL-3.0, the
+  module's `NOTICE`); `FakeTracker`, a test fixture, simulates a tracker.
 - `link-host` (`:link-host`, package `link`) — the OpenLink host: the exported
   `OpenWatchLinkService` (in its manifest), the capabilities, the first-party list, the
   streaming notification and the elevation tiles OpenVitals hands over (`LinkElevationTiles`,

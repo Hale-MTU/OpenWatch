@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fitbit_pair_key_label">Tracker\'s key</string>
+    <string name="fitbit_pair_key_hint">The mobile-data key taken from the app the tracker was set up with: MD-, its number, a colon and 32 characters. You can paste several; the tracker picks its own.</string>
+    <string name="fitbit_pair_title">Pair this tracker</string>
+    <string name="fitbit_pair_body">The tracker must have been set up with its own app once, and you need the key it got then. OpenWatch cannot make one. Close that app or turn its Bluetooth access off first, and keep the tracker close.</string>
+    <string name="fitbit_step_connecting">Connecting to the tracker</string>
+    <string name="fitbit_step_bonding">Pairing with Android: accept it on the phone, and on the tracker if it asks</string>
+    <string name="fitbit_step_pairing">Checking the key with the tracker</string>
+    <string name="fitbit_step_reading">Reading what the tracker is</string>
+    <string name="fitbit_step_associating">Asking Android for access</string>
+    <string name="fitbit_step_associating_hint">Optional. Allowing this lets syncing continue reliably in the background.</string>
+    <string name="fitbit_pair_no_key">Enter the tracker\'s key first.</string>
+    <string name="fitbit_pair_not_a_key">This is not a key. It should look like MD-1234ABCD-00000000: followed by 32 characters, 0 to 9 and A to F.</string>
+    <string name="fitbit_pair_other_key">The tracker uses another key than the one you entered. If you have several, paste them all.</string>
+    <string name="fitbit_pair_not_set_up">The tracker has no key yet. Set it up once with its own app, get its key, and try again.</string>
+    <string name="fitbit_pair_key_refused">The tracker does not accept this key. Get its key again and try once more.</string>
+    <string name="fitbit_pair_bond_refused">The key works, but the tracker did not pair with Android. Try again, and accept the pairing request when it appears.</string>
+    <string name="fitbit_pair_unreachable">Could not reach the tracker. Keep it close, make sure its own app is not connected to it, on this phone or another, then try again. If it was reset, forget it in Android\'s Bluetooth settings first.</string>
+    <string name="fitbit_pair_busy">The tracker is busy with another part of OpenWatch. Wait a moment and try again.</string>
+    <string name="fitbit_sync_body">Sync writes the steps and the distance the tracker counted since the last sync to Health Connect, and its heart rate now. Steps taken after a day\'s last sync are not counted.</string>
+    <string name="fitbit_sync_now">Sync tracker</string>
+    <string name="fitbit_syncing">Syncing tracker…</string>
+    <string name="fitbit_live_section">Now</string>
+    <string name="fitbit_live_heart_rate">Heart rate</string>
+    <string name="fitbit_live_heart_rate_value">%1$d bpm</string>
+    <string name="fitbit_live_steps">Steps today</string>
+    <string name="fitbit_live_body">Shown while this screen is open, and not saved.</string>
+    <string name="fitbit_firmware">Firmware %1$s</string>
+    <string name="fitbit_setup_section">Finish its setup</string>
+    <string name="fitbit_setup_body">A tracker that was reset stays on its setup screen until its maker\'s servers answer it, and OpenWatch has no internet access. Save the tracker\'s request to a file, have it answered on a computer, then load the answer here. The file can hold what the tracker recorded. Or set the tracker up once with its own app.</string>
+    <string name="fitbit_setup_save">Save the tracker\'s request</string>
+    <string name="fitbit_setup_load">Load the answer</string>
+    <string name="fitbit_setup_working">Talking to the tracker. Keep it close…</string>
+    <string name="fitbit_setup_request_saved">The request is saved. Have it answered, then load the answer.</string>
+    <string name="fitbit_setup_request_failed">The tracker did not give its request. Keep it close and try again.</string>
+    <string name="fitbit_setup_not_an_answer">This file could not be read, or is empty.</string>
+    <string name="fitbit_setup_answer_failed">The tracker did not take the answer. Keep it close and try again, or save a new request.</string>
+    <string name="fitbit_setup_still_waiting">The tracker took the answer, but does not share what it measures yet. Look at its screen, then sync.</string>
+    <string name="fitbit_setup_done">The tracker is set up.</string>
+</resources>

@@ -1,0 +1,137 @@
+package tech.mmarca.openwatch.devices.fitbit
+
+import kotlin.math.abs
+
+/** What a tracker says of itself. A field it left out is null. */
+public data class FitbitDeviceInfo(
+    val batteryPercent: Int?,
+    val charging: Boolean,
+    /** Its firmware, as its build names it or by its numbers. */
+    val firmware: String?,
+    val productId: Int?,
+    /** What its own clock says, in seconds since 1970. */
+    val clock: Int? = null,
+) {
+    /**
+     * How its clock stands to [now], in seconds since 1970, in words that tell no time. One that
+     * was reset has lost it, and only its vendor's app is known to set it.
+     */
+    internal fun clockAgainst(now: Long): String {
+        val off = abs((clock ?: return "not told") - now)
+        return when {
+            off <= CLOCK_SLACK -> "right"
+            off <= LONGEST_ZONE && (off + CLOCK_SLACK) % QUARTER <= 2 * CLOCK_SLACK -> "off by a time zone"
+            off <= DAY -> "off by less than a day"
+            else -> "not set"
+        }
+    }
+
+    public companion object {
+        internal fun parse(payload: ByteArray): FitbitDeviceInfo? {
+            val fields = ProtobufFields.read(payload) ?: return null
+            val numbers = listOf(SYSTEM_MAJOR, SYSTEM_MINOR, SYSTEM_DEBUG).map { fields.number(it) }
+            return FitbitDeviceInfo(
+                batteryPercent = fields.number(BATTERY_LEVEL)?.takeIf { it in 0..100 },
+                charging = fields.number(ON_CHARGER) ?: 0 != 0,
+                firmware = fields.text(GIT_DESCRIBE)?.takeIf { it.isNotBlank() }
+                    ?: numbers.takeWhile { it != null }.takeIf { it.size >= 2 }?.joinToString("."),
+                productId = fields.number(PRODUCT_ID),
+                clock = fields.number(DEVICE_TIME),
+            )
+        }
+
+        private const val SYSTEM_MAJOR = 3
+        private const val SYSTEM_MINOR = 4
+        private const val SYSTEM_DEBUG = 5
+        private const val ON_CHARGER = 10
+        private const val BATTERY_LEVEL = 13
+        private const val DEVICE_TIME = 14
+        private const val GIT_DESCRIBE = 15
+        private const val PRODUCT_ID = 17
+
+        /** In seconds: how far a right clock may be off, and what time zones differ by. */
+        private const val CLOCK_SLACK = 60L
+        private const val QUARTER = 900L
+        private const val LONGEST_ZONE = 14 * 3_600L + CLOCK_SLACK
+        private const val DAY = 86_400L
+    }
+}
+
+/**
+ * What a tracker measures now, and what it has counted since its own midnight. A field it left
+ * out is null; so is a heart rate no heart has, as while the tracker is off the wrist.
+ */
+public data class FitbitLiveActivity(
+    val stepsToday: Int?,
+    val distanceTodayMillimetres: Int?,
+    val heartRateBpm: Int?,
+) {
+    public companion object {
+        internal fun parse(payload: ByteArray): FitbitLiveActivity? {
+            val fields = ProtobufFields.read(payload) ?: return null
+            return FitbitLiveActivity(
+                stepsToday = fields.number(STEPS),
+                distanceTodayMillimetres = fields.number(DISTANCE),
+                heartRateBpm = fields.number(HEART_RATE)?.takeIf { it in HEART_RATES },
+            )
+        }
+
+        private const val STEPS = 2
+        private const val DISTANCE = 3
+        private const val HEART_RATE = 7
+        private val HEART_RATES = 25..250
+    }
+}
+
+/** The fields of one protobuf message, flat: every number and text the app reads is at the top level. */
+internal class ProtobufFields private constructor(private val numbers: Map<Int, Long>, private val bytes: Map<Int, ByteArray>) {
+
+    /** The number in [field], or null when it is absent or larger than any count is. */
+    fun number(field: Int): Int? = numbers[field]?.takeIf { it in 0..Int.MAX_VALUE }?.toInt()
+
+    fun text(field: Int): String? = bytes[field]?.decodeToString()
+
+    companion object {
+        private const val VARINT = 0
+        private const val FIXED_64 = 1
+        private const val BYTES = 2
+        private const val FIXED_32 = 5
+
+        /** The fields of [message], or null when it is no protobuf message. A field given twice keeps its last value. */
+        fun read(message: ByteArray): ProtobufFields? {
+            val numbers = mutableMapOf<Int, Long>()
+            val bytes = mutableMapOf<Int, ByteArray>()
+            var at = 0
+
+            fun varint(): Long? {
+                var value = 0L
+                for (shift in 0 until 64 step 7) {
+                    if (at >= message.size) return null
+                    val next = message.u8(at++)
+                    value = value or ((next and 0x7F).toLong() shl shift)
+                    if (next and 0x80 == 0) return value
+                }
+                return null
+            }
+
+            while (at < message.size) {
+                val key = varint() ?: return null
+                val field = (key ushr 3).toInt()
+                val size = when ((key and 7).toInt()) {
+                    VARINT -> {
+                        numbers[field] = varint() ?: return null
+                        0
+                    }
+                    FIXED_64 -> 8
+                    BYTES -> varint()?.takeIf { it in 0..message.size - at }?.toInt() ?: return null
+                    FIXED_32 -> 4
+                    else -> return null
+                }
+                if (at + size > message.size) return null
+                if ((key and 7).toInt() == BYTES) bytes[field] = message.copyOfRange(at, at + size)
+                at += size
+            }
+            return ProtobufFields(numbers, bytes)
+        }
+    }
+}

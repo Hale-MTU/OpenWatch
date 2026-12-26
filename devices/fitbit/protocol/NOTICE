@@ -1,0 +1,26 @@
+The Fitbit protocol in this module (Gattlink and its reset, the IPv4 and UDP around a datagram,
+the DTLS server keyed by a mobile-data key, the CoAP requests and the messages' fields) is a
+Kotlin port of the Fitbit support proposed to Gadgetbridge in
+https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/6273, read at commit 297e38b3ac, which is
+under the GNU Affero General Public License, version 3 or later, the licence of this repository
+(LICENSE).
+
+How `:devices:fitbit` confirms a tracker's services before a session follows Fitbit's Golden Gate
+(https://github.com/Google-Health-API/golden-gate, Copyright 2017-2020 Fitbit, Inc, Apache License
+2.0), whose code is not copied.
+
+The files the protocol was ported from are those under
+app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/fitbit and
+app/src/main/proto/fitbit.
+
+    Copyright (C) 2026 Marc
+
+    Gadgetbridge is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Gadgetbridge is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.

@@ -1,0 +1,193 @@
+package tech.mmarca.openwatch.devices.fitbit
+
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
+import android.bluetooth.BluetoothGattServer
+import android.bluetooth.BluetoothGattServerCallback
+import android.bluetooth.BluetoothGattService
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
+import android.content.Context
+import android.os.Build
+import java.util.UUID
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withTimeoutOrNull
+import tech.mmarca.openwatch.devices.core.ble.GattLinkException
+
+/**
+ * The GATT services a tracker looks for on the phone it is connected to, as its vendor's app
+ * offers them: one for a location, which this app never gives, and one whose value the tracker
+ * is notified of every few seconds, by which it knows the phone's side is alive. They hold
+ * nothing: every answer is zeros. Up for the length of one link, for the tracker at [address];
+ * any other device connected to the phone is refused.
+ */
+@SuppressLint("MissingPermission")
+internal class FitbitPhoneServices(
+    private val context: Context,
+    private val address: String,
+    private val log: (String) -> Unit,
+) {
+    /** The tracker while it is to be told the phone is alive; null while it is not connected, or asked not to be. */
+    private val listener = MutableStateFlow<BluetoothDevice?>(null)
+
+    @Volatile
+    private var server: BluetoothGattServer? = null
+
+    @Volatile
+    private var added = CompletableDeferred<Boolean>()
+
+    private val alive = notifying(PHONE_ALIVE)
+
+    private val callback = object : BluetoothGattServerCallback() {
+
+        override fun onServiceAdded(status: Int, service: BluetoothGattService) {
+            added.complete(status == BluetoothGatt.GATT_SUCCESS)
+        }
+
+        override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
+            if (device.isTracker()) listener.value = device.takeIf { newState == BluetoothProfile.STATE_CONNECTED }
+        }
+
+        override fun onCharacteristicReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, characteristic: BluetoothGattCharacteristic) =
+            answer(device, requestId, offset, ByteArray(if (characteristic.uuid == PHONE_STATE) PHONE_STATE_SIZE else 1))
+
+        override fun onDescriptorReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, descriptor: BluetoothGattDescriptor) =
+            answer(device, requestId, offset, ByteArray(2))
+
+        override fun onCharacteristicWriteRequest(
+            device: BluetoothDevice,
+            requestId: Int,
+            characteristic: BluetoothGattCharacteristic,
+            preparedWrite: Boolean,
+            responseNeeded: Boolean,
+            offset: Int,
+            value: ByteArray?,
+        ) {
+            if (responseNeeded) answer(device, requestId, 0, ByteArray(0))
+        }
+
+        override fun onDescriptorWriteRequest(
+            device: BluetoothDevice,
+            requestId: Int,
+            descriptor: BluetoothGattDescriptor,
+            preparedWrite: Boolean,
+            responseNeeded: Boolean,
+            offset: Int,
+            value: ByteArray?,
+        ) {
+            if (device.isTracker() && descriptor.characteristic.service.uuid == PHONE_GATTLINK) {
+                val on = value.contentEquals(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+                log("the tracker turned the phone's notifications ${if (on) "on" else "off"}")
+                listener.value = device.takeIf { on }
+            }
+            if (responseNeeded) answer(device, requestId, 0, ByteArray(0))
+        }
+
+        override fun onExecuteWrite(device: BluetoothDevice, requestId: Int, execute: Boolean) = answer(device, requestId, 0, ByteArray(0))
+    }
+
+    /** Puts the services up, before the tracker is dialled: it looks for them as soon as it is connected. */
+    suspend fun open() {
+        val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+        val opened = manager.openGattServer(context, callback) ?: throw GattLinkException("the phone offers no services")
+        server = opened
+        // One at a time: Android takes the next only once it says it has the one before.
+        for (service in listOf(location(), gattlink())) {
+            added = CompletableDeferred()
+            val taken = opened.addService(service) && withTimeoutOrNull(ADD) { added.await() } == true
+            if (!taken) throw GattLinkException("a service of the phone's was refused")
+        }
+    }
+
+    /** Tells the tracker the phone is alive for as long as it is connected. Runs until cancelled. */
+    suspend fun stayAlive() {
+        listener.collectLatest { tracker ->
+            if (tracker == null) return@collectLatest
+            delay(FIRST_BEAT)
+            while (true) {
+                notifyAlive(tracker)
+                delay(BEAT)
+            }
+        }
+    }
+
+    fun close() {
+        listener.value = null
+        server?.close()
+        server = null
+    }
+
+    private fun notifyAlive(tracker: BluetoothDevice) {
+        val server = server ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            server.notifyCharacteristicChanged(tracker, alive, false, byteArrayOf(0))
+        } else {
+            @Suppress("DEPRECATION")
+            alive.value = byteArrayOf(0)
+            @Suppress("DEPRECATION")
+            server.notifyCharacteristicChanged(tracker, alive, false)
+        }
+    }
+
+    private fun answer(device: BluetoothDevice, requestId: Int, offset: Int, value: ByteArray) {
+        val status = if (device.isTracker()) BluetoothGatt.GATT_SUCCESS else BluetoothGatt.GATT_FAILURE
+        server?.sendResponse(device, requestId, status, offset, value.copyOfRange(offset.coerceAtMost(value.size), value.size))
+    }
+
+    private fun BluetoothDevice.isTracker() = address.equals(this@FitbitPhoneServices.address, ignoreCase = true)
+
+    private fun location() = BluetoothGattService(LOCATION, BluetoothGattService.SERVICE_TYPE_PRIMARY).apply {
+        addCharacteristic(notifying(locationPart(1)))
+        addCharacteristic(notifying(locationPart(2)))
+        addCharacteristic(
+            BluetoothGattCharacteristic(
+                locationPart(3),
+                BluetoothGattCharacteristic.PROPERTY_WRITE or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE,
+                BluetoothGattCharacteristic.PERMISSION_WRITE,
+            ),
+        )
+        addCharacteristic(notifying(locationPart(4)))
+    }
+
+    private fun gattlink() = BluetoothGattService(PHONE_GATTLINK, BluetoothGattService.SERVICE_TYPE_PRIMARY).apply {
+        addCharacteristic(notifying(PHONE_STATE))
+        addCharacteristic(alive)
+        addCharacteristic(notifying(PHONE_THIRD))
+    }
+
+    /** A characteristic the tracker can read and be notified of. */
+    private fun notifying(uuid: UUID) = BluetoothGattCharacteristic(
+        uuid,
+        BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_NOTIFY,
+        BluetoothGattCharacteristic.PERMISSION_READ,
+    ).apply {
+        addDescriptor(BluetoothGattDescriptor(CCCD, BluetoothGattDescriptor.PERMISSION_READ or BluetoothGattDescriptor.PERMISSION_WRITE))
+    }
+
+    private companion object {
+        val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+
+        val LOCATION: UUID = locationPart(0)
+
+        /** The location service, 0, and its characteristics, 1 to 4. */
+        fun locationPart(number: Int): UUID = UUID.fromString("16bcfd0$number-253f-c348-e831-0db3e334d580")
+
+        /** The phone's Gattlink service: what a tracker reads its state from, and is told it is alive by. */
+        val PHONE_GATTLINK: UUID = UUID.fromString("abbafc00-e56a-484c-b832-8b17cf6cbfe8")
+        val PHONE_STATE: UUID = UUID.fromString("abbafc01-e56a-484c-b832-8b17cf6cbfe8")
+        val PHONE_ALIVE: UUID = UUID.fromString("abbafc02-e56a-484c-b832-8b17cf6cbfe8")
+        val PHONE_THIRD: UUID = UUID.fromString("abbafc03-e56a-484c-b832-8b17cf6cbfe8")
+        const val PHONE_STATE_SIZE = 18
+
+        val ADD = 5.seconds
+        val FIRST_BEAT = 1.seconds
+        val BEAT = 5.seconds
+    }
+}

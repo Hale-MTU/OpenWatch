@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fitbit_sync_key_refused">The tracker does not accept the key kept for it. Get its key again, then add the tracker again with it.</string>
+    <string name="fitbit_sync_unmeasured">The tracker connects, but does not share what it measures. If its screen still asks to be set up, finish that first, then sync again.</string>
+</resources>

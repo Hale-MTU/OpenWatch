@@ -4,7 +4,7 @@
 > **Audience:** Users choosing or checking a device, and testers.
 > **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md).
 
-OpenWatch talks to seven kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
+OpenWatch talks to eight kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
 
 **Status:**
 
@@ -76,6 +76,28 @@ OpenWatch speaks Huawei's own Bluetooth protocol and asks each band what it can 
 Not supported: Honor Band 7, 9 and 10 (another service and pairing), Huawei earbuds, and a firmware update of the band.
 
 To add one: put the band in pairing mode (a new or reset band shows it on its screen), then in OpenWatch, Home, Pair a watch, pick it. OpenWatch pairs it with Android and then with the band; nothing needs typing. A band paired with another phone must be reset first (on the band: Settings, System, Reset). One used with the Huawei app can be reset too, or keep what it holds: stop the Huawei app, then type your Huawei ID in the pairing's optional Huawei ID field, or afterwards under the band's Band settings, Huawei ID (see [Watches](watches.md#huawei-bands)).
+
+## Fitbit trackers
+
+The Fitbit trackers that talk to the phone over Gattlink, with a key of their own in place of the vendor's app. **Experimental: tried on one Charge 6.**
+
+| Tracker | Status | What was checked | Source |
+|---|---|---|---|
+| Fitbit Charge 6 | Partly tested | Pairing with its key, also right after a reset; the heart rate and steps live; a sync; and ending its setup after a reset, with an answer from Google's servers. Not yet checked: the schedule. The protocol is that of Gadgetbridge's [pull request 6273](https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/6273) | Developer |
+| Other Charge, Inspire, Luxe, Versa, Sense and Ace models | Expected | Recognised by name or by the service they advertise; whether they speak the same protocol is not known | |
+
+What you need first:
+
+- The tracker, set up once with its own app. OpenWatch cannot give a tracker its key: that takes Google's servers. Nor can it end a tracker's setup alone: one that was reset pairs with OpenWatch, but stays on its setup screen and shares no heart rate or steps. Its screen in OpenWatch then has **Finish its setup**: it saves the tracker's request to a file and loads the answer from one. Load it soon: the tracker's clock is set to when the answer was made. Or set it up with its own app again. The answer comes from Google's servers, on the account the tracker belongs to, so something outside OpenWatch has to get it.
+- The tracker's mobile-data key, which it got then, taken from that app. It is written `MD-`, the key's number, `-00000000:` and 32 characters. OpenWatch does not get it for you. Keep it: a Charge 6 that was reset and connected to its own app again still used the same one.
+
+To add it: close the Fitbit or Google Health app, or take its Bluetooth access away, as a tracker may answer only one app. Then in OpenWatch, Home, Pair a watch, pick the tracker and paste its key. With several keys, paste them all: the tracker says which is its own, and OpenWatch keeps only that one, encrypted. Once the key has worked, Android asks to pair with the tracker, unless it already is: accept it. If the tracker was reset, forget it in Android's Bluetooth settings before you add it. If the pairing fails, Show what happened has its steps, with no key or address in them. To give a tracker a new key, add it again; what is kept for it stays.
+
+What works: its battery, its heart rate and the day's steps live while its screen is open or an app records with it over OpenLink, and a sync, on a tap or on the schedule. The tracker says only what it counted since its midnight, so a sync writes what was added since the last one, as one record for steps and one for distance, and one heart rate reading. Steps taken after a day's last sync are lost; a schedule keeps that small. The day starts by the tracker's own clock, which nothing sets once its app is gone: after a change of time zone or to summer time, the first sync of a day may count some steps twice or miss some.
+
+Without a key, a tracker that can broadcast its heart rate can still be added as a heart rate strap, under Other devices, while it broadcasts (see [Standard Bluetooth devices](#standard-bluetooth-devices)).
+
+Not supported: sleep, workouts, SpO2, heart rate variability and the heart rate through the day, which the tracker hands over in a form only Google's servers read; notifications, alarms and settings.
 
 ## Scales
 

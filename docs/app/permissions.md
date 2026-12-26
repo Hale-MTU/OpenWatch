@@ -29,6 +29,11 @@ A Huawei watch with a cuff (a WATCH D2 or D3) also writes `WRITE_BLOOD_PRESSURE`
 with the pulse as `WRITE_HEART_RATE`. Without the blood pressure grant the watch is not asked for
 its readings, so they wait on it, and the sync names the missing grant.
 
+A Fitbit tracker's sync writes `WRITE_STEPS` and `WRITE_DISTANCE`, one record each for what the
+tracker counted since the last sync, and `WRITE_HEART_RATE`, one reading. Each waits on the phone
+until its grant is in, and the sync names the missing grants. The heart rate and steps its screen
+shows live are not written.
+
 What the entries made on a Wear OS watch write, each when the phone pulls it: `WRITE_HYDRATION`,
 `WRITE_WEIGHT`, `WRITE_BLOOD_PRESSURE`, `WRITE_BODY_FAT`, `WRITE_OXYGEN_SATURATION`,
 `WRITE_RESPIRATORY_RATE`, `WRITE_BODY_TEMPERATURE`, `WRITE_BLOOD_GLUCOSE`, `WRITE_HEIGHT`,
@@ -150,6 +155,14 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | `WRITE_BLOOD_GLUCOSE` | What you log on the watch, by hand. |
 | `WRITE_HEIGHT` | What you log on the watch, by hand. |
 | `WRITE_VO2_MAX` | An estimate from a walk or run you record on the watch with its route, when your body profile holds a resting heart rate. |
+
+**Written from a Fitbit tracker**
+
+| Permission | When, or what for |
+| --- | --- |
+| `WRITE_STEPS` | What the tracker counted since the last sync, as one record. |
+| `WRITE_DISTANCE` | What the tracker counted since the last sync, as one record. |
+| `WRITE_HEART_RATE` | One reading each time the tracker is synced. |
 
 **Written from the scale**
 

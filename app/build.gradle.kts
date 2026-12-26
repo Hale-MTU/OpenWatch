@@ -141,6 +141,8 @@ dependencies {
     // The Omron monitors' screens, bound into the device screen's contributions.
     implementation(project(":feature:monitors-omron"))
     implementation(project(":feature:watches-huawei"))
+    // The Fitbit trackers' screens, bound under the family's name.
+    implementation(project(":feature:watches-fitbit"))
     // The screens every device family shares, and the contributions a family's screens plug in through.
     implementation(project(":feature:device"))
     // Home's frame; the app's HomeRoute fills its sections.
@@ -181,6 +183,8 @@ dependencies {
     // AirPods and Beats through LibrePods, which bind themselves (LibrePodsModule).
     implementation(project(":devices:librepods"))
     implementation(project(":devices:huawei"))
+    // The Fitbit trackers, which bind themselves (FitbitModule); the protocol comes with them.
+    implementation(project(":devices:fitbit"))
     implementation(project(":wearlink"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
@@ -296,12 +300,15 @@ tasks.withType<Test>().configureEach {
         ":devices:omron:testCiUnitTest",
         ":devices:omron:protocol:test",
         ":devices:librepods:testCiUnitTest",
+        ":devices:fitbit:testCiUnitTest",
+        ":devices:fitbit:protocol:test",
         ":link-host:testCiUnitTest",
         ":feature:watches-garmin:testCiUnitTest",
         ":feature:scales-xiaomi:testCiUnitTest",
         ":feature:watches-wearos:testCiUnitTest",
         ":feature:monitors-omron:testCiUnitTest",
         ":feature:watches-huawei:testCiUnitTest",
+        ":feature:watches-fitbit:testCiUnitTest",
         ":feature:device:testCiUnitTest",
         ":feature:home:testCiUnitTest",
         ":feature:settings:testCiUnitTest",
@@ -335,12 +342,15 @@ tasks.withType<Test>().configureEach {
         "scannedOmronMain" to "devices/omron/src/main",
         "scannedOmronProtocolMain" to "devices/omron/protocol/src/main",
         "scannedLibrePodsMain" to "devices/librepods/src/main",
+        "scannedFitbitMain" to "devices/fitbit/src/main",
+        "scannedFitbitProtocolMain" to "devices/fitbit/protocol/src/main",
         "scannedLinkHostMain" to "link-host/src/main",
         "scannedFeatureWatchesGarminMain" to "feature/watches-garmin/src/main",
         "scannedFeatureScalesXiaomiMain" to "feature/scales-xiaomi/src/main",
         "scannedFeatureWatchesWearosMain" to "feature/watches-wearos/src/main",
         "scannedFeatureMonitorsOmronMain" to "feature/monitors-omron/src/main",
         "scannedFeatureWatchesHuaweiMain" to "feature/watches-huawei/src/main",
+        "scannedFeatureWatchesFitbitMain" to "feature/watches-fitbit/src/main",
         "scannedFeatureDeviceMain" to "feature/device/src/main",
         "scannedFeatureHomeMain" to "feature/home/src/main",
         "scannedFeatureSettingsMain" to "feature/settings/src/main",
@@ -361,6 +371,7 @@ tasks.withType<Test>().configureEach {
         "scannedOmronBuild" to "devices/omron/build.gradle.kts",
         "scannedLibrePodsBuild" to "devices/librepods/build.gradle.kts",
         "scannedHuaweiBuild" to "devices/huawei/build.gradle.kts",
+        "scannedFitbitBuild" to "devices/fitbit/build.gradle.kts",
         // ...and which device modules a screen module depends on.
         "scannedFeatureHealthconnectBuild" to "feature/healthconnect/build.gradle.kts",
         "scannedFeatureConnectedappsBuild" to "feature/connectedapps/build.gradle.kts",
@@ -370,6 +381,7 @@ tasks.withType<Test>().configureEach {
         "scannedFeatureWatchesWearosBuild" to "feature/watches-wearos/build.gradle.kts",
         "scannedFeatureMonitorsOmronBuild" to "feature/monitors-omron/build.gradle.kts",
         "scannedFeatureWatchesHuaweiBuild" to "feature/watches-huawei/build.gradle.kts",
+        "scannedFeatureWatchesFitbitBuild" to "feature/watches-fitbit/build.gradle.kts",
         "scannedFeatureScalesXiaomiBuild" to "feature/scales-xiaomi/build.gradle.kts",
         "scannedFeatureWatchesGarminBuild" to "feature/watches-garmin/build.gradle.kts",
         "scannedPrivacyPolicy" to "PRIVACY.md",

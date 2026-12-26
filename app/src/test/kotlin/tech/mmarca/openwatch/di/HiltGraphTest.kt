@@ -57,9 +57,9 @@ class HiltGraphTest {
 
     @Test
     fun `every integration contributes its sync port and its presence observer`() {
-        // Garmin, Wear OS, the Omron monitors and the Huawei bands sync; the scale and the Garmin bridge watch for presence.
+        // Garmin, Wear OS, the Omron monitors, the Huawei bands and the Fitbit trackers sync; the scale and the Garmin bridge watch for presence.
         assertThat(syncPorts.map { it::class.simpleName })
-            .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService", "OmronSyncService", "HuaweiSyncService")
+            .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService", "OmronSyncService", "HuaweiSyncService", "FitbitSyncService")
         assertThat(presenceObservers.map { it::class.simpleName })
             .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector", "HuaweiLinkHub")
         // Each family that mirrors the phone's notifications, as its own module binds it into the
@@ -75,17 +75,29 @@ class HiltGraphTest {
                 "OMRON", "OmronDeviceFamily",
                 "HUAWEI", "HuaweiDeviceFamily",
                 "LIBREPODS", "LibrePodsDeviceFamily",
+                "FITBIT", "FitbitDeviceFamily",
             )
         // Each family's screens, by its persisted name, as its feature module binds them: a family
         // that binds none gets the generic device screen and panel (the standard devices).
         assertThat(screens.mapValues { it.value::class.simpleName }).containsExactly("XIAOMI", "XiaomiScaleScreen")
         assertThat(panels.mapValues { it.value::class.simpleName })
-            .containsExactly("GARMIN", "GarminDevicePanel", "WEAROS", "WearOsDevicePanel", "OMRON", "OmronMonitorPanel", "HUAWEI", "HuaweiDevicePanel")
+            .containsExactly(
+                "GARMIN", "GarminDevicePanel",
+                "WEAROS", "WearOsDevicePanel",
+                "OMRON", "OmronMonitorPanel",
+                "HUAWEI", "HuaweiDevicePanel",
+                "FITBIT", "FitbitDevicePanel",
+            )
         assertThat(onboardings.mapValues { it.value::class.simpleName })
-            .containsExactly("GARMIN", "GarminWatchOnboarding", "WEAROS", "WearOsWatchOnboarding", "HUAWEI", "HuaweiWatchOnboarding")
+            .containsExactly(
+                "GARMIN", "GarminWatchOnboarding",
+                "WEAROS", "WearOsWatchOnboarding",
+                "HUAWEI", "HuaweiWatchOnboarding",
+                "FITBIT", "FitbitWatchOnboarding",
+            )
         // Order is the rule here: the first classifier that claims a device wins.
         assertThat(deviceClassifiers.map { it::class.simpleName })
-            .containsExactly("GarminDeviceClassifier", "HuaweiDeviceClassifier", "WearOsDeviceClassifier").inOrder()
+            .containsExactly("GarminDeviceClassifier", "HuaweiDeviceClassifier", "WearOsDeviceClassifier", "FitbitDeviceClassifier").inOrder()
     }
 
     @Test

@@ -29,6 +29,7 @@ import tech.mmarca.openwatch.devices.core.sync.CompositeDeviceSyncPort
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
 import tech.mmarca.openwatch.devices.core.sync.SyncWakeLock
 import tech.mmarca.openwatch.devices.core.sync.WatchAutoSyncScheduler
+import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceClassifier
 import tech.mmarca.openwatch.devices.garmin.GarminDeviceClassifier
 import tech.mmarca.openwatch.devices.garmin.GarminDeviceStateStore
 import tech.mmarca.openwatch.devices.garmin.GarminScanClassifier
@@ -104,7 +105,7 @@ abstract class DevicesModule {
          */
         @Provides
         fun provideDeviceClassifiers(): List<@JvmSuppressWildcards DeviceClassifier> =
-            listOf(GarminDeviceClassifier(), HuaweiDeviceClassifier(), WearOsDeviceClassifier())
+            listOf(GarminDeviceClassifier(), HuaweiDeviceClassifier(), WearOsDeviceClassifier(), FitbitDeviceClassifier())
 
         @Provides
         fun provideDeviceScanClassifiers(): List<@JvmSuppressWildcards DeviceScanClassifier> =
