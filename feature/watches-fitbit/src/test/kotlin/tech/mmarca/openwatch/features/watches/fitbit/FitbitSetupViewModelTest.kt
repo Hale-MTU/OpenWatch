@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.features.watches.fitbit
 import android.app.Application
 import android.net.Uri
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -23,6 +24,7 @@ import tech.mmarca.openwatch.devices.fitbit.FakeTracker
 import tech.mmarca.openwatch.devices.fitbit.FitbitRadio
 import tech.mmarca.openwatch.devices.fitbit.FitbitSessions
 import tech.mmarca.openwatch.devices.fitbit.FitbitSetup
+import tech.mmarca.openwatch.devices.fitbit.FitbitSetupStep
 import tech.mmarca.openwatch.devices.fitbit.FitbitStore
 import tech.mmarca.openwatch.devices.fitbit.FitbitTrackers
 import tech.mmarca.openwatch.devices.fitbit.FitbitTransport
@@ -69,6 +71,7 @@ class FitbitSetupViewModelTest {
         mainDispatcherRule.dispatcherProvider,
         registry,
         FitbitSetup(FitbitSessions(radio, store, registry, backgroundScope)),
+        MutableStateFlow(FitbitSetupStep.IDLE),
         files,
     )
 

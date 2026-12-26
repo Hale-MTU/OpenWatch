@@ -175,7 +175,9 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   mobile-data key the wearer brings, Android's bond in it, then the association), the one session
   a tracker's users share (`FitbitSessions`), the live heart rate and steps (`FitbitLiveStream`),
   the sync (`FitbitSyncService`: the steps and distance counted since the last one, `walkedSince`,
-  and a heart rate) and what it keeps per tracker (`FitbitStore`: the key sealed); `FitbitModule` binds it.
+  and a heart rate), the end of a reset tracker's setup (`FitbitSetup`), which a computer over adb
+  carries the vendor's answer to (`FitbitSetupByComputer`, `FitbitSetupProvider` in the module's
+  manifest), and what it keeps per tracker (`FitbitStore`: the key sealed); `FitbitModule` binds it.
 - `devices/fitbit/protocol` (`:devices:fitbit:protocol`, package `devices/fitbit`) — the trackers'
   protocol, pure Kotlin with `explicitApi()`: Gattlink, IPv4 and UDP, the DTLS server keyed by the
   tracker's key, CoAP and the messages, behind `FitbitSession`. Ported code (AGPL-3.0, the

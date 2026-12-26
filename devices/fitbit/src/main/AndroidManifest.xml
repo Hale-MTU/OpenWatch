@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Where a computer connected over adb fetches a reset tracker's request and brings the
+             answer. adb's shell holds DUMP; an app holds it only if someone grants it over adb. -->
+        <provider
+            android:name="tech.mmarca.openwatch.devices.fitbit.FitbitSetupProvider"
+            android:authorities="${applicationId}.fitbit.setup"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

@@ -28,7 +28,13 @@
     <string name="fitbit_live_body">Shown while this screen is open, and not saved.</string>
     <string name="fitbit_firmware">Firmware %1$s</string>
     <string name="fitbit_setup_section">Finish its setup</string>
-    <string name="fitbit_setup_body">A tracker that was reset stays on its setup screen until its maker\'s servers answer it, and OpenWatch has no internet access. Save the tracker\'s request to a file, have it answered on a computer, then load the answer here. The file can hold what the tracker recorded. Or set the tracker up once with its own app.</string>
+    <string name="fitbit_setup_body">A tracker that was reset stays on its setup screen until its maker\'s servers answer it, and OpenWatch has no internet access. Connect this phone to your computer with USB debugging on, and run 60_answer_setup.sh from fitbit-md-extractor there. It does the rest. Keep the tracker close.</string>
+    <string name="fitbit_setup_step_reading">Reading the tracker\'s request…</string>
+    <string name="fitbit_setup_step_waiting">The computer is getting the answer…</string>
+    <string name="fitbit_setup_step_writing">Writing the answer to the tracker…</string>
+    <string name="fitbit_setup_step_failed">It did not work. Keep the tracker close, and run it again on the computer.</string>
+    <string name="fitbit_setup_files">Use files instead</string>
+    <string name="fitbit_setup_files_body">Save the tracker\'s request to a file, have it answered on a computer, then load the answer here soon after. The file can hold what the tracker recorded.</string>
     <string name="fitbit_setup_save">Save the tracker\'s request</string>
     <string name="fitbit_setup_load">Load the answer</string>
     <string name="fitbit_setup_working">Talking to the tracker. Keep it close…</string>

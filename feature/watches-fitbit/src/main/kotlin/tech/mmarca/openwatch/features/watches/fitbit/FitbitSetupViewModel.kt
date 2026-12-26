@@ -20,6 +20,8 @@ import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.devices.fitbit.FitbitSetup
+import tech.mmarca.openwatch.devices.fitbit.FitbitSetupByComputer
+import tech.mmarca.openwatch.devices.fitbit.FitbitSetupStep
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.navigation.DeviceDetail
 
@@ -47,13 +49,17 @@ enum class FitbitSetupResult {
 @Immutable
 data class FitbitSetupUiState(val working: Boolean = false, val result: FitbitSetupResult? = null)
 
-/** The setup of a tracker that was reset, through two files: what it has for its vendor's servers, and what they answered. */
+/**
+ * The setup of a tracker that was reset: a computer does it all ([byComputer]), or the wearer carries
+ * two files, what the tracker has for its vendor's servers and what they answered.
+ */
 @HiltViewModel
 class FitbitSetupViewModel internal constructor(
     savedStateHandle: SavedStateHandle,
     private val dispatchers: DispatcherProvider,
     private val registry: DeviceRegistry,
     private val setup: FitbitSetup,
+    byComputer: StateFlow<FitbitSetupStep>,
     private val files: Files,
 ) : ViewModel() {
 
@@ -63,8 +69,9 @@ class FitbitSetupViewModel internal constructor(
         dispatchers: DispatcherProvider,
         registry: DeviceRegistry,
         setup: FitbitSetup,
+        byComputer: FitbitSetupByComputer,
         @ApplicationContext context: Context,
-    ) : this(savedStateHandle, dispatchers, registry, setup, DocumentFiles(context))
+    ) : this(savedStateHandle, dispatchers, registry, setup, byComputer.step, DocumentFiles(context))
 
     /** The documents the wearer picks. */
     internal interface Files {
@@ -80,6 +87,9 @@ class FitbitSetupViewModel internal constructor(
 
     private val _state = MutableStateFlow(FitbitSetupUiState())
     val state: StateFlow<FitbitSetupUiState> = _state.asStateFlow()
+
+    /** Where a setup that a computer started stands: it needs nothing from the wearer. */
+    val byComputer: StateFlow<FitbitSetupStep> = byComputer
 
     /** Reads what the tracker has for the servers into the new document at [uri], which goes again when that fails. */
     fun saveRequest(uri: Uri) = work(FitbitSetupResult.REQUEST_FAILED) { device ->
