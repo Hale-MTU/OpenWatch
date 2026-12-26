@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.12.1 - 2026-12-26
+
+### English
+
+- **Amazfit Helio Strap (#188):** it is now treated as a heart rate sensor, added under Other devices, and no longer listed under Pair a watch, where it gave no heart rate. If you added one as a watch, remove it and add it again. It is found only while it broadcasts its heart rate. Not yet tried on a Helio Strap.
+- **Fixes:** no Amazfit is taken for a Wear OS watch by its name any more.
+
+### Espanol
+
+- **Amazfit Helio Strap (#188):** ahora se trata como un sensor de frecuencia cardiaca, se anade en Otros dispositivos y ya no aparece en Emparejar un reloj, donde no daba ninguna frecuencia cardiaca. Si anadiste una como reloj, quitala y anadela de nuevo. Solo se encuentra mientras emite su frecuencia cardiaca. Aun sin probar en una Helio Strap.
+- **Correcciones:** ningun Amazfit se toma ya por un reloj Wear OS por su nombre.
+
+### Deutsch
+
+- **Amazfit Helio Strap (#188):** er gilt jetzt als Herzfrequenzsensor, wird unter Weitere Geraete hinzugefuegt und steht nicht mehr unter Uhr koppeln, wo er keine Herzfrequenz lieferte. Hast du einen als Uhr hinzugefuegt, entferne ihn und fuege ihn neu hinzu. Er wird nur gefunden, solange er seine Herzfrequenz sendet. Noch nicht an einem Helio Strap erprobt.
+- **Korrekturen:** kein Amazfit wird mehr wegen seines Namens fuer eine Wear-OS-Uhr gehalten.
+
+### Italiano
+
+- **Amazfit Helio Strap (#188):** ora e trattata come un sensore di frequenza cardiaca, si aggiunge in Altri dispositivi e non compare piu in Associa un orologio, dove non dava alcuna frequenza cardiaca. Se ne hai aggiunta una come orologio, rimuovila e aggiungila di nuovo. Si trova solo mentre trasmette la frequenza cardiaca. Non ancora provato su una Helio Strap.
+- **Correzioni:** nessun Amazfit viene piu preso per un orologio Wear OS a causa del nome.
+
+### Eesti
+
+- **Amazfit Helio Strap (#188):** seda kasitletakse nuud pulsiandurina, see lisatakse jaotises Muud seadmed ja seda ei pakuta enam kellana, kus see pulssi ei andnud. Kui lisasid selle kellana, eemalda see ja lisa uuesti. See leitakse ainult siis, kui see oma pulssi edastab. Helio Strapil veel proovimata.
+- **Parandused:** uhtegi Amazfiti ei peeta enam nime jargi Wear OS-i kellaks.
+
+### Portugues
+
+- **Amazfit Helio Strap (#188):** passa a ser tratada como um sensor de frequencia cardiaca, adiciona-se em Outros dispositivos e ja nao aparece em Emparelhar um relogio, onde nao dava nenhuma frequencia cardiaca. Se adicionou uma como relogio, remova-a e adicione-a de novo. So e encontrada enquanto transmite a frequencia cardiaca. Ainda nao experimentado numa Helio Strap.
+- **Correcoes:** nenhum Amazfit e tomado por um relogio Wear OS por causa do nome.
+
 ## 0.12.0 - 2026-12-25
 
 ### English
