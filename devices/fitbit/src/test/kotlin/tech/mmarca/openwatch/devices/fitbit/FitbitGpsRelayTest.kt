@@ -146,6 +146,35 @@ class FitbitGpsRelayTest {
     }
 
     @Test
+    fun `the tracker is told where the phone was last, again when that changed, and the phone's GPS is left alone`() = runTest {
+        relay()
+        assertTrue(tracker.hints.isEmpty())
+
+        gps.known = fix(0)
+        advanceTimeBy(3_600_000)
+        assertEquals(1, tracker.hints.size)
+        advanceTimeBy(3_600_000)
+        assertEquals(1, tracker.hints.size)
+        gps.known = fix(5_000)
+        advanceTimeBy(3_600_000)
+        assertEquals(2, tracker.hints.size)
+        assertEquals(0, gps.starts)
+    }
+
+    @Test
+    fun `a tracker that will have no hint gets its workout's position all the same`() = runTest {
+        tracker.takesHints = false
+        gps.known = fix(0)
+        relay()
+        advanceTimeBy(7_200_000)
+        assertEquals(1, tracker.asked.count { it == "location/hint" })
+        tracker.asksForPosition(true)
+        runCurrent()
+        assertEquals(1, gps.uses.size)
+        assertEquals(1, radio.links.size)
+    }
+
+    @Test
     fun `the word that a position is wanted starts nothing by itself, nor once the tracker called for a sync instead`() = runTest {
         relay()
         tracker.says("cgps")

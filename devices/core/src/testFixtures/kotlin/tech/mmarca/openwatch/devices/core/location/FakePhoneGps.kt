@@ -10,6 +10,11 @@ class FakePhoneGps(var stands: PhoneGpsStanding = PhoneGpsStanding.READY) : Phon
 
     override fun standing(): PhoneGpsStanding = stands
 
+    /** Where the phone was last. */
+    var known: PhoneFix? = null
+
+    override fun lastKnown(): PhoneFix? = known
+
     override fun start(use: PhoneGpsUse) {
         starts++
         uses += use

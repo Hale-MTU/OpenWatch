@@ -13,7 +13,21 @@ public sealed interface FitbitPosition {
         public val longitude: Double,
         public val altitude: Double? = null,
         public val accuracy: Float? = null,
-    ) : FitbitPosition
+    ) : FitbitPosition {
+
+        /**
+         * About where the phone is, for the tracker's own GPS to begin its search from: to a
+         * hundredth of a degree, about a kilometre, which is all it takes, and no height.
+         */
+        internal fun encodeHint(): ByteArray = protobuf {
+            message(HINT_POINT) {
+                fixed32(POINT_LATITUDE, rounded(latitude))
+                fixed32(POINT_LONGITUDE, rounded(longitude))
+                number(POINT_ERROR, maxOf(accuracy ?: 0f, ROUNDED_METRES).toLong())
+                number(POINT_TIME, timeMillis / 1_000)
+            }
+        }
+    }
 
     /** None is found yet. */
     public data object NotFound : FitbitPosition
@@ -49,6 +63,15 @@ public sealed interface FitbitPosition {
         const val DEGREE = 1e7
         const val CENTIMETRES = 100
         const val LOCATION_OFF: Byte = 2
+
+        const val HINT_POINT = 1
+        const val POINT_LATITUDE = 1
+        const val POINT_LONGITUDE = 2
+        const val POINT_ERROR = 3
+        const val POINT_TIME = 5
+        const val ROUNDED_METRES = 1_000f
+
+        fun rounded(degrees: Double): Int = (Math.round(degrees * 100) / 100f).toRawBits()
 
         fun ByteBuffer.putThree(value: Long): ByteBuffer = apply { repeat(3) { put((value shr (8 * it)).toByte()) } }
     }

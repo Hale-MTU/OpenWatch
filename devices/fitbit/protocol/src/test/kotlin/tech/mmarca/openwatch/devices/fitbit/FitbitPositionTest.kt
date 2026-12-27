@@ -8,6 +8,23 @@ import org.junit.Test
 class FitbitPositionTest {
 
     @Test
+    fun `a hint is the position to about a kilometre, with no height`() {
+        val hint = FitbitPosition.At(1_798_448_400_999, 40.41678, -3.70379, altitude = 657.0, accuracy = 4f).encodeHint()
+        // One point: the degrees as two floats, a kilometre of doubt, and the seconds.
+        val point = java.nio.ByteBuffer.wrap(hint, 2, hint.size - 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        assertEquals(listOf(0x0A, hint.size - 2), hint.take(2).map { it.toInt() })
+        assertEquals(0x0D, point.get().toInt())
+        assertEquals(40.42f, point.getFloat(), 0f)
+        assertEquals(0x15, point.get().toInt())
+        assertEquals(-3.70f, point.getFloat(), 0f)
+        assertEquals(listOf(0x18, 0xE8, 0x07, 0x28), List(4) { point.get().toInt() and 0xFF })
+        assertEquals(1_798_448_400L, generateSequence { point.get().toLong() }.take(5).foldIndexed(0L) { i, sum, byte -> sum or ((byte and 0x7F) shl (7 * i)) })
+        assertEquals(0, point.remaining())
+        // One less sure than that says so.
+        assertEquals(listOf(0x18, 0xB8, 0x17), FitbitPosition.At(0, 1.0, 1.0, accuracy = 3_000f).encodeHint().drop(12).take(3).map { it.toInt() and 0xFF })
+    }
+
+    @Test
     fun `a position found has its place, how sure and how high it is, and when`() {
         assertEquals(
             "40cf2318e01610fec20100001efbff0c262e0001",

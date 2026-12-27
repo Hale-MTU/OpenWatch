@@ -140,6 +140,11 @@ public class FitbitSession private constructor(
         transport.putPosition(position?.encode(), tell = position is FitbitPosition.At)
     }
 
+    /** Tells the tracker about where the phone is, for its own GPS to find itself sooner. Fails with a [FitbitRefusalException] when it will not have it. */
+    public suspend fun hint(position: FitbitPosition.At) {
+        request(Coap.PUT, "location/hint", position.encodeHint())
+    }
+
     /** Returns once the session is over, whatever ended it: for whoever waits for something else than an answer. */
     public suspend fun awaitEnd() {
         over.join()

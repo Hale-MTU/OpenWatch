@@ -3,8 +3,10 @@ package tech.mmarca.openwatch.devices.fitbit
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -26,6 +28,10 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
  * A workout the link dropped under goes on at the next link if the tracker says it still wants the
  * position ([FitbitEvent.POSITION_WANTED]), as its vendor's app has it; the same word at any other
  * time starts nothing.
+ *
+ * A tracker with a GPS of its own is told besides about where the phone was last, as it is connected
+ * and then every [HINT_EVERY] if that changed, so that its own finds itself sooner. The phone's GPS
+ * is not switched on for that.
  */
 @Singleton
 class FitbitGpsRelay @Inject constructor(
@@ -63,6 +69,7 @@ class FitbitGpsRelay @Inject constructor(
                     session.awaitEnd()
                     throw FitbitSessionLostException("the session is over")
                 }
+                launch { hint(session) }
                 merge(session.positionAsks, session.goesOn(device.id)).distinctUntilChanged().collectLatest { asks ->
                     asked = asks
                     interrupted -= device.id
@@ -75,6 +82,23 @@ class FitbitGpsRelay @Inject constructor(
             throw lost
         } finally {
             session.tell(null)
+        }
+    }
+
+    private suspend fun hint(session: FitbitSession) {
+        var told: Long? = null
+        while (true) {
+            val last = gps.lastKnown()
+            if (last != null && last.timeMillis != told) {
+                told = last.timeMillis
+                try {
+                    session.hint(FitbitPosition.At(last.timeMillis, last.latitude, last.longitude, accuracy = last.accuracy))
+                } catch (_: FitbitException) {
+                    // Its own GPS finds itself without; why is in the log already.
+                    return
+                }
+            }
+            delay(HINT_EVERY)
         }
     }
 
@@ -120,5 +144,7 @@ class FitbitGpsRelay @Inject constructor(
     private companion object {
         /** Stored by Android with what the wearer set for it: do not change it. */
         const val CHANNEL_ID = "fitbit_workout_gps"
+
+        val HINT_EVERY = 1.hours
     }
 }

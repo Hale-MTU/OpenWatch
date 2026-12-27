@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.core.location
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -39,9 +40,12 @@ class PhoneGpsUse(
 /** Whether the phone's GPS can be read now. */
 enum class PhoneGpsStanding { READY, SWITCHED_OFF, NOT_PERMITTED }
 
-/** The phone's GPS, read once a second while a watch's workout uses it, and by nothing else. The foreground service in the app, a fake in a test. */
+/** The phone's GPS, switched on and read once a second while a watch's workout uses it, and for nothing else. The foreground service in the app, a fake in a test. */
 interface PhoneGps {
     fun standing(): PhoneGpsStanding
+
+    /** Where the phone was when anything on it last asked, however long ago; null without the permission. Nothing is switched on for it. */
+    fun lastKnown(): PhoneFix?
 
     fun start(use: PhoneGpsUse)
 
@@ -70,6 +74,21 @@ class ServicePhoneGps @Inject constructor(@param:ApplicationContext private val 
         context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED -> PhoneGpsStanding.NOT_PERMITTED
         !LocationManagerCompat.isLocationEnabled(context.getSystemService(LocationManager::class.java)) -> PhoneGpsStanding.SWITCHED_OFF
         else -> PhoneGpsStanding.READY
+    }
+
+    // A provider the permission does not open throws, and is passed by.
+    @SuppressLint("MissingPermission")
+    override fun lastKnown(): PhoneFix? {
+        val manager = context.getSystemService(LocationManager::class.java)
+        if (standing() != PhoneGpsStanding.READY) return null
+        val last = manager.allProviders.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time } ?: return null
+        return PhoneFix(
+            timeMillis = last.time,
+            latitude = last.latitude,
+            longitude = last.longitude,
+            altitude = last.altitude.takeIf { last.hasAltitude() },
+            accuracy = last.accuracy.takeIf { last.hasAccuracy() },
+        )
     }
 
     override fun start(use: PhoneGpsUse) {

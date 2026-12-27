@@ -81,6 +81,10 @@ public class FakeTracker(
     /** Off, it refuses every record. */
     public var takesRecords: Boolean = true
 
+    /** What it was told of about where the phone is, as it came; off, it has no such thing. */
+    public val hints: MutableList<ByteArray> = mutableListOf()
+    public var takesHints: Boolean = true
+
     /** The paths asked for, in order. */
     public val asked: MutableList<String> = mutableListOf()
 
@@ -310,6 +314,11 @@ public class FakeTracker(
         if (code == 2) {
             onRecords(path, optionsOf(message, 4 + token.size).second)
             message(coap(type = 2, code = if (takesRecords) 0x44 else 0x80, id = id, token = token))
+            return
+        }
+        if (code == 3 && path == "location/hint") {
+            if (takesHints) hints += optionsOf(message, 4 + token.size).second
+            message(coap(type = 2, code = if (takesHints) 0x44 else 0x84, id = id, token = token))
             return
         }
         if (code == 3) {

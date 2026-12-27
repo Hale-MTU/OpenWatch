@@ -274,7 +274,7 @@ scan needs them.
 outdoor workout started on it may ask for the phone's GPS. Only for one whose "Phone GPS for
 workouts" switch is on, which is off by default. Switched on, it first shows what the location is
 used for (`PhoneGpsDisclosure`: collected even when the app is closed or not in use, only while
-the workout asks for it and, for a band, when it connects, sent only to the band or tracker), as Google Play asks of an app that uses the
+the workout asks for it and when the band or tracker connects, for a tracker once an hour too, sent only to the band or tracker), as Google Play asks of an app that uses the
 location in the background; then it asks for the location, then for "Allow all the time", which
 a workout started with the phone locked needs. The location is
 read while the workout asks for it, by `PhoneGpsService`, a location foreground
@@ -282,7 +282,9 @@ service with its own notification, and each fix goes to the band or tracker over
 else; none is kept. As a Huawei band connects it asks for the phone's position once: with the switch
 on, `AndroidHuaweiPhonePosition` gives it the position Android last knew, or a current one found
 within five seconds, as found where it is within 100 metres and otherwise rounded to about a
-kilometre; nothing is kept. Below Android 12, the same location grant also serves the Bluetooth scan.
+kilometre; nothing is kept. A Fitbit tracker is given, as it connects and at most once an hour, the
+position Android last knew (`PhoneGps.lastKnown`), always rounded to about a kilometre, and none is
+looked for. Below Android 12, the same location grant also serves the Bluetooth scan.
 
 ## Companion Device Permissions
 

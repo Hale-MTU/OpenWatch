@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.devices.core.location
 import android.Manifest
 import android.app.Application
 import android.content.Context
+import android.location.Location
 import android.location.LocationManager
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -66,6 +67,33 @@ class PhoneGpsServiceTest {
         assertNull(stoppedNow())
         assertFalse(gps.isUsed)
         assertNotNull(gps.shown)
+    }
+
+    @Test
+    fun `where the phone was last is known with the permission alone, and starts nothing`() {
+        val locations = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        fun last(provider: String, time: Long, latitude: Double) = shadowOf(locations).simulateLocation(
+            Location(provider).apply {
+                this.time = time
+                this.latitude = latitude
+                longitude = -3.7
+                accuracy = 20f
+                elapsedRealtimeNanos = time
+            },
+        )
+        shadowOf(locations).setProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
+        shadowOf(locations).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+        last(LocationManager.NETWORK_PROVIDER, 2_000, 40.4)
+        last(LocationManager.GPS_PROVIDER, 1_000, 41.0)
+        assertNull(gps.lastKnown())
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        shadowOf(locations).setLocationEnabled(true)
+        val known = gps.lastKnown()!!
+        assertEquals(2_000L, known.timeMillis)
+        assertEquals(40.4, known.latitude, 0.0)
+        assertEquals(20f, known.accuracy)
+        assertNull(known.altitude)
+        assertNull(startedNow())
     }
 
     @Test
