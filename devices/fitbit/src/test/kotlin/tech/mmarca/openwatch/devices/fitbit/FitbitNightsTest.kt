@@ -49,10 +49,10 @@ class FitbitNightsTest {
 
     private fun at(local: String): Instant = LocalDateTime.parse(local).atZone(zone).toInstant()
 
-    /** What the recording writes from [from] to [to]: every five minutes the heart rates of a reading each 70 seconds, around [bpm]. */
-    private suspend fun recorded(from: String, to: String, bpm: Int, of: BleSensorDevice = device) {
+    /** What the recording writes from [from] to [to]: every five minutes the heart rates of a reading each 70 seconds, [swing] around [bpm]. */
+    private suspend fun recorded(from: String, to: String, bpm: Int, of: BleSensorDevice = device, swing: Int = 6) {
         val beats = generateSequence(at(from)) { it.plusSeconds(70) }.takeWhile { it < at(to) }
-            .mapIndexed { index, time -> FitbitBeat(time, bpm + (3 * sin(index / 12.0)).roundToInt()) }
+            .mapIndexed { index, time -> FitbitBeat(time, bpm + (swing * sin(index / 12.0)).roundToInt()) }
         write(of, beats.chunked(5).map { FitbitMeasurementRecords.heartRates(it, zone) }.toList())
     }
 
@@ -63,7 +63,7 @@ class FitbitNightsTest {
     private suspend fun aDayAndANight(of: BleSensorDevice = device) {
         recorded("2026-12-26T09:00", "2026-12-26T20:30", bpm = 76, of)
         recorded("2026-12-26T20:30", "2026-12-26T23:30", bpm = 66, of)
-        recorded("2026-12-26T23:30", "2026-12-27T07:30", bpm = 52, of)
+        recorded("2026-12-26T23:30", "2026-12-27T07:30", bpm = 52, of, swing = 2)
         recorded("2026-12-27T07:30", "2026-12-27T10:00", bpm = 76, of)
     }
 
