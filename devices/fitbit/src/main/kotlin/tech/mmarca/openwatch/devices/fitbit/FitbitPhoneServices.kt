@@ -67,7 +67,7 @@ internal class FitbitPhoneServices(
     private var clockWatcher: BluetoothDevice? = null
 
     private val alive = notifying(PHONE_ALIVE)
-    private val position = notifying(POSITION)
+    private val position = notifying(POSITION, permissions = BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED)
 
     @Volatile
     private var positionNow: ByteArray? = null
@@ -227,17 +227,14 @@ internal class FitbitPhoneServices(
 
     private fun BluetoothDevice.isTracker() = address.equals(this@FitbitPhoneServices.address, ignoreCase = true)
 
+    /** Part for part, in its order, as the vendor's app has it, for a tracker that looks at the whole: the position first, then three of older trackers' notifications. */
     private fun location() = BluetoothGattService(LOCATION, BluetoothGattService.SERVICE_TYPE_PRIMARY).apply {
-        addCharacteristic(notifying(locationPart(1)))
-        addCharacteristic(notifying(locationPart(2)))
-        addCharacteristic(
-            BluetoothGattCharacteristic(
-                locationPart(3),
-                BluetoothGattCharacteristic.PROPERTY_WRITE or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE,
-                BluetoothGattCharacteristic.PERMISSION_WRITE,
-            ),
-        )
         addCharacteristic(position)
+        addCharacteristic(notifying(locationPart(2), BluetoothGattCharacteristic.PROPERTY_NOTIFY, BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED))
+        addCharacteristic(
+            BluetoothGattCharacteristic(locationPart(1), BluetoothGattCharacteristic.PROPERTY_WRITE, BluetoothGattCharacteristic.PERMISSION_WRITE),
+        )
+        addCharacteristic(notifying(locationPart(3), BluetoothGattCharacteristic.PROPERTY_NOTIFY, BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED))
     }
 
     private fun gattlink() = BluetoothGattService(PHONE_GATTLINK, BluetoothGattService.SERVICE_TYPE_PRIMARY).apply {
@@ -251,12 +248,12 @@ internal class FitbitPhoneServices(
         addCharacteristic(BluetoothGattCharacteristic(TIME_ZONE, BluetoothGattCharacteristic.PROPERTY_READ, BluetoothGattCharacteristic.PERMISSION_READ))
     }
 
-    /** A characteristic the tracker can read and be notified of. */
-    private fun notifying(uuid: UUID) = BluetoothGattCharacteristic(
-        uuid,
-        BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_NOTIFY,
-        BluetoothGattCharacteristic.PERMISSION_READ,
-    ).apply {
+    /** A characteristic the tracker can be notified of, and read unless [properties] say otherwise. */
+    private fun notifying(
+        uuid: UUID,
+        properties: Int = BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_NOTIFY,
+        permissions: Int = BluetoothGattCharacteristic.PERMISSION_READ,
+    ) = BluetoothGattCharacteristic(uuid, properties, permissions).apply {
         addDescriptor(BluetoothGattDescriptor(CCCD, BluetoothGattDescriptor.PERMISSION_READ or BluetoothGattDescriptor.PERMISSION_WRITE))
     }
 
