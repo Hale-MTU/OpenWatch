@@ -112,10 +112,14 @@ class AndroidHuaweiRadio @Inject constructor(
                             // under a starved timer: the CPU slept with no band traffic while the lease clock
                             // (elapsedRealtime) kept counting past the TTL. Reclaim a still-free lease and keep
                             // the link up; only a real waiter, or another owner that took the free lease, ends it.
-                            if (leases.waiter(address) == null && leases.acquire(address, owner, HELD_TTL_MILLIS)) continue
+                            if (leases.waiter(address) == null && leases.acquire(address, owner, HELD_TTL_MILLIS)) {
+                                // A distinct line, so a capture proves this build reclaims and tells a lapse apart.
+                                log.log("held link kept: its lapsed lease was free and reclaimed")
+                                continue
+                            }
                             yielded = true
-                            // Which task took the radio, so a capture tells a sync from a screen from a live stream.
-                            log.log("held link yielded the radio to ${leases.waiter(address) ?: "another task"}")
+                            // Who holds or waits for the radio now, so a capture names the task, not just "another".
+                            log.log("held link yielded the radio to ${leases.owner(address) ?: leases.waiter(address) ?: "another task"}")
                             work.cancel()
                             break
                         }
