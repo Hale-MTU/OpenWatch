@@ -60,6 +60,9 @@ class FitbitNotificationRelay(
     /** Holds the links of the trackers that show notifications, from now on. */
     fun start() = showing.start()
 
+    /** Whether the phone's notifications go to watches at all: the switch every family shares, off until the wearer has read what it does. */
+    val phoneSends: Boolean get() = settings.enabled
+
     fun setShown(deviceId: String, shown: Boolean) {
         store.putShowsNotifications(deviceId, shown)
         onConfigChanged()

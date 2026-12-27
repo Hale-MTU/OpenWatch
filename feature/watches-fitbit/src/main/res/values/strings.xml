@@ -30,6 +30,8 @@
     <string name="fitbit_record_info">OpenWatch stays connected to the tracker and writes its heart rate about once a minute to Health Connect, with its steps, distance and calories every five minutes. The calories include what the body burns at rest. Worn at night, it also gives an estimated sleep session and a resting heart rate in the morning. While the tracker is out of reach its heart rate is not recorded. This is experimental, and uses more battery on both the tracker and the phone.</string>
     <string name="fitbit_notifications_title">Phone notifications</string>
     <string name="fitbit_notifications_info">Shows the phone\'s notifications and who is calling on the tracker while it is connected, and takes them down when they go from the phone. Clearing one, its buttons, a quick reply and a call\'s buttons on the tracker act on the phone. Only the start of a long text is sent. OpenWatch stays connected to the tracker for this. This is experimental, and uses more battery on both the tracker and the phone.</string>
+    <!-- %1$s is the name of a switch on another screen, "Send notifications to the watch". -->
+    <string name="fitbit_notifications_none_sent">Nothing is sent yet. Open Apps that notify and turn on \"%1$s\" there.</string>
     <string name="fitbit_notifications_apps">Apps that notify</string>
     <string name="fitbit_gps_title">Phone GPS for workouts</string>
     <string name="fitbit_gps_info">A workout on the tracker that uses the phone\'s GPS gets the phone\'s position from OpenWatch. The position goes only to the tracker, and only while the workout asks for it. OpenWatch stays connected to the tracker for this. This is experimental, and uses more battery on both the tracker and the phone.</string>

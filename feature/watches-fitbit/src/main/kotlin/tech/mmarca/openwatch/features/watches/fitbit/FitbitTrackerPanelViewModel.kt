@@ -100,6 +100,16 @@ class FitbitTrackerPanelViewModel @Inject constructor(
         _showsNotifications.value = shown
     }
 
+    private val _phoneSends = MutableStateFlow(notifications.phoneSends)
+
+    /** Whether the phone's notifications go to watches at all: with that switch off this tracker's does nothing. */
+    val phoneSends: StateFlow<Boolean> = _phoneSends.asStateFlow()
+
+    /** Reads again what another screen may have changed. */
+    fun refresh() {
+        _phoneSends.value = notifications.phoneSends
+    }
+
     private val _lendsGps = MutableStateFlow(store.lendsGps(deviceId))
 
     /** Whether the tracker's workouts use the phone's GPS. */

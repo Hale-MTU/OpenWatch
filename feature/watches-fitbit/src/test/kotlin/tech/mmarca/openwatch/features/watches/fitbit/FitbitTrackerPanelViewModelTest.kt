@@ -78,12 +78,14 @@ class FitbitTrackerPanelViewModelTest {
     private val device = registry.addDevice("My tracker", "D3:C7:69:F4:1B:21", "Charge 6", emptySet(), null, BleDeviceKind.WATCH, FitbitTrackers.INTEGRATION)
         .also { store.putKey(it.id, FakeTracker.KEY) }
 
+    private val settings = WatchNotificationPrefsStore(FakeSharedPreferences()).apply { enabled = true }
+
     private fun TestScope.model(): FitbitTrackerPanelViewModel {
         val sessions = FitbitSessions(radio, store, registry, backgroundScope)
         val hold = FitbitHold(registry, store, sessions, wakes, backgroundScope)
         val recorder = FitbitRecorder(store, sessions, FitbitReadings(store, sink), nights, wakes, hold)
         recorder.start()
-        val relay = FitbitNotificationRelay(WatchNotificationPrefsStore(FakeSharedPreferences()).apply { enabled = true }, registry, store, wakes, mockk(), mockk(), FakeWatchPairing(), hold)
+        val relay = FitbitNotificationRelay(settings, registry, store, wakes, mockk(), mockk(), FakeWatchPairing(), hold)
         relay.start()
         val gps = FitbitGpsRelay(store, FakePhoneGps(), hold)
         gps.start()
@@ -139,6 +141,17 @@ class FitbitTrackerPanelViewModelTest {
         advanceTimeBy(5_000)
         assertFalse(store.showsNotifications(device.id))
         assertEquals(0, up)
+    }
+
+    @Test
+    fun `it is known when the switch every watch shares keeps the notifications back, and when that changed on its own screen`() = runTest(UnconfinedTestDispatcher()) {
+        settings.enabled = false
+        val model = model()
+        model.setShowsNotifications(true)
+        assertFalse(model.phoneSends.value)
+        settings.enabled = true
+        model.refresh()
+        assertTrue(model.phoneSends.value)
     }
 
     @Test

@@ -22,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.NumberFormat
 import tech.mmarca.openwatch.core.presentation.resolve
@@ -74,6 +76,15 @@ fun FitbitTrackerPanelRoute(
                         info = stringResource(R.string.fitbit_notifications_info),
                     )
                     if (showsNotifications) {
+                        val phoneSends by viewModel.phoneSends.collectAsStateWithLifecycle()
+                        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+                        if (!phoneSends) {
+                            Text(
+                                text = stringResource(R.string.fitbit_notifications_none_sent, stringResource(DeviceR.string.settings_watch_notifications_title)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                         OpenWatchOutlinedButton(onClick = onOpenNotifications, modifier = Modifier.fillMaxWidth()) {
                             Icon(imageVector = Icons.Outlined.Notifications, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
                             Spacer(modifier = Modifier.width(Spacing.sm))

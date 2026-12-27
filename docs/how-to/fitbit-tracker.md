@@ -83,7 +83,7 @@ cd fitbit-md-key-extractor
 Three switches on the tracker's screen in OpenWatch, each off until you turn it on. All three keep OpenWatch connected to the tracker, which uses more battery on both.
 
 - **Record all day** writes its heart rate, steps, distance and calories as the day goes, and an estimated night in the morning.
-- **Phone notifications** shows the phone's notifications and calls on the tracker, from the apps you choose under **Apps that notify**. The phone has to allow OpenWatch to read notifications.
+- **Phone notifications** shows the phone's notifications and calls on the tracker, from the apps you choose under **Apps that notify**. On that page, **Send notifications to the watch** has to be on too, and the phone has to allow OpenWatch to read notifications.
 - **Phone GPS for workouts** gives a workout on the tracker the phone's position. Allow the location all the time if you start workouts with the phone locked.
 
 More on each is under [Fitbit trackers](../features/devices.md#fitbit-trackers).
@@ -118,5 +118,6 @@ All on one Charge 6, on 2026-12-26:
 - Path 1, with a tracker set up with the Fitbit app: tried, with the scripts and with the desktop app on Linux.
 - Path 2 with files, and with USB debugging: tried once each, with the scripts.
 - Not tried: path 2 with the desktop app, and any of its steps on Windows or macOS.
-- Not tried: phone notifications and phone GPS. Their formats were read from the Fitbit app.
+- Phone notifications, on 2026-12-27: shown, brought up to date and taken down, and a button pressed on the tracker carried out on the phone. Not tried: calls.
+- Not tried: phone GPS. Its format was read from the Fitbit app.
 - Not tried: setting a reset tracker up with the Fitbit app again while it is already in OpenWatch, and any other model.
