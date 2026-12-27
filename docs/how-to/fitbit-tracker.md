@@ -84,7 +84,7 @@ Four switches on the tracker's screen in OpenWatch, each off until you turn it o
 
 - **Record all day** writes its heart rate, steps, distance and calories as the day goes, the heart rate more often while a workout seems to be on, and an estimated night in the morning.
 - **Phone notifications** shows the phone's notifications and calls on the tracker, from the apps you choose under **Apps that notify**. On that page, **Send notifications to the watch** has to be on too, and the phone has to allow OpenWatch to read notifications.
-- **Phone GPS for workouts** gives a workout on the tracker the phone's position, and tells the tracker now and then about where it is, so that its own GPS starts sooner. Allow the location all the time if you start workouts with the phone locked.
+- **Phone GPS for workouts** gives a workout on the tracker the phone's position, and tells the tracker now and then about where it is, so that its own GPS starts sooner. Allow the location all the time if you start workouts with the phone locked. On a Charge 6, choose **Phone** under **GPS** in the tracker's own **Settings**: as it comes, it may use its own GPS instead.
 - **Directions from CoMaps** shows each new turn on the tracker while the CoMaps app guides you. It asks for CoMaps' permission.
 
 **Find tracker**, a button on the same screen, has the tracker buzz for up to a minute while it is in range.

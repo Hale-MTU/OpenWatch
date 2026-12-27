@@ -13,6 +13,15 @@ public enum class FitbitEvent(private val code: Long) {
 
     /** `bsnc`: it has something for its vendor's servers. */
     SYNC_WANTED(0x62736E63),
+
+    /** `aofl`: it has a file to hand over, which its vendor's app then fetches. For the log alone, as the two below. */
+    FILE_WAITING(0x616F666C),
+
+    /** `ping`. */
+    PING(0x70696E67),
+
+    /** `rset`: its vendor's app then brings the tracker's sync settings up to date. */
+    RESET(0x72736574),
     ;
 
     internal companion object {

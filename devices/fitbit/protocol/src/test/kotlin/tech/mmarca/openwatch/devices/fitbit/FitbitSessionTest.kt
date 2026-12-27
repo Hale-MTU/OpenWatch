@@ -242,10 +242,10 @@ class FitbitSessionTest {
         FitbitSession.open(tracker, listOf(tracker.key)) { session ->
             val heard = mutableListOf<FitbitEvent>()
             val listening = launch { session.events.collect(heard::add) }
-            tracker.says("bsnc", "ping", "cgps")
+            tracker.says("bsnc", "nope", "cgps", "aofl")
             tracker.post("events", byteArrayOf(0x7F))
             session.deviceInfo()
-            assertEquals(listOf(FitbitEvent.SYNC_WANTED, FitbitEvent.POSITION_WANTED), heard)
+            assertEquals(listOf(FitbitEvent.SYNC_WANTED, FitbitEvent.POSITION_WANTED, FitbitEvent.FILE_WAITING), heard)
             listening.cancel()
         }
     }
