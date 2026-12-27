@@ -92,7 +92,7 @@ class FitbitGpsRelay @Inject constructor(
             if (last != null && last.timeMillis != told) {
                 told = last.timeMillis
                 try {
-                    session.hint(FitbitPosition.At(last.timeMillis, last.latitude, last.longitude, accuracy = last.accuracy))
+                    session.hint(FitbitPosition.At(last.timeMillis, last.latitude, last.longitude, last.altitude, last.accuracy))
                 } catch (_: FitbitException) {
                     // Its own GPS finds itself without; why is in the log already.
                     return

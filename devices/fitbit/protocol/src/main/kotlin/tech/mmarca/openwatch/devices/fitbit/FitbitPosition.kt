@@ -17,13 +17,15 @@ public sealed interface FitbitPosition {
 
         /**
          * About where the phone is, for the tracker's own GPS to begin its search from: to a
-         * hundredth of a degree, about a kilometre, which is all it takes, and no height.
+         * hundredth of a degree, about a kilometre, which is all it takes. The height is there even
+         * when it is not known, as zero, as the vendor's app has it: a Charge 6 refused one without.
          */
         internal fun encodeHint(): ByteArray = protobuf {
             message(HINT_POINT) {
                 fixed32(POINT_LATITUDE, rounded(latitude))
                 fixed32(POINT_LONGITUDE, rounded(longitude))
                 number(POINT_ERROR, maxOf(accuracy ?: 0f, ROUNDED_METRES).toLong())
+                fixed32(POINT_ALTITUDE, (altitude ?: 0.0).toFloat().toRawBits())
                 number(POINT_TIME, timeMillis / 1_000)
             }
         }
@@ -68,6 +70,7 @@ public sealed interface FitbitPosition {
         const val POINT_LATITUDE = 1
         const val POINT_LONGITUDE = 2
         const val POINT_ERROR = 3
+        const val POINT_ALTITUDE = 4
         const val POINT_TIME = 5
         const val ROUNDED_METRES = 1_000f
 

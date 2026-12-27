@@ -89,7 +89,7 @@ public class FakeRecord(content: ByteArray) {
     }
 
     /** A protobuf message's fields: numbers, four bytes, or what is as long as it says. */
-    private class Fields(message: ByteArray) {
+    internal class Fields(message: ByteArray) {
         private val of = mutableMapOf<Int, MutableList<Any>>()
 
         init {
@@ -116,6 +116,7 @@ public class FakeRecord(content: ByteArray) {
             }
         }
 
+        fun has(field: Int): Boolean = field in of
         fun numbers(field: Int): List<Long> = of[field].orEmpty().map { it as Long }
         fun number(field: Int): Long? = numbers(field).singleOrNull()
         fun int(field: Int): Int = of.getValue(field).single() as Int

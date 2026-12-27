@@ -317,8 +317,11 @@ public class FakeTracker(
             return
         }
         if (code == 3 && path == "location/hint") {
-            if (takesHints) hints += optionsOf(message, 4 + token.size).second
-            message(coap(type = 2, code = if (takesHints) 0x44 else 0x84, id = id, token = token))
+            val hint = optionsOf(message, 4 + token.size).second
+            // A real one refused a point that had no height; which part it missed is the likeliest reading.
+            val isWhole = FakeRecord.Fields(hint).message(1)?.let { point -> (1..5).all { point.has(it) } } == true
+            if (takesHints && isWhole) hints += hint
+            message(coap(type = 2, code = if (!takesHints) 0x84 else if (isWhole) 0x44 else 0x80, id = id, token = token))
             return
         }
         if (code == 3) {
