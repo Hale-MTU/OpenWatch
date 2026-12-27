@@ -43,6 +43,7 @@ import tech.mmarca.openwatch.ui.components.OpenWatchOutlinedButton
 import tech.mmarca.openwatch.ui.components.SectionHeader
 import tech.mmarca.openwatch.ui.components.SwitchCard
 import tech.mmarca.openwatch.ui.components.formatDeviceTime
+import tech.mmarca.openwatch.ui.components.rememberRuntimePermissionRequester
 import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
 
@@ -67,6 +68,8 @@ fun FitbitTrackerPanelRoute(
                     FitbitFindButton(find, onToggle = { viewModel.toggleFind(device) })
                 }
                 if (device.enabled) {
+                    // What another screen or Android's settings may have changed meanwhile.
+                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
                     val recorded by viewModel.recorded.collectAsStateWithLifecycle()
                     SwitchCard(
                         title = stringResource(R.string.fitbit_record_title),
@@ -83,7 +86,6 @@ fun FitbitTrackerPanelRoute(
                     )
                     if (showsNotifications) {
                         val phoneSends by viewModel.phoneSends.collectAsStateWithLifecycle()
-                        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
                         if (!phoneSends) {
                             Text(
                                 text = stringResource(R.string.fitbit_notifications_none_sent, stringResource(DeviceR.string.settings_watch_notifications_title)),
@@ -98,6 +100,7 @@ fun FitbitTrackerPanelRoute(
                         }
                     }
                     FitbitGpsSwitch(viewModel)
+                    FitbitDirectionsSwitch(viewModel)
                 }
                 // A tracker that refuses its key, or is still to be set up, says nothing: the card
                 // would wait for ever, and its link be held for it. A sync that works brings it back.
@@ -160,6 +163,29 @@ private fun FitbitGpsSwitch(viewModel: FitbitTrackerPanelViewModel) {
         OpenWatchOutlinedButton(onClick = gps.onAllowAllTime, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.fitbit_gps_allow_all_time))
         }
+    }
+}
+
+/** CoMaps' directions on the tracker, with CoMaps' own permission, asked for as it is switched on. */
+@Composable
+private fun FitbitDirectionsSwitch(viewModel: FitbitTrackerPanelViewModel) {
+    val directions by viewModel.directionsShown.collectAsStateWithLifecycle()
+    val permission = rememberRuntimePermissionRequester { viewModel.onDirectionsPermissionAnswered() }
+    SwitchCard(
+        title = stringResource(R.string.fitbit_directions_title),
+        checked = directions.shown,
+        onCheckedChange = { shown ->
+            viewModel.setShowsDirections(shown)
+            if (shown) viewModel.directionsPermission()?.let { permission.request(listOf(it)) }
+        },
+        info = stringResource(R.string.fitbit_directions_info),
+    )
+    if (directions.shown && !directions.allowed) {
+        Text(
+            text = stringResource(R.string.fitbit_directions_not_allowed),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
     }
 }
 

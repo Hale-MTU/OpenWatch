@@ -10,7 +10,7 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
  * What the family keeps for a tracker, in the device's own state, so it goes with the device when
  * the device is removed: the key it is reached with (sealed), whether it refused it, whether it
  * gives no measurements, its firmware, its day's counts as last read, whether it is recorded all day, whether it shows
- * notifications, and whether the phone lends it its GPS. The keys are stored: do not rename them.
+ * notifications, whether the phone lends it its GPS, and whether it shows directions. The keys are stored: do not rename them.
  */
 @Singleton
 class FitbitStore @Inject constructor(
@@ -85,6 +85,13 @@ class FitbitStore @Inject constructor(
         if (lent != lendsGps(deviceId)) state.put(deviceId, KEY_GPS, "1".takeIf { lent })
     }
 
+    /** Whether the wearer has CoMaps' directions shown on the tracker ([FitbitDirectionsRelay]). */
+    fun showsDirections(deviceId: String): Boolean = state.get(deviceId, KEY_DIRECTIONS) != null
+
+    fun putShowsDirections(deviceId: String, shown: Boolean) {
+        if (shown != showsDirections(deviceId)) state.put(deviceId, KEY_DIRECTIONS, "1".takeIf { shown })
+    }
+
     private companion object {
         const val KEY_KEY = "fitbit.key"
         const val KEY_REFUSED = "fitbit.refused"
@@ -94,5 +101,6 @@ class FitbitStore @Inject constructor(
         const val KEY_RECORDED = "fitbit.recorded"
         const val KEY_NOTIFICATIONS = "fitbit.notifications"
         const val KEY_GPS = "fitbit.phone_gps"
+        const val KEY_DIRECTIONS = "fitbit.directions"
     }
 }

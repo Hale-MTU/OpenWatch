@@ -21,10 +21,15 @@ public class FakeRecord(content: ByteArray) {
         check(record.text(2) == "0.4.10") { "a format it does not know" }
     }
 
-    /** What its one schedule shows as soon as it arrives. */
-    private val popup: Fields = configurations.mapNotNull { it.message(32) }.single().let { schedule ->
-        check(schedule.number(1) == 0L) { "it is not for now" }
-        val event = schedule.messages(2).single()
+    private val schedule: Fields? = configurations.mapNotNull { it.message(32) }.singleOrNull()
+
+    /** Whether it pops up as it arrives; else it can only be opened from the list. */
+    public val popsUp: Boolean = schedule != null
+
+    /** What its one schedule shows as soon as it arrives, or its place in the list when it is opened. */
+    private val popup: Fields = (schedule ?: parts.values.mapNotNull { it.message(37) }.single()).let { from ->
+        check(schedule == null || schedule.number(1) == 0L) { "it is not for now" }
+        val event = from.messages(2).single()
         check(event.number(1) == 48L) { "it shows nothing" }
         parts.getValue(event.int(2)).message(34)!!
     }

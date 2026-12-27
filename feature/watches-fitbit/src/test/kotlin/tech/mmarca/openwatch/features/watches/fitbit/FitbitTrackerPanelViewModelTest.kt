@@ -20,6 +20,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import tech.mmarca.openwatch.comaps.CoMapsGuidanceFeed
+import tech.mmarca.openwatch.comaps.CoMapsNavigationRepository
 import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
@@ -32,6 +34,7 @@ import tech.mmarca.openwatch.devices.core.measure.PushedMeasurement
 import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
 import tech.mmarca.openwatch.devices.fitbit.FakeTracker
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
+import tech.mmarca.openwatch.devices.fitbit.FitbitDirectionsRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitFinder
 import tech.mmarca.openwatch.devices.fitbit.FitbitGpsRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitHold
@@ -51,6 +54,7 @@ import tech.mmarca.openwatch.devices.fitbit.FitbitTransport
 import tech.mmarca.openwatch.devices.fitbit.FitbitWakes
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
+import tech.mmarca.openwatch.domain.model.CoMapsNavigationState
 import tech.mmarca.openwatch.navigation.DeviceDetail
 import tech.mmarca.openwatch.navigation.routeHandle
 import tech.mmarca.openwatch.util.MainDispatcherRule
@@ -93,8 +97,18 @@ class FitbitTrackerPanelViewModelTest {
         relay.start()
         val gps = FitbitGpsRelay(store, FakePhoneGps(), hold)
         gps.start()
-        val family = FitbitDeviceFamily(state, FakeWatchPairing(), sessions, FitbitLiveStream(sessions, store, backgroundScope), recorder, relay, gps)
-        return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store, recorder, relay, gps, FitbitFinder(sessions, wakes, texts, records))
+        val directions = FitbitDirectionsRelay(CoMapsGuidanceFeed(coMaps, backgroundScope), coMaps, registry, store, records, wakes, hold, backgroundScope)
+        directions.start()
+        val family = FitbitDeviceFamily(state, FakeWatchPairing(), sessions, FitbitLiveStream(sessions, store, backgroundScope), recorder, relay, gps, directions)
+        return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store, recorder, relay, gps, directions, FitbitFinder(sessions, wakes, texts, records))
+    }
+
+    private val guidance = MutableStateFlow<CoMapsNavigationState>(CoMapsNavigationState.NotNavigating)
+    private var coMapsAllowed = false
+    private val coMaps = mockk<CoMapsNavigationRepository>(relaxed = true) {
+        every { watchLive() } returns guidance
+        every { permissionName() } returns "app.example.maps.permission.READ_NAVIGATION_DATA"
+        every { hasPermission() } answers { coMapsAllowed }
     }
 
     private val records = FitbitRecordIds { 1_798_448_400 }
@@ -179,6 +193,22 @@ class FitbitTrackerPanelViewModelTest {
         model.setLendsGps(false)
         advanceTimeBy(5_000)
         assertFalse(store.lendsGps(device.id))
+        assertEquals(0, up)
+    }
+
+    @Test
+    fun `directions are off until switched on, ask for CoMaps' permission, and hold no link while nobody is guided`() = runTest(UnconfinedTestDispatcher()) {
+        val model = model()
+        assertEquals(FitbitDirectionsState(shown = false, allowed = false), model.directionsShown.value)
+        model.setShowsDirections(true)
+        assertEquals(FitbitDirectionsState(shown = true, allowed = false), model.directionsShown.value)
+        assertEquals("app.example.maps.permission.READ_NAVIGATION_DATA", model.directionsPermission())
+        coMapsAllowed = true
+        model.onDirectionsPermissionAnswered()
+        assertEquals(FitbitDirectionsState(shown = true, allowed = true), model.directionsShown.value)
+        assertEquals(null, model.directionsPermission())
+        assertTrue(store.showsDirections(device.id))
+        advanceTimeBy(5_000)
         assertEquals(0, up)
     }
 

@@ -122,9 +122,12 @@ public class FitbitSession private constructor(
     public suspend fun liveActivity(): FitbitLiveActivity =
         get("liveactivity", FitbitLiveActivity::parse).let { if (isOffWrist) it.copy(heartRateBpm = null) else it }
 
-    /** Has the tracker show [notification], as the record [record] ([FitbitRecordIds]). Fails with a [FitbitRefusalException] when it will not. */
-    public suspend fun show(record: Int, notification: FitbitNotification) {
-        request(Coap.POST, "sb/records", notification.encode(record))
+    /**
+     * Has the tracker show [notification], as the record [record] ([FitbitRecordIds]); [quietly], in
+     * place of what it has as that record, without popping up. Fails with a [FitbitRefusalException] when it will not.
+     */
+    public suspend fun show(record: Int, notification: FitbitNotification, quietly: Boolean = false) {
+        request(Coap.POST, "sb/records", notification.encode(record, quietly))
     }
 
     /** Has the tracker take down what it was sent as [records]. */

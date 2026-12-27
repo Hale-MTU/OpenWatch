@@ -125,6 +125,22 @@ class FitbitNotificationTest {
     }
 
     @Test
+    fun `brought up to date quietly it reads anew and does not pop up`() = runTest {
+        val tracker = FakeTracker()
+        val record = FitbitRecordIds { at }.next()
+        FitbitSession.open(tracker, listOf(tracker.key)) { session ->
+            session.show(record, message.copy(text = "450 m", keptSeconds = 900))
+            assertTrue(tracker.records.getValue(record).popsUp)
+            assertEquals(at + 900, tracker.records.getValue(record).until)
+            session.show(record, message.copy(text = "300 m"), quietly = true)
+        }
+        val shown = tracker.records.values.single()
+        assertFalse(shown.popsUp)
+        assertTrue(shown.isListed)
+        assertEquals("300 m", shown.text)
+    }
+
+    @Test
     fun `one with neither title nor text is still one`() {
         val shown = FakeRecord(FitbitNotification("org.example", null, null, null, " ", at, FitbitNotificationKind.OTHER).encode(FitbitRecordIds { at }.next()))
         assertEquals(listOf(null, null, null, null), listOf(shown.appName, shown.title, shown.text, shown.icon))

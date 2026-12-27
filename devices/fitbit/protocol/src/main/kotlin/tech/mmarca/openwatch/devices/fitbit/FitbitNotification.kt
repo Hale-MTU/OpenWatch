@@ -38,37 +38,44 @@ public data class FitbitNotification(
     /** Whether a call can be answered, or declined, from the tracker. */
     val canAnswer: Boolean = false,
     val canDecline: Boolean = false,
+    /** How long the tracker keeps it when nothing takes it down before. */
+    val keptSeconds: Long = if (kind == FitbitNotificationKind.CALL) CALL_KEPT else KEPT,
 ) {
     /** The texts offered under the button [label], [MOST_REPLIES] at most, for the action numbered [action]. */
     public data class Replies(val action: Int, val label: String, val texts: List<String>)
 
-    /** The record, with [record] for its id, in [MOST_BYTES] at most: a text that is too long loses its end. */
-    internal fun encode(record: Int): ByteArray {
-        val bare = encode(record, text = null)
+    /**
+     * The record, with [record] for its id, in [MOST_BYTES] at most: a text that is too long loses its end.
+     * [quietly], it is one the tracker has already, to be brought up to date without popping up.
+     */
+    internal fun encode(record: Int, quietly: Boolean = false): ByteArray {
+        val bare = encode(record, text = null, quietly)
         val whole = text?.takeIf { it.isNotBlank() } ?: return bare
-        return encode(record, whole.within(MOST_BYTES - bare.size - TEXT_FRAME))
+        return encode(record, whole.within(MOST_BYTES - bare.size - TEXT_FRAME), quietly)
     }
 
     /** A button's text, and the part of the record that sends its answer. */
     private class Button(val label: String, val part: Int, val answer: FitbitAnswer)
 
-    private fun encode(record: Int, text: String?): ByteArray = protobuf {
+    private fun encode(record: Int, text: String?, quietly: Boolean): ByteArray = protobuf {
         val popup = record + POPUP
         val common = record + COMMON
         fixed32(ID, record)
         text(RECORD_VERSION, VERSION)
-        message(RECORD_CONFIGURATION) {
-            fixed32(ID, record + SCHEDULE)
-            message(CONFIGURATION_SCHEDULE) {
-                number(SCHEDULE_TRIGGER, AT_ONCE)
-                event(SCHEDULE_EVENT, SHOW, popup)
+        if (!quietly) {
+            message(RECORD_CONFIGURATION) {
+                fixed32(ID, record + SCHEDULE)
+                message(CONFIGURATION_SCHEDULE) {
+                    number(SCHEDULE_TRIGGER, AT_ONCE)
+                    event(SCHEDULE_EVENT, SHOW, popup)
+                }
             }
         }
         message(RECORD_CONFIGURATION) {
             fixed32(ID, record + LIFETIME)
             message(CONFIGURATION_LIFETIME) {
                 number(LIFETIME_POLICY, UNTIL)
-                number(LIFETIME_UNTIL, postedAt + if (kind == FitbitNotificationKind.CALL) CALL_KEPT else KEPT)
+                number(LIFETIME_UNTIL, postedAt + keptSeconds)
             }
         }
         if (kind == FitbitNotificationKind.CALL) {

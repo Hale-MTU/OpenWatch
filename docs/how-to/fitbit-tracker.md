@@ -80,11 +80,12 @@ cd fitbit-md-key-extractor
 
 ## What else it can do
 
-Three switches on the tracker's screen in OpenWatch, each off until you turn it on. All three keep OpenWatch connected to the tracker, which uses more battery on both.
+Four switches on the tracker's screen in OpenWatch, each off until you turn it on. The first three keep OpenWatch connected to the tracker, which uses more battery on both.
 
 - **Record all day** writes its heart rate, steps, distance and calories as the day goes, the heart rate more often while a workout seems to be on, and an estimated night in the morning.
 - **Phone notifications** shows the phone's notifications and calls on the tracker, from the apps you choose under **Apps that notify**. On that page, **Send notifications to the watch** has to be on too, and the phone has to allow OpenWatch to read notifications.
 - **Phone GPS for workouts** gives a workout on the tracker the phone's position, and tells the tracker now and then about where it is, so that its own GPS starts sooner. Allow the location all the time if you start workouts with the phone locked.
+- **Directions from CoMaps** shows each new turn on the tracker while the CoMaps app guides you. It asks for CoMaps' permission.
 
 **Find tracker**, a button on the same screen, has the tracker buzz for up to a minute while it is in range.
 
@@ -110,7 +111,7 @@ If the pairing fails, **Show what happened** has its steps, with no key or addre
 
 - **The key** stays with you. Treat it like a password: with it, someone near the tracker can connect to it. OpenWatch keeps it encrypted.
 - **The request** of path 2 goes to Google's servers, on your account, as the Fitbit app would send it. It can hold what the tracker recorded.
-- **Notifications and the phone's position** go to the tracker over Bluetooth, only with their switches on.
+- **Notifications, directions and the phone's position** go to the tracker over Bluetooth, only with their switches on.
 - **OpenWatch** sends nothing over the internet.
 
 ## What has been tried
@@ -121,5 +122,5 @@ All on one Charge 6, on 2026-12-26:
 - Path 2 with files, and with USB debugging: tried once each, with the scripts.
 - Not tried: path 2 with the desktop app, and any of its steps on Windows or macOS.
 - Phone notifications, on 2026-12-27: shown, brought up to date and taken down, and a button pressed on the tracker carried out on the phone. Not tried: calls.
-- Not tried: phone GPS, whose format was read from the Fitbit app, and Find tracker.
+- Not tried: phone GPS, whose format was read from the Fitbit app, directions, and Find tracker.
 - Not tried: setting a reset tracker up with the Fitbit app again while it is already in OpenWatch, and any other model.

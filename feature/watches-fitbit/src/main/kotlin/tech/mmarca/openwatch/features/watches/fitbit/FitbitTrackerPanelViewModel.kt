@@ -25,6 +25,7 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.devices.core.LiveReading
 import tech.mmarca.openwatch.devices.core.LiveReadingKind
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
+import tech.mmarca.openwatch.devices.fitbit.FitbitDirectionsRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitFinder
 import tech.mmarca.openwatch.devices.fitbit.FitbitGpsRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitNotificationRelay
@@ -50,14 +51,18 @@ data class FitbitLiveState(
 @Immutable
 data class FitbitKeptState(val keyRefused: Boolean, val unmeasured: Boolean, val firmware: String?)
 
+/** CoMaps' directions on the tracker: whether they are switched on, and whether CoMaps lets them be read. */
+@Immutable
+data class FitbitDirectionsState(val shown: Boolean, val allowed: Boolean)
+
 /** Finding the tracker: whether it is buzzing, and whether the last try could not reach it. */
 @Immutable
 data class FitbitFindState(val buzzing: Boolean = false, val failed: Boolean = false)
 
 /**
  * The Fitbit panel's state: the tracker's heart rate and steps while the screen is open, which
- * holds its link, the switches that have it recorded all day, show the phone's notifications and use
- * the phone's GPS, and what the last session left: whether it refused its key, or to say what it measures, and its firmware.
+ * holds its link, the switches that have it recorded all day, show the phone's notifications and
+ * CoMaps' directions and use the phone's GPS, and what the last session left: whether it refused its key, or to say what it measures, and its firmware.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -69,6 +74,7 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     private val recorder: FitbitRecorder,
     private val notifications: FitbitNotificationRelay,
     private val gps: FitbitGpsRelay,
+    private val directions: FitbitDirectionsRelay,
     private val finder: FitbitFinder,
 ) : ViewModel() {
 
@@ -117,6 +123,7 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     /** Reads again what another screen may have changed. */
     fun refresh() {
         _phoneSends.value = notifications.phoneSends
+        _directions.value = readDirections()
     }
 
     private val _lendsGps = MutableStateFlow(store.lendsGps(deviceId))
@@ -128,6 +135,26 @@ class FitbitTrackerPanelViewModel @Inject constructor(
         gps.setLent(deviceId, lent)
         _lendsGps.value = lent
     }
+
+    private val _directions = MutableStateFlow(readDirections())
+
+    /** Whether CoMaps' directions show on the tracker, and whether CoMaps lets this app read them. */
+    val directionsShown: StateFlow<FitbitDirectionsState> = _directions.asStateFlow()
+
+    fun setShowsDirections(shown: Boolean) {
+        directions.setShown(deviceId, shown)
+        _directions.value = readDirections()
+    }
+
+    /** What to ask Android for before directions can be read: CoMaps' own permission, or null where it is not installed or has allowed it. */
+    fun directionsPermission(): String? = directions.permissionName()?.takeUnless { directions.hasPermission() }
+
+    fun onDirectionsPermissionAnswered() {
+        directions.onPermissionAnswered()
+        _directions.value = readDirections()
+    }
+
+    private fun readDirections() = FitbitDirectionsState(store.showsDirections(deviceId), directions.hasPermission())
 
     private val _find = MutableStateFlow(FitbitFindState())
     val find: StateFlow<FitbitFindState> = _find.asStateFlow()

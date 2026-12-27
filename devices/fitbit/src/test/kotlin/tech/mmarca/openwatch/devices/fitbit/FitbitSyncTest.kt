@@ -320,7 +320,7 @@ class FitbitSyncTest {
         val hold = FitbitHold(registry, store, sessions, FakeFitbitWakes(), backgroundScope) { now }
         val recorder = FitbitRecorder(store, sessions, FitbitReadings(store, sink) { zone }, nights, FakeFitbitWakes(), hold) { now }
         val relay = FitbitNotificationRelay(WatchNotificationPrefsStore(FakeSharedPreferences()), registry, store, FakeFitbitWakes(), FakeFitbitTexts, mockk(), pairing, hold, FitbitRecordIds { now.epochSecond }) { now }
-        val family = FitbitDeviceFamily(state, pairing, sessions, live, recorder, relay, FitbitGpsRelay(store, FakePhoneGps(), hold))
+        val family = FitbitDeviceFamily(state, pairing, sessions, live, recorder, relay, FitbitGpsRelay(store, FakePhoneGps(), hold), mockk(relaxed = true))
         service(sessions).sync(tracker)
         val watching = backgroundScope.launch { live.readings(tracker).collect {} }
         advanceTimeBy(5_000)

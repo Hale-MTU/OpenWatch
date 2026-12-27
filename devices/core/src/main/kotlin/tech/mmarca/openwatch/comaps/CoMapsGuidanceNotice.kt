@@ -1,4 +1,4 @@
-package tech.mmarca.openwatch.devices.garmin
+package tech.mmarca.openwatch.comaps
 
 import tech.mmarca.openwatch.domain.model.CoMapsNavigationSnapshot
 import tech.mmarca.openwatch.domain.model.CoMapsNavigationState
@@ -11,7 +11,7 @@ import tech.mmarca.openwatch.domain.model.coMapsTurnKindForDirection
  * CoMaps guidance worded for a watch face: the turn is the title, the
  * distance the subtitle, the rest body text. Distances are shown as sent.
  */
-public data class GarminNavigationNotice(
+data class CoMapsGuidanceNotice(
     val title: String,
     val subtitle: String,
     val body: String,
@@ -21,8 +21,8 @@ public data class GarminNavigationNotice(
     /** Everything shown, so an unchanged notice is never re-sent. */
     val contentKey: String get() = "$title|$subtitle|$body"
 
-    public companion object {
-        public fun from(snapshot: CoMapsNavigationSnapshot): GarminNavigationNotice {
+    companion object {
+        fun from(snapshot: CoMapsNavigationSnapshot): CoMapsGuidanceNotice {
             val direction = coMapsNavigationDirection(snapshot)
             val kind = coMapsTurnKindForDirection(direction)
             val title = turnPhrase(kind, snapshot.exitNumber.trim())
@@ -36,7 +36,7 @@ public data class GarminNavigationNotice(
                 ).joinToString(" · ")
                 if (remaining.isNotEmpty()) add(remaining)
             }.joinToString("\n")
-            return GarminNavigationNotice(
+            return CoMapsGuidanceNotice(
                 title = title,
                 subtitle = snapshot.distanceToTurn.trim(),
                 body = body,
@@ -77,26 +77,26 @@ public data class GarminNavigationNotice(
  * once, a countdown change waits for [refreshIntervalMillis], an identical
  * notice is never re-sent. Testable with a clock.
  */
-public class GarminNavigationRelayPolicy(
+class CoMapsGuidancePolicy(
     private val refreshIntervalMillis: Long = DEFAULT_REFRESH_INTERVAL_MILLIS,
 ) {
-    public sealed interface Decision {
-        public data class Show(val notice: GarminNotificationNoticeUpdate) : Decision
-        public data object Withdraw : Decision
-        public data object Nothing : Decision
+    sealed interface Decision {
+        data class Show(val notice: CoMapsGuidanceNoticeUpdate) : Decision
+        data object Withdraw : Decision
+        data object Nothing : Decision
     }
 
-    private var shown: GarminNavigationNotice? = null
+    private var shown: CoMapsGuidanceNotice? = null
     private var shownAtMillis: Long = 0L
 
-    public fun decide(state: CoMapsNavigationState, nowMillis: Long): Decision {
+    fun decide(state: CoMapsNavigationState, nowMillis: Long): Decision {
         val snapshot = (state as? CoMapsNavigationState.Active)?.snapshot
         if (snapshot == null) {
             if (shown == null) return Decision.Nothing
             shown = null
             return Decision.Withdraw
         }
-        val notice = GarminNavigationNotice.from(snapshot)
+        val notice = CoMapsGuidanceNotice.from(snapshot)
         val previous = shown
         val send = when {
             previous == null -> true
@@ -107,22 +107,26 @@ public class GarminNavigationRelayPolicy(
         if (!send) return Decision.Nothing
         shown = notice
         shownAtMillis = nowMillis
-        return Decision.Show(GarminNotificationNoticeUpdate(notice, isUpdate = previous != null))
+        return Decision.Show(
+            CoMapsGuidanceNoticeUpdate(notice, isUpdate = previous != null, isNewTurn = previous?.instructionKey != notice.instructionKey),
+        )
     }
 
     /** Forgets what is on the wrist, e.g. after the link that carried it dropped. */
-    public fun reset() {
+    fun reset() {
         shown = null
         shownAtMillis = 0L
     }
 
-    public companion object {
-        public const val DEFAULT_REFRESH_INTERVAL_MILLIS: Long = 5_000L
+    companion object {
+        const val DEFAULT_REFRESH_INTERVAL_MILLIS: Long = 5_000L
     }
 }
 
-public data class GarminNotificationNoticeUpdate(
-    val notice: GarminNavigationNotice,
+data class CoMapsGuidanceNoticeUpdate(
+    val notice: CoMapsGuidanceNotice,
     /** Whether a notice is already on the wrist, so this replaces it rather than adds. */
     val isUpdate: Boolean,
+    /** Whether it says another turn or street than the one before, not a new distance alone. */
+    val isNewTurn: Boolean,
 )
