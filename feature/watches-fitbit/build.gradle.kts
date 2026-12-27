@@ -63,6 +63,7 @@ dependencies {
     testImplementation(testFixtures(project(":core:devices-api")))
     testImplementation(testFixtures(project(":devices:fitbit:protocol")))
     testImplementation(libs.junit4)
+    testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

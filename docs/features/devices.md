@@ -97,9 +97,11 @@ What works: its battery, its heart rate and the day's steps live while its scree
 
 **Record all day** (experimental, off until you switch it on, on the tracker's screen): OpenWatch stays connected and writes the heart rate about once a minute, and the steps, distance and calories every five minutes, up to the last minute of each day. Heart rates the tracker itself is not sure of are left out, and so is the time it is out of reach. It uses more battery on the tracker and on the phone; how much is not measured yet.
 
+**The night** (experimental, with Record all day on and the tracker worn): in the morning OpenWatch writes one estimated sleep session and one resting heart rate, the lowest half hour of the night. Both come from the heart rate and the steps alone, as the tracker shares no movement. On 25 nights scored in a sleep laboratory, with another watch's heart rate thinned to one a minute, 20 were found, their start and their end about 20 minutes off on average. The stages come from a small model on the phone, trained on 253 nights of other people. In the laboratory it was right for about 6 in 10 half minutes: more than half of what it calls REM is, and 4 in 10 of what it calls deep sleep, of which it finds too much. Two thirds of the time awake in bed still counts as sleep. The first one needs an hour and a half of heart rates by day to compare with. A night no lower than the wearer's heart rate by day, one that ends before three in the morning, and one that another app or watch already wrote are left out. Not yet tried on a tracker.
+
 Without a key, a tracker that can broadcast its heart rate can still be added as a heart rate strap, under Other devices, while it broadcasts (see [Standard Bluetooth devices](#standard-bluetooth-devices)).
 
-Not supported: sleep, workouts, SpO2, heart rate variability and the heart rate it measured while not connected, which the tracker hands over in a form only Google's servers read. Alarms and settings are changed on the tracker: a Charge 6 takes neither from a phone. Notifications are not sent to it.
+Not supported: the tracker's own sleep, its workouts, SpO2, heart rate variability and the heart rate it measured while not connected, which the tracker hands over in a form only Google's servers read. Alarms and settings are changed on the tracker: a Charge 6 takes neither from a phone. Notifications are not sent to it.
 
 ## Scales
 

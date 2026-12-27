@@ -42,6 +42,8 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
  * fail, and at once when Android says the tracker is near. One whose key is refused is left alone
  * until it is paired again. What it measures while it is out of reach is not recorded, but for
  * the day's counts, which the next reading has.
+ *
+ * From what it recorded overnight the [FitbitNights] make the night, in the morning.
  */
 @Singleton
 class FitbitRecorder(
@@ -49,6 +51,7 @@ class FitbitRecorder(
     private val store: FitbitStore,
     private val sessions: FitbitSessions,
     private val readings: FitbitReadings,
+    private val nights: FitbitNights,
     private val wakes: FitbitWakes,
     private val scope: CoroutineScope,
     private val now: () -> Instant,
@@ -60,9 +63,10 @@ class FitbitRecorder(
         store: FitbitStore,
         sessions: FitbitSessions,
         readings: FitbitReadings,
+        nights: FitbitNights,
         wakes: FitbitWakes,
         @ApplicationScope scope: CoroutineScope,
-    ) : this(registry, store, sessions, readings, wakes, scope, Instant::now)
+    ) : this(registry, store, sessions, readings, nights, wakes, scope, Instant::now)
 
     private val recordings = mutableMapOf<String, Job>()
     private val near = MutableSharedFlow<String>(extraBufferCapacity = 8)
@@ -110,6 +114,8 @@ class FitbitRecorder(
             } catch (error: Exception) {
                 FitbitLog.log("not recorded: ${error::class.simpleName}")
             }
+            // A tracker left at home in the morning still has its night on the phone.
+            nights.estimateWhenDue(device)
             if (Span.between(began, now()).toKotlinDuration() > LASTED) {
                 pause = SHORTEST_PAUSE
                 // The tracker was here a moment ago, so it is worth waking the phone for.
@@ -178,7 +184,10 @@ class FitbitRecorder(
             if (next != null && counters?.let(next::startedAgainAfter) == true) keep()
             next?.let { counters = it }
             activity.heartRateBpm?.takeIf { activity.isHeartRateSure }?.let { beats += FitbitBeat(at, it) }
-            if (Span.between(keptAt, at).toKotlinDuration() >= KEEP_EVERY) keep()
+            if (Span.between(keptAt, at).toKotlinDuration() >= KEEP_EVERY) {
+                keep()
+                nights.estimateWhenDue(device)
+            }
         }
 
         suspend fun keep() {

@@ -39,11 +39,12 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
 - **Fitbit trackers**, over the tracker's own Bluetooth protocol, with no Fitbit or Google Health
   app beside it (experimental, tried on one Charge 6): the steps,
   distance and calories counted since the last sync and a heart rate, written to Health Connect,
-  or, with a switch, all day as they are measured; the heart rate
+  or, with a switch, all day as they are measured, with an estimated sleep session and resting
+  heart rate per night; the heart rate
   and the day's steps live while its screen is open or another app records with it; its battery.
   The tracker must have been set up once with its own app, and you need the key it got then, which
   OpenWatch cannot make. A tracker that was factory reset takes the same key and one more step.
-  [docs/how-to/fitbit-tracker.md](docs/how-to/fitbit-tracker.md) goes through both. Sleep, workouts
+  [docs/how-to/fitbit-tracker.md](docs/how-to/fitbit-tracker.md) goes through both. Its own sleep, workouts
   and what it measures while not connected stay on the tracker, in a form only Google's servers read.
 - **Wear OS watches**, through the OpenWatch watch app in `wear/`: heart rate, steps and
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an

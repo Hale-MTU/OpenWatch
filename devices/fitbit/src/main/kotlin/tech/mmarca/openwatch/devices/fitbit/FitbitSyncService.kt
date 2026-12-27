@@ -27,19 +27,21 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
  * A tracker's sync: its battery and firmware, the steps, the distance and the calories it counted
  * since the sync before, and its heart rate now, handed on ([FitbitReadings]). What a tracker
  * records over the day (sleep, its heart rate minute by minute, workouts) it hands over in a form
- * only its vendor's servers read; the [FitbitRecorder] asks it as it goes instead.
+ * only its vendor's servers read; the [FitbitRecorder] asks it as it goes instead. Of a tracker
+ * recorded so, a sync also estimates last night ([FitbitNights]).
  */
 @Singleton
 class FitbitSyncService(
     private val registry: DeviceRegistry,
     private val sessions: FitbitSessions,
     private val readings: FitbitReadings,
+    private val nights: FitbitNights,
     private val now: () -> Instant,
 ) : DeviceSyncPort {
 
     @Inject
-    constructor(registry: DeviceRegistry, sessions: FitbitSessions, readings: FitbitReadings) :
-        this(registry, sessions, readings, Instant::now)
+    constructor(registry: DeviceRegistry, sessions: FitbitSessions, readings: FitbitReadings, nights: FitbitNights) :
+        this(registry, sessions, readings, nights, Instant::now)
 
     override fun canSync(device: BleSensorDevice): Boolean = device.integration == FitbitTrackers.INTEGRATION
 
@@ -77,9 +79,10 @@ class FitbitSyncService(
     private suspend fun keep(device: BleSensorDevice, activity: FitbitLiveActivity, at: Instant): DeviceSyncResult {
         val beat = activity.heartRateBpm?.takeIf { activity.isHeartRateSure }?.let { FitbitBeat(at, it) }
         val outcome = readings.keepSync(device, activity.countersAt(at), beat)
-        val result = outcome.asSyncResult()
-        if (result is DeviceSyncResult.Succeeded) registry.markSynced(device.id, at)
-        return result
+        val failure = outcome.failure
+        if (failure != null) return DeviceSyncResult.Failed(failure, partial = outcome.asSyncResult(FitbitNight()))
+        registry.markSynced(device.id, at)
+        return outcome.asSyncResult(nights.estimate(device))
     }
 
     private companion object {
@@ -99,11 +102,11 @@ internal fun Exception.asSyncFailure(): SyncFailure = when (this) {
     else -> SyncFailure.Unknown(this)
 }
 
-/** What the sink made of a sync's measurements: the count written, the grants the rest wait for, its failure. */
-private fun MeasurementOutcome.asSyncResult(): DeviceSyncResult {
-    val written = DeviceSyncResult.Succeeded(
-        written = mapOf(SyncTally.READINGS to written),
-        skipped = if (withheld.isEmpty()) emptySet() else setOf(SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, withheld)),
+/** What the sink made of a sync's measurements, and what became of last [night]: the counts written and the grants the rest waits for. */
+private fun MeasurementOutcome.asSyncResult(night: FitbitNight): DeviceSyncResult.Succeeded {
+    val waitsFor = withheld + night.withheld
+    return DeviceSyncResult.Succeeded(
+        written = mapOf(SyncTally.READINGS to written) + if (night.written) mapOf(SyncTally.SLEEP_NIGHTS to 1) else emptyMap(),
+        skipped = if (waitsFor.isEmpty()) emptySet() else setOf(SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, waitsFor)),
     )
-    return failure?.let { DeviceSyncResult.Failed(it, partial = written) } ?: written
 }

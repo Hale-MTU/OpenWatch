@@ -27,7 +27,7 @@
     <string name="fitbit_live_steps">Steps today</string>
     <string name="fitbit_live_body">Shown while this screen is open. These readings are not saved.</string>
     <string name="fitbit_record_title">Record all day</string>
-    <string name="fitbit_record_info">OpenWatch stays connected to the tracker and writes its heart rate about once a minute to Health Connect, with its steps, distance and calories every five minutes. The calories include what the body burns at rest. While the tracker is out of reach its heart rate is not recorded. This is experimental, and uses more battery on both the tracker and the phone.</string>
+    <string name="fitbit_record_info">OpenWatch stays connected to the tracker and writes its heart rate about once a minute to Health Connect, with its steps, distance and calories every five minutes. The calories include what the body burns at rest. Worn at night, it also gives an estimated sleep session and a resting heart rate in the morning. While the tracker is out of reach its heart rate is not recorded. This is experimental, and uses more battery on both the tracker and the phone.</string>
     <string name="fitbit_firmware">Firmware %1$s</string>
     <string name="fitbit_setup_section">Finish its setup</string>
     <string name="fitbit_setup_body">The tracker is still on its setup screen, as after a reset. Only its maker\'s servers can end that. Set it up once with its own app, close that app and come back here; if the tracker does not connect then, add it again with the same key, which a reset does not change. Or use a computer.</string>

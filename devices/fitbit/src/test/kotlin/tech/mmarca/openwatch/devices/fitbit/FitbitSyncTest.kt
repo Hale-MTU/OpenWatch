@@ -5,8 +5,6 @@ import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
-import io.mockk.coEvery
-import io.mockk.mockk
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -44,7 +42,6 @@ import tech.mmarca.openwatch.devices.core.sync.SyncFailure
 import tech.mmarca.openwatch.devices.core.sync.SyncTally
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
-import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
 /** A paired tracker's sync and its live stream, over the simulated tracker and the real measurement sink. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -60,10 +57,11 @@ class FitbitSyncTest {
     private val radio = FakeFitbitRadio { makeTracker() }
     private val records = FakeHealthRecordStore()
     private var granted = setOf(StepsRecord::class, DistanceRecord::class, HeartRateRecord::class).map { HealthPermission.getWritePermission(it) }.toSet()
-    private val reads = mockk<HealthConnectReads> { coEvery { grantedPermissions() } answers { granted } }
+    private val reads = healthReads(records) { granted }
     private val zone = ZoneId.of("Europe/Madrid")
     private var now = Instant.parse("2026-12-26T09:00:00Z")
     private val sink = DeviceMeasurementSink(registry, state, records, reads, mapOf(FitbitTrackers.FAMILY_ID to FitbitMeasurementRecords())) { now }
+    private val nights = FitbitNights(reads, records, { zone }) { now }
     private val midnight = Instant.parse("2026-12-25T23:00:00Z").toEpochMilli()
 
     private fun added(): BleSensorDevice = registry.addDevice(
@@ -78,7 +76,7 @@ class FitbitSyncTest {
 
     private fun TestScope.sessions() = FitbitSessions(radio, store, registry, backgroundScope)
 
-    private fun service(sessions: FitbitSessions) = FitbitSyncService(registry, sessions, FitbitReadings(store, sink) { zone }) { now }
+    private fun service(sessions: FitbitSessions) = FitbitSyncService(registry, sessions, FitbitReadings(store, sink) { zone }, nights) { now }
 
     private fun synced(count: Int) = DeviceSyncResult.Succeeded(written = mapOf(SyncTally.READINGS to count))
 
@@ -257,7 +255,7 @@ class FitbitSyncTest {
     fun `a key the phone can no longer open is one to bring again`() = runTest {
         val tracker = added()
         val lost = FitbitStore(state, lostKeySeal())
-        val sync = FitbitSyncService(registry, FitbitSessions(radio, lost, registry, backgroundScope), FitbitReadings(lost, sink) { zone }) { now }
+        val sync = FitbitSyncService(registry, FitbitSessions(radio, lost, registry, backgroundScope), FitbitReadings(lost, sink) { zone }, nights) { now }
         assertEquals(DeviceSyncResult.Failed(SyncFailure.Described(R.string.fitbit_sync_key_refused)), sync.sync(tracker))
         assertTrue(radio.links.isEmpty())
     }
@@ -315,7 +313,7 @@ class FitbitSyncTest {
         val sessions = sessions()
         val live = FitbitLiveStream(sessions, store, backgroundScope) { now }
         val pairing = FakeWatchPairing()
-        val recorder = FitbitRecorder(registry, store, sessions, FitbitReadings(store, sink) { zone }, FakeFitbitWakes(), backgroundScope) { now }
+        val recorder = FitbitRecorder(registry, store, sessions, FitbitReadings(store, sink) { zone }, nights, FakeFitbitWakes(), backgroundScope) { now }
         val family = FitbitDeviceFamily(state, pairing, sessions, live, recorder)
         service(sessions).sync(tracker)
         val watching = backgroundScope.launch { live.readings(tracker).collect {} }

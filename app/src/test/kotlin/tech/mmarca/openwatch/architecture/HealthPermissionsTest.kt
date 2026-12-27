@@ -100,7 +100,7 @@ class HealthPermissionsTest {
             HealthDataSection.SCALE to listOf("devices/xiaomi"),
             HealthDataSection.STANDARD_DEVICES to listOf("devices/blestandard"),
             HealthDataSection.OMRON_MONITOR to listOf("devices/omron"),
-            HealthDataSection.FITBIT_TRACKER to listOf("devices/fitbit"),
+            HealthDataSection.FITBIT_TRACKER to listOf("devices/fitbit", "devices/core/sync"),
             HealthDataSection.HUAWEI_WATCH to
                 listOf("devices/huawei", "activityimport", "healthconnect/ActivityRecordWriter.kt"),
         )

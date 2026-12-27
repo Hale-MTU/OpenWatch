@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.features.watches.fitbit
 
 import android.app.Application
+import io.mockk.mockk
 import kotlin.time.Duration
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -29,6 +30,7 @@ import tech.mmarca.openwatch.devices.fitbit.FakeTracker
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
 import tech.mmarca.openwatch.devices.fitbit.FitbitKey
 import tech.mmarca.openwatch.devices.fitbit.FitbitLiveStream
+import tech.mmarca.openwatch.devices.fitbit.FitbitNights
 import tech.mmarca.openwatch.devices.fitbit.FitbitRadio
 import tech.mmarca.openwatch.devices.fitbit.FitbitReadings
 import tech.mmarca.openwatch.devices.fitbit.FitbitRecorder
@@ -72,11 +74,13 @@ class FitbitTrackerPanelViewModelTest {
 
     private fun TestScope.model(): FitbitTrackerPanelViewModel {
         val sessions = FitbitSessions(radio, store, registry, backgroundScope)
-        val recorder = FitbitRecorder(registry, store, sessions, FitbitReadings(store, sink), wakes, backgroundScope)
+        val recorder = FitbitRecorder(registry, store, sessions, FitbitReadings(store, sink), nights, wakes, backgroundScope)
         recorder.start()
         val family = FitbitDeviceFamily(state, FakeWatchPairing(), sessions, FitbitLiveStream(sessions, store, backgroundScope), recorder)
         return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store, recorder)
     }
+
+    private val nights = FitbitNights(mockk(relaxed = true), mockk(relaxed = true))
 
     private val sink = object : MeasurementSink {
         override suspend fun accept(device: BleSensorDevice, measurements: List<PushedMeasurement>) = MeasurementOutcome(written = measurements.size)

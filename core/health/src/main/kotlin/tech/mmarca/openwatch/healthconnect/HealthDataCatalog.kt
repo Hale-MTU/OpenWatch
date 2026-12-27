@@ -159,6 +159,8 @@ object HealthDataCatalog {
             write(DistanceRecord::class, R.string.health_data_note_fitbit_steps),
             write(TotalCaloriesBurnedRecord::class, R.string.health_data_note_fitbit_calories),
             write(HeartRateRecord::class, R.string.health_data_note_fitbit_heart_rate),
+            write(SleepSessionRecord::class, R.string.health_data_note_fitbit_sleep),
+            write(RestingHeartRateRecord::class, R.string.health_data_note_fitbit_resting_heart_rate),
         ),
         HealthDataSection.SCALE to listOf(
             write(WeightRecord::class),

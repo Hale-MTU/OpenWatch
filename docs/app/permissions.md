@@ -32,8 +32,11 @@ its readings, so they wait on it, and the sync names the missing grant.
 A Fitbit tracker's sync writes `WRITE_STEPS`, `WRITE_DISTANCE` and `WRITE_TOTAL_CALORIES_BURNED`,
 one record each for what the tracker counted since the last sync, and `WRITE_HEART_RATE`, one
 reading. With "Record all day" on, the same are written every five minutes, the heart rate with
-about one reading a minute. Each waits on the phone until its grant is in, and the sync names the
-missing grants. The heart rate and steps its screen shows live are not written.
+about one reading a minute, and last night is estimated from them on the phone, as one
+`WRITE_SLEEP` session and one `WRITE_RESTING_HEART_RATE`. A session or a resting heart rate from
+anywhere else wins over these two. Each reading waits on the phone until its grant is in; a night
+waits in the heart rates themselves, until the day is over. The sync names the missing grants.
+The heart rate and steps its screen shows live are not written.
 
 What the entries made on a Wear OS watch write, each when the phone pulls it: `WRITE_HYDRATION`,
 `WRITE_WEIGHT`, `WRITE_BLOOD_PRESSURE`, `WRITE_BODY_FAT`, `WRITE_OXYGEN_SATURATION`,
@@ -165,6 +168,8 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | `WRITE_DISTANCE` | What the tracker counted since the last sync, as one record; every five minutes while it is recorded all day. |
 | `WRITE_TOTAL_CALORIES_BURNED` | All the calories the tracker counted since the last sync, those burned at rest too, as one record; every five minutes while it is recorded all day. |
 | `WRITE_HEART_RATE` | One reading each time the tracker is synced; about one a minute while it is recorded all day. |
+| `WRITE_SLEEP` | One session per night while the tracker is recorded all day, estimated on the phone from its heart rate and steps. |
+| `WRITE_RESTING_HEART_RATE` | One value per night while the tracker is recorded all day: the lowest half hour of its heart rate asleep. |
 
 **Written from the scale**
 

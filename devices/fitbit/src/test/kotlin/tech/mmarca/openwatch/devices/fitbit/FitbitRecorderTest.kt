@@ -3,10 +3,9 @@ package tech.mmarca.openwatch.devices.fitbit
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
-import io.mockk.coEvery
-import io.mockk.mockk
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,7 +27,6 @@ import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
 import tech.mmarca.openwatch.devices.core.ble.GattLinkException
 import tech.mmarca.openwatch.devices.core.measure.DeviceMeasurementSink
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
-import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
 /** A tracker recorded all day, over the simulated one and the real measurement sink, in the test's own time. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,7 +40,7 @@ class FitbitRecorderTest {
     private val records = FakeHealthRecordStore()
     private var granted = setOf(StepsRecord::class, DistanceRecord::class, HeartRateRecord::class, TotalCaloriesBurnedRecord::class)
         .map { HealthPermission.getWritePermission(it) }.toSet()
-    private val reads = mockk<HealthConnectReads> { coEvery { grantedPermissions() } answers { granted } }
+    private val reads = healthReads(records) { granted }
     private val zone = ZoneId.of("Europe/Madrid")
     private var began = Instant.parse("2026-12-26T09:00:00Z")
     private val device = registry.addDevice("My tracker", "D3:C7:69:F4:1B:21", "Charge 6", emptySet(), null, BleDeviceKind.WATCH, FitbitTrackers.INTEGRATION)
@@ -50,16 +48,17 @@ class FitbitRecorderTest {
 
     private fun TestScope.now(): Instant = began.plusMillis(currentTime)
 
-    private inner class Recording(val sessions: FitbitSessions, val readings: FitbitReadings, val recorder: FitbitRecorder)
+    private inner class Recording(val sessions: FitbitSessions, val readings: FitbitReadings, val nights: FitbitNights, val recorder: FitbitRecorder)
 
     private fun TestScope.recording(): Recording {
         val sessions = FitbitSessions(radio, store, registry, backgroundScope)
         val sink = DeviceMeasurementSink(registry, state, records, reads, mapOf(FitbitTrackers.FAMILY_ID to FitbitMeasurementRecords())) { now() }
         val readings = FitbitReadings(store, sink) { zone }
-        val recorder = FitbitRecorder(registry, store, sessions, readings, FakeFitbitWakes(), backgroundScope) { now() }
+        val nights = FitbitNights(reads, records, { zone }) { now() }
+        val recorder = FitbitRecorder(registry, store, sessions, readings, nights, FakeFitbitWakes(), backgroundScope) { now() }
         recorder.start()
         runCurrent()
-        return Recording(sessions, readings, recorder)
+        return Recording(sessions, readings, nights, recorder)
     }
 
     private fun says(steps: Int, calories: Int, heartRate: Int? = 60, confidence: Int? = 2) {
@@ -150,7 +149,7 @@ class FitbitRecorderTest {
         assertTrue(tracker.resting)
 
         says(steps = 1_300, calories = 610)
-        FitbitSyncService(registry, recording.sessions, recording.readings) { now() }.sync(device)
+        FitbitSyncService(registry, recording.sessions, recording.readings, recording.nights) { now() }.sync(device)
         advanceTimeBy(300_000)
         assertEquals(1, radio.links.size)
         assertEquals(1_300L, written<StepsRecord>().sumOf { it.count })
@@ -208,5 +207,31 @@ class FitbitRecorderTest {
         advanceTimeBy(600_000)
         assertNull(store.counters(device.id))
         assertEquals(emptySet<String>(), state.keys(device.id))
+    }
+
+    @Test
+    fun `a night it recorded is written in the morning, also with the tracker left at home`() = runTest {
+        granted = granted + readGrants(SleepSessionRecord::class) + writeGrants(SleepSessionRecord::class)
+        began = Instant.parse("2026-12-26T14:00:00Z")
+        store.putRecorded(device.id, true)
+        says(steps = 1_000, calories = 600, heartRate = 78)
+        recording()
+        advanceTimeBy(8 * HOUR)
+        // 23:00 to 07:00.
+        says(steps = 1_000, calories = 1_200, heartRate = 54)
+        advanceTimeBy(8 * HOUR)
+        assertTrue(written<SleepSessionRecord>().isEmpty())
+        radio.failure = GattLinkException("Could not connect")
+        tracker.hangUp(GattLinkException("link dropped"))
+        advanceTimeBy(3 * HOUR)
+
+        val night = written<SleepSessionRecord>().single()
+        // A pulse that drops at once begins its night late: PulseNight takes the first minutes in bed for awake.
+        assertTrue("${night.startTime}", night.startTime in Instant.parse("2026-12-26T21:50:00Z")..Instant.parse("2026-12-26T22:30:00Z"))
+        assertTrue("${night.endTime}", night.endTime in Instant.parse("2026-12-27T05:45:00Z")..Instant.parse("2026-12-27T06:10:00Z"))
+    }
+
+    private companion object {
+        const val HOUR = 3_600_000L
     }
 }

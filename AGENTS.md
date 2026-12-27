@@ -176,7 +176,8 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   a tracker's users share (`FitbitSessions`), the live heart rate and steps (`FitbitLiveStream`),
   the sync (`FitbitSyncService`: the steps, distance and calories counted since the last one,
   `walkedSince`, and a heart rate), the recording all day for a wearer who switched it on
-  (`FitbitRecorder`, woken by `FitbitWakes`; both write through `FitbitReadings`), the end of a reset tracker's setup (`FitbitSetup`), which a computer over adb
+  (`FitbitRecorder`, woken by `FitbitWakes`; both write through `FitbitReadings`), the night
+  estimated from what was recorded (`FitbitNights`), the end of a reset tracker's setup (`FitbitSetup`), which a computer over adb
   carries the vendor's answer to (`FitbitSetupByComputer`, `FitbitSetupProvider` in the module's
   manifest), and what it keeps per tracker (`FitbitStore`: the key sealed); `FitbitModule` binds it.
   Its `ci` build alone has `FitbitProbeProvider`, through which adb reads what a tracker answers
