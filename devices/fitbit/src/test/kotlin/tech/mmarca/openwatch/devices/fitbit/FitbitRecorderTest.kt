@@ -131,6 +131,41 @@ class FitbitRecorderTest {
     }
 
     @Test
+    fun `in a workout the heart rate is read every few seconds, and once a minute again after it`() = runTest {
+        store.putRecorded(device.id, true)
+        says(steps = 1_000, calories = 600)
+        recording()
+        advanceTimeBy(100_000)
+        val before = tracker.asked.count { it == "liveactivity" }
+        assertTrue("$before", before in 2..4)
+
+        // It asks for the phone's position: a workout, whatever the heart does.
+        tracker.asksForPosition(true)
+        advanceTimeBy(340_000)
+        val beats = written<HeartRateRecord>().flatMap { it.samples }.sortedBy { it.time }
+        assertTrue("${beats.size}", beats.size >= 40)
+        val apart = beats.zipWithNext { a, b -> java.time.Duration.between(a.time, b.time).seconds }
+        assertTrue("$apart", apart.takeLast(30).all { it in 5..6 })
+
+        tracker.asksForPosition(false)
+        advanceTimeBy(60_000)
+        val after = tracker.asked.count { it == "liveactivity" }
+        advanceTimeBy(400_000)
+        assertTrue("${tracker.asked.count { it == "liveactivity" } - after}", tracker.asked.count { it == "liveactivity" } - after in 8..11)
+    }
+
+    @Test
+    fun `a heart rate that stays high is a workout too`() = runTest {
+        store.putRecorded(device.id, true)
+        says(steps = 1_000, calories = 600, heartRate = 132)
+        recording()
+        advanceTimeBy(150_000)
+        val before = tracker.asked.count { it == "liveactivity" }
+        advanceTimeBy(60_000)
+        assertTrue(tracker.asked.count { it == "liveactivity" } - before >= 9)
+    }
+
+    @Test
     fun `the day before is written up to its last minute, and the new one from midnight`() = runTest {
         began = Instant.parse("2026-12-26T22:51:00Z")
         store.putRecorded(device.id, true)

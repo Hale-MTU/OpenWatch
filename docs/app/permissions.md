@@ -167,7 +167,7 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | `WRITE_STEPS` | What the tracker counted since the last sync, as one record; every five minutes while it is recorded all day. |
 | `WRITE_DISTANCE` | What the tracker counted since the last sync, as one record; every five minutes while it is recorded all day. |
 | `WRITE_TOTAL_CALORIES_BURNED` | All the calories the tracker counted since the last sync, those burned at rest too, as one record; every five minutes while it is recorded all day. |
-| `WRITE_HEART_RATE` | One reading each time the tracker is synced; about one a minute while it is recorded all day. |
+| `WRITE_HEART_RATE` | One reading each time the tracker is synced; about one a minute while it is recorded all day, and one every five seconds while a workout seems to be on. |
 | `WRITE_SLEEP` | One session per night while the tracker is recorded all day, estimated on the phone from its heart rate and steps. |
 | `WRITE_RESTING_HEART_RATE` | One value per night while the tracker is recorded all day: the lowest half hour of its heart rate asleep. |
 

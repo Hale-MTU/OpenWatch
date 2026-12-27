@@ -82,7 +82,7 @@ cd fitbit-md-key-extractor
 
 Three switches on the tracker's screen in OpenWatch, each off until you turn it on. All three keep OpenWatch connected to the tracker, which uses more battery on both.
 
-- **Record all day** writes its heart rate, steps, distance and calories as the day goes, and an estimated night in the morning.
+- **Record all day** writes its heart rate, steps, distance and calories as the day goes, the heart rate more often while a workout seems to be on, and an estimated night in the morning.
 - **Phone notifications** shows the phone's notifications and calls on the tracker, from the apps you choose under **Apps that notify**. On that page, **Send notifications to the watch** has to be on too, and the phone has to allow OpenWatch to read notifications.
 - **Phone GPS for workouts** gives a workout on the tracker the phone's position. Allow the location all the time if you start workouts with the phone locked.
 
