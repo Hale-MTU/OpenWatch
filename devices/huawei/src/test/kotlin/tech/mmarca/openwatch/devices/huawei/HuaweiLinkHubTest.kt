@@ -144,6 +144,20 @@ class HuaweiLinkHubTest {
     }
 
     @Test
+    fun `the band's OTA device request is answered idle`() = runTest {
+        paired()
+        hub().start()
+        runCurrent()
+        val band = radio.sessions.last().first
+
+        // The band asks (in plain) whether a firmware update is under way.
+        band.push(HuaweiOta.SERVICE, HuaweiOta.DEVICE_REQUEST, huaweiTlv { int(0x7F, 1) }, sealed = false)
+        runCurrent()
+
+        assertEquals(100_000, band.received.single { it.isOf(HuaweiOta.SERVICE, HuaweiOta.DEVICE_REQUEST) }.tlv().int(0x7F))
+    }
+
+    @Test
     fun `the band's request to the vendor's cloud is answered on the phone`() = runTest {
         paired()
         hub().start()
