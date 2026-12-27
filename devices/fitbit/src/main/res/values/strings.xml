@@ -2,4 +2,10 @@
 <resources>
     <string name="fitbit_sync_key_refused">The tracker does not accept the key kept for it. Get its key again, then add the tracker again with it.</string>
     <string name="fitbit_sync_unmeasured">The tracker connects, but does not share what it measures. If its screen still asks to be set up, finish that first, then sync again.</string>
+    <string name="fitbit_notification_clear">Clear</string>
+    <string name="fitbit_notification_reply">Reply</string>
+    <string name="fitbit_notification_reply_ok">OK</string>
+    <string name="fitbit_notification_reply_yes">Yes</string>
+    <string name="fitbit_notification_reply_no">No</string>
+    <string name="fitbit_notification_reply_on_my_way">On my way</string>
 </resources>

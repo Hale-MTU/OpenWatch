@@ -23,6 +23,7 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.devices.core.LiveReading
 import tech.mmarca.openwatch.devices.core.LiveReadingKind
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
+import tech.mmarca.openwatch.devices.fitbit.FitbitNotificationRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitRecorder
 import tech.mmarca.openwatch.devices.fitbit.FitbitStore
 import tech.mmarca.openwatch.navigation.DeviceDetail
@@ -46,8 +47,8 @@ data class FitbitKeptState(val keyRefused: Boolean, val unmeasured: Boolean, val
 
 /**
  * The Fitbit panel's state: the tracker's heart rate and steps while the screen is open, which
- * holds its link, the switch that has it recorded all day, and what the last session left: whether it refused its key, or to say what it
- * measures, and its firmware.
+ * holds its link, the switches that have it recorded all day and show the phone's notifications, and what
+ * the last session left: whether it refused its key, or to say what it measures, and its firmware.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -57,6 +58,7 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     family: FitbitDeviceFamily,
     private val store: FitbitStore,
     private val recorder: FitbitRecorder,
+    private val notifications: FitbitNotificationRelay,
 ) : ViewModel() {
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
@@ -84,6 +86,16 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     fun setRecorded(recorded: Boolean) {
         recorder.setRecorded(deviceId, recorded)
         _recorded.value = recorded
+    }
+
+    private val _showsNotifications = MutableStateFlow(store.showsNotifications(deviceId))
+
+    /** Whether the phone's notifications show on the tracker. */
+    val showsNotifications: StateFlow<Boolean> = _showsNotifications.asStateFlow()
+
+    fun setShowsNotifications(shown: Boolean) {
+        notifications.setShown(deviceId, shown)
+        _showsNotifications.value = shown
     }
 
     private fun read() = FitbitKeptState(

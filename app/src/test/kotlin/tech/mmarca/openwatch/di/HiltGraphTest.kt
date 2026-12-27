@@ -61,10 +61,10 @@ class HiltGraphTest {
         assertThat(syncPorts.map { it::class.simpleName })
             .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService", "OmronSyncService", "HuaweiSyncService", "FitbitSyncService")
         assertThat(presenceObservers.map { it::class.simpleName })
-            .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector", "HuaweiLinkHub", "FitbitRecorder")
+            .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector", "HuaweiLinkHub", "FitbitHold")
         // Each family that mirrors the phone's notifications, as its own module binds it into the
         // set the listener hands every message to.
-        assertThat(notificationSinks.map { it::class.simpleName }).containsExactly("GarminNotificationBridge", "WearOsNotificationRelay", "HuaweiNotificationRelay")
+        assertThat(notificationSinks.map { it::class.simpleName }).containsExactly("GarminNotificationBridge", "WearOsNotificationRelay", "HuaweiNotificationRelay", "FitbitNotificationRelay")
         // Each family by its persisted name, whether the app or its own module binds it.
         assertThat(families.mapValues { it.value::class.simpleName })
             .containsExactly(
@@ -105,6 +105,7 @@ class HiltGraphTest {
         assertThat(syncController.state.value.isSyncing).isFalse()
         // Every integration's actors and the app's own, contributed by their modules.
         assertThat(startupActors.names).containsExactly(
+            "fitbit notifications",
             "fitbit recording",
             "garmin music",
             "garmin navigation",

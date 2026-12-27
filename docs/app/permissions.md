@@ -310,7 +310,7 @@ screen.
 ## Notification Access
 
 `OpenWatchNotificationListenerService` reads the phone's notifications so they can be shown
-on your paired watches: a Garmin watch, and a Wear OS watch or a Huawei band whose own switch is on. The user
+on your paired watches: a Garmin watch, and a Wear OS watch, a Huawei band or a Fitbit tracker whose own switch is on. The user
 grants it from a system settings screen, after a disclosure in the app. What it reads is held
 in memory and sent to the watches only. A Wear OS watch's dismissals, buttons and replies come
 back over a Bluetooth service the phone opens while a watch is switched on for notifications,

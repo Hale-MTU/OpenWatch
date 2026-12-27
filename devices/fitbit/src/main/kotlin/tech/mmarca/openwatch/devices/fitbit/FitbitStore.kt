@@ -9,7 +9,7 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
 /**
  * What the family keeps for a tracker, in the device's own state, so it goes with the device when
  * the device is removed: the key it is reached with (sealed), whether it refused it, whether it
- * gives no measurements, its firmware, its day's counts as last read, and whether it is recorded all day. The keys are stored: do not rename them.
+ * gives no measurements, its firmware, its day's counts as last read, whether it is recorded all day, and whether it shows notifications. The keys are stored: do not rename them.
  */
 @Singleton
 class FitbitStore @Inject constructor(
@@ -70,6 +70,13 @@ class FitbitStore @Inject constructor(
         if (recorded != isRecorded(deviceId)) state.put(deviceId, KEY_RECORDED, "1".takeIf { recorded })
     }
 
+    /** Whether the wearer has the phone's notifications shown on the tracker ([FitbitNotificationRelay]). */
+    fun showsNotifications(deviceId: String): Boolean = state.get(deviceId, KEY_NOTIFICATIONS) != null
+
+    fun putShowsNotifications(deviceId: String, shown: Boolean) {
+        if (shown != showsNotifications(deviceId)) state.put(deviceId, KEY_NOTIFICATIONS, "1".takeIf { shown })
+    }
+
     private companion object {
         const val KEY_KEY = "fitbit.key"
         const val KEY_REFUSED = "fitbit.refused"
@@ -77,5 +84,6 @@ class FitbitStore @Inject constructor(
         const val KEY_FIRMWARE = "fitbit.firmware"
         const val KEY_COUNTERS = "fitbit.counters"
         const val KEY_RECORDED = "fitbit.recorded"
+        const val KEY_NOTIFICATIONS = "fitbit.notifications"
     }
 }

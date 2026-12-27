@@ -28,5 +28,8 @@ class FakeWatchPairing : WatchPairingPort {
         calls.add("disassociate:$address")
     }
 
-    override fun isCompanionAssociated(address: String): Boolean = false
+    /** The addresses Android knows as this app's. */
+    val associated = mutableSetOf<String>()
+
+    override fun isCompanionAssociated(address: String): Boolean = address in associated
 }

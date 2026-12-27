@@ -48,17 +48,18 @@ class FitbitRecorderTest {
 
     private fun TestScope.now(): Instant = began.plusMillis(currentTime)
 
-    private inner class Recording(val sessions: FitbitSessions, val readings: FitbitReadings, val nights: FitbitNights, val recorder: FitbitRecorder)
+    private inner class Recording(val sessions: FitbitSessions, val readings: FitbitReadings, val nights: FitbitNights, val hold: FitbitHold, val recorder: FitbitRecorder)
 
     private fun TestScope.recording(): Recording {
         val sessions = FitbitSessions(radio, store, registry, backgroundScope)
         val sink = DeviceMeasurementSink(registry, state, records, reads, mapOf(FitbitTrackers.FAMILY_ID to FitbitMeasurementRecords())) { now() }
         val readings = FitbitReadings(store, sink) { zone }
         val nights = FitbitNights(reads, records, { zone }) { now() }
-        val recorder = FitbitRecorder(registry, store, sessions, readings, nights, FakeFitbitWakes(), backgroundScope) { now() }
+        val hold = FitbitHold(registry, store, sessions, FakeFitbitWakes(), backgroundScope) { now() }
+        val recorder = FitbitRecorder(store, sessions, readings, nights, FakeFitbitWakes(), hold) { now() }
         recorder.start()
         runCurrent()
-        return Recording(sessions, readings, nights, recorder)
+        return Recording(sessions, readings, nights, hold, recorder)
     }
 
     private fun says(steps: Int, calories: Int, heartRate: Int? = 60, confidence: Int? = 2) {
@@ -178,7 +179,7 @@ class FitbitRecorderTest {
     fun `a link that drops is dialled again, sooner when Android sees the tracker`() = runTest {
         store.putRecorded(device.id, true)
         says(steps = 1_000, calories = 600)
-        val recorder = recording().recorder
+        val hold = recording().hold
         advanceTimeBy(130_000)
         tracker.hangUp(GattLinkException("link dropped"))
         runCurrent()
@@ -192,7 +193,7 @@ class FitbitRecorderTest {
         assertEquals(1, radio.links.size)
         tracker = FakeTracker()
         radio.failure = null
-        recorder.onCompanionDeviceAppeared("d3:c7:69:f4:1b:21")
+        hold.onCompanionDeviceAppeared("d3:c7:69:f4:1b:21")
         runCurrent()
         assertEquals(2, radio.links.size)
         assertEquals(1, radio.mostUp)

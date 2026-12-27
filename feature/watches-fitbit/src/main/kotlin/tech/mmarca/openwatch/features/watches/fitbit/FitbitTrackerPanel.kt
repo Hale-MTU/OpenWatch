@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -46,6 +47,7 @@ fun FitbitTrackerPanelRoute(
     sync: DeviceSyncUiState,
     onSync: () -> Unit,
     onAllowSyncGrants: (Set<String>) -> Unit,
+    onOpenNotifications: () -> Unit,
     viewModel: FitbitTrackerPanelViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
@@ -62,6 +64,20 @@ fun FitbitTrackerPanelRoute(
                         onCheckedChange = viewModel::setRecorded,
                         info = stringResource(R.string.fitbit_record_info),
                     )
+                    val showsNotifications by viewModel.showsNotifications.collectAsStateWithLifecycle()
+                    SwitchCard(
+                        title = stringResource(R.string.fitbit_notifications_title),
+                        checked = showsNotifications,
+                        onCheckedChange = viewModel::setShowsNotifications,
+                        info = stringResource(R.string.fitbit_notifications_info),
+                    )
+                    if (showsNotifications) {
+                        OpenWatchOutlinedButton(onClick = onOpenNotifications, modifier = Modifier.fillMaxWidth()) {
+                            Icon(imageVector = Icons.Outlined.Notifications, contentDescription = null, modifier = Modifier.size(ButtonIconSize))
+                            Spacer(modifier = Modifier.width(Spacing.sm))
+                            Text(stringResource(R.string.fitbit_notifications_apps))
+                        }
+                    }
                 }
                 // A tracker that refuses its key, or is still to be set up, says nothing: the card
                 // would wait for ever, and its link be held for it. A sync that works brings it back.

@@ -459,7 +459,7 @@ A footer names the measurements this watch did not send, so an absent row reads 
 
 ## Notifications On The Watch
 
-Phone notifications can be forwarded to your paired watches, when they support it: a Garmin watch, and a Wear OS watch running the OpenWatch app, switched on for it (see [Notifications On A Wear OS Watch](#notifications-on-a-wear-os-watch)). The feature is off by default and does nothing at all until it is switched on: no reading, no Bluetooth link, no background work.
+Phone notifications can be forwarded to your paired watches, when they support it: a Garmin watch, and a Wear OS watch running the OpenWatch app, switched on for it (see [Notifications On A Wear OS Watch](#notifications-on-a-wear-os-watch)), a Huawei band, and a Fitbit tracker switched on for it (see [Fitbit trackers](devices.md#fitbit-trackers)). The feature is off by default and does nothing at all until it is switched on: no reading, no Bluetooth link, no background work.
 
 1. Open the watch, then Notifications, and turn on "Send notifications to the watch".
 2. OpenWatch shows a disclosure explaining exactly what it will read and where it goes, and asks for confirmation.

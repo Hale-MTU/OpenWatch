@@ -47,6 +47,7 @@ import tech.mmarca.openwatch.features.device.WatchPairingField
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
 import tech.mmarca.openwatch.features.watches.WatchOnboardNotice
 import tech.mmarca.openwatch.features.watches.syncDetailsReport
+import tech.mmarca.openwatch.navigation.WatchNotifications
 import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
 
@@ -64,6 +65,7 @@ class FitbitDevicePanel @Inject constructor() : DevicePanelContribution {
             sync = sync,
             onSync = actions.onSync,
             onAllowSyncGrants = actions.onAllowSyncGrants,
+            onOpenNotifications = { actions.host.navigate(WatchNotifications(device.id)) },
             content = content,
         )
     }

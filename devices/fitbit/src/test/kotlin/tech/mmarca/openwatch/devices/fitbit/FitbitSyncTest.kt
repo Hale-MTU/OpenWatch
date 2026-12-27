@@ -5,6 +5,7 @@ import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import io.mockk.mockk
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -26,8 +27,10 @@ import org.junit.Test
 import tech.mmarca.openwatch.core.security.lostKeySeal
 import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.FakeHealthRecordStore
+import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
+import tech.mmarca.openwatch.devices.FakeSharedPreferences
 import tech.mmarca.openwatch.devices.core.LiveReading
 import tech.mmarca.openwatch.devices.core.LiveReadingKind
 import tech.mmarca.openwatch.devices.core.RadioLeaseBusyException
@@ -313,8 +316,10 @@ class FitbitSyncTest {
         val sessions = sessions()
         val live = FitbitLiveStream(sessions, store, backgroundScope) { now }
         val pairing = FakeWatchPairing()
-        val recorder = FitbitRecorder(registry, store, sessions, FitbitReadings(store, sink) { zone }, nights, FakeFitbitWakes(), backgroundScope) { now }
-        val family = FitbitDeviceFamily(state, pairing, sessions, live, recorder)
+        val hold = FitbitHold(registry, store, sessions, FakeFitbitWakes(), backgroundScope) { now }
+        val recorder = FitbitRecorder(store, sessions, FitbitReadings(store, sink) { zone }, nights, FakeFitbitWakes(), hold) { now }
+        val relay = FitbitNotificationRelay(WatchNotificationPrefsStore(FakeSharedPreferences()), registry, store, FakeFitbitWakes(), FakeFitbitTexts, mockk(), pairing, hold) { now }
+        val family = FitbitDeviceFamily(state, pairing, sessions, live, recorder, relay)
         service(sessions).sync(tracker)
         val watching = backgroundScope.launch { live.readings(tracker).collect {} }
         advanceTimeBy(5_000)

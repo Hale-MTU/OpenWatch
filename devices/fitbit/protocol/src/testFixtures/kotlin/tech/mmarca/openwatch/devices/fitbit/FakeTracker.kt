@@ -74,6 +74,12 @@ public class FakeTracker(
     /** An answer that ends the setup, as its vendor's servers have one; null for one that does not. */
     public var endsSetup: ByteArray? = null
 
+    /** What it was given to show and still has, by the record's id. */
+    public val records: MutableMap<Int, FakeRecord> = java.util.Collections.synchronizedMap(linkedMapOf())
+
+    /** Off, it refuses every record. */
+    public var takesRecords: Boolean = true
+
     /** The paths asked for, in order. */
     public val asked: MutableList<String> = mutableListOf()
 
@@ -166,6 +172,14 @@ public class FakeTracker(
     /** Posts what happened, each as the four letters it is known by. */
     public fun says(vararg events: String) {
         post("events", fields(*events.map { 1 to it.fold(0) { code, letter -> (code shl 8) or letter.code } }.toTypedArray()))
+    }
+
+    /** The wearer presses [button] of what it shows as [title]. */
+    public fun press(title: String, button: String) {
+        val record = records.values.single { it.title == title }
+        val (answer, clears) = record.press(button)
+        if (clears) records -= record.id
+        if (answer != null) post("somewhere/unknown", answer)
     }
 
     /** Starts the link over, as after a fault of its own, or before the phone does. */
@@ -263,7 +277,7 @@ public class FakeTracker(
         val type = (message[0].toInt() shr 4) and 3
         val code = message[1].toInt() and 0xFF
         val id = int(message, 2, 2)
-        if (code != 1 && code != 3) {
+        if (type != 0) {
             heard += code
             return
         }
@@ -273,6 +287,11 @@ public class FakeTracker(
         if (!answers) return
         if (path.startsWith("sync/")) {
             if (lostBlocks > 0) lostBlocks-- else onBlock(message, code, path, id, token)
+            return
+        }
+        if (code == 2) {
+            onRecords(path, optionsOf(message, 4 + token.size).second)
+            message(coap(type = 2, code = if (takesRecords) 0x44 else 0x80, id = id, token = token))
             return
         }
         if (code == 3) {
@@ -299,6 +318,15 @@ public class FakeTracker(
             message(coap(type = 0, code = answer, id = ++messages, token = token, payload = content ?: ByteArray(0)))
         } else {
             message(coap(type = 2, code = answer, id = id, token = token, payload = content ?: ByteArray(0)))
+        }
+    }
+
+    private fun onRecords(path: String, content: ByteArray) {
+        if (!takesRecords) return
+        when (path) {
+            "sb/records" -> FakeRecord(content).let { records[it.id] = it }
+            "sb/delete-records" -> FakeRecord.idsIn(content).forEach { check(records.remove(it) != null) { "it has no such record" } }
+            else -> error("$path is not posted to")
         }
     }
 
@@ -338,9 +366,10 @@ public class FakeTracker(
         var option = 0
         while (at < message.size && message[at] != 0xFF.toByte()) {
             val step = int(message, at, 1) shr 4
-            val size = int(message, at, 1) and 0x0F
+            val short = int(message, at, 1) and 0x0F
             at++
             option += if (step == 13) 13 + int(message, at++, 1) else step
+            val size = if (short == 13) 13 + int(message, at++, 1) else short
             if (option > 11) options[option] = int(message, at, size)
             at += size
         }
@@ -395,12 +424,14 @@ public class FakeTracker(
     private fun pathOf(message: ByteArray, from: Int): String {
         val segments = mutableListOf<String>()
         var at = from
+        var option = 0
         while (at < message.size && message[at] != 0xFF.toByte()) {
-            // The path comes first: what follows it is a step up from it.
-            if (segments.isNotEmpty() && int(message, at, 1) shr 4 != 0) break
-            val size = message[at].toInt() and 0x0F
-            segments += message.decodeToString(at + 1, at + 1 + size)
-            at += 1 + size
+            option += int(message, at, 1) shr 4
+            if (option != 11) break
+            val short = int(message, at++, 1) and 0x0F
+            val size = if (short == 13) 13 + int(message, at++, 1) else short
+            segments += message.copyOfRange(at, at + size).decodeToString()
+            at += size
         }
         return segments.joinToString("/")
     }

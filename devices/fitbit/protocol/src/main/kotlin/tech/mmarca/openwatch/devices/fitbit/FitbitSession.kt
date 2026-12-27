@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -73,6 +74,7 @@ public class FitbitSession private constructor(
 
     @Volatile
     private var closed = false
+    private val over = Job()
 
     /** Which of the keys the tracker took, by its number. */
     @Volatile
@@ -83,6 +85,11 @@ public class FitbitSession private constructor(
 
     /** What the tracker says happened, from when it is listened to on. */
     public val events: SharedFlow<FitbitEvent> = _events.asSharedFlow()
+
+    private val _answers = MutableSharedFlow<FitbitAnswer>(extraBufferCapacity = 16)
+
+    /** What the wearer does on the tracker with what it was sent to [show], from when it is listened to on. */
+    public val answers: SharedFlow<FitbitAnswer> = _answers.asSharedFlow()
 
     /** Whether the tracker said last that it was taken off. One that said nothing yet is on, as far as anyone knows. */
     @Volatile
@@ -101,6 +108,21 @@ public class FitbitSession private constructor(
     /** What the tracker measures now, and has counted today. Off the wrist it may still see a pulse where there is none: that is no heart rate. */
     public suspend fun liveActivity(): FitbitLiveActivity =
         get("liveactivity", FitbitLiveActivity::parse).let { if (isOffWrist) it.copy(heartRateBpm = null) else it }
+
+    /** Has the tracker show [notification], as the record [record] ([FitbitRecordIds]). Fails with a [FitbitRefusalException] when it will not. */
+    public suspend fun show(record: Int, notification: FitbitNotification) {
+        request(Coap.POST, "sb/records", notification.encode(record))
+    }
+
+    /** Has the tracker take down what it was sent as [records]. */
+    public suspend fun takeDown(records: List<Int>) {
+        if (records.isNotEmpty()) request(Coap.POST, "sb/delete-records", FitbitNotification.takeDown(records))
+    }
+
+    /** Returns once the session is over, whatever ended it: for whoever waits for something else than an answer. */
+    public suspend fun awaitEnd() {
+        over.join()
+    }
 
     /**
      * What the tracker answers a read of [path] with, as it is, for a build that looks into a
@@ -282,7 +304,10 @@ public class FitbitSession private constructor(
             }
             message.type == Coap.CONFIRMABLE && message.code == Coap.POST -> {
                 log("the tracker posts ${message.path}, ${message.payload.size} bytes")
-                if (message.path in HEARD) send(Coap(Coap.ACKNOWLEDGEMENT, Coap.CHANGED, message.id, message.token, message.path))
+                // Which path a tracker answers a notification on is not known: what it says tells it for one.
+                val answer = if (message.path in HEARD) null else FitbitAnswer.parse(message.payload)
+                if (answer != null) _answers.tryEmit(answer)
+                if (message.path in HEARD || answer != null) send(Coap(Coap.ACKNOWLEDGEMENT, Coap.CHANGED, message.id, message.token, message.path))
                 if (message.path == EVENTS) FitbitEvent.parse(message.payload).forEach(::happened)
             }
         }
@@ -328,8 +353,9 @@ public class FitbitSession private constructor(
     /** Whoever still waits for an answer is told there will be none. */
     private fun close() {
         closed = true
-        val over = FitbitSessionLostException("the session is over")
-        awaited.values.forEach { it.completeExceptionally(over) }
+        val lost = FitbitSessionLostException("the session is over")
+        awaited.values.forEach { it.completeExceptionally(lost) }
+        over.complete()
     }
 
     public companion object {
