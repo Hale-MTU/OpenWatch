@@ -80,7 +80,7 @@ class FitbitTrackerPanelViewModelTest {
         return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store, recorder)
     }
 
-    private val nights = FitbitNights(mockk(relaxed = true), mockk(relaxed = true))
+    private val nights = FitbitNights(mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
 
     private val sink = object : MeasurementSink {
         override suspend fun accept(device: BleSensorDevice, measurements: List<PushedMeasurement>) = MeasurementOutcome(written = measurements.size)

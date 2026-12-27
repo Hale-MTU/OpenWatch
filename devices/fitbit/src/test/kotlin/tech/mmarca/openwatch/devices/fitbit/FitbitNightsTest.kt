@@ -20,6 +20,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.insights.PhoneUse
 import tech.mmarca.openwatch.data.repository.FakeHealthRecordStore
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.devices.core.measure.PushedMeasurement
@@ -40,7 +41,8 @@ class FitbitNightsTest {
     private var seesOthers = true
     private var reads = 0
     private var now = at("2026-12-27T10:00")
-    private val nights = FitbitNights(healthReads(records, { seesOthers }) { granted.also { reads++ } }, records, { zone }) { now }
+    private var used = emptyList<PhoneUse.Use>()
+    private val nights = FitbitNights(healthReads(records, { seesOthers }) { granted.also { reads++ } }, records, { zone }, { _, _ -> used }) { now }
 
     private fun tracker(address: String): BleSensorDevice =
         registry.addDevice("My tracker", address, "Charge 6", emptySet(), null, BleDeviceKind.WATCH, FitbitTrackers.INTEGRATION)
@@ -107,6 +109,25 @@ class FitbitNightsTest {
 
         val awake = sleep()!!.stages.filter { it.stage == SleepSessionRecord.STAGE_TYPE_AWAKE }
         assertTrue(awake.any { it.startTime <= at("2026-12-27T03:02") && it.endTime > at("2026-12-27T03:02") })
+    }
+
+    @Test
+    fun `the phone in use is time awake, and a night begins after it`() = runTest {
+        aDayAndANight()
+        nights.estimate(device)
+        val before = sleep()!!
+        used = listOf(
+            PhoneUse.Use(before.startTime.plusSeconds(600), before.startTime.plusSeconds(1200)),
+            PhoneUse.Use(at("2026-12-27T03:00"), at("2026-12-27T03:06")),
+        )
+
+        nights.estimate(device)
+
+        val sleep = sleep()!!
+        assertEquals(before.startTime.plusSeconds(1200), sleep.startTime)
+        assertEquals(before.endTime, sleep.endTime)
+        val awake = sleep.stages.filter { it.stage == SleepSessionRecord.STAGE_TYPE_AWAKE }
+        assertTrue(awake.any { it.startTime <= at("2026-12-27T03:00") && it.endTime >= at("2026-12-27T03:06") })
     }
 
     @Test

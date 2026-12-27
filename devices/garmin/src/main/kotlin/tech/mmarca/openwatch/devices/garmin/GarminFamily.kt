@@ -41,6 +41,8 @@ class GarminFamily @Inject constructor(
             DeviceFeature.FIND,
             DeviceFeature.LIVE_HEART_RATE,
             DeviceFeature.LIVE_STEPS,
+            // A watch that stages its own nights keeps them; which one does is known only once it has.
+            DeviceFeature.NIGHT_ESTIMATED,
         )
 
     /**

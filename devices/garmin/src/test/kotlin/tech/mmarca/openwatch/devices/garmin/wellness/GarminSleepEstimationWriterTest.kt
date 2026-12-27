@@ -17,6 +17,7 @@ import org.junit.Test
 import tech.mmarca.healthcalculations.model.GarminSleepMinute
 import tech.mmarca.healthcalculations.model.SleepMinuteKind
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
+import tech.mmarca.healthcalculations.insights.PhoneUse
 import tech.mmarca.openwatch.data.repository.contract.GarminSleepMinuteRepository
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
@@ -31,7 +32,8 @@ class GarminSleepEstimationWriterTest {
     private val minuteRepository = mockk<GarminSleepMinuteRepository>(relaxed = true)
     private val healthConnect = mockk<HealthConnectReads>(relaxed = true)
     private var now: Long = 1_000L
-    private val writer = GarminSleepEstimationWriter(importRepository, minuteRepository, healthConnect) {
+    private var used = emptyList<PhoneUse.Use>()
+    private val writer = GarminSleepEstimationWriter(importRepository, minuteRepository, healthConnect, { _, _ -> used }) {
         Instant.ofEpochMilli(now)
     }
 
@@ -73,6 +75,18 @@ class GarminSleepEstimationWriterTest {
         assertEquals(1_000L, record.metadata.clientRecordVersion)
         assertEquals(zone, record.startZoneOffset)
         assertTrue(record.stages.isNotEmpty())
+    }
+
+    @Test
+    fun `the phone in use at night is time awake`() = runTest {
+        coEvery { minuteRepository.minutesBetween(any(), any()) } returns nightMinutes(420)
+        val from = bedtime.plusSeconds(60L * 200)
+        used = listOf(PhoneUse.Use(from, from.plusSeconds(300)))
+
+        writer.estimateNights(setOf(night), mapOf(night to zone))
+
+        val awake = writtenRecords().single().stages.filter { it.stage == SleepSessionRecord.STAGE_TYPE_AWAKE }
+        assertTrue(awake.any { it.startTime <= from && it.endTime >= from.plusSeconds(300) })
     }
 
     @Test

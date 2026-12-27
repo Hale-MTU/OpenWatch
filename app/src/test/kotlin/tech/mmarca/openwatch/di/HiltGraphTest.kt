@@ -115,6 +115,7 @@ class HiltGraphTest {
             "openlink publisher",
             "pending measurements",
             "phone activity",
+            "phone use",
             "scale listener",
             "sync schedules",
             "wrist actions",

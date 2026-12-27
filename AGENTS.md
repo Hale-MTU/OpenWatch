@@ -65,7 +65,8 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   filter and the wrist actions every family carries out on the phone (`devices/notifications`,
   with `WatchNotificationPrefsStore`), the media sessions
   (`devices/media`), the weather broadcasts (`devices/weather`), the phone's ringing for a watch
-  that looks for it (`devices/core/findphone`) and the CoMaps guidance feed
+  that looks for it (`devices/core/findphone`), when the phone was in use at night, for the nights
+  estimated on it (`devices/phoneuse`), and the CoMaps guidance feed
   (`comaps`); the BLE discovery scan the add-a-device flows share (`sensors/ble`); the FIT activity file import (`activityimport`) and the app's foreground gate
   (`core/performance/AppForegroundGate`). Its test fixtures are `FakeSharedPreferences`,
   `testSeal()` and `activityimport/FitTestFiles`, which the device modules' tests and the app's

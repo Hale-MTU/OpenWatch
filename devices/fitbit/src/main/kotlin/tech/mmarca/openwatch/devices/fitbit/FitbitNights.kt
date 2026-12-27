@@ -20,6 +20,7 @@ import kotlin.reflect.KClass
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import tech.mmarca.healthcalculations.insights.PhoneUse
 import tech.mmarca.healthcalculations.insights.PulseNight
 import tech.mmarca.healthcalculations.insights.sleepNightWindow
 import tech.mmarca.healthcalculations.model.HeartRateSample
@@ -28,6 +29,7 @@ import tech.mmarca.openwatch.data.repository.replaceImportedRecord
 import tech.mmarca.openwatch.devices.core.recordIdSalt
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.devices.core.sync.estimatedSleepSessionRecord
+import tech.mmarca.openwatch.devices.phoneuse.PhoneUses
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
@@ -39,6 +41,7 @@ data class FitbitNight(val written: Boolean = false, val withheld: Set<String> =
  * and one resting heart rate, from the heart rates and the steps this app wrote for that tracker.
  * They are read back from Health Connect, so nothing more is kept of them, and a night recorded
  * before is found too. Both are written again as the morning goes on, under the night's own id.
+ * While the phone was in use the wearer was awake ([PhoneUse]), which a pulse alone hardly shows.
  *
  * It is the weakest of estimates, so it gives way: a session from anywhere else over the same hours
  * wins, and so does a day's resting heart rate, which apps would average with this one.
@@ -48,10 +51,12 @@ class FitbitNights(
     private val reads: HealthConnectReads,
     private val records: HealthRecordStore,
     private val zone: () -> ZoneId,
+    private val phone: PhoneUses = PhoneUses.None,
     private val now: () -> Instant,
 ) {
     @Inject
-    constructor(reads: HealthConnectReads, records: HealthRecordStore) : this(reads, records, ZoneId::systemDefault, Instant::now)
+    constructor(reads: HealthConnectReads, records: HealthRecordStore, phone: PhoneUses) :
+        this(reads, records, ZoneId::systemDefault, phone, Instant::now)
 
     private val estimating = Mutex()
     private val estimatedAt = ConcurrentHashMap<String, Instant>()
@@ -102,7 +107,9 @@ class FitbitNights(
                 FitbitLog.log("no night in ${pulses.size} heart rates: ${result.reason}")
                 return FitbitNight()
             }
-            is PulseNight.Result.Found -> result
+            is PulseNight.Result.Found -> result.copy(
+                session = PhoneUse.applied(result.session, phone.between(result.session.onset, result.session.end)),
+            )
         }
         // Its own grants each: one that is missing keeps the other from nothing.
         val resting = (RESTING_GRANTS - granted).also { if (it.isEmpty()) writeResting(device, night, local.offset, at, found) }
@@ -192,6 +199,6 @@ class FitbitNights(
 
         private const val SLEEP_NOTES =
             "Estimated by OpenWatch from the heart rate, about one reading a minute, and the steps of a Fitbit tracker. " +
-                "It has no movement to go by: most of the time awake in bed counts as sleep, and the stages are an estimate, deep sleep the least sure."
+                "It has no movement to go by: most of the time awake in bed counts as sleep unless the phone was in use, and the stages are an estimate, deep sleep the least sure."
     }
 }

@@ -1,9 +1,11 @@
 package tech.mmarca.openwatch.di
 
+import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
@@ -36,6 +38,8 @@ import tech.mmarca.openwatch.devices.garmin.GarminScanClassifier
 import tech.mmarca.openwatch.devices.huawei.HuaweiDeviceClassifier
 import tech.mmarca.openwatch.devices.media.AndroidPhoneMediaSource
 import tech.mmarca.openwatch.devices.media.PhoneMediaSource
+import tech.mmarca.openwatch.devices.phoneuse.PhoneUseLog
+import tech.mmarca.openwatch.devices.phoneuse.PhoneUses
 import tech.mmarca.openwatch.devices.wearos.WearOsDeviceClassifier
 
 /**
@@ -64,6 +68,10 @@ abstract class DevicesModule {
     @Binds
     abstract fun bindSyncWakeLock(impl: AndroidSyncWakeLock): SyncWakeLock
 
+    // When the phone was in use at night, for the nights estimated on it.
+    @Binds
+    abstract fun bindPhoneUses(impl: PhoneUseLog): PhoneUses
+
     // Where pushed measurements go: kept per device, then written to Health Connect.
     @Binds
     abstract fun bindMeasurementSink(impl: DeviceMeasurementSink): MeasurementSink
@@ -82,6 +90,12 @@ abstract class DevicesModule {
         fun provideSyncSchedulesAtStart(scheduler: WatchAutoSyncScheduler) =
             // Re-plans the sync schedules after what WorkManager does not cover.
             StartupActor("sync schedules", scheduler::restoreAll)
+
+        @Provides
+        @IntoSet
+        fun providePhoneUseLogAtStart(log: PhoneUseLog, @ApplicationContext context: Context) =
+            // Notes when the phone is unlocked and goes dark at night, while a device's nights are estimated.
+            StartupActor("phone use") { log.start(context) }
 
         /**
          * The families' persisted names, which the registry reads its rows against. Providers: a

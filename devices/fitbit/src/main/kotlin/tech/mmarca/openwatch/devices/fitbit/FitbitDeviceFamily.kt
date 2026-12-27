@@ -32,7 +32,13 @@ class FitbitDeviceFamily @Inject constructor(
     override fun owns(device: BleSensorDevice): Boolean = device.integration == FitbitTrackers.INTEGRATION
 
     override fun features(device: BleSensorDevice): Set<DeviceFeature> =
-        setOf(DeviceFeature.SYNC, DeviceFeature.SCHEDULED_SYNC, DeviceFeature.LIVE_HEART_RATE, DeviceFeature.LIVE_STEPS)
+        setOf(
+            DeviceFeature.SYNC,
+            DeviceFeature.SCHEDULED_SYNC,
+            DeviceFeature.LIVE_HEART_RATE,
+            DeviceFeature.LIVE_STEPS,
+            DeviceFeature.NIGHT_ESTIMATED,
+        )
 
     override fun liveReadings(device: BleSensorDevice): Flow<LiveReading> = live.readings(device)
 
