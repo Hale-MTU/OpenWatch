@@ -76,7 +76,7 @@ class HuaweiLinkHub @Inject constructor(
             val began = Instant.now()
             var retired = false
             try {
-                retired = sessions.hold(device, answer = { link -> responder.answer(device, link) }) { link ->
+                val outcome = sessions.hold(device, answer = { link -> responder.answer(device, link) }) { link ->
                     // First, while the session is new: the band's clock, its battery, what it is.
                     checkIn.run(device, link)
                     held.put(device.id, link)
@@ -86,7 +86,10 @@ class HuaweiLinkHub @Inject constructor(
                     } finally {
                         held.remove(device.id, link)
                     }
-                } == true
+                }
+                retired = outcome == true
+                // Why the held session ended, so a shared capture tells a band-side drop from the radio taken elsewhere.
+                log.log("held link ended: ${endReason(outcome)}")
             } catch (error: CancellationException) {
                 throw error
             } catch (_: HuaweiNotPairedException) {
@@ -102,6 +105,17 @@ class HuaweiLinkHub @Inject constructor(
             val address = device.address.uppercase()
             withTimeoutOrNull(wait.toMillis()) { near.first { it == address } }
         }
+    }
+
+    /**
+     * Why [outcome] of [HuaweiSessions.hold] ended a held session: the band dropped the link
+     * (false), the band revoked the session so the hub dials again (true), or the radio was busy
+     * or asked for by another part of the app (null). Structure only, for a wearer's shared capture.
+     */
+    private fun endReason(outcome: Boolean?): String = when (outcome) {
+        false -> "the band dropped the link"
+        true -> "the session was retired, dialling again"
+        null -> "the radio was busy or taken by another task"
     }
 
     /** Serves [link] until it drops (false) or is retired (true). */

@@ -90,9 +90,12 @@ class HuaweiLinkHubTest {
         sessions.open(device, "sync") { link -> HuaweiDeviceConfig(link).battery() }
         assertEquals(dials, radio.sessions.size)
 
+        val mark = HuaweiLog.mark()
         band.drop()
         runCurrent()
         assertNull(held.linkFor(device.id))
+        // The capture says why the held session ended: the band dropped the link, not the radio taken.
+        assertTrue(HuaweiLog.lines(since = mark).any { it.endsWith("held link ended: the band dropped the link") })
         advanceTimeBy(31_000)
         runCurrent()
         assertEquals(dials + 1, radio.sessions.size)
@@ -115,6 +118,7 @@ class HuaweiLinkHubTest {
         // Later the band has revoked it: the battery asked first is refused, the link let go.
         clockMillis = 20_000
         radio.sessions.last().first.revoked = true
+        val mark = HuaweiLog.mark()
         val battery = sessions.open(device, "sync") { link ->
             assertTrue(link !== first)
             HuaweiDeviceConfig(link).battery().percent
@@ -124,6 +128,8 @@ class HuaweiLinkHubTest {
         assertTrue(first.isRevoked)
         assertEquals(dials + 1, radio.sessions.size)
         assertNotNull(held.linkFor(device.id))
+        // The capture tells this end apart from a drop: the session was retired, dialled again.
+        assertTrue(HuaweiLog.lines(since = mark).any { it.endsWith("held link ended: the session was retired, dialling again") })
     }
 
     @Test
