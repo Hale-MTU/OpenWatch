@@ -109,6 +109,8 @@ class AndroidHuaweiRadio @Inject constructor(
                         // A held link yields to whatever asks for the radio: it has no end to wait for.
                         if (!leases.renew(address, owner, HELD_TTL_MILLIS, yieldToWaiter = true)) {
                             yielded = true
+                            // Which task took the radio, so a capture tells a sync from a screen from a live stream.
+                            log.log("held link yielded the radio to ${leases.waiter(address) ?: "another task"}")
                             work.cancel()
                             break
                         }

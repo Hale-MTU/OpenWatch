@@ -103,6 +103,31 @@ class HuaweiLinkHubTest {
     }
 
     @Test
+    fun `a held session that yields the radio to another task is dialled again soon, not on the failed-dial backoff`() = runTest {
+        val device = paired()
+        val hub = hub()
+        hub.start()
+        runCurrent()
+        assertNotNull(held.linkFor(device.id))
+        val mark = HuaweiLog.mark()
+
+        // Each time the held link gives up the radio to another part of the app, the band is still
+        // there, so it is dialled again within one short pause — the backoff never grows.
+        var dials = radio.sessions.size
+        repeat(3) {
+            radio.yieldHeldLink()
+            runCurrent()
+            assertNull(held.linkFor(device.id))
+            assertTrue(HuaweiLog.lines(since = mark).any { it.endsWith("held link ended: the radio was busy or taken by another task") })
+            advanceTimeBy(31_000)
+            runCurrent()
+            assertEquals(dials + 1, radio.sessions.size)
+            assertNotNull(held.linkFor(device.id))
+            dials = radio.sessions.size
+        }
+    }
+
+    @Test
     fun `a session the band revoked is let go, and the band dialled again at once for what needs it`() = runTest {
         val device = paired()
         val hub = hub()
