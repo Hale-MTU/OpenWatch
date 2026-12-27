@@ -50,5 +50,14 @@
                 <action android:name="tech.mmarca.openwatch.ACTION_GENERIC_WEATHER" />
             </intent-filter>
         </receiver>
+        <!--
+            The phone's GPS for a workout on a watch (devices/core/location): started when a
+            watch whose switch is on asks for the phone's location, stopped when none asks.
+            Not exported.
+        -->
+        <service
+            android:name="tech.mmarca.openwatch.devices.core.location.PhoneGpsService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
     </application>
 </manifest>

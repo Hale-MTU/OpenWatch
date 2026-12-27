@@ -16,7 +16,8 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
  * add-a-watch flow with the key its wearer brings ([OnboardFitbitTrackerUseCase]), streams its
  * heart rate and steps while someone looks ([FitbitLiveStream]), is synced on a tap, on the
  * schedule and over OpenLink ([FitbitSyncService]), is recorded all day for a wearer who has
- * it so ([FitbitRecorder]), and shows the phone's notifications for one who wants them ([FitbitNotificationRelay]).
+ * it so ([FitbitRecorder]), shows the phone's notifications ([FitbitNotificationRelay]) and has the
+ * phone's GPS for its workouts ([FitbitGpsRelay]) for one who wants them.
  */
 @Singleton
 class FitbitDeviceFamily @Inject constructor(
@@ -26,6 +27,7 @@ class FitbitDeviceFamily @Inject constructor(
     private val live: FitbitLiveStream,
     private val recorder: FitbitRecorder,
     private val notifications: FitbitNotificationRelay,
+    private val gps: FitbitGpsRelay,
 ) : DeviceFamily {
 
     override val id: String = FitbitTrackers.FAMILY_ID
@@ -50,6 +52,7 @@ class FitbitDeviceFamily @Inject constructor(
         live.forget(device.id)
         recorder.forget(device.id)
         notifications.forget(device.id)
+        gps.forget(device.id)
         sessions.end(device.id)
         state.forget(device.id)
         runSuspendCatching { pairingPort.disassociateCompanion(device.address) }

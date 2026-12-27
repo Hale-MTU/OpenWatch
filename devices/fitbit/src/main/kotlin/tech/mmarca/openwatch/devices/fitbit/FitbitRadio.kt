@@ -10,6 +10,7 @@ import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.devices.core.RadioLeaseRegistry
@@ -61,7 +62,7 @@ class GattFitbitRadio @Inject constructor(
                             incoming.close(GattLinkException("link dropped"))
                         }
                         try {
-                            body(Link(gatt, write, incoming, maxFrame = mtu - ATT_HEADER, pace = phone::rest))
+                            body(Link(gatt, write, incoming, maxFrame = mtu - ATT_HEADER, phone))
                         } finally {
                             dropped.cancel()
                         }
@@ -136,7 +137,7 @@ class GattFitbitRadio @Inject constructor(
         write: BluetoothGattCharacteristic,
         private val incoming: Channel<ByteArray>,
         override val maxFrame: Int,
-        private val pace: (Boolean) -> Unit,
+        private val phone: FitbitPhoneServices,
     ) : FitbitTransport {
         private val write = write.apply { writeType = BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE }
 
@@ -144,7 +145,11 @@ class GattFitbitRadio @Inject constructor(
 
         override suspend fun read(): ByteArray = incoming.receive()
 
-        override fun rest(resting: Boolean) = pace(resting)
+        override fun rest(resting: Boolean) = phone.rest(resting)
+
+        override val positionAsks: Flow<Boolean> get() = phone.positionAsks
+
+        override fun putPosition(value: ByteArray?, tell: Boolean) = phone.putPosition(value, tell)
     }
 
     companion object {

@@ -19,8 +19,8 @@ import tech.mmarca.openwatch.devices.notifications.NotificationSink
 /**
  * The Fitbit family's bindings, installed by the app's graph from this module: its family and its
  * measurements' mapping, both by its persisted name, its sync, its radio, its held links,
- * which are told when Android sees a tracker, and its recording and
- * its notifications, which start with the app.
+ * which are told when Android sees a tracker, and its recording,
+ * its notifications and its workouts' GPS, which start with the app.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -69,5 +69,9 @@ abstract class FitbitModule {
         @Provides
         @IntoSet
         fun provideFitbitNotificationsAtStart(relay: FitbitNotificationRelay) = StartupActor("fitbit notifications", relay::start)
+
+        @Provides
+        @IntoSet
+        fun provideFitbitGpsAtStart(relay: FitbitGpsRelay) = StartupActor("fitbit gps", relay::start)
     }
 }

@@ -29,8 +29,10 @@ import tech.mmarca.openwatch.devices.core.sync.DeviceSyncUiState
 import tech.mmarca.openwatch.devices.fitbit.R as FitbitR
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.features.device.R as DeviceR
+import tech.mmarca.openwatch.features.watches.PhoneGpsDisclosure
 import tech.mmarca.openwatch.features.watches.SyncOutcomeSummary
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
+import tech.mmarca.openwatch.features.watches.rememberPhoneGpsAccess
 import tech.mmarca.openwatch.features.watches.toScreenError
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.OpenWatchOutlinedButton
@@ -78,6 +80,7 @@ fun FitbitTrackerPanelRoute(
                             Text(stringResource(R.string.fitbit_notifications_apps))
                         }
                     }
+                    FitbitGpsSwitch(viewModel)
                 }
                 // A tracker that refuses its key, or is still to be set up, says nothing: the card
                 // would wait for ever, and its link be held for it. A sync that works brings it back.
@@ -90,6 +93,36 @@ fun FitbitTrackerPanelRoute(
             },
         ),
     )
+}
+
+/** The phone's GPS for the tracker's workouts, with the location it needs. */
+@Composable
+private fun FitbitGpsSwitch(viewModel: FitbitTrackerPanelViewModel) {
+    val lent by viewModel.lendsGps.collectAsStateWithLifecycle()
+    val gps = rememberPhoneGpsAccess(
+        PhoneGpsDisclosure(
+            title = stringResource(R.string.fitbit_gps_disclosure_title),
+            body = stringResource(R.string.fitbit_gps_disclosure_body),
+            proceed = stringResource(R.string.fitbit_gps_disclosure_continue),
+        ),
+        viewModel::setLendsGps,
+    )
+    SwitchCard(
+        title = stringResource(R.string.fitbit_gps_title),
+        checked = lent,
+        onCheckedChange = gps.onChange,
+        info = stringResource(R.string.fitbit_gps_info),
+    )
+    if (lent && !gps.allTime) {
+        Text(
+            text = stringResource(R.string.fitbit_gps_all_time),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OpenWatchOutlinedButton(onClick = gps.onAllowAllTime, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.fitbit_gps_allow_all_time))
+        }
+    }
 }
 
 /** What a sync does, when the last one was, what it wrote and what it waits for, and the button. */

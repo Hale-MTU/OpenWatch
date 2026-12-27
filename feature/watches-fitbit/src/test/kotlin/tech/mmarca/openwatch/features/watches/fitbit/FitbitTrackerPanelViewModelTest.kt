@@ -24,12 +24,14 @@ import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
 import tech.mmarca.openwatch.devices.FakeSharedPreferences
+import tech.mmarca.openwatch.devices.core.location.FakePhoneGps
 import tech.mmarca.openwatch.devices.core.measure.MeasurementOutcome
 import tech.mmarca.openwatch.devices.core.measure.MeasurementSink
 import tech.mmarca.openwatch.devices.core.measure.PushedMeasurement
 import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
 import tech.mmarca.openwatch.devices.fitbit.FakeTracker
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
+import tech.mmarca.openwatch.devices.fitbit.FitbitGpsRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitHold
 import tech.mmarca.openwatch.devices.fitbit.FitbitKey
 import tech.mmarca.openwatch.devices.fitbit.FitbitLiveStream
@@ -83,8 +85,10 @@ class FitbitTrackerPanelViewModelTest {
         recorder.start()
         val relay = FitbitNotificationRelay(WatchNotificationPrefsStore(FakeSharedPreferences()).apply { enabled = true }, registry, store, wakes, mockk(), mockk(), FakeWatchPairing(), hold)
         relay.start()
-        val family = FitbitDeviceFamily(state, FakeWatchPairing(), sessions, FitbitLiveStream(sessions, store, backgroundScope), recorder, relay)
-        return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store, recorder, relay)
+        val gps = FitbitGpsRelay(store, FakePhoneGps(), hold)
+        gps.start()
+        val family = FitbitDeviceFamily(state, FakeWatchPairing(), sessions, FitbitLiveStream(sessions, store, backgroundScope), recorder, relay, gps)
+        return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store, recorder, relay, gps)
     }
 
     private val nights = FitbitNights(mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
@@ -134,6 +138,23 @@ class FitbitTrackerPanelViewModelTest {
         model.setShowsNotifications(false)
         advanceTimeBy(5_000)
         assertFalse(store.showsNotifications(device.id))
+        assertEquals(0, up)
+    }
+
+    @Test
+    fun `the phone's GPS is not lent until switched on, and holds the link with no screen open`() = runTest(UnconfinedTestDispatcher()) {
+        val model = model()
+        assertFalse(model.lendsGps.value)
+
+        model.setLendsGps(true)
+        advanceTimeBy(5_000)
+        assertTrue(model.lendsGps.value)
+        assertTrue(store.lendsGps(device.id))
+        assertEquals(1, up)
+
+        model.setLendsGps(false)
+        advanceTimeBy(5_000)
+        assertFalse(store.lendsGps(device.id))
         assertEquals(0, up)
     }
 

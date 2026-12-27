@@ -161,8 +161,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   notifications, music, find phone, weather, settings, calendar, camera, GPS), the sync
   (`HuaweiSyncService`: day minutes, sleep, stress, the dictionary, workouts), the screens'
   services (alarms, find band, watch faces, settings), what it keeps per band (`HuaweiStore`: the
-  key sealed, the capabilities, cursors, switches and choices) and `HuaweiGpsService`, the
-  second foreground service; `HuaweiModule` binds it.
+  key sealed, the capabilities, cursors, switches and choices); `HuaweiModule` binds it.
 - `devices/huawei/protocol` (`:devices:huawei:protocol`, package `devices/huawei`) — Huawei's
   protocol, pure Kotlin with `explicitApi()`: frames and TLVs, the ciphers, the link and its
   handshakes (plain, HiChain Lite, HiChain), the capabilities, and a file per service (fitness,
@@ -177,7 +176,9 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   a tracker's users share (`FitbitSessions`), the live heart rate and steps (`FitbitLiveStream`),
   the sync (`FitbitSyncService`: the steps, distance and calories counted since the last one,
   `walkedSince`, and a heart rate), the recording all day for a wearer who switched it on
-  (`FitbitRecorder`, woken by `FitbitWakes`; both write through `FitbitReadings`), the night
+  (`FitbitRecorder`, woken by `FitbitWakes`; both write through `FitbitReadings`), the phone's
+  notifications (`FitbitNotificationRelay`) and its GPS for a workout (`FitbitGpsRelay`), all three over
+  a link held for them (`FitbitHold`), the night
   estimated from what was recorded (`FitbitNights`), the end of a reset tracker's setup (`FitbitSetup`), which a computer over adb
   carries the vendor's answer to (`FitbitSetupByComputer`, `FitbitSetupProvider` in the module's
   manifest), and what it keeps per tracker (`FitbitStore`: the key sealed); `FitbitModule` binds it.
@@ -222,8 +223,9 @@ Do not break these without an explicit decision.
   watch that has the Samsung Health Platform. Why, and what
   a Samsung source would have to respect: `docs/engineering/samsung-health-and-privacy.md`.
 - **Two foreground services, each for a device's moment.** The 45-second `ScaleListeningService`
-  (someone stepped on the scale) and `HuaweiGpsService` (a Huawei band's workout asked for the
-  phone's GPS, the band's switch on; the owner's decision, 2026-12-18) are the only services the
+  (someone stepped on the scale) and `PhoneGpsService` (`devices/core/location`: a workout on a
+  Huawei band or a Fitbit tracker asked for the phone's GPS, its switch on; the owner's decisions,
+  2026-12-18 and 2026-12-27) are the only services the
   app starts without a tap. A watch sync runs with no foreground
   service; its process-priority story is the companion association. One job is expedited: the
   sync a device announced (`WatchAutoSyncScheduler.syncAnnounced`), on Android 12 and later,

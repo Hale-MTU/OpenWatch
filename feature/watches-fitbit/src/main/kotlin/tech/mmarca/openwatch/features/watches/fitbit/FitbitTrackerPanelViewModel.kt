@@ -23,6 +23,7 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.devices.core.LiveReading
 import tech.mmarca.openwatch.devices.core.LiveReadingKind
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
+import tech.mmarca.openwatch.devices.fitbit.FitbitGpsRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitNotificationRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitRecorder
 import tech.mmarca.openwatch.devices.fitbit.FitbitStore
@@ -47,8 +48,8 @@ data class FitbitKeptState(val keyRefused: Boolean, val unmeasured: Boolean, val
 
 /**
  * The Fitbit panel's state: the tracker's heart rate and steps while the screen is open, which
- * holds its link, the switches that have it recorded all day and show the phone's notifications, and what
- * the last session left: whether it refused its key, or to say what it measures, and its firmware.
+ * holds its link, the switches that have it recorded all day, show the phone's notifications and use
+ * the phone's GPS, and what the last session left: whether it refused its key, or to say what it measures, and its firmware.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -59,6 +60,7 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     private val store: FitbitStore,
     private val recorder: FitbitRecorder,
     private val notifications: FitbitNotificationRelay,
+    private val gps: FitbitGpsRelay,
 ) : ViewModel() {
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
@@ -96,6 +98,16 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     fun setShowsNotifications(shown: Boolean) {
         notifications.setShown(deviceId, shown)
         _showsNotifications.value = shown
+    }
+
+    private val _lendsGps = MutableStateFlow(store.lendsGps(deviceId))
+
+    /** Whether the tracker's workouts use the phone's GPS. */
+    val lendsGps: StateFlow<Boolean> = _lendsGps.asStateFlow()
+
+    fun setLendsGps(lent: Boolean) {
+        gps.setLent(deviceId, lent)
+        _lendsGps.value = lent
     }
 
     private fun read() = FitbitKeptState(

@@ -7,12 +7,15 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -34,6 +37,16 @@ public interface FitbitTransport {
 
     /** Whether the link may go slowly, to spare both batteries, as nobody waits for an answer. A link that knows one pace ignores it. */
     public fun rest(resting: Boolean) {}
+
+    /**
+     * Each time the tracker says whether it asks for the phone's position, the last time included: a
+     * workout on it that uses the phone's GPS begins, or ends. It says so beside the session, as a
+     * client of the phone's.
+     */
+    public val positionAsks: Flow<Boolean> get() = emptyFlow()
+
+    /** What the tracker reads as the phone's position from now on, null for nothing at all; it is told of it at once if [tell]. */
+    public fun putPosition(value: ByteArray?, tell: Boolean) {}
 }
 
 /** Where opening a session stands, for a screen to show. */
@@ -81,9 +94,9 @@ public class FitbitSession private constructor(
     public var keyId: String = ""
         private set
 
-    private val _events = MutableSharedFlow<FitbitEvent>(extraBufferCapacity = 16)
+    private val _events = MutableSharedFlow<FitbitEvent>(replay = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    /** What the tracker says happened, from when it is listened to on. */
+    /** What the tracker says happened, the last few times included: it speaks as soon as the session is up, before anyone listens. */
     public val events: SharedFlow<FitbitEvent> = _events.asSharedFlow()
 
     private val _answers = MutableSharedFlow<FitbitAnswer>(extraBufferCapacity = 16)
@@ -117,6 +130,14 @@ public class FitbitSession private constructor(
     /** Has the tracker take down what it was sent as [records]. */
     public suspend fun takeDown(records: List<Int>) {
         if (records.isNotEmpty()) request(Coap.POST, "sb/delete-records", FitbitNotification.takeDown(records))
+    }
+
+    /** Each time the tracker says whether a workout on it asks for the phone's position, the last time included. */
+    public val positionAsks: Flow<Boolean> get() = transport.positionAsks
+
+    /** Has the tracker know where the phone is: it is sent a [position] that was found, and can read any other. Null gives it nothing to read. */
+    public fun tell(position: FitbitPosition?) {
+        transport.putPosition(position?.encode(), tell = position is FitbitPosition.At)
     }
 
     /** Returns once the session is over, whatever ended it: for whoever waits for something else than an answer. */

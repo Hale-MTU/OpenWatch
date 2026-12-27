@@ -8,4 +8,7 @@
     <string name="fitbit_notification_reply_yes">Yes</string>
     <string name="fitbit_notification_reply_no">No</string>
     <string name="fitbit_notification_reply_on_my_way">On my way</string>
+    <!-- The phone's GPS for a tracker's workout, a foreground service while the tracker asks. -->
+    <string name="fitbit_gps_channel">Tracker workout GPS</string>
+    <string name="fitbit_gps_notification">Sending the phone\'s location to the tracker\'s workout</string>
 </resources>

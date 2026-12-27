@@ -35,6 +35,7 @@ import tech.mmarca.openwatch.devices.core.LiveReading
 import tech.mmarca.openwatch.devices.core.LiveReadingKind
 import tech.mmarca.openwatch.devices.core.RadioLeaseBusyException
 import tech.mmarca.openwatch.devices.core.ble.GattLinkException
+import tech.mmarca.openwatch.devices.core.location.FakePhoneGps
 import tech.mmarca.openwatch.devices.core.measure.DeviceMeasurementSink
 import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncResult
@@ -319,7 +320,7 @@ class FitbitSyncTest {
         val hold = FitbitHold(registry, store, sessions, FakeFitbitWakes(), backgroundScope) { now }
         val recorder = FitbitRecorder(store, sessions, FitbitReadings(store, sink) { zone }, nights, FakeFitbitWakes(), hold) { now }
         val relay = FitbitNotificationRelay(WatchNotificationPrefsStore(FakeSharedPreferences()), registry, store, FakeFitbitWakes(), FakeFitbitTexts, mockk(), pairing, hold) { now }
-        val family = FitbitDeviceFamily(state, pairing, sessions, live, recorder, relay)
+        val family = FitbitDeviceFamily(state, pairing, sessions, live, recorder, relay, FitbitGpsRelay(store, FakePhoneGps(), hold))
         service(sessions).sync(tracker)
         val watching = backgroundScope.launch { live.readings(tracker).collect {} }
         advanceTimeBy(5_000)

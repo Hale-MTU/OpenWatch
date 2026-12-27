@@ -15,8 +15,12 @@ import android.os.Build
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.getAndUpdate
@@ -25,9 +29,10 @@ import tech.mmarca.openwatch.devices.core.ble.GattLinkException
 
 /**
  * The GATT services a tracker looks for on the phone it is connected to, as its vendor's app
- * offers them: one for a location, which this app never gives, and one whose value the tracker
- * is notified of every few seconds: how fast the phone would have the link, by which it knows too
- * that the phone's side is alive. They hold nothing else: every answer is zeros. Up for the
+ * offers them: one for the phone's position, which it asks for by turning that part's notifications
+ * on, and one whose value the tracker is notified of every few seconds: how fast the phone would
+ * have the link, by which it knows too that the phone's side is alive. They hold nothing else, and
+ * no position unless one is put there ([putPosition]): every other answer is zeros. Up for the
  * length of one link, for the tracker at [address]; any other device connected to the phone is
  * refused.
  */
@@ -42,6 +47,10 @@ internal class FitbitPhoneServices(
 
     private val resting = MutableStateFlow(false)
 
+    /** The tracker as it last asked for the phone's position, or stopped. */
+    @Volatile
+    private var asker: BluetoothDevice? = null
+
     @Volatile
     private var server: BluetoothGattServer? = null
 
@@ -49,6 +58,15 @@ internal class FitbitPhoneServices(
     private var added = CompletableDeferred<Boolean>()
 
     private val alive = notifying(PHONE_ALIVE)
+    private val position = notifying(POSITION)
+
+    @Volatile
+    private var positionNow: ByteArray? = null
+
+    private val _positionAsks = MutableSharedFlow<Boolean>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Each time the tracker turns the position's notifications on or off, the last time included. */
+    val positionAsks: Flow<Boolean> = _positionAsks.asSharedFlow()
 
     private val callback = object : BluetoothGattServerCallback() {
 
@@ -61,10 +79,19 @@ internal class FitbitPhoneServices(
         }
 
         override fun onCharacteristicReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, characteristic: BluetoothGattCharacteristic) =
-            answer(device, requestId, offset, ByteArray(if (characteristic.uuid == PHONE_STATE) PHONE_STATE_SIZE else 1))
+            answer(
+                device,
+                requestId,
+                offset,
+                when (characteristic.uuid) {
+                    PHONE_STATE -> ByteArray(PHONE_STATE_SIZE)
+                    POSITION -> positionNow ?: ByteArray(1)
+                    else -> ByteArray(1)
+                },
+            )
 
         override fun onDescriptorReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, descriptor: BluetoothGattDescriptor) =
-            answer(device, requestId, offset, ByteArray(2))
+            answer(device, requestId, offset, if (descriptor.characteristic.uuid == POSITION && isPositionAsked()) BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE else ByteArray(2))
 
         override fun onCharacteristicWriteRequest(
             device: BluetoothDevice,
@@ -92,6 +119,12 @@ internal class FitbitPhoneServices(
                 log("the tracker turned the phone's notifications ${if (on) "on" else "off"}")
                 listener.value = device.takeIf { on }
             }
+            if (device.isTracker() && descriptor.characteristic.uuid == POSITION) {
+                val asks = value.contentEquals(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+                log(if (asks) "the tracker asks for the phone's position" else "the tracker no longer asks for the phone's position")
+                asker = device
+                _positionAsks.tryEmit(asks)
+            }
             if (responseNeeded) answer(device, requestId, 0, ByteArray(0))
         }
 
@@ -117,7 +150,7 @@ internal class FitbitPhoneServices(
             if (tracker == null) return@collectLatest
             delay(FIRST_BEAT)
             while (true) {
-                notifyAlive(tracker, if (resting) SLOW else FAST)
+                notify(tracker, alive, byteArrayOf(if (resting) SLOW else FAST))
                 delay(if (resting) RESTING_BEAT else BEAT)
             }
         }
@@ -128,21 +161,33 @@ internal class FitbitPhoneServices(
         if (this.resting.getAndUpdate { resting } != resting) log("the link goes ${if (resting) "slow" else "fast"}")
     }
 
+    /** What the tracker reads as the phone's position, null for the zeros of an app that gives none; it is notified of it if [tell]. */
+    fun putPosition(value: ByteArray?, tell: Boolean) {
+        positionNow = value
+        // One that goes on with a workout begun before the link dropped may say so without asking again.
+        val tracker = asker ?: listener.value
+        if (tell && value != null && tracker != null) notify(tracker, position, value)
+    }
+
+    private fun isPositionAsked() = _positionAsks.replayCache.lastOrNull() == true
+
     fun close() {
         listener.value = null
+        asker = null
+        positionNow = null
         server?.close()
         server = null
     }
 
-    private fun notifyAlive(tracker: BluetoothDevice, pace: Byte) {
+    private fun notify(tracker: BluetoothDevice, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
         val server = server ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            server.notifyCharacteristicChanged(tracker, alive, false, byteArrayOf(pace))
+            server.notifyCharacteristicChanged(tracker, characteristic, false, value)
         } else {
             @Suppress("DEPRECATION")
-            alive.value = byteArrayOf(pace)
+            characteristic.value = value
             @Suppress("DEPRECATION")
-            server.notifyCharacteristicChanged(tracker, alive, false)
+            server.notifyCharacteristicChanged(tracker, characteristic, false)
         }
     }
 
@@ -163,7 +208,7 @@ internal class FitbitPhoneServices(
                 BluetoothGattCharacteristic.PERMISSION_WRITE,
             ),
         )
-        addCharacteristic(notifying(locationPart(4)))
+        addCharacteristic(position)
     }
 
     private fun gattlink() = BluetoothGattService(PHONE_GATTLINK, BluetoothGattService.SERVICE_TYPE_PRIMARY).apply {
@@ -188,6 +233,9 @@ internal class FitbitPhoneServices(
 
         /** The location service, 0, and its characteristics, 1 to 4. */
         fun locationPart(number: Int): UUID = UUID.fromString("16bcfd0$number-253f-c348-e831-0db3e334d580")
+
+        /** The phone's position, in the location service. */
+        val POSITION: UUID = locationPart(4)
 
         /** The phone's Gattlink service: what a tracker reads its state from, and is told it is alive by. */
         val PHONE_GATTLINK: UUID = UUID.fromString("abbafc00-e56a-484c-b832-8b17cf6cbfe8")

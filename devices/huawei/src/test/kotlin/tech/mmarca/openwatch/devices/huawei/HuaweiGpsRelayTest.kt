@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +20,8 @@ import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
+import tech.mmarca.openwatch.devices.core.location.FakePhoneGps
+import tech.mmarca.openwatch.devices.core.location.PhoneFix
 import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
 import tech.mmarca.openwatch.devices.core.pairing.WatchBondResult
 import tech.mmarca.openwatch.domain.model.BleDiscoveredDevice
@@ -116,6 +119,32 @@ class HuaweiGpsRelayTest {
         assertEquals(11, fixes[1].int(0x06))
         assertEquals(2, band.received.count { it.isOf(0x18, 0x02) && it.tlv().int(0x7F) == 0x186A0 })
         assertTrue(!driver.running)
+    }
+
+    @Test
+    fun `over the phone's GPS the families share, a fix comes to the band with all it says`() = runTest {
+        val gps = FakePhoneGps()
+        lateinit var relay: HuaweiGpsRelay
+        relay = HuaweiGpsRelay(context, store, HuaweiGpsServiceDriver(gps) { relay }, position, held, backgroundScope, dispatchers())
+        val (device, band) = held(relay)
+        band.commands[0x18 to 0x01] = { huaweiTlv { child(0x81) { byte(0x02, 0xDF) } } }
+        store.putPhoneGps(device.id, true)
+
+        band.push(HuaweiGps.SERVICE, HuaweiGps.STATUS, huaweiTlv { byte(0x01, 1) })
+        runCurrent()
+        assertEquals("band_workout_gps", gps.uses.single().channelId)
+        gps.finds(PhoneFix(1_766_000_000_000, 40.0, -3.0, altitude = 655.4, speed = 3.2f, bearing = 90f, accuracy = 4f))
+        runCurrent()
+        val expected = HuaweiGps.data(
+            HuaweiGpsFix(1_766_000_000_000, 40.0, -3.0, altitude = 655.4, speed = 3.2f, bearing = 90f, accuracy = 4f),
+            null, 0f, 0f,
+            HuaweiGpsSupport(speed = true, distance = true, altitude = true, totalDistance = true, latLon = true, bearing = true, accuracy = true),
+        )
+        assertArrayEquals(expected.encode(), band.received.single { it.isOf(0x18, 0x03) }.tlv().encode())
+
+        band.push(HuaweiGps.SERVICE, HuaweiGps.STATUS, huaweiTlv { byte(0x01, 0) })
+        runCurrent()
+        assertTrue(gps.uses.isEmpty())
     }
 
     @Test

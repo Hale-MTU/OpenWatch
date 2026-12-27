@@ -20,6 +20,8 @@ import tech.mmarca.openwatch.devices.core.DeviceClassifier
 import tech.mmarca.openwatch.devices.core.DeviceFamily
 import tech.mmarca.openwatch.devices.core.DeviceScanClassifier
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
+import tech.mmarca.openwatch.devices.core.location.PhoneGps
+import tech.mmarca.openwatch.devices.core.location.ServicePhoneGps
 import tech.mmarca.openwatch.devices.core.measure.DeviceMeasurementSink
 import tech.mmarca.openwatch.devices.core.measure.MeasurementRecords
 import tech.mmarca.openwatch.devices.core.measure.MeasurementSink
@@ -60,6 +62,10 @@ abstract class DevicesModule {
     @Binds
     @Singleton
     abstract fun bindPhoneMediaSource(impl: AndroidPhoneMediaSource): PhoneMediaSource
+
+    // The phone's GPS for a workout on a watch, whichever family's.
+    @Binds
+    abstract fun bindPhoneGps(impl: ServicePhoneGps): PhoneGps
 
     // Every watch's sync interval, Wear OS included, lives in the Garmin store under its old key.
     @Binds

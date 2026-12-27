@@ -6,6 +6,7 @@ import java.security.SecureRandom
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import tech.mmarca.openwatch.core.crypto.AesCcm
 
 /**
@@ -129,6 +130,23 @@ public class FakeTracker(
 
     override fun rest(resting: Boolean) {
         this.resting = resting
+    }
+
+    override val positionAsks: MutableSharedFlow<Boolean> = MutableSharedFlow(replay = 1, extraBufferCapacity = 8)
+
+    /** What it reads as the phone's position, and every one it was sent. */
+    public var position: ByteArray? = null
+        private set
+    public val positions: MutableList<ByteArray> = mutableListOf()
+
+    override fun putPosition(value: ByteArray?, tell: Boolean) {
+        position = value
+        if (tell && value != null) positions += value
+    }
+
+    /** A workout on it that uses the phone's GPS begins, or ends. */
+    public fun asksForPosition(asks: Boolean) {
+        positionAsks.tryEmit(asks)
     }
 
     override suspend fun write(frame: ByteArray) {

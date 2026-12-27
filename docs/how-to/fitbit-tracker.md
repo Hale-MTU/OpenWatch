@@ -78,6 +78,16 @@ cd fitbit-md-key-extractor
 
 `run.sh` opens the emulator in a window. Sign in there, wait for the Home screen, and press Enter in the terminal.
 
+## What else it can do
+
+Three switches on the tracker's screen in OpenWatch, each off until you turn it on. All three keep OpenWatch connected to the tracker, which uses more battery on both.
+
+- **Record all day** writes its heart rate, steps, distance and calories as the day goes, and an estimated night in the morning.
+- **Phone notifications** shows the phone's notifications and calls on the tracker, from the apps you choose under **Apps that notify**. The phone has to allow OpenWatch to read notifications.
+- **Phone GPS for workouts** gives a workout on the tracker the phone's position. Allow the location all the time if you start workouts with the phone locked.
+
+More on each is under [Fitbit trackers](../features/devices.md#fitbit-trackers).
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -98,6 +108,7 @@ If the pairing fails, **Show what happened** has its steps, with no key or addre
 
 - **The key** stays with you. Treat it like a password: with it, someone near the tracker can connect to it. OpenWatch keeps it encrypted.
 - **The request** of path 2 goes to Google's servers, on your account, as the Fitbit app would send it. It can hold what the tracker recorded.
+- **Notifications and the phone's position** go to the tracker over Bluetooth, only with their switches on.
 - **OpenWatch** sends nothing over the internet.
 
 ## What has been tried
@@ -107,4 +118,5 @@ All on one Charge 6, on 2026-12-26:
 - Path 1, with a tracker set up with the Fitbit app: tried, with the scripts and with the desktop app on Linux.
 - Path 2 with files, and with USB debugging: tried once each, with the scripts.
 - Not tried: path 2 with the desktop app, and any of its steps on Windows or macOS.
+- Not tried: phone notifications and phone GPS. Their formats were read from the Fitbit app.
 - Not tried: setting a reset tracker up with the Fitbit app again while it is already in OpenWatch, and any other model.

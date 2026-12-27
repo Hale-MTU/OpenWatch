@@ -270,16 +270,16 @@ scan needs them.
 ## Location
 
 `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` and
-`FOREGROUND_SERVICE_LOCATION`, on every release, for a Huawei band's workout: an outdoor
-workout started on the band may ask for the phone's GPS. Only for a band whose "Phone GPS for
+`FOREGROUND_SERVICE_LOCATION`, on every release, for a workout on a Huawei band or a Fitbit tracker: an
+outdoor workout started on it may ask for the phone's GPS. Only for one whose "Phone GPS for
 workouts" switch is on, which is off by default. Switched on, it first shows what the location is
-used for (`HuaweiGpsDisclosure`: collected even when the app is closed or not in use, only while
-a band's workout asks for it and when the band connects, sent only to the band), as Google Play asks of an app that uses the
+used for (`PhoneGpsDisclosure`: collected even when the app is closed or not in use, only while
+the workout asks for it and, for a band, when it connects, sent only to the band or tracker), as Google Play asks of an app that uses the
 location in the background; then it asks for the location, then for "Allow all the time", which
 a workout started with the phone locked needs. The location is
-read while the band's workout asks for it, by `HuaweiGpsService`, a location foreground
-service with its own notification, and each fix goes to the band over Bluetooth and nowhere
-else; none is kept. As the band connects it asks for the phone's position once: with the switch
+read while the workout asks for it, by `PhoneGpsService`, a location foreground
+service with its own notification, and each fix goes to the band or tracker over Bluetooth and nowhere
+else; none is kept. As a Huawei band connects it asks for the phone's position once: with the switch
 on, `AndroidHuaweiPhonePosition` gives it the position Android last knew, or a current one found
 within five seconds, as found where it is within 100 metres and otherwise rounded to about a
 kilometre; nothing is kept. Below Android 12, the same location grant also serves the Bluetooth scan.
@@ -334,8 +334,8 @@ a picture goes to the phone's gallery (Pictures/OpenWatch), nowhere else.
 ## Foreground Service Permissions
 
 `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`, for the scale's 45-second
-listening service, and `FOREGROUND_SERVICE_LOCATION`, for a Huawei band's workout GPS while the
-band asks for it (see Location). `POST_NOTIFICATIONS` goes with them. `WAKE_LOCK` keeps the phone awake for a
+listening service, and `FOREGROUND_SERVICE_LOCATION`, for the phone's GPS while a workout on a
+Huawei band or a Fitbit tracker asks for it (see Location). `POST_NOTIFICATIONS` goes with them. `WAKE_LOCK` keeps the phone awake for a
 watch sync no scheduled job holds awake (one you tap, one another app asks for over OpenLink, one
 the watch starts by announcing a recording), never for more than 30 minutes.
 

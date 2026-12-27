@@ -30,9 +30,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -49,9 +46,11 @@ import tech.mmarca.openwatch.devices.huawei.HuaweiRouteSend
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.devices.huawei.R as HuaweiDeviceR
 import tech.mmarca.openwatch.features.device.R as DeviceR
+import tech.mmarca.openwatch.features.watches.PhoneGpsDisclosure
 import tech.mmarca.openwatch.features.watches.SyncDetailsCard
 import tech.mmarca.openwatch.features.watches.SyncOutcomeSummary
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
+import tech.mmarca.openwatch.features.watches.rememberPhoneGpsAccess
 import tech.mmarca.openwatch.features.watches.toScreenError
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.OpenWatchOutlinedButton
@@ -94,29 +93,15 @@ fun HuaweiWatchPanelRoute(
     val context = LocalContext.current
     // The calendar goes to the band only with the permission: switching on asks for it first.
     val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) viewModel.setCalendar(true) }
-    // The phone's GPS: location first, then "all the time", which Android asks for on its own page.
-    // What the location is used for is said first (HuaweiGpsDisclosure), as Google Play asks.
-    val askBackground = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        if (granted[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
-            viewModel.setPhoneGps(true)
-            if (!context.hasBackgroundLocation()) askBackground.askAllTime()
-        }
-    }
-    var gpsAsk by remember { mutableStateOf<HuaweiGpsAsk?>(null) }
-    gpsAsk?.let { ask ->
-        HuaweiGpsDisclosure(
-            onContinue = {
-                gpsAsk = null
-                when (ask) {
-                    HuaweiGpsAsk.LOCATION ->
-                        askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                    HuaweiGpsAsk.ALL_TIME -> askBackground.askAllTime()
-                }
-            },
-            onDismiss = { gpsAsk = null },
-        )
-    }
+    // The phone's GPS, with the location it needs: what that is used for is said first.
+    val gps = rememberPhoneGpsAccess(
+        PhoneGpsDisclosure(
+            title = stringResource(R.string.huawei_gps_disclosure_title),
+            body = stringResource(R.string.huawei_gps_disclosure_body),
+            proceed = stringResource(R.string.huawei_gps_disclosure_continue),
+        ),
+        viewModel::setPhoneGps,
+    )
     LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) { viewModel.refresh() }
     content(
         huaweiWatchPanel(
@@ -142,19 +127,9 @@ fun HuaweiWatchPanelRoute(
             onOpenCamera = {
                 context.startActivity(android.content.Intent(HuaweiCameraRelay.ACTION_CAMERA).setPackage(context.packageName))
             },
-            gpsAllTime = context.hasBackgroundLocation(),
-            onPhoneGpsChange = { on ->
-                when {
-                    !on -> viewModel.setPhoneGps(false)
-                    context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ->
-                        gpsAsk = HuaweiGpsAsk.LOCATION
-                    else -> {
-                        viewModel.setPhoneGps(true)
-                        if (!context.hasBackgroundLocation()) gpsAsk = HuaweiGpsAsk.ALL_TIME
-                    }
-                }
-            },
-            onAllowGpsAllTime = { gpsAsk = HuaweiGpsAsk.ALL_TIME },
+            gpsAllTime = gps.allTime,
+            onPhoneGpsChange = gps.onChange,
+            onAllowGpsAllTime = gps.onAllowAllTime,
             onAsHuaweiPhoneChange = viewModel::setAsHuaweiPhone,
             onPhoneWorkoutChange = viewModel::setPhoneWorkout,
             onCalendarChange = { on ->
@@ -467,16 +442,6 @@ private fun HuaweiBandCard(band: HuaweiBandRow) {
         }
     }
 }
-
-/** Asks for the location all the time, which exists from Android 10; below it every location grant is. */
-private fun androidx.activity.compose.ManagedActivityResultLauncher<String, Boolean>.askAllTime() {
-    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-}
-
-/** Location all the time: granted below Android 10, where every location grant is. */
-private fun android.content.Context.hasBackgroundLocation(): Boolean =
-    android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q ||
-        checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
 
 private val ButtonIconSize = 18.dp
 private val ProgressStroke = 2.dp
