@@ -86,6 +86,8 @@ Three switches on the tracker's screen in OpenWatch, each off until you turn it 
 - **Phone notifications** shows the phone's notifications and calls on the tracker, from the apps you choose under **Apps that notify**. On that page, **Send notifications to the watch** has to be on too, and the phone has to allow OpenWatch to read notifications.
 - **Phone GPS for workouts** gives a workout on the tracker the phone's position. Allow the location all the time if you start workouts with the phone locked.
 
+**Find tracker**, a button on the same screen, has the tracker buzz for up to a minute while it is in range.
+
 More on each is under [Fitbit trackers](../features/devices.md#fitbit-trackers).
 
 ## If something goes wrong
@@ -119,5 +121,5 @@ All on one Charge 6, on 2026-12-26:
 - Path 2 with files, and with USB debugging: tried once each, with the scripts.
 - Not tried: path 2 with the desktop app, and any of its steps on Windows or macOS.
 - Phone notifications, on 2026-12-27: shown, brought up to date and taken down, and a button pressed on the tracker carried out on the phone. Not tried: calls.
-- Not tried: phone GPS. Its format was read from the Fitbit app.
+- Not tried: phone GPS, whose format was read from the Fitbit app, and Find tracker.
 - Not tried: setting a reset tracker up with the Fitbit app again while it is already in OpenWatch, and any other model.

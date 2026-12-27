@@ -4,13 +4,18 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
-/** What the buttons under a notification on a tracker say: it has no words of its own for them. */
+/** What a tracker shows of this app's own words: the buttons under a notification, and what it says when it is to be found. */
 interface FitbitNotificationTexts {
     val clear: String
     val reply: String
 
     /** What can be answered with a tap, as a tracker has no keys: each is sent as it reads. */
     val replies: List<String>
+
+    /** What a tracker that is to be found shows ([FitbitFinder]), and its button. */
+    val findTitle: String
+    val findBody: String
+    val found: String
 }
 
 /** [FitbitNotificationTexts] in the phone's language, read anew each time as that may change. */
@@ -24,4 +29,7 @@ class ResourceFitbitNotificationTexts @Inject constructor(@param:ApplicationCont
             R.string.fitbit_notification_reply_no,
             R.string.fitbit_notification_reply_on_my_way,
         ).map(context::getString)
+    override val findTitle: String get() = context.getString(R.string.fitbit_find_title)
+    override val findBody: String get() = context.getString(R.string.fitbit_find_body)
+    override val found: String get() = context.getString(R.string.fitbit_find_found)
 }

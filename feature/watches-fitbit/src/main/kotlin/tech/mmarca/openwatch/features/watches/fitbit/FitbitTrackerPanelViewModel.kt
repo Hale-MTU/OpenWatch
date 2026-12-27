@@ -8,6 +8,7 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,14 +20,17 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.devices.core.LiveReading
 import tech.mmarca.openwatch.devices.core.LiveReadingKind
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
+import tech.mmarca.openwatch.devices.fitbit.FitbitFinder
 import tech.mmarca.openwatch.devices.fitbit.FitbitGpsRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitNotificationRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitRecorder
 import tech.mmarca.openwatch.devices.fitbit.FitbitStore
+import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.navigation.DeviceDetail
 
 /** What the tracker says as it goes: null while it has said nothing of it. */
@@ -46,6 +50,10 @@ data class FitbitLiveState(
 @Immutable
 data class FitbitKeptState(val keyRefused: Boolean, val unmeasured: Boolean, val firmware: String?)
 
+/** Finding the tracker: whether it is buzzing, and whether the last try could not reach it. */
+@Immutable
+data class FitbitFindState(val buzzing: Boolean = false, val failed: Boolean = false)
+
 /**
  * The Fitbit panel's state: the tracker's heart rate and steps while the screen is open, which
  * holds its link, the switches that have it recorded all day, show the phone's notifications and use
@@ -61,6 +69,7 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     private val recorder: FitbitRecorder,
     private val notifications: FitbitNotificationRelay,
     private val gps: FitbitGpsRelay,
+    private val finder: FitbitFinder,
 ) : ViewModel() {
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
@@ -118,6 +127,26 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     fun setLendsGps(lent: Boolean) {
         gps.setLent(deviceId, lent)
         _lendsGps.value = lent
+    }
+
+    private val _find = MutableStateFlow(FitbitFindState())
+    val find: StateFlow<FitbitFindState> = _find.asStateFlow()
+
+    private var stopFind: CompletableDeferred<Unit>? = null
+
+    /** Has the tracker buzz, or stops it: one control for both, as it goes on for a minute unless stopped. */
+    fun toggleFind(device: BleSensorDevice) {
+        if (_find.value.buzzing) {
+            stopFind?.complete(Unit)
+            return
+        }
+        val stop = CompletableDeferred<Unit>()
+        stopFind = stop
+        _find.value = FitbitFindState(buzzing = true)
+        viewModelScope.launch {
+            val reached = finder.find(device, stop)
+            _find.value = FitbitFindState(failed = !reached)
+        }
     }
 
     private fun read() = FitbitKeptState(

@@ -49,7 +49,8 @@ class FitbitNotificationRelayTest {
     private fun TestScope.relay(shown: Boolean = true): FitbitNotificationRelay {
         store.putShowsNotifications(device.id, shown)
         val hold = FitbitHold(registry, store, FitbitSessions(radio, store, registry, backgroundScope), FakeFitbitWakes(), backgroundScope) { began.plusMillis(currentTime) }
-        return FitbitNotificationRelay(settings, registry, store, FakeFitbitWakes(), FakeFitbitTexts, actions, pairing, hold) { began.plusMillis(currentTime) }.also {
+        val now = { began.plusMillis(currentTime) }
+        return FitbitNotificationRelay(settings, registry, store, FakeFitbitWakes(), FakeFitbitTexts, actions, pairing, hold, FitbitRecordIds { now().epochSecond }, now).also {
             it.start()
             advanceTimeBy(5_000)
         }

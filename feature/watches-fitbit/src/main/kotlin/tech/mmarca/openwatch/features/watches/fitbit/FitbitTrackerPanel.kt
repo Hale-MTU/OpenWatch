@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +62,10 @@ fun FitbitTrackerPanelRoute(
         WatchDevicePanel(
             afterHeader = {
                 FitbitSyncCard(device, sync, kept, onSync, onAllowSyncGrants)
+                if (device.enabled && !kept.keyRefused) {
+                    val find by viewModel.find.collectAsStateWithLifecycle()
+                    FitbitFindButton(find, onToggle = { viewModel.toggleFind(device) })
+                }
                 if (device.enabled) {
                     val recorded by viewModel.recorded.collectAsStateWithLifecycle()
                     SwitchCard(
@@ -104,6 +110,27 @@ fun FitbitTrackerPanelRoute(
             },
         ),
     )
+}
+
+/** Has the tracker buzz until it is found, or stops it. */
+@Composable
+private fun FitbitFindButton(find: FitbitFindState, onToggle: () -> Unit) {
+    OpenWatchOutlinedButton(onClick = onToggle, modifier = Modifier.fillMaxWidth()) {
+        Icon(
+            imageVector = if (find.buzzing) Icons.Outlined.Stop else Icons.Outlined.Vibration,
+            contentDescription = null,
+            modifier = Modifier.size(ButtonIconSize),
+        )
+        Spacer(modifier = Modifier.width(Spacing.sm))
+        Text(stringResource(if (find.buzzing) R.string.fitbit_find_stop else R.string.fitbit_find))
+    }
+    if (find.buzzing || find.failed) {
+        Text(
+            text = stringResource(if (find.buzzing) R.string.fitbit_find_buzzing else R.string.fitbit_find_failed),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (find.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** The phone's GPS for the tracker's workouts, with the location it needs. */

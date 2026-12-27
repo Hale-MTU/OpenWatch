@@ -26,6 +26,10 @@
     <string name="fitbit_live_heart_rate_value">%1$d bpm</string>
     <string name="fitbit_live_steps">Steps today</string>
     <string name="fitbit_live_body">Shown while this screen is open. These readings are not saved.</string>
+    <string name="fitbit_find">Find tracker</string>
+    <string name="fitbit_find_stop">Stop</string>
+    <string name="fitbit_find_buzzing">The tracker buzzes for up to a minute, until you stop it here or press \"Found it\" on the tracker.</string>
+    <string name="fitbit_find_failed">The tracker did not answer. It may be out of reach: try again from another place.</string>
     <string name="fitbit_record_title">Record all day</string>
     <string name="fitbit_record_info">OpenWatch stays connected to the tracker and writes its heart rate about once a minute to Health Connect, with its steps, distance and calories every five minutes. The calories include what the body burns at rest. Worn at night, it also gives an estimated sleep session and a resting heart rate in the morning. While the tracker is out of reach its heart rate is not recorded. This is experimental, and uses more battery on both the tracker and the phone.</string>
     <string name="fitbit_notifications_title">Phone notifications</string>

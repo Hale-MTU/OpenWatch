@@ -178,7 +178,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   `walkedSince`, and a heart rate), the recording all day for a wearer who switched it on
   (`FitbitRecorder`, woken by `FitbitWakes`; both write through `FitbitReadings`), the phone's
   notifications (`FitbitNotificationRelay`) and its GPS for a workout (`FitbitGpsRelay`), all three over
-  a link held for them (`FitbitHold`), the night
+  a link held for them (`FitbitHold`), finding it (`FitbitFinder`), the night
   estimated from what was recorded (`FitbitNights`), the end of a reset tracker's setup (`FitbitSetup`), which a computer over adb
   carries the vendor's answer to (`FitbitSetupByComputer`, `FitbitSetupProvider` in the module's
   manifest), and what it keeps per tracker (`FitbitStore`: the key sealed); `FitbitModule` binds it.

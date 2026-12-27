@@ -38,6 +38,7 @@ class FitbitNotificationRelay(
     private val actions: NotificationActions,
     private val pairing: WatchPairingPort,
     hold: FitbitHold,
+    private val records: FitbitRecordIds,
     private val now: () -> Instant,
 ) : NotificationSink {
 
@@ -51,9 +52,9 @@ class FitbitNotificationRelay(
         actions: NotificationActions,
         pairing: WatchPairingPort,
         hold: FitbitHold,
-    ) : this(settings, registry, store, wakes, texts, actions, pairing, hold, Instant::now)
+        records: FitbitRecordIds,
+    ) : this(settings, registry, store, wakes, texts, actions, pairing, hold, records, Instant::now)
 
-    private val records = FitbitRecordIds { now().epochSecond }
     private val screens = ConcurrentHashMap<String, Screen>()
     private val showing = hold.Purpose(RadioLeaseOwner.NOTIFICATIONS, wanted = ::shows, held = { device, session, settled -> show(device, session, settled) })
 

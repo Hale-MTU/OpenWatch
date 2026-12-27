@@ -8,6 +8,7 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import dagger.multibindings.IntoSet
 import dagger.multibindings.StringKey
+import java.time.Instant
 import javax.inject.Singleton
 import tech.mmarca.openwatch.StartupActor
 import tech.mmarca.openwatch.devices.core.DeviceFamily
@@ -62,6 +63,11 @@ abstract class FitbitModule {
     abstract fun bindFitbitNotificationTexts(impl: ResourceFitbitNotificationTexts): FitbitNotificationTexts
 
     companion object {
+        // One for all that send a tracker records, or two of them would share an id.
+        @Provides
+        @Singleton
+        fun provideFitbitRecordIds() = FitbitRecordIds { Instant.now().epochSecond }
+
         @Provides
         @IntoSet
         fun provideFitbitRecordingAtStart(recorder: FitbitRecorder) = StartupActor("fitbit recording", recorder::start)

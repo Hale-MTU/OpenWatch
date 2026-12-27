@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.features.watches.fitbit
 
 import android.app.Application
+import io.mockk.every
 import io.mockk.mockk
 import kotlin.time.Duration
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,14 +32,17 @@ import tech.mmarca.openwatch.devices.core.measure.PushedMeasurement
 import tech.mmarca.openwatch.devices.core.pairing.FakeWatchPairing
 import tech.mmarca.openwatch.devices.fitbit.FakeTracker
 import tech.mmarca.openwatch.devices.fitbit.FitbitDeviceFamily
+import tech.mmarca.openwatch.devices.fitbit.FitbitFinder
 import tech.mmarca.openwatch.devices.fitbit.FitbitGpsRelay
 import tech.mmarca.openwatch.devices.fitbit.FitbitHold
 import tech.mmarca.openwatch.devices.fitbit.FitbitKey
 import tech.mmarca.openwatch.devices.fitbit.FitbitLiveStream
 import tech.mmarca.openwatch.devices.fitbit.FitbitNights
 import tech.mmarca.openwatch.devices.fitbit.FitbitNotificationRelay
+import tech.mmarca.openwatch.devices.fitbit.FitbitNotificationTexts
 import tech.mmarca.openwatch.devices.fitbit.FitbitRadio
 import tech.mmarca.openwatch.devices.fitbit.FitbitReadings
+import tech.mmarca.openwatch.devices.fitbit.FitbitRecordIds
 import tech.mmarca.openwatch.devices.fitbit.FitbitRecorder
 import tech.mmarca.openwatch.devices.fitbit.FitbitSessions
 import tech.mmarca.openwatch.devices.fitbit.FitbitStore
@@ -85,12 +89,19 @@ class FitbitTrackerPanelViewModelTest {
         val hold = FitbitHold(registry, store, sessions, wakes, backgroundScope)
         val recorder = FitbitRecorder(store, sessions, FitbitReadings(store, sink), nights, wakes, hold)
         recorder.start()
-        val relay = FitbitNotificationRelay(settings, registry, store, wakes, mockk(), mockk(), FakeWatchPairing(), hold)
+        val relay = FitbitNotificationRelay(settings, registry, store, wakes, mockk(), mockk(), FakeWatchPairing(), hold, records)
         relay.start()
         val gps = FitbitGpsRelay(store, FakePhoneGps(), hold)
         gps.start()
         val family = FitbitDeviceFamily(state, FakeWatchPairing(), sessions, FitbitLiveStream(sessions, store, backgroundScope), recorder, relay, gps)
-        return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store, recorder, relay, gps)
+        return FitbitTrackerPanelViewModel(routeHandle(DeviceDetail(device.id)), registry, family, store, recorder, relay, gps, FitbitFinder(sessions, wakes, texts, records))
+    }
+
+    private val records = FitbitRecordIds { 1_798_448_400 }
+    private val texts = mockk<FitbitNotificationTexts> {
+        every { findTitle } returns "Here I am"
+        every { findBody } returns "Looking"
+        every { found } returns "Found it"
     }
 
     private val nights = FitbitNights(mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
@@ -169,6 +180,25 @@ class FitbitTrackerPanelViewModelTest {
         advanceTimeBy(5_000)
         assertFalse(store.lendsGps(device.id))
         assertEquals(0, up)
+    }
+
+    @Test
+    fun `the tracker buzzes until stopped, and one that cannot be reached is said`() = runTest(UnconfinedTestDispatcher()) {
+        val model = model()
+        model.toggleFind(device)
+        assertEquals(FitbitFindState(buzzing = true), model.find.value)
+        advanceTimeBy(3_000)
+        assertEquals(1, tracker.records.size)
+        model.toggleFind(device)
+        advanceTimeBy(3_000)
+        assertEquals(FitbitFindState(), model.find.value)
+        assertTrue(tracker.records.isEmpty())
+        assertEquals(0, up)
+
+        store.putKey(device.id, FitbitKey("99999999", ByteArray(16)))
+        model.toggleFind(device)
+        advanceTimeBy(60_000)
+        assertEquals(FitbitFindState(failed = true), model.find.value)
     }
 
     @Test
