@@ -9,6 +9,9 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -76,6 +79,15 @@ public class FitbitSession private constructor(
     public var keyId: String = ""
         private set
 
+    private val _events = MutableSharedFlow<FitbitEvent>(extraBufferCapacity = 16)
+
+    /** What the tracker says happened, from when it is listened to on. */
+    public val events: SharedFlow<FitbitEvent> = _events.asSharedFlow()
+
+    /** Whether the tracker said last that it was taken off. One that said nothing yet is on, as far as anyone knows. */
+    @Volatile
+    private var isOffWrist = false
+
     private var packets = 0
     private var requests = random.nextInt()
 
@@ -86,8 +98,9 @@ public class FitbitSession private constructor(
     public suspend fun deviceInfo(): FitbitDeviceInfo =
         get("md/606", FitbitDeviceInfo::parse).also { log("its clock is ${it.clockAgainst(epochSeconds())}") }
 
-    /** What the tracker measures now, and has counted today. */
-    public suspend fun liveActivity(): FitbitLiveActivity = get("liveactivity", FitbitLiveActivity::parse)
+    /** What the tracker measures now, and has counted today. Off the wrist it may still see a pulse where there is none: that is no heart rate. */
+    public suspend fun liveActivity(): FitbitLiveActivity =
+        get("liveactivity", FitbitLiveActivity::parse).let { if (isOffWrist) it.copy(heartRateBpm = null) else it }
 
     /**
      * What the tracker answers a read of [path] with, as it is, for a build that looks into a
@@ -270,8 +283,19 @@ public class FitbitSession private constructor(
             message.type == Coap.CONFIRMABLE && message.code == Coap.POST -> {
                 log("the tracker posts ${message.path}, ${message.payload.size} bytes")
                 if (message.path in HEARD) send(Coap(Coap.ACKNOWLEDGEMENT, Coap.CHANGED, message.id, message.token, message.path))
+                if (message.path == EVENTS) FitbitEvent.parse(message.payload).forEach(::happened)
             }
         }
+    }
+
+    private fun happened(event: FitbitEvent) {
+        log("the tracker says ${event.name}")
+        when (event) {
+            FitbitEvent.ON_WRIST -> isOffWrist = false
+            FitbitEvent.OFF_WRIST -> isOffWrist = true
+            else -> Unit
+        }
+        _events.tryEmit(event)
     }
 
     private suspend fun send(message: Coap) = outbox.send(Outgoing(message.encode(), isMessage = true))
@@ -330,8 +354,10 @@ public class FitbitSession private constructor(
         /** The one field of a bond's window: a number, the first. */
         private const val BOND_SECONDS: Byte = 0x08
 
+        private const val EVENTS = "/events"
+
         /** What the tracker posts that is answered. The rest its vendor's app answers with content this app has none of. */
-        private val HEARD = setOf("/events", "/sync/request", "/md/3d02")
+        private val HEARD = setOf(EVENTS, "/sync/request", "/md/3d02")
 
         /**
          * Opens a session over [transport] with whichever of [keys] the tracker names, runs [body]

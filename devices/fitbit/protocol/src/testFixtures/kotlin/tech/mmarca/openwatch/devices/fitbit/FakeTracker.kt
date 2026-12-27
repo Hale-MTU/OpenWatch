@@ -159,8 +159,13 @@ public class FakeTracker(
     }
 
     /** Says something happened, as a tracker does unasked. */
-    public fun post(path: String) {
-        message(coap(type = 0, code = 2, id = ++messages, token = byteArrayOf(9), path = path, payload = byteArrayOf(1)))
+    public fun post(path: String, payload: ByteArray = byteArrayOf(1)) {
+        message(coap(type = 0, code = 2, id = ++messages, token = byteArrayOf(9), path = path, payload = payload))
+    }
+
+    /** Posts what happened, each as the four letters it is known by. */
+    public fun says(vararg events: String) {
+        post("events", fields(*events.map { 1 to it.fold(0) { code, letter -> (code shl 8) or letter.code } }.toTypedArray()))
     }
 
     /** Starts the link over, as after a fault of its own, or before the phone does. */

@@ -112,6 +112,24 @@ class FitbitRecorderTest {
     }
 
     @Test
+    fun `off the wrist its heart rate is left out and its counts are kept`() = runTest {
+        store.putRecorded(device.id, true)
+        says(steps = 1_000, calories = 600)
+        recording()
+        advanceTimeBy(100_000)
+        // On the table it sees a pulse, and is sure of it.
+        tracker.says("wrs-")
+        says(steps = 1_040, calories = 601, heartRate = 118, confidence = 3)
+        advanceTimeBy(100_000)
+        tracker.says("wrs+")
+        says(steps = 1_040, calories = 602, heartRate = 61)
+        advanceTimeBy(150_000)
+
+        assertEquals(setOf(60L, 61L), written<HeartRateRecord>().flatMap { it.samples }.map { it.beatsPerMinute }.toSet())
+        assertEquals(1_040L, written<StepsRecord>().sumOf { it.count })
+    }
+
+    @Test
     fun `the day before is written up to its last minute, and the new one from midnight`() = runTest {
         began = Instant.parse("2026-12-26T22:51:00Z")
         store.putRecorded(device.id, true)

@@ -95,10 +95,13 @@ public data class FitbitLiveActivity(
 }
 
 /** The fields of one protobuf message, flat: every number and text the app reads is at the top level. */
-internal class ProtobufFields private constructor(private val numbers: Map<Int, Long>, private val bytes: Map<Int, ByteArray>) {
+internal class ProtobufFields private constructor(private val numbers: Map<Int, List<Long>>, private val bytes: Map<Int, ByteArray>) {
 
     /** The number in [field], or null when it is absent or larger than any count is. */
-    fun number(field: Int): Int? = numbers[field]?.takeIf { it in 0..Int.MAX_VALUE }?.toInt()
+    fun number(field: Int): Int? = numbers[field]?.last()?.takeIf { it in 0..Int.MAX_VALUE }?.toInt()
+
+    /** Every number given for [field], in order. */
+    fun numbers(field: Int): List<Long> = numbers[field].orEmpty()
 
     fun text(field: Int): String? = bytes[field]?.decodeToString()
 
@@ -110,7 +113,7 @@ internal class ProtobufFields private constructor(private val numbers: Map<Int, 
 
         /** The fields of [message], or null when it is no protobuf message. A field given twice keeps its last value. */
         fun read(message: ByteArray): ProtobufFields? {
-            val numbers = mutableMapOf<Int, Long>()
+            val numbers = mutableMapOf<Int, MutableList<Long>>()
             val bytes = mutableMapOf<Int, ByteArray>()
             var at = 0
 
@@ -130,7 +133,7 @@ internal class ProtobufFields private constructor(private val numbers: Map<Int, 
                 val field = (key ushr 3).toInt()
                 val size = when ((key and 7).toInt()) {
                     VARINT -> {
-                        numbers[field] = varint() ?: return null
+                        numbers.getOrPut(field) { mutableListOf() } += varint() ?: return null
                         0
                     }
                     FIXED_64 -> 8

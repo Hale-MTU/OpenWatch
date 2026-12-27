@@ -4,6 +4,7 @@ import java.io.IOException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
@@ -220,6 +221,33 @@ class FitbitSessionTest {
             session.deviceInfo()
         }
         assertEquals(listOf(0x44, 0x44), tracker.heard)
+    }
+
+    @Test
+    fun `off the wrist it has no heart rate, whatever it measures, until it is put on again`() = runTest {
+        val tracker = FakeTracker()
+        FitbitSession.open(tracker, listOf(tracker.key)) { session ->
+            assertEquals(64, session.liveActivity().heartRateBpm)
+            tracker.says("wrs-")
+            assertEquals(FitbitLiveActivity(stepsToday = 4_210, distanceTodayMillimetres = 3_105_000, heartRateBpm = null), session.liveActivity())
+            tracker.says("wrs+")
+            assertEquals(64, session.liveActivity().heartRateBpm)
+        }
+        assertEquals(listOf(0x44, 0x44), tracker.heard)
+    }
+
+    @Test
+    fun `what happened reaches whoever listens, in order, and what is not known is passed over`() = runTest(UnconfinedTestDispatcher()) {
+        val tracker = FakeTracker()
+        FitbitSession.open(tracker, listOf(tracker.key)) { session ->
+            val heard = mutableListOf<FitbitEvent>()
+            val listening = launch { session.events.collect(heard::add) }
+            tracker.says("bsnc", "ping", "cgps")
+            tracker.post("events", byteArrayOf(0x7F))
+            session.deviceInfo()
+            assertEquals(listOf(FitbitEvent.SYNC_WANTED, FitbitEvent.POSITION_WANTED), heard)
+            listening.cancel()
+        }
     }
 
     @Test
