@@ -36,7 +36,7 @@
     <string name="fitbit_setup_step_writing">Writing the answer to the tracker…</string>
     <string name="fitbit_setup_step_failed">It did not work. Keep the tracker close, and run it again on the computer.</string>
     <string name="fitbit_setup_computer">Use a computer instead</string>
-    <string name="fitbit_setup_computer_body">You need the computer you got the key with, and fitbit-md-extractor on it. Save the tracker\'s request here and copy the file to the computer. There, run 60_answer_setup.sh with that file. Copy the answer it makes back to this phone and load it here, all within a few minutes. An answer works once. The request can hold what the tracker recorded, and the computer sends it to the maker\'s servers.</string>
+    <string name="fitbit_setup_computer_body">You need the computer you got the key with, and fitbit-md-extractor on it. Save the tracker\'s request here and copy the file to the computer. There, open fitbit-md-extractor, pick \"Finish the setup after a reset\" and give it that file. Copy the answer it makes back to this phone and load it here, all within a few minutes. An answer works once. The request can hold what the tracker recorded, and the computer sends it to the maker\'s servers.</string>
     <string name="fitbit_setup_save">Save the tracker\'s request</string>
     <string name="fitbit_setup_load">Load the answer</string>
     <string name="fitbit_setup_working">Talking to the tracker. Keep it close…</string>
