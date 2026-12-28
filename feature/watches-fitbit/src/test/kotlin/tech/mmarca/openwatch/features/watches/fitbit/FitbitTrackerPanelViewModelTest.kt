@@ -269,6 +269,13 @@ class FitbitTrackerPanelViewModelTest {
     }
 
     @Test
+    fun `a clock last found wrong is said when the screen opens`() = runTest(UnconfinedTestDispatcher()) {
+        assertFalse(model().kept.value.clockWrong)
+        store.putClockWrong(device.id, true)
+        assertTrue(model().kept.value.clockWrong)
+    }
+
+    @Test
     fun `a key the tracker refuses is said`() = runTest(UnconfinedTestDispatcher()) {
         tracker = FakeTracker(FitbitKey(FakeTracker.KEY.id, ByteArray(16) { 9 }))
         val model = model()

@@ -49,7 +49,7 @@ data class FitbitLiveState(
 
 /** What is kept of the tracker that the panel shows. */
 @Immutable
-data class FitbitKeptState(val keyRefused: Boolean, val unmeasured: Boolean, val firmware: String?)
+data class FitbitKeptState(val keyRefused: Boolean, val unmeasured: Boolean, val clockWrong: Boolean, val firmware: String?)
 
 /** CoMaps' directions on the tracker: whether they are switched on, and whether CoMaps lets them be read. */
 @Immutable
@@ -62,7 +62,8 @@ data class FitbitFindState(val buzzing: Boolean = false, val failed: Boolean = f
 /**
  * The Fitbit panel's state: the tracker's heart rate and steps while the screen is open, which
  * holds its link, the switches that have it recorded all day, show the phone's notifications and
- * CoMaps' directions and use the phone's GPS, and what the last session left: whether it refused its key, or to say what it measures, and its firmware.
+ * CoMaps' directions and use the phone's GPS, and what the last session left: whether it refused its key, or to say
+ * what it measures, whether its clock is wrong, and its firmware.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -179,6 +180,7 @@ class FitbitTrackerPanelViewModel @Inject constructor(
     private fun read() = FitbitKeptState(
         keyRefused = store.isRefused(deviceId),
         unmeasured = store.isUnmeasured(deviceId),
+        clockWrong = store.isClockWrong(deviceId),
         firmware = store.firmware(deviceId),
     )
 

@@ -47,6 +47,7 @@
     <string name="fitbit_gps_disclosure_title">Location for tracker workouts</string>
     <string name="fitbit_gps_disclosure_body">OpenWatch collects location data to give a workout started on your tracker the phone\'s position, even when the app is closed or not in use. The phone\'s location is read while the tracker\'s workout asks for it. When the tracker connects, and at most once an hour after that, the phone\'s last known position is read too, and given to the tracker to within about a kilometre, so that its own GPS starts sooner. The location goes only to the tracker: it is never stored or sent anywhere else.\n\nAndroid asks next. For workouts started with the phone locked, allow the location all the time.</string>
     <string name="fitbit_gps_disclosure_continue">Continue</string>
+    <string name="fitbit_clock_wrong">The tracker\'s clock is wrong by more than a minute, and OpenWatch cannot set it: only the tracker\'s own app can. Its counts start again at its own midnight.</string>
     <string name="fitbit_firmware">Firmware %1$s</string>
     <string name="fitbit_setup_section">Finish its setup</string>
     <string name="fitbit_setup_body">The tracker is still on its setup screen, as after a reset. Only its maker\'s servers can end that. Set it up once with its own app, close that app and come back here; if the tracker does not connect then, add it again with the same key, which a reset does not change. Or use a computer.</string>

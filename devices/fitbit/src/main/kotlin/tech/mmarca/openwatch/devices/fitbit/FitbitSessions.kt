@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.devices.fitbit
 
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -98,7 +99,7 @@ class FitbitSessions @Inject constructor(
         _connections.update { it - deviceId }
     }
 
-    /** Asks the tracker what it is, and keeps its battery and firmware. An answer that cannot be read leaves them as they were. */
+    /** Asks the tracker what it is, and keeps its battery, its firmware and whether its clock is wrong. An answer that cannot be read leaves them as they were. */
     suspend fun readInfo(deviceId: String, session: FitbitSession) {
         val info = try {
             session.deviceInfo()
@@ -108,6 +109,7 @@ class FitbitSessions @Inject constructor(
         }
         info.batteryPercent?.let { registry.updateBatteryLevel(deviceId, it) }
         info.firmware?.let { store.putFirmware(deviceId, it) }
+        store.putClockWrong(deviceId, info.isClockWrong(Instant.now().epochSecond))
     }
 
     /** Asks the tracker what it measures, and keeps whether it refused to say. */

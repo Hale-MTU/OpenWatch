@@ -214,6 +214,22 @@ class FitbitSyncTest {
     }
 
     @Test
+    fun `a clock that is wrong is kept as that until it is right, and one not told of is not wrong`() = runTest {
+        val tracker = added()
+        val sync = service(sessions())
+        fun clockSays(epochSeconds: Long?) {
+            makeTracker = { FakeTracker().apply { deviceInfo = FakeTracker.fields(*listOfNotNull(13 to 81, epochSeconds?.let { 14 to it.toInt() }).toTypedArray()) } }
+        }
+        val right = Instant.now().epochSecond
+        val wrong = listOf(null, right, right - 200, right, 1_000L, null).map {
+            clockSays(it)
+            assertTrue(sync.sync(tracker) is DeviceSyncResult.Succeeded)
+            store.isClockWrong(tracker.id)
+        }
+        assertEquals(listOf(false, false, true, false, true, false), wrong)
+    }
+
+    @Test
     fun `a tracker still to be set up is said to be, and left alone until it measures`() = runTest {
         val tracker = added()
         val sessions = sessions()

@@ -95,15 +95,15 @@ class FitbitCodecTest {
     @Test
     fun `how the tracker's clock stands is told without the time`() {
         val now = 1_798_300_800L
-        fun standing(clock: Long?) = checkNotNull(
-            FitbitDeviceInfo.parse(clock?.let { FakeTracker.fields(14 to it.toInt()) } ?: ByteArray(0)),
-        ).clockAgainst(now)
+        fun said(clock: Long?) = checkNotNull(FitbitDeviceInfo.parse(clock?.let { FakeTracker.fields(14 to it.toInt()) } ?: ByteArray(0)))
+        fun standing(clock: Long?) = said(clock).clockAgainst(now)
         assertEquals("right", standing(now - 60))
         assertEquals("off by a time zone", standing(now + 3_600 + 40))
         assertEquals("off by a time zone", standing(now - 5 * 3_600 - 1_800))
         assertEquals("off by less than a day", standing(now - 400))
         assertEquals("not set", standing(1_000))
         assertEquals("not told", standing(null))
+        assertEquals(listOf(false, false, true, true, true, false), listOf(now - 60, now + 60, now - 61, now + 3_600, 1_000, null).map { said(it).isClockWrong(now) })
     }
 
     @Test

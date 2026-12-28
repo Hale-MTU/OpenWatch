@@ -223,6 +223,7 @@ private fun FitbitSyncCard(
             val standing = when {
                 kept.keyRefused -> stringResource(FitbitR.string.fitbit_sync_key_refused)
                 kept.unmeasured -> stringResource(FitbitR.string.fitbit_sync_unmeasured)
+                kept.clockWrong -> stringResource(R.string.fitbit_clock_wrong)
                 else -> null
             }
             (failure ?: standing)?.let { message ->

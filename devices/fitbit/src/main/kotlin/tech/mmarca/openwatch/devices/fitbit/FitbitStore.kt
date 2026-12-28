@@ -9,7 +9,7 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
 /**
  * What the family keeps for a tracker, in the device's own state, so it goes with the device when
  * the device is removed: the key it is reached with (sealed), whether it refused it, whether it
- * gives no measurements, its firmware, its day's counts as last read, whether it is recorded all day, whether it shows
+ * gives no measurements, whether its clock is wrong, its firmware, its day's counts as last read, whether it is recorded all day, whether it shows
  * notifications, whether the phone lends it its GPS, and whether it shows directions. The keys are stored: do not rename them.
  */
 @Singleton
@@ -41,6 +41,13 @@ class FitbitStore @Inject constructor(
 
     fun putUnmeasured(deviceId: String, unmeasured: Boolean) {
         if (unmeasured != isUnmeasured(deviceId)) state.put(deviceId, KEY_UNMEASURED, "1".takeIf { unmeasured })
+    }
+
+    /** Whether the tracker's clock was wrong when it last said what it is ([FitbitDeviceInfo.isClockWrong]). */
+    fun isClockWrong(deviceId: String): Boolean = state.get(deviceId, KEY_CLOCK_WRONG) != null
+
+    fun putClockWrong(deviceId: String, wrong: Boolean) {
+        if (wrong != isClockWrong(deviceId)) state.put(deviceId, KEY_CLOCK_WRONG, "1".takeIf { wrong })
     }
 
     fun firmware(deviceId: String): String? = state.get(deviceId, KEY_FIRMWARE)
@@ -96,6 +103,7 @@ class FitbitStore @Inject constructor(
         const val KEY_KEY = "fitbit.key"
         const val KEY_REFUSED = "fitbit.refused"
         const val KEY_UNMEASURED = "fitbit.unmeasured"
+        const val KEY_CLOCK_WRONG = "fitbit.clock_wrong"
         const val KEY_FIRMWARE = "fitbit.firmware"
         const val KEY_COUNTERS = "fitbit.counters"
         const val KEY_RECORDED = "fitbit.recorded"

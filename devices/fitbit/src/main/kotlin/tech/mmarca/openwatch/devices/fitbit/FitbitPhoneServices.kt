@@ -12,7 +12,6 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.os.Build
-import android.os.SystemClock
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
@@ -32,11 +31,9 @@ import tech.mmarca.openwatch.devices.core.ble.GattLinkException
  * The GATT services a tracker looks for on the phone it is connected to, as its vendor's app
  * offers them: one for the phone's position, which it asks for by turning that part's notifications
  * on, and one whose value the tracker is notified of every few seconds: how fast the phone would
- * have the link, by which it knows too that the phone's side is alive. Beside them is one the vendor's
- * app does not offer: Bluetooth's own for the time ([FitbitPhoneClock]), on trial, as nothing else is
- * known to set a tracker's clock without that app. They hold nothing else, and no position unless
- * one is put there ([putPosition]): every other answer is zeros. Up for the length of one link, for
- * the tracker at [address]; any other device connected to the phone is refused.
+ * have the link, by which it knows too that the phone's side is alive. They hold nothing else, and no
+ * position unless one is put there ([putPosition]): every other answer is zeros. Up for the length of
+ * one link, for the tracker at [address]; any other device connected to the phone is refused.
  */
 @SuppressLint("MissingPermission")
 internal class FitbitPhoneServices(
@@ -58,13 +55,6 @@ internal class FitbitPhoneServices(
 
     @Volatile
     private var added = CompletableDeferred<Boolean>()
-
-    private val clock = FitbitPhoneClock(SystemClock::elapsedRealtime)
-    private val time = notifying(TIME)
-
-    /** The tracker while it asks to be told when the phone's time changes. */
-    @Volatile
-    private var clockWatcher: BluetoothDevice? = null
 
     private val alive = notifying(PHONE_ALIVE)
     private val position = notifying(POSITION, permissions = BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED)
@@ -96,8 +86,6 @@ internal class FitbitPhoneServices(
                 when (characteristic.uuid) {
                     PHONE_STATE -> ByteArray(PHONE_STATE_SIZE)
                     POSITION -> positionNow ?: ByteArray(1)
-                    TIME -> clock.time().also { if (device.isTracker()) log("the tracker reads the phone's time") }
-                    TIME_ZONE -> clock.timeZone().also { if (device.isTracker()) log("the tracker reads the phone's time zone") }
                     else -> ByteArray(1)
                 },
             )
@@ -132,11 +120,6 @@ internal class FitbitPhoneServices(
                 log("the tracker turned the phone's notifications ${if (on) "on" else "off"}")
                 listener.value = device.takeIf { on }
             }
-            if (device.isTracker() && descriptor.characteristic.uuid == TIME) {
-                val on = value.contentEquals(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
-                log("the tracker ${if (on) "asks" else "no longer asks"} to be told the phone's time")
-                clockWatcher = device.takeIf { on }
-            }
             if (device.isTracker() && descriptor.characteristic.uuid == POSITION) {
                 val asks = value.contentEquals(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
                 log(if (asks) "the tracker asks for the phone's position" else "the tracker no longer asks for the phone's position")
@@ -160,9 +143,6 @@ internal class FitbitPhoneServices(
             val taken = opened.addService(service) && withTimeoutOrNull(ADD) { added.await() } == true
             if (!taken) throw GattLinkException("a service of the phone's was refused")
         }
-        // Last, so that the others stay where a tracker that remembers them has them; and a session needs it not.
-        added = CompletableDeferred()
-        if (!opened.addService(currentTime()) || withTimeoutOrNull(ADD) { added.await() } != true) log("the phone's time is not offered")
     }
 
     /** Tells the tracker the phone is alive, and the pace it would have, for as long as it is connected. Runs until cancelled. */
@@ -172,18 +152,9 @@ internal class FitbitPhoneServices(
             delay(FIRST_BEAT)
             while (true) {
                 notify(tracker, alive, byteArrayOf(if (resting) SLOW else FAST))
-                tellTimeIfMoved()
                 delay(if (resting) RESTING_BEAT else BEAT)
             }
         }
-    }
-
-    private fun tellTimeIfMoved() {
-        val why = clock.moved()
-        if (why == 0) return
-        val watcher = clockWatcher ?: return log("the phone's time changed, and the tracker does not ask to be told")
-        log("the phone's time changed, and the tracker is told")
-        notify(watcher, time, clock.time(why))
     }
 
     /** Whether the tracker is told to take the link slowly from now on. */
@@ -204,7 +175,6 @@ internal class FitbitPhoneServices(
     fun close() {
         listener.value = null
         asker = null
-        clockWatcher = null
         positionNow = null
         server?.close()
         server = null
@@ -245,11 +215,6 @@ internal class FitbitPhoneServices(
         addCharacteristic(notifying(PHONE_THIRD))
     }
 
-    private fun currentTime() = BluetoothGattService(CURRENT_TIME, BluetoothGattService.SERVICE_TYPE_PRIMARY).apply {
-        addCharacteristic(time)
-        addCharacteristic(BluetoothGattCharacteristic(TIME_ZONE, BluetoothGattCharacteristic.PROPERTY_READ, BluetoothGattCharacteristic.PERMISSION_READ))
-    }
-
     /** A characteristic the tracker can be notified of, and read unless [properties] say otherwise. */
     private fun notifying(
         uuid: UUID,
@@ -276,11 +241,6 @@ internal class FitbitPhoneServices(
         val PHONE_ALIVE: UUID = UUID.fromString("abbafc02-e56a-484c-b832-8b17cf6cbfe8")
         val PHONE_THIRD: UUID = UUID.fromString("abbafc03-e56a-484c-b832-8b17cf6cbfe8")
         const val PHONE_STATE_SIZE = 18
-
-        /** Bluetooth's Current Time Service: the local time, and its zone. */
-        val CURRENT_TIME: UUID = UUID.fromString("00001805-0000-1000-8000-00805f9b34fb")
-        val TIME: UUID = UUID.fromString("00002a2b-0000-1000-8000-00805f9b34fb")
-        val TIME_ZONE: UUID = UUID.fromString("00002a0f-0000-1000-8000-00805f9b34fb")
 
         val ADD = 5.seconds
         val FIRST_BEAT = 1.seconds

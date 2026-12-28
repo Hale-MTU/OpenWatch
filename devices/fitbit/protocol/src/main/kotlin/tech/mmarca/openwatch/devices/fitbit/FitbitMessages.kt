@@ -13,9 +13,13 @@ public data class FitbitDeviceInfo(
     val clock: Int? = null,
 ) {
     /**
-     * How its clock stands to [now], in seconds since 1970, in words that tell no time. One that
-     * was reset has lost it, and only its vendor's app is known to set it.
+     * Whether its clock is wrong by more than a minute at [now], in seconds since 1970. One that was
+     * reset has lost it, and only its vendor's app is known to set it. The zone it shows its time in it
+     * does not say, so one that missed a journey or summer time is not told from one that is right.
      */
+    public fun isClockWrong(now: Long): Boolean = clock != null && abs(clock - now) > CLOCK_SLACK
+
+    /** How its clock stands to [now], in words that tell no time. */
     internal fun clockAgainst(now: Long): String {
         val off = abs((clock ?: return "not told") - now)
         return when {
