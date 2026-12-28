@@ -101,6 +101,11 @@ class HuaweiBandResponder @Inject constructor(
             // The band asks whether a firmware update is under way; told it is idle, it stops asking. Plain, as the vendor's app sends it.
             HuaweiOta.isDeviceRequest(packet) ->
                 link.send(HuaweiOta.SERVICE, HuaweiOta.DEVICE_REQUEST, HuaweiOta.idle(), sealed = false)
+            // A blind experiment (#190): answer the band's home app, which draws the "connect to Huawei Health" card.
+            HuaweiWatchHomeConfig.isAsked(packet) -> {
+                link.send(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiWatchHomeConfig.acknowledge(packet))
+                log.log("datasync from the band's home app acknowledged (experiment)")
+            }
             else -> {
                 val listener = listeners.firstOrNull { it.handles(packet) }
                 if (listener != null) listener.handle(device, link, packet) else noteUnhandled(packet)
