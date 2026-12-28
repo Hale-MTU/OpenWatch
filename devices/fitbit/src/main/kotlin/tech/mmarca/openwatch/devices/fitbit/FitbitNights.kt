@@ -41,7 +41,8 @@ data class FitbitNight(val written: Boolean = false, val withheld: Set<String> =
  * and one resting heart rate, from the heart rates and the steps this app wrote for that tracker.
  * They are read back from Health Connect, so nothing more is kept of them, and a night recorded
  * before is found too. Both are written again as the morning goes on, under the night's own id.
- * While the phone was in use the wearer was awake ([PhoneUse]), which a pulse alone hardly shows.
+ * While the phone was in use the wearer was awake ([PhoneUse]), which a pulse alone hardly shows: not
+ * in the night, and not in the morning, when a low one would let the night run on.
  *
  * It is the weakest of estimates, so it gives way: a session from anywhere else over the same hours
  * wins, and so does a day's resting heart rate, which apps would average with this one.
@@ -102,14 +103,13 @@ class FitbitNights(
         val walked = mutableListOf<PulseNight.Walked>()
         if (STEPS_GRANT in granted) forEachOwn<StepsRecord>(device, from, at) { walked += PulseNight.Walked(it.startTime, it.endTime, it.count) }
 
-        val found = when (val result = PulseNight.estimate(pulses, walked, night, local.offset, at)) {
+        val uses = phone.between(from, at)
+        val found = when (val result = PulseNight.estimate(pulses, walked, night, local.offset, at, uses = uses)) {
             is PulseNight.Result.None -> {
                 FitbitLog.log("no night in ${pulses.size} heart rates: ${result.reason}")
                 return FitbitNight()
             }
-            is PulseNight.Result.Found -> result.copy(
-                session = PhoneUse.applied(result.session, phone.between(result.session.onset, result.session.end)),
-            )
+            is PulseNight.Result.Found -> result.copy(session = PhoneUse.applied(result.session, uses))
         }
         // Its own grants each: one that is missing keeps the other from nothing.
         val resting = (RESTING_GRANTS - granted).also { if (it.isEmpty()) writeResting(device, night, local.offset, at, found) }
