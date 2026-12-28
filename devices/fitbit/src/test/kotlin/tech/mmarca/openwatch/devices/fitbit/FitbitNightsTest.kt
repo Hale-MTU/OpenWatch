@@ -131,6 +131,19 @@ class FitbitNightsTest {
     }
 
     @Test
+    fun `a wearer who is up with the phone has a night, however low the pulse still is`() = runTest {
+        recorded("2026-12-26T09:00", "2026-12-26T20:30", bpm = 76)
+        recorded("2026-12-26T20:30", "2026-12-26T23:30", bpm = 66)
+        recorded("2026-12-26T23:30", "2026-12-27T08:40", bpm = 52, swing = 2)
+        now = at("2026-12-27T08:40")
+        assertEquals(FitbitNight(), nights.estimate(device))
+
+        used = listOf(PhoneUse.Use(at("2026-12-27T07:32"), at("2026-12-27T07:55")), PhoneUse.Use(at("2026-12-27T08:06"), at("2026-12-27T08:22")))
+        assertTrue(nights.estimate(device).written)
+        assertNear("2026-12-27T07:32", sleep()!!.endTime)
+    }
+
+    @Test
     fun `only the tracker's own heart rates count, and each tracker has a night of its own`() = runTest {
         val other = tracker("D3:C7:69:F4:1B:22").copy(idSalt = "b2")
         aDayAndANight(other)
