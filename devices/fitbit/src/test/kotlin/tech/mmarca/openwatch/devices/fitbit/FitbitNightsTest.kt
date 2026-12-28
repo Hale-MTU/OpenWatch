@@ -76,8 +76,11 @@ class FitbitNightsTest {
 
     private fun rate() = records.stored["fitbit_rhr_est_2026-12-27"] as RestingHeartRateRecord?
 
-    private fun assertNear(local: String, time: Instant) =
-        assertTrue("$time is not near $local", abs(Duration.between(at(local), time).toMinutes()) <= 20)
+    /** In minutes. A wearer's pulse does not drop at once as it does here, so the model has this night begin too late (health-calculations' `PulseNightTest`). */
+    private val fallingAsleep = 30L
+
+    private fun assertNear(local: String, time: Instant, minutes: Long = 20) =
+        assertTrue("$time is not near $local", abs(Duration.between(at(local), time).toMinutes()) <= minutes)
 
     @Test
     fun `the recorded night becomes one sleep session and its resting heart rate, again and again the same two`() = runTest {
@@ -86,7 +89,7 @@ class FitbitNightsTest {
         assertEquals(FitbitNight(written = true), nights.estimate(device))
 
         val sleep = sleep()!!
-        assertNear("2026-12-26T23:30", sleep.startTime)
+        assertNear("2026-12-26T23:30", sleep.startTime, fallingAsleep)
         assertNear("2026-12-27T07:30", sleep.endTime)
         assertEquals(ZoneOffset.ofHours(1), sleep.startZoneOffset)
         assertTrue(sleep.notes!!.contains("the stages are an estimate"))
