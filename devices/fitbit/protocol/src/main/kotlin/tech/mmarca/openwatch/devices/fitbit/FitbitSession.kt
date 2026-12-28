@@ -339,6 +339,8 @@ public class FitbitSession private constructor(
                 if (message.path in HEARD || answer != null) send(Coap(Coap.ACKNOWLEDGEMENT, Coap.CHANGED, message.id, message.token, message.path))
                 if (message.path == EVENTS) FitbitEvent.parse(message.payload).forEach(::happened)
             }
+            // Its vendor's app is asked for nothing this way that is known: one that is asked shows here first.
+            message.code != Coap.EMPTY -> log("the tracker asks for ${message.path} (${message.code}), and gets no answer")
         }
     }
 

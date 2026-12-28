@@ -87,7 +87,8 @@ internal class FitbitPhoneServices(
             if (device.isTracker()) listener.value = device.takeIf { newState == BluetoothProfile.STATE_CONNECTED }
         }
 
-        override fun onCharacteristicReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, characteristic: BluetoothGattCharacteristic) =
+        override fun onCharacteristicReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, characteristic: BluetoothGattCharacteristic) {
+            if (device.isTracker() && offset == 0 && characteristic.uuid == POSITION) log("the tracker reads the phone's position")
             answer(
                 device,
                 requestId,
@@ -100,6 +101,7 @@ internal class FitbitPhoneServices(
                     else -> ByteArray(1)
                 },
             )
+        }
 
         override fun onDescriptorReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, descriptor: BluetoothGattDescriptor) =
             answer(device, requestId, offset, if (descriptor.characteristic.uuid == POSITION && isPositionAsked()) BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE else ByteArray(2))
