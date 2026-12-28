@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fitbit_sync_key_refused">The tracker does not accept the key kept for it. Get its key again, then add the tracker again with it.</string>
+    <string name="fitbit_sync_unmeasured">The tracker connects, but does not share what it measures. If its screen still asks to be set up, finish that first, then sync again.</string>
+    <string name="fitbit_notification_clear">Clear</string>
+    <string name="fitbit_notification_reply">Reply</string>
+    <string name="fitbit_notification_reply_ok">OK</string>
+    <string name="fitbit_notification_reply_yes">Yes</string>
+    <string name="fitbit_notification_reply_no">No</string>
+    <string name="fitbit_notification_reply_on_my_way">On my way</string>
+    <!-- What the tracker shows while the phone has it buzz to be found, and the button that ends it. -->
+    <string name="fitbit_find_title">Here I am</string>
+    <string name="fitbit_find_body">Your phone is looking for this tracker.</string>
+    <string name="fitbit_find_found">Found it</string>
+    <!-- The phone's GPS for a tracker's workout, a foreground service while the tracker asks. -->
+    <string name="fitbit_gps_channel">Tracker workout GPS</string>
+    <string name="fitbit_gps_notification">Sending the phone\'s location to the tracker\'s workout</string>
+</resources>

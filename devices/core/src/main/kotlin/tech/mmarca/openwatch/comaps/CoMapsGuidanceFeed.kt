@@ -39,6 +39,9 @@ class CoMapsGuidanceFeed @Inject constructor(
 
         /** A paired watch is showing guidance on the wrist. */
         WATCH,
+
+        /** A paired tracker is to show it, which asks on its own behalf. */
+        TRACKER,
     }
 
     private val scope = appScope + dispatchers.mainImmediate

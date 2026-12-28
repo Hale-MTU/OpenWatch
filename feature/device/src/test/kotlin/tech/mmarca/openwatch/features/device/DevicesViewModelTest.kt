@@ -122,6 +122,17 @@ class DevicesViewModelTest {
     }
 
     @Test
+    fun `a watch whose family says it may be a sensor too is offered while it advertises as one`() = runTest {
+        val model = viewModel()
+        model.startAdd()
+        every { coordinator.classifyDiscoveredDevice(any()) } returns
+            DeviceClassification(DeviceIntegration("TRACKER"), BleDeviceKind.WATCH, alsoSensor = true)
+        discovered.value = listOf(scanned("AA:00:00:00:00:01", SERVICE), scanned("AA:00:00:00:00:02", "0000fd62-0000-1000-8000-00805f9b34fb"))
+
+        assertEquals(listOf("AA:00:00:00:00:01"), model.uiState.value.candidates.map { it.device.address })
+    }
+
+    @Test
     fun `a device that only streams heart rate is marked live only, not one that syncs too`() = runTest {
         val row = registry.addDevice("Earbuds", "AA:00:00:00:00:01", null, emptySet(), kind = METER, integration = DeviceIntegration(FAMILY))
 

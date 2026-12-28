@@ -8,6 +8,8 @@
     a Wear OS watch's link token says which phone the wearer allowed, and the OpenLink trust
     records hold which apps the user allowed on this phone. On a new phone the scale's key
     is entered again, the watch asks again, and the apps ask again.
+
+    When the phone was in use at night stays on the phone it was seen on.
 -->
 <data-extraction-rules>
     <cloud-backup>
@@ -22,5 +24,6 @@
         <exclude domain="sharedpref" path="wearos_link.xml" />
         <exclude domain="sharedpref" path="openlink_trust.xml" />
         <exclude domain="sharedpref" path="openlink_profile.xml" />
+        <exclude domain="sharedpref" path="phone_use.xml" />
     </device-transfer>
 </data-extraction-rules>

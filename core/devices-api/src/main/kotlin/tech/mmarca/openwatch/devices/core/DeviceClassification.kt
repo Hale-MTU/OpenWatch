@@ -8,6 +8,11 @@ import tech.mmarca.openwatch.domain.model.DeviceIntegration
 data class DeviceClassification(
     val integration: DeviceIntegration? = null,
     val kind: BleDeviceKind,
+    /**
+     * It may be added as a plain sensor instead, where it advertises what one does: a tracker that
+     * broadcasts its heart rate, for a wearer without what its own family's pairing needs.
+     */
+    val alsoSensor: Boolean = false,
 ) {
     companion object {
         /** The default: a live BLE sensor belonging to no file-sync integration. */

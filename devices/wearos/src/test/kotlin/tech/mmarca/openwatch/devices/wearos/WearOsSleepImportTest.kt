@@ -9,6 +9,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.insights.EstimatedStage
+import tech.mmarca.healthcalculations.insights.PhoneUse
 import tech.mmarca.healthcalculations.insights.sleepNightWindow
 import tech.mmarca.healthcalculations.model.WearSleepMinute
 
@@ -48,6 +50,19 @@ class WearOsSleepImportTest {
             index++
         }
         return minutes
+    }
+
+    @Test
+    fun `the phone in use at night is time awake`() {
+        val minutes = syntheticNight()
+        val date = at(6).atOffset(zone).toLocalDate()
+        val before = WearOsSleepImport.night(minutes, date, zone)!!.session
+        val use = PhoneUse.Use(at(2), at(2).plusSeconds(300))
+
+        val found = WearOsSleepImport.night(minutes, date, zone) { _, _ -> listOf(use) }!!.session
+
+        assertEquals(before.onset to before.end, found.onset to found.end)
+        assertTrue(found.stages.any { it.stage == EstimatedStage.AWAKE && it.start <= use.from && it.end >= use.to })
     }
 
     @Test

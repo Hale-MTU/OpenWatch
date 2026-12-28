@@ -4,6 +4,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import tech.mmarca.healthcalculations.insights.PhoneUse
 import tech.mmarca.healthcalculations.insights.SleepStageEstimator
 import tech.mmarca.healthcalculations.insights.WearNap
 import tech.mmarca.healthcalculations.insights.WearNaps
@@ -14,6 +15,7 @@ import tech.mmarca.healthcalculations.model.WearSleepMinute
 import tech.mmarca.openwatch.devices.core.sync.estimatedSleepSessionRecord
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.devices.core.recordIdSalt
+import tech.mmarca.openwatch.devices.phoneuse.PhoneUses
 
 /**
  * Turns the per-minute rows the watch recorded into one estimated sleep
@@ -100,9 +102,11 @@ object WearOsSleepImport {
     fun minutesOfNight(minutes: List<WearSleepMinute>, night: LocalDate, offset: ZoneOffset): List<WearSleepMinute> =
         WearNight.minutesOf(minutes, night, offset)
 
-    /** The estimated night for [night], or null when the minutes hold no night. */
-    fun night(minutes: List<WearSleepMinute>, night: LocalDate, offset: ZoneOffset): WearSleepEstimator.Night? =
-        WearNight.estimate(minutes, night, offset)
+    /** The estimated night for [night], awake while the [phone] was in use, or null when the minutes hold no night. */
+    fun night(minutes: List<WearSleepMinute>, night: LocalDate, offset: ZoneOffset, phone: PhoneUses = PhoneUses.None): WearSleepEstimator.Night? =
+        WearNight.estimate(minutes, night, offset)?.let { found ->
+            found.copy(session = PhoneUse.applied(found.session, phone.between(found.session.onset, found.session.end)))
+        }
 
     /** The record for an estimated night, or null when nothing counted as sleep. */
     fun record(

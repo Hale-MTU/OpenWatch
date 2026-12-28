@@ -5,7 +5,7 @@ The implementation guide for anyone, agent or person, working in this repository
 ## What this is
 
 OpenWatch is the devices half of OpenVitals: the Wear OS watch app (`:wear`), the
-phone-to-watch link (`:wearlink`), and a phone app (`:app`) that pairs Garmin, Huawei and Wear OS
+phone-to-watch link (`:wearlink`), and a phone app (`:app`) that pairs Garmin, Huawei, Fitbit and Wear OS
 watches, a Xiaomi S400 scale, Omron blood pressure monitors and devices of the Bluetooth
 standard health profiles (a heart rate strap), writes what they record to Health Connect, and manages them. OpenVitals is the dashboard. The two share no code at run time; this repository's
 device code was copied from OpenVitals 2.16.0 and adapted at a few seams
@@ -37,6 +37,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `feature/monitors-omron` (`:feature:monitors-omron`) — the Omron blood pressure monitors' screens: their panel in the device screen (the sync, the monitor's last readings with what it flagged on each and why one was not written, the import of the readings from before it was added, and the switch for the sync a reading starts), bound under the family's name (`OmronFeatureModule`). It depends on `:devices:omron` and `:feature:device`.
 - `feature/scales-xiaomi` (`:feature:scales-xiaomi`) — the S400 scale's screens: Home's scale section with its add flow, and the scale's own destination, bound under the family's name (`XiaomiScaleFeatureModule`). It depends on `:devices:xiaomi` and `:feature:device`.
 - `feature/watches-huawei` (`:feature:watches-huawei`) — the Huawei bands' screens: their panel in the device screen and their pairing in the add-a-watch flow (`HuaweiFeatureModule`), the screens the panel opens (the data, the alarms, the settings, the watch faces), whose routes it declares, and the camera screen (`BandCameraActivity`, declared in the app's manifest). It depends on `:devices:huawei` and `:feature:device`.
+- `feature/watches-fitbit` (`:feature:watches-fitbit`) — the Fitbit trackers' screens: their panel in the device screen (the sync, and the heart rate and steps while it is open) and their pairing in the add-a-watch flow, whose one field is the tracker's key, bound under the family's name (`FitbitFeatureModule`). It depends on `:devices:fitbit` and `:feature:device`.
 - `feature/watches-garmin` (`:feature:watches-garmin`) — the Garmin watches' screens: their panel in the device screen and their pairing in the add-a-watch flow, bound under the family's name (`GarminFeatureModule`), and the screens the panel opens (the data, the alarms, the settings tree, the point), whose routes it declares; the notifications' apps are `:feature:device`'s. It depends on `:devices:garmin` and `:feature:device`.
 - `core/model` (`:core:model`) and `core/fit` (`:core:fit`) — pure Kotlin on the JDK, with
   the app's package names: `domain/model`, `domain/preferences` and `core/geo` (coordinate
@@ -64,7 +65,8 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   filter and the wrist actions every family carries out on the phone (`devices/notifications`,
   with `WatchNotificationPrefsStore`), the media sessions
   (`devices/media`), the weather broadcasts (`devices/weather`), the phone's ringing for a watch
-  that looks for it (`devices/core/findphone`) and the CoMaps guidance feed
+  that looks for it (`devices/core/findphone`), when the phone was in use at night, for the nights
+  estimated on it (`devices/phoneuse`), and the CoMaps guidance feed
   (`comaps`); the BLE discovery scan the add-a-device flows share (`sensors/ble`); the FIT activity file import (`activityimport`) and the app's foreground gate
   (`core/performance/AppForegroundGate`). Its test fixtures are `FakeSharedPreferences`,
   `testSeal()` and `activityimport/FitTestFiles`, which the device modules' tests and the app's
@@ -159,14 +161,33 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   notifications, music, find phone, weather, settings, calendar, camera, GPS), the sync
   (`HuaweiSyncService`: day minutes, sleep, stress, the dictionary, workouts), the screens'
   services (alarms, find band, watch faces, settings), what it keeps per band (`HuaweiStore`: the
-  key sealed, the capabilities, cursors, switches and choices) and `HuaweiGpsService`, the
-  second foreground service; `HuaweiModule` binds it.
+  key sealed, the capabilities, cursors, switches and choices); `HuaweiModule` binds it.
 - `devices/huawei/protocol` (`:devices:huawei:protocol`, package `devices/huawei`) — Huawei's
   protocol, pure Kotlin with `explicitApi()`: frames and TLVs, the ciphers, the link and its
   handshakes (plain, HiChain Lite, HiChain), the capabilities, and a file per service (fitness,
   files down and up, sleep, stress, P2P and its dictionary, workouts, notifications, weather,
   alarms, settings, watch faces, calendar, camera, GPS, DataSync). Ported code
   (AGPL-3.0, the module's `NOTICE`); `FakeHuaweiBand` and its fixtures simulate a band.
+- `devices/fitbit` (`:devices:fitbit`) — the Fitbit trackers that speak over Gattlink as one
+  family, `FITBIT`: their link (`GattFitbitRadio`: `GattLink` under the radio lease, with the
+  services a tracker looks for on the phone up beside it, `FitbitPhoneServices`, the app's only
+  GATT server), the pairing (`OnboardFitbitTrackerUseCase`: the session opened with the
+  mobile-data key the wearer brings, Android's bond in it, then the association), the one session
+  a tracker's users share (`FitbitSessions`), the live heart rate and steps (`FitbitLiveStream`),
+  the sync (`FitbitSyncService`: the steps, distance and calories counted since the last one,
+  `walkedSince`, and a heart rate), the recording all day for a wearer who switched it on
+  (`FitbitRecorder`, woken by `FitbitWakes`; both write through `FitbitReadings`), the phone's
+  notifications (`FitbitNotificationRelay`), its GPS for a workout (`FitbitGpsRelay`) and CoMaps'
+  directions (`FitbitDirectionsRelay`), all four over a link held for them (`FitbitHold`), finding it (`FitbitFinder`), the night
+  estimated from what was recorded (`FitbitNights`), the end of a reset tracker's setup (`FitbitSetup`), which a computer over adb
+  carries the vendor's answer to (`FitbitSetupByComputer`, `FitbitSetupProvider` in the module's
+  manifest), and what it keeps per tracker (`FitbitStore`: the key sealed); `FitbitModule` binds it.
+  Its `ci` build alone has `FitbitProbeProvider`, through which adb reads what a tracker answers
+  and turns that switch.
+- `devices/fitbit/protocol` (`:devices:fitbit:protocol`, package `devices/fitbit`) — the trackers'
+  protocol, pure Kotlin with `explicitApi()`: Gattlink, IPv4 and UDP, the DTLS server keyed by the
+  tracker's key, CoAP and the messages, behind `FitbitSession`. Ported code (AGPL-3.0, the
+  module's `NOTICE`); `FakeTracker`, a test fixture, simulates a tracker.
 - `link-host` (`:link-host`, package `link`) — the OpenLink host: the exported
   `OpenWatchLinkService` (in its manifest), the capabilities, the first-party list, the
   streaming notification and the elevation tiles OpenVitals hands over (`LinkElevationTiles`,
@@ -202,8 +223,9 @@ Do not break these without an explicit decision.
   watch that has the Samsung Health Platform. Why, and what
   a Samsung source would have to respect: `docs/engineering/samsung-health-and-privacy.md`.
 - **Two foreground services, each for a device's moment.** The 45-second `ScaleListeningService`
-  (someone stepped on the scale) and `HuaweiGpsService` (a Huawei band's workout asked for the
-  phone's GPS, the band's switch on; the owner's decision, 2026-12-18) are the only services the
+  (someone stepped on the scale) and `PhoneGpsService` (`devices/core/location`: a workout on a
+  Huawei band or a Fitbit tracker asked for the phone's GPS, its switch on; the owner's decisions,
+  2026-12-18 and 2026-12-27) are the only services the
   app starts without a tap. A watch sync runs with no foreground
   service; its process-priority story is the companion association. One job is expedited: the
   sync a device announced (`WatchAutoSyncScheduler.syncAnnounced`), on Android 12 and later,

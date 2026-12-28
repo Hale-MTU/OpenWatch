@@ -47,6 +47,7 @@ import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.devices.core.sync.SyncFailure
 import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
 import tech.mmarca.openwatch.devices.core.sync.syncBudgetSpent
+import tech.mmarca.openwatch.devices.phoneuse.PhoneUses
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.healthconnect.HealthConnectSyncDisabledException
@@ -131,6 +132,8 @@ class WearOsWatchSyncService(
     runDynamicsRepository: WearOsRunDynamicsRepository = WearOsRunDynamicsRepository { _, _ -> },
     /** Where the watch's ECGs are kept; no Health Connect type holds them either. */
     ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
+    /** When the phone was in use, which is time awake. */
+    private val phone: PhoneUses = PhoneUses.None,
 ) : DeviceSyncPort {
 
     @Inject
@@ -146,6 +149,7 @@ class WearOsWatchSyncService(
         sharedGoals: SharedGoals,
         runDynamicsRepository: WearOsRunDynamicsRepository,
         ecgRepository: WearOsEcgRepository,
+        phone: PhoneUses,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
         // Strict by construction: a failed Health Connect read throws, it never passes for "no weight".
@@ -158,6 +162,7 @@ class WearOsWatchSyncService(
         { WatchGoals.tokens(sharedGoals.current()) },
         runDynamicsRepository,
         ecgRepository,
+        phone,
     )
 
     private val syncMutex = Mutex()
@@ -536,7 +541,7 @@ class WearOsWatchSyncService(
         if (blind) WearOsLog.log("sleep: sessions not written, other apps' sessions are not readable in the background")
         for ((night, offset) in WearOsSleepImport.touchedNights(minutes, cursor)) {
             val (from, to) = sleepNightWindow(night, offset)
-            val estimated = WearOsSleepImport.night(minutes, night, offset)
+            val estimated = WearOsSleepImport.night(minutes, night, offset, phone)
             if (estimated == null) {
                 WearOsLog.log("$night: no night in the minutes")
                 continue

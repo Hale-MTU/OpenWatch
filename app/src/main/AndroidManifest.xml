@@ -69,11 +69,12 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!--
         Location. A Bluetooth scan on Android 11 and older needs it (the scale's broadcast is
-        heard by a scan). On every release, a Huawei band's workout may ask for the phone's GPS
-        (devices/huawei/HuaweiGpsRelay.kt): only for a band whose switch is on, off by default,
-        asked for when it is switched on, and read only while the band's workout asks, by
-        HuaweiGpsService, a location foreground service. Background location lets a workout
-        started with the phone locked have it. Fixes go to the band over Bluetooth and are
+        heard by a scan). On every release, a workout on a Huawei band or a Fitbit tracker may ask
+        for the phone's GPS (devices/huawei/HuaweiGpsRelay.kt, devices/fitbit/FitbitGpsRelay.kt):
+        only for one whose switch is on, off by default, asked for when it is switched on, and
+        read only while its workout asks, by PhoneGpsService (devices/core/location), a location
+        foreground service. Background location lets a workout started with the phone locked
+        have it. Fixes go to the band or tracker over Bluetooth and are
         never kept or sent anywhere else.
     -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

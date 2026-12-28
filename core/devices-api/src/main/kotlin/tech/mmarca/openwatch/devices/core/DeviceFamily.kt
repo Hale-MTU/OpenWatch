@@ -61,6 +61,9 @@ enum class DeviceFeature {
 
     /** Shows a workout another app records, as it goes ([DeviceFamily.showRecording]). */
     SHOWS_RECORDING,
+
+    /** Its nights are estimated on the phone, from what it recorded. */
+    NIGHT_ESTIMATED,
 }
 
 /** Whether a workout another app records is running, paused or over, as that app says. */

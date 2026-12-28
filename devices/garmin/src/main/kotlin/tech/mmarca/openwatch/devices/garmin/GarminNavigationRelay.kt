@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
 import tech.mmarca.openwatch.comaps.CoMapsGuidanceFeed
+import tech.mmarca.openwatch.comaps.CoMapsGuidancePolicy
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.domain.model.CoMapsNavigationState
 import kotlinx.coroutines.plus
@@ -35,7 +36,7 @@ class GarminNavigationRelay @Inject constructor(
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
 ) {
     private val scope = appScope + dispatchers.default.limitedParallelism(1)
-    private val policy = GarminNavigationRelayPolicy()
+    private val policy = CoMapsGuidancePolicy()
     private var started = false
 
     /** Starts following the feed. Called once from `onCreate`. Disabled takes the notification down. */
@@ -66,7 +67,7 @@ class GarminNavigationRelay @Inject constructor(
     private fun relay(state: CoMapsNavigationState) {
         val effective = if (wantsGuidanceOnWatch()) state else CoMapsNavigationState.Disabled
         when (val decision = policy.decide(effective, SystemClock.elapsedRealtime())) {
-            is GarminNavigationRelayPolicy.Decision.Show -> {
+            is CoMapsGuidancePolicy.Decision.Show -> {
                 val notice = decision.notice.notice
                 GarminLog.log(
                     "[GARMIN-NAV] ${if (decision.notice.isUpdate) "updating" else "showing"} " +
@@ -84,11 +85,11 @@ class GarminNavigationRelay @Inject constructor(
                     ),
                 )
             }
-            GarminNavigationRelayPolicy.Decision.Withdraw -> {
+            CoMapsGuidancePolicy.Decision.Withdraw -> {
                 GarminLog.log("[GARMIN-NAV] guidance ended; withdrawing")
                 bridge.withdrawNavigation(NAVIGATION_NOTIFICATION_ID)
             }
-            GarminNavigationRelayPolicy.Decision.Nothing -> Unit
+            CoMapsGuidancePolicy.Decision.Nothing -> Unit
         }
     }
 

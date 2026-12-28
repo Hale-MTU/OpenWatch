@@ -2,9 +2,9 @@
 
 > **Status:** Current state, 2026-12-14. Experimental.
 > **Audience:** Users choosing or checking a device, and testers.
-> **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md).
+> **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md), [Connect a Fitbit tracker](../how-to/fitbit-tracker.md).
 
-OpenWatch talks to seven kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
+OpenWatch talks to eight kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
 
 **Status:**
 
@@ -76,6 +76,40 @@ OpenWatch speaks Huawei's own Bluetooth protocol and asks each band what it can 
 Not supported: Honor Band 7, 9 and 10 (another service and pairing), Huawei earbuds, and a firmware update of the band.
 
 To add one: put the band in pairing mode (a new or reset band shows it on its screen), then in OpenWatch, Home, Pair a watch, pick it. OpenWatch pairs it with Android and then with the band; nothing needs typing. A band paired with another phone must be reset first (on the band: Settings, System, Reset). One used with the Huawei app can be reset too, or keep what it holds: stop the Huawei app, then type your Huawei ID in the pairing's optional Huawei ID field, or afterwards under the band's Band settings, Huawei ID (see [Watches](watches.md#huawei-bands)).
+
+## Fitbit trackers
+
+The Fitbit trackers that talk to the phone over Gattlink, with a key of their own in place of the vendor's app. **Experimental: tried on one Charge 6.**
+
+| Tracker | Status | What was checked | Source |
+|---|---|---|---|
+| Fitbit Charge 6 | Partly tested | Pairing with its key, also right after a reset; the heart rate and steps live; a sync; recording all day, for one night; and ending its setup after a reset, with an answer from Google's servers. Not yet checked: the schedule. The protocol is that of Gadgetbridge's [pull request 6273](https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/6273) | Developer |
+| Other Charge, Inspire, Luxe, Versa, Sense and Ace models | Expected | Recognised by name or by the service they advertise; whether they speak the same protocol is not known | |
+
+**To connect one, follow [Connect a Fitbit tracker](../how-to/fitbit-tracker.md).** There are two paths:
+
+1. **A tracker that works with the Fitbit or Google Health app:** get its key on a computer, once, and enter it in OpenWatch. That is all it needs. Do not reset it.
+2. **A tracker that was factory reset:** the same key still works, but the tracker stays on its setup screen and shares no heart rate or steps until Google's servers have answered a request it makes. OpenWatch saves that request to a file, a computer gets the answer, and OpenWatch loads it. Setting the tracker up with its own app again does the same.
+
+The key is the tracker's mobile-data key: `MD-`, the key's number, `-00000000:` and 32 characters. OpenWatch cannot get it for you, and keeps only the one the tracker names as its own, encrypted. To give a tracker a new key, add it again; what is kept for it stays.
+
+What works: its battery, its heart rate and the day's steps live while its screen is open or an app records with it over OpenLink, and a sync, on a tap or on the schedule. The tracker says only what it counted since its midnight, so a sync writes what was added since the last one, as one record each for steps, distance and calories, and one heart rate reading. The calories are all the tracker reckons were burned, at rest too. What it counts after a day's last sync is lost; a schedule keeps that small. The day starts by the tracker's own clock, which nothing sets once its app is gone: after a change of time zone or to summer time, the first sync of a day may count some steps twice or miss some. The tracker's screen in the app says when that clock is wrong by more than a minute; a wrong time zone it cannot tell, as the tracker does not say which it has. Only the tracker's own app, or the answer that ends a setup, sets it.
+
+**Record all day** (experimental, off until you switch it on, on the tracker's screen): OpenWatch stays connected and writes the heart rate about once a minute, and the steps, distance and calories every five minutes, up to the last minute of each day. While a workout seems to be on, it reads the heart rate every five seconds. The tracker says so only of a workout that uses the phone's GPS. Any other is guessed: from three readings in a row over 110 beats a minute until five minutes have passed without one. Nothing is written as a workout. Heart rates the tracker itself is not sure of are left out, and so are those from after it said it was taken off, until it says it is on again, and the time it is out of reach. It uses more battery on the tracker and on the phone: a Charge 6 went from 75 to 71 percent in a night of nine hours; the phone's share, and what a workout adds, are not measured yet.
+
+**The night** (experimental, with Record all day on and the tracker worn): in the morning OpenWatch writes one estimated sleep session and one resting heart rate, the lowest half hour of the night. Both come from the heart rate and the steps alone, as the tracker shares no movement. Of 20 whole days and nights of people with a sleep diary, another device's heart rate thinned to one a minute, 19 nights were found, their start and their end about half an hour off on average; of 31 nights in a sleep laboratory, many recorded without the day before, 23. The stages come from a small model on the phone, trained on 650 nights of other people. In the laboratory it was right for 2 in 3 half minutes: 7 in 10 of what it calls REM is, and fewer than half of what it calls deep sleep, of which it finds too much. More than half of the time awake in bed still counts as sleep. The first one needs an hour and a half of heart rates by day to compare with. A night no lower than the wearer's heart rate by day, one that ends before three in the morning, and one that another app or watch already wrote are left out. Found on a real tracker's first night; its times have not been compared with a diary yet.
+
+**Find tracker**, a button on its screen, has the tracker buzz every few seconds, for a minute at most, until you stop it there or press "Found it" on the tracker. It has to be in Bluetooth range. It is sent a notification each time, as no alert of the tracker's own is known; **not yet tried on a tracker**.
+
+**Phone notifications** (experimental, off until you switch it on, on the tracker's screen): OpenWatch stays connected and shows the phone's notifications on the tracker, from the apps you choose, and takes them down when they go from the phone. One that comes while the tracker is out of reach is shown when it is back, unless it has gone by then; the newest 20 are kept. A call that rings shows who calls. On the tracker you can clear one, press its app's buttons, two at most, send one of four short replies, and answer or decline a call; it is then done on the phone. Answering is offered where Android lets OpenWatch open the phone's call screen, which takes the access asked for when the tracker is added. A text is cut to what fits in one message to the tracker, a few hundred letters. It needs the switch every watch shares, "Send notifications to the watch", on as well. The format was read from the tracker's own app; showing, taking down, an app's button, and a call shown and declined work on a Charge 6; answering one is **not yet tried**. It uses more battery on the tracker and on the phone; how much is not measured yet.
+
+**Phone GPS for workouts** (experimental, off until you switch it on, on the tracker's screen): OpenWatch stays connected, and a workout on the tracker that asks for the phone's position gets it once a second until it is done with it. A tracker with a GPS of its own asks only when it is to use the phone's; a Charge 6 has that under GPS in its own settings, as Phone, and comes set to choose by itself. Switched on, it first says what the location is used for, then asks for it; a workout started with the phone locked needs "Allow all the time". A notification shows while the phone's GPS is in use. If the connection drops, the position goes on once the tracker is back and says the workout still wants it. A tracker that uses its own GPS is told, as it connects and at most once an hour, about where the phone was last, to a kilometre, so that it finds itself sooner; how much sooner is not measured. The position goes only to the tracker; OpenWatch keeps no route and writes no workout to Health Connect. The format was read from the tracker's own app. A Charge 6 takes the rough position, but **has not asked for the phone's in any workout tried so far**.
+
+**Directions from CoMaps** (experimental, off until you switch it on, on the tracker's screen): while the CoMaps app guides you, each new turn or street shows on the tracker as a notification, with the distance to it, the street, and the distance and time left. A distance that shrinks is changed in the one that is there, every 15 seconds at most, without a new one popping up. Switching it on asks for CoMaps' own permission. OpenWatch connects to the tracker for this only while CoMaps guides, and takes the notification down after. The tracker's own screen for a map is not used, as only its vendor's app is known to fill it. **Not yet tried on a tracker**.
+
+Without a key, a tracker that can broadcast its heart rate can still be added as a heart rate strap, under Other devices, while it broadcasts (see [Standard Bluetooth devices](#standard-bluetooth-devices)).
+
+Not supported: the tracker's own sleep, its workouts, SpO2, heart rate variability and the heart rate it measured while not connected, which the tracker hands over in a form only Google's servers read. Alarms and settings are changed on the tracker: a Charge 6 takes neither from a phone.
 
 ## Scales
 

@@ -29,6 +29,15 @@ A Huawei watch with a cuff (a WATCH D2 or D3) also writes `WRITE_BLOOD_PRESSURE`
 with the pulse as `WRITE_HEART_RATE`. Without the blood pressure grant the watch is not asked for
 its readings, so they wait on it, and the sync names the missing grant.
 
+A Fitbit tracker's sync writes `WRITE_STEPS`, `WRITE_DISTANCE` and `WRITE_TOTAL_CALORIES_BURNED`,
+one record each for what the tracker counted since the last sync, and `WRITE_HEART_RATE`, one
+reading. With "Record all day" on, the same are written every five minutes, the heart rate with
+about one reading a minute, and last night is estimated from them on the phone, as one
+`WRITE_SLEEP` session and one `WRITE_RESTING_HEART_RATE`. A session or a resting heart rate from
+anywhere else wins over these two. Each reading waits on the phone until its grant is in; a night
+waits in the heart rates themselves, until the day is over. The sync names the missing grants.
+The heart rate and steps its screen shows live are not written.
+
 What the entries made on a Wear OS watch write, each when the phone pulls it: `WRITE_HYDRATION`,
 `WRITE_WEIGHT`, `WRITE_BLOOD_PRESSURE`, `WRITE_BODY_FAT`, `WRITE_OXYGEN_SATURATION`,
 `WRITE_RESPIRATORY_RATE`, `WRITE_BODY_TEMPERATURE`, `WRITE_BLOOD_GLUCOSE`, `WRITE_HEIGHT`,
@@ -151,6 +160,17 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | `WRITE_HEIGHT` | What you log on the watch, by hand. |
 | `WRITE_VO2_MAX` | An estimate from a walk or run you record on the watch with its route, when your body profile holds a resting heart rate. |
 
+**Written from a Fitbit tracker**
+
+| Permission | When, or what for |
+| --- | --- |
+| `WRITE_STEPS` | What the tracker counted since the last sync, as one record; every five minutes while it is recorded all day. |
+| `WRITE_DISTANCE` | What the tracker counted since the last sync, as one record; every five minutes while it is recorded all day. |
+| `WRITE_TOTAL_CALORIES_BURNED` | All the calories the tracker counted since the last sync, those burned at rest too, as one record; every five minutes while it is recorded all day. |
+| `WRITE_HEART_RATE` | One reading each time the tracker is synced; about one a minute while it is recorded all day, and one every five seconds while a workout seems to be on. |
+| `WRITE_SLEEP` | One session per night while the tracker is recorded all day, estimated on the phone from its heart rate and steps. |
+| `WRITE_RESTING_HEART_RATE` | One value per night while the tracker is recorded all day: the lowest half hour of its heart rate asleep. |
+
 **Written from the scale**
 
 | Permission | When, or what for |
@@ -250,19 +270,21 @@ scan needs them.
 ## Location
 
 `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` and
-`FOREGROUND_SERVICE_LOCATION`, on every release, for a Huawei band's workout: an outdoor
-workout started on the band may ask for the phone's GPS. Only for a band whose "Phone GPS for
+`FOREGROUND_SERVICE_LOCATION`, on every release, for a workout on a Huawei band or a Fitbit tracker: an
+outdoor workout started on it may ask for the phone's GPS. Only for one whose "Phone GPS for
 workouts" switch is on, which is off by default. Switched on, it first shows what the location is
-used for (`HuaweiGpsDisclosure`: collected even when the app is closed or not in use, only while
-a band's workout asks for it and when the band connects, sent only to the band), as Google Play asks of an app that uses the
+used for (`PhoneGpsDisclosure`: collected even when the app is closed or not in use, only while
+the workout asks for it and when the band or tracker connects, for a tracker once an hour too, sent only to the band or tracker), as Google Play asks of an app that uses the
 location in the background; then it asks for the location, then for "Allow all the time", which
 a workout started with the phone locked needs. The location is
-read while the band's workout asks for it, by `HuaweiGpsService`, a location foreground
-service with its own notification, and each fix goes to the band over Bluetooth and nowhere
-else; none is kept. As the band connects it asks for the phone's position once: with the switch
+read while the workout asks for it, by `PhoneGpsService`, a location foreground
+service with its own notification, and each fix goes to the band or tracker over Bluetooth and nowhere
+else; none is kept. As a Huawei band connects it asks for the phone's position once: with the switch
 on, `AndroidHuaweiPhonePosition` gives it the position Android last knew, or a current one found
 within five seconds, as found where it is within 100 metres and otherwise rounded to about a
-kilometre; nothing is kept. Below Android 12, the same location grant also serves the Bluetooth scan.
+kilometre; nothing is kept. A Fitbit tracker is given, as it connects and at most once an hour, the
+position Android last knew (`PhoneGps.lastKnown`), always rounded to about a kilometre, and none is
+looked for. Below Android 12, the same location grant also serves the Bluetooth scan.
 
 ## Companion Device Permissions
 
@@ -290,7 +312,7 @@ screen.
 ## Notification Access
 
 `OpenWatchNotificationListenerService` reads the phone's notifications so they can be shown
-on your paired watches: a Garmin watch, and a Wear OS watch or a Huawei band whose own switch is on. The user
+on your paired watches: a Garmin watch, and a Wear OS watch, a Huawei band or a Fitbit tracker whose own switch is on. The user
 grants it from a system settings screen, after a disclosure in the app. What it reads is held
 in memory and sent to the watches only. A Wear OS watch's dismissals, buttons and replies come
 back over a Bluetooth service the phone opens while a watch is switched on for notifications,
@@ -314,8 +336,8 @@ a picture goes to the phone's gallery (Pictures/OpenWatch), nowhere else.
 ## Foreground Service Permissions
 
 `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`, for the scale's 45-second
-listening service, and `FOREGROUND_SERVICE_LOCATION`, for a Huawei band's workout GPS while the
-band asks for it (see Location). `POST_NOTIFICATIONS` goes with them. `WAKE_LOCK` keeps the phone awake for a
+listening service, and `FOREGROUND_SERVICE_LOCATION`, for the phone's GPS while a workout on a
+Huawei band or a Fitbit tracker asks for it (see Location). `POST_NOTIFICATIONS` goes with them. `WAKE_LOCK` keeps the phone awake for a
 watch sync no scheduled job holds awake (one you tap, one another app asks for over OpenLink, one
 the watch starts by announcing a recording), never for more than 30 minutes.
 
