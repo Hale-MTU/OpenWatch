@@ -415,6 +415,7 @@ class WorkoutTracker(
                 .takeIf { countsAscent && ascentByMinute.isNotEmpty() },
             pauses = clipPauses(pauses, endMillis),
             route = thinned(points.filter { it.epochMillis <= endMillis }),
+            sportId = sport.headerId,
         )
     }
 
@@ -434,7 +435,7 @@ class WorkoutTracker(
 
     private fun maxSpeed(): Double = when {
         sport.savesGps -> MAX_SPEED_SNOW
-        sport == WorkoutSport.BIKING -> MAX_SPEED_BIKE
+        sport == WorkoutSport.BIKING || sport.crossCountry -> MAX_SPEED_BIKE
         else -> MAX_SPEED_FOOT
     }
 

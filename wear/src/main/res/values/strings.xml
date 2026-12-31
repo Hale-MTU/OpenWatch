@@ -487,6 +487,8 @@
     <string name="workout_sport_downhill_skiing">Downhill skiing</string>
     <string name="workout_sport_snowboarding">Snowboarding</string>
     <string name="settings_auto_pause_saver_note">Off while GPS saving is on</string>
+    <string name="workout_sport_cross_country_classic">Cross-country classic</string>
+    <string name="workout_sport_cross_country_skating">Cross-country skating</string>
     <string name="settings_toggle_gps_saver">GPS saving</string>
     <string name="settings_gps_saver_explained">Asks for a GPS fix every 10 seconds instead of every second and keeps no route. Distance, average speed and top speed come from those fixes, so they read low, the top speed as at least that. No sport pauses by itself in this mode, and there are no kilometre splits. Downhill skiing and snowboarding always record this way; their distance includes the lifts. No battery saving was measured.</string>
     <string name="recording_max_speed_least">Top speed, at least</string>
