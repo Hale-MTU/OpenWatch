@@ -79,6 +79,8 @@ class OpenWatchLinkCapabilities @Inject constructor(
     /** The library hands on only the session owner's, from a version 6 client. */
     override fun recordingProgress(caller: OpenLinkCaller, progress: OpenLinkRecordingProgress) = sessions.progress(progress)
 
+    override fun lapRecording(caller: OpenLinkCaller, sessionId: String) = recorded.lap(sessionId)
+
     /** A device's readings that come out of Health Connect go only to an app that may read them there itself. */
     override fun subscribeLive(caller: OpenLinkCaller, subscription: OpenLinkLiveSubscription) =
         sessions.subscribe(subscription, healthReads.of(caller))
