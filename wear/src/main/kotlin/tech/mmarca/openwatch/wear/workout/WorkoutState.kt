@@ -28,6 +28,8 @@ data class WorkoutUiState(
     val goalReached: Boolean = false,
     /** Energy above rest so far for a calorie goal, kcal; null for any other. */
     val activeKcal: Double? = null,
+    /** True while the battery is at the level a workout warns of. */
+    val lowBattery: Boolean = false,
 )
 
 /**

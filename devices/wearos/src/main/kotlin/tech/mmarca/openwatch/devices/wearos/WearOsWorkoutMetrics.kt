@@ -25,6 +25,7 @@ import tech.mmarca.healthcalculations.insights.SwimSummary
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WorkoutMetrics
+import tech.mmarca.openwatch.wearlink.WorkoutSport
 
 /**
  * What a workout's figures ([WorkoutMetrics.Summary], the ones the watch shows)
@@ -65,13 +66,16 @@ internal object WearOsWorkoutMetrics {
             )
         },
         sweatLossMl = workout.sweatLossMl,
+        sportId = workout.sportId,
     )
 
     /**
      * The laps: a pool swim's lengths, each of the pool's length (its distance over its lengths), or
      * else the splits as laps of a kilometre each; every one inside the session as Health Connect requires.
+     * A downhill ski or snowboard day has none: a kilometre split of a day on lifts means nothing.
      */
     fun laps(workout: WearOsWorkout, summary: WorkoutMetrics.Summary?): List<ExerciseLap> {
+        if (isDownhillSnow(workout)) return emptyList()
         val lengths = WearOsWorkoutImport.analysedSegments(workout).takeIf { workout.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL }.orEmpty()
         val laps = if (lengths.isNotEmpty()) {
             val pool = workout.distanceMetres?.takeIf { it > 0 }?.let { it.toDouble() / workout.segments.size }
@@ -81,6 +85,11 @@ internal object WearOsWorkoutMetrics {
         }
         return laps.filter { !it.startTime.isBefore(workout.start) && !it.endTime.isAfter(workout.end) && it.startTime.isBefore(it.endTime) }
     }
+
+    /** Downhill skiing or snowboarding: cross-country skiing shares the skiing type but names its sport. */
+    private fun isDownhillSnow(workout: WearOsWorkout): Boolean =
+        workout.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SNOWBOARDING ||
+            (workout.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SKIING && workout.sportId == null)
 
     /**
      * A pool swim's line for the notes: its lengths, distance, strokes, the mean SWOLF (a length's
@@ -150,6 +159,20 @@ internal object WearOsWorkoutMetrics {
             sweatLossMl?.takeIf { it > 0 }?.let { add("Sweat loss $it ml") }
         }
         return parts.takeIf { it.isNotEmpty() }?.joinToString(". ")
+    }
+
+    /**
+     * The sport's name where the session's exercise type alone does not tell it: cross-country skiing, which
+     * shares Health Connect's skiing type with downhill ([WorkoutSport.CROSS_COUNTRY_CLASSIC], [WorkoutSport.CROSS_COUNTRY_SKATING]).
+     * Plain English as the other notes, for a reader ("Cross-country skiing, classic"); null for any other session.
+     */
+    fun sportNote(workout: WearOsWorkout): String? {
+        if (workout.exerciseType != ExerciseSessionRecord.EXERCISE_TYPE_SKIING) return null
+        return when (WorkoutSport.fromId(workout.sportId)) {
+            WorkoutSport.CROSS_COUNTRY_CLASSIC -> "Cross-country skiing, classic"
+            WorkoutSport.CROSS_COUNTRY_SKATING -> "Cross-country skiing, skating"
+            else -> null
+        }
     }
 
     /**
