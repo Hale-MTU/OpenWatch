@@ -37,6 +37,8 @@ OpenWatch uses Bluetooth to reach the devices you add in the app, and nothing el
 
 The app asks for Bluetooth and, on Android 11 and older, the location permission, because Android requires them to scan for and connect to Bluetooth devices. Where the phone app holds the location permission, a Garmin watch that asks for the phone's position is given the last one Android already has, and a Huawei band whose "Phone GPS for workouts" switch you turned on is sent the phone's GPS position once a second while an outdoor workout started on the band asks for it, and the phone's position once as the band connects and asks for it (see "Watch Features On The Phone"). OpenWatch keeps no location history.
 
+If you switch on "Phone records when the watch is out of reach" (Settings, off by default), OpenWatch asks for the precise location. Only while another app has started a training on your watch and the watch has been out of reach for two minutes, the phone reads its own GPS (Android's location service, no network) and adds the positions up to distance, speed and altitude in memory, with an ongoing notification. Those figures go only to the app that started the training, over OpenLink; the positions themselves are not stored, logged or sent anywhere.
+
 ## What OpenWatch Writes To Health Connect
 
 What a paired device recorded, when you sync it or when a sync runs on a schedule you chose:
