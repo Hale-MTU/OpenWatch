@@ -156,6 +156,7 @@ class WearAppService : Service(), WearGraph.Host {
                 graph.workout.start(
                     sport, gps, startMillis = intent.getLongExtra(EXTRA_START, 0L).takeIf { it > 0L },
                     goal = WorkoutGoal.fromId(intent.getStringExtra(EXTRA_GOAL)),
+                    fullGps = intent.getBooleanExtra(EXTRA_FULL_GPS, false),
                 )
                 return START_STICKY
             }
@@ -465,6 +466,7 @@ class WearAppService : Service(), WearGraph.Host {
         private const val EXTRA_GPS = "gps"
         private const val EXTRA_START = "start"
         private const val EXTRA_GOAL = "goal"
+        private const val EXTRA_FULL_GPS = "full_gps"
         private const val EXTRA_RECOVERY = "recovery"
         private const val EXTRA_END = "end"
 
@@ -473,12 +475,20 @@ class WearAppService : Service(), WearGraph.Host {
          * foreground app, or from the offer of a walk or run the watch saw, which begins it at
          * [startMillis], in the past, and credits it with what the watch kept since.
          */
-        fun startWorkout(context: Context, sport: WorkoutSport, gps: Boolean, startMillis: Long? = null, goal: WorkoutGoal = WorkoutGoal.Open) = sendWorkout(
+        fun startWorkout(
+            context: Context,
+            sport: WorkoutSport,
+            gps: Boolean,
+            startMillis: Long? = null,
+            goal: WorkoutGoal = WorkoutGoal.Open,
+            fullGps: Boolean = false,
+        ) = sendWorkout(
             context,
             Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_START)
                 .putExtra(EXTRA_SPORT, sport.id)
                 .putExtra(EXTRA_GPS, gps)
                 .putExtra(EXTRA_GOAL, goal.id)
+                .putExtra(EXTRA_FULL_GPS, fullGps)
                 .apply { startMillis?.let { putExtra(EXTRA_START, it) } },
         )
 

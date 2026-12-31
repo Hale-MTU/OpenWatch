@@ -57,7 +57,7 @@ class LinkDevices @Inject constructor(
     ) { registered, sync, connections, _ ->
         linkDevices(
             registered, sync.syncingDeviceIds, families, connections, sync.attempts,
-            recordedExerciseTypes = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.exerciseTypes.orEmpty() },
+            recordedExerciseTypes = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.exerciseTypes(device).orEmpty() },
             recordsRoute = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.recordsRoute(device) == true },
         )
     }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyList())
