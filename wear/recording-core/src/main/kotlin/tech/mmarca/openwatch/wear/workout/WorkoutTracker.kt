@@ -44,6 +44,8 @@ data class WorkoutSnapshot(
     val autoPaused: Boolean = false,
     /** Energy above rest so far, kcal, where the recorder estimated it for a calorie goal; the tracker leaves it null. */
     val activeKcal: Double? = null,
+    /** The last accepted fix's altitude, whole metres; null without a fix or without an altitude on it. */
+    val altitudeMetres: Int? = null,
 )
 
 /**
@@ -347,6 +349,7 @@ class WorkoutTracker(
             waitingForFix = gps && !hadFix,
             rest = restRecovery(now),
             autoPaused = autoPaused,
+            altitudeMetres = anchor?.altitudeMetres?.takeIf { gps && hadFix }?.roundToInt(),
         )
     }
 
