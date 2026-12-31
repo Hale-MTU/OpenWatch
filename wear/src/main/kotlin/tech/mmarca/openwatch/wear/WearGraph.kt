@@ -39,6 +39,7 @@ import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
+import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WorkoutSport
 
@@ -499,8 +500,10 @@ internal class WearGraph(private val app: Application) {
                 )
             },
             workoutState.state,
-            summaryOf = ::remoteWorkoutSummary,
+            summaryOf = { remoteWorkoutSummary(it) },
             zoneBounds = { settings.value.zoneBasis()?.boundsBpm.orEmpty() },
+            zoneBoundsFor = { StartProfileZones.bounds(settings.value, it) },
+            summaryFor = { start, profile -> remoteWorkoutSummary(start, profile) },
         )
     }
 
@@ -509,13 +512,13 @@ internal class WearGraph(private val app: Application) {
      * ([WorkoutFigures]): the time in each zone and the zones' bounds, the TRIMP, and the recovery
      * once the two minutes after the stop are worked out. Link thread.
      */
-    private fun remoteWorkoutSummary(workoutStartMillis: Long): WearLinkWorkoutControl.Summary? {
-        val figures = WorkoutFigures(store, { settings.value }).of(workoutStartMillis) ?: return null
+    private fun remoteWorkoutSummary(workoutStartMillis: Long, profile: WearLinkStartProfile? = null): WearLinkWorkoutControl.Summary? {
+        val figures = WorkoutFigures(store, { settings.value }).of(workoutStartMillis, profile) ?: return null
         val state = workoutState.state.value
         val recovery = state.recovery?.falls?.takeIf { state.startMillis == workoutStartMillis }
         return WearLinkWorkoutControl.Summary(
             zoneSeconds = figures.zoneSeconds.map { it.toInt() },
-            zoneLowerBoundsBpm = settings.value.zoneBasis()?.boundsBpm.orEmpty().takeIf { figures.zoneSeconds.isNotEmpty() }.orEmpty(),
+            zoneLowerBoundsBpm = StartProfileZones.bounds(settings.value, profile).takeIf { figures.zoneSeconds.isNotEmpty() }.orEmpty(),
             trimp = figures.trimp,
             recovery1MinBpm = recovery?.oneMinuteBpm,
             recovery2MinBpm = recovery?.twoMinutesBpm,

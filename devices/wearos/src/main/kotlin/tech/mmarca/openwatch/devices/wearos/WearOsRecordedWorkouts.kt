@@ -9,11 +9,13 @@ import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLive
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutProfile
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutState
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutSummary
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
+import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Command
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Phase
@@ -55,14 +57,17 @@ class WearOsRecordedWorkouts @Inject constructor(
         background: Boolean,
         known: RecordedWorkoutPhase?,
         goal: String?,
+        profile: RecordedWorkoutProfile?,
     ): RecordedWorkoutState? {
         // A watch app from before the lap is not sent one: it would read the command as unknown.
         if (command == RecordedWorkoutCommand.LAP && !takesLap(device)) return null
         // A watch app from before goals refuses a start that carries one: it gets the start without.
-        val announced = WearLinkWorkoutControl.CAPABILITY_GOAL in linkStore.capabilities(device.address).orEmpty()
-        val control = WearLinkWorkoutControl.Control(
-            commandOf(command), sessionId, exerciseType, known?.let(::wirePhaseOf), goal?.takeIf { announced },
-        )
+        val announced = linkStore.capabilities(device.address).orEmpty()
+        val taken = goal?.takeIf { WearLinkWorkoutControl.CAPABILITY_GOAL in announced }
+        // A watch app from before the profile refuses a start with the extra field: it gets the start without. Only a start carries it.
+        val sent = profile?.takeIf { command == RecordedWorkoutCommand.START && WearLinkWorkoutControl.CAPABILITY_PROFILE in announced }
+            ?.let { WearLinkStartProfile.of(it.maxHeartRateBpm, it.zoneBoundsBpm, it.imperial) }
+        val control = WearLinkWorkoutControl.Control(commandOf(command), sessionId, exerciseType, known?.let(::wirePhaseOf), taken, sent)
         val state = try {
             companionManager.controlWorkout(device.address, device.bluetoothName, control, background)
         } catch (error: CancellationException) {
