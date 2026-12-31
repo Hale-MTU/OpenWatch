@@ -88,12 +88,14 @@ import tech.mmarca.openwatch.wear.ui.theme.StepsColor
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
 
-internal enum class WorkoutPage { CONTROLS, OVERVIEW, HEART, PACE }
+internal enum class WorkoutPage { CONTROLS, OVERVIEW, GOAL, HEART, PACE }
 
 /** The pages a workout that reports [fields] has, left to right: the controls, the overview, then the pages its values fill. */
-internal fun workoutPagesOf(fields: Set<WorkoutField>): List<WorkoutPage> = buildList {
+internal fun workoutPagesOf(fields: Set<WorkoutField>, goalPage: Boolean = false): List<WorkoutPage> = buildList {
     add(WorkoutPage.CONTROLS)
     add(WorkoutPage.OVERVIEW)
+    // Right after the overview, and only for a workout with a goal.
+    if (goalPage) add(WorkoutPage.GOAL)
     if (WorkoutField.HEART_RATE in fields) add(WorkoutPage.HEART)
     if (fields.any { it == WorkoutField.PACE || it == WorkoutField.SPEED || it == WorkoutField.ELEVATION }) {
         add(WorkoutPage.PACE)
@@ -114,14 +116,17 @@ class RecordingScreenState internal constructor(
     confirmStop: MutableState<Boolean>,
     askRecovery: MutableState<Boolean>,
 ) {
+    /** The interval part last seen, so only a change is shown; kept here because ambient mode drops the screen. */
+    internal var seenStage: Int? = null
+
     internal var confirmStop by confirmStop
     internal var askRecovery by askRecovery
 }
 
 /** The screen state of a workout that reports [fields], opened on the overview. */
 @Composable
-fun rememberRecordingScreenState(fields: Set<WorkoutField>): RecordingScreenState {
-    val pages = remember(fields) { workoutPagesOf(fields) }
+fun rememberRecordingScreenState(fields: Set<WorkoutField>, goalPage: Boolean = false): RecordingScreenState {
+    val pages = remember(fields, goalPage) { workoutPagesOf(fields, goalPage) }
     val pagerState = rememberPagerState(initialPage = pages.indexOf(WorkoutPage.OVERVIEW)) { pages.size }
     val confirmStop = rememberSaveable { mutableStateOf(false) }
     val askRecovery = rememberSaveable { mutableStateOf(false) }
@@ -170,6 +175,7 @@ fun RecordingScreen(
             when (pages[page]) {
                 WorkoutPage.CONTROLS -> ControlsPage(state, onTogglePause, onStop = { screenState.confirmStop = true })
                 WorkoutPage.OVERVIEW -> OverviewPage(state, fields, unitSystem, zoneBasis)
+                WorkoutPage.GOAL -> state.goalStage?.let { GoalPage(it, unitSystem) }
                 // The arc runs along the screen's edge: this page is the screen, and has nothing to scroll.
                 WorkoutPage.HEART -> ScreenScaffold { HeartPage(state, zoneBasis) }
                 WorkoutPage.PACE -> PacePage(state, fields, unitSystem)
@@ -177,6 +183,7 @@ fun RecordingScreen(
         }
     }
 
+    StageCueEffect(screenState, state)
     AlertDialog(
         visible = screenState.confirmStop,
         onDismissRequest = { screenState.confirmStop = false },
@@ -533,7 +540,7 @@ internal fun <T> firstThatFits(candidates: List<T>, room: Int, heightOf: (T) -> 
  * scrolls by touch.
  */
 @Composable
-private fun PageColumn(content: @Composable (fit: PageFit) -> Unit) {
+internal fun PageColumn(content: @Composable (fit: PageFit) -> Unit) {
     val scrollState = rememberScrollState()
     ScreenScaffold(scrollState = scrollState) { contentPadding ->
         SubcomposeLayout(

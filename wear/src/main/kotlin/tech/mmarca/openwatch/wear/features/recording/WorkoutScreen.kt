@@ -40,6 +40,7 @@ import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
+import tech.mmarca.openwatch.wear.workout.GoalStageView
 import tech.mmarca.openwatch.wear.workout.GpsProblem
 import tech.mmarca.openwatch.wear.workout.WorkoutGoal
 import tech.mmarca.openwatch.wear.workout.WorkoutSnapshot
@@ -85,7 +86,9 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
         state.running && sport != null && snapshot != null -> {
             val fields = workoutFieldsOf(sport, state.gps, sensors)
             // Remembered here, above the ambient layout: the page and an open "End workout?" outlive it.
-            val screenState = rememberRecordingScreenState(fields)
+            val zoneBand = (state.goal as? WorkoutGoal.Zone)?.let { goal -> zoneBasis?.let { GoalStageView.zoneBand(it, goal.zone) } }
+            val goalStage = GoalStageView.of(state.goal, snapshot.copy(activeKcal = state.activeKcal), zoneBand)
+            val screenState = rememberRecordingScreenState(fields, goalPage = goalStage != null)
             WorkoutButtonsEffect(screenState, paused = snapshot.paused, onTogglePause = viewModel::togglePause)
             RunningWorkout(sport, snapshot, unitSystem) {
                 RecordingScreen(
@@ -94,6 +97,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                         locationOff = state.gpsProblem == GpsProblem.LOCATION_OFF,
                         goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
                         phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
+                        goalStage = goalStage,
                     ),
                     fields = fields,
                     unitSystem = unitSystem,
