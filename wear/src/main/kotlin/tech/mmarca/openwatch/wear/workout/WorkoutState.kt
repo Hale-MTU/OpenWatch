@@ -28,6 +28,8 @@ data class WorkoutUiState(
     val goalReached: Boolean = false,
     /** Energy above rest so far for a calorie goal, kcal; null for any other. */
     val activeKcal: Double? = null,
+    /** The laps marked by the phone's `lap`. */
+    val laps: Int = 0,
 )
 
 /**
