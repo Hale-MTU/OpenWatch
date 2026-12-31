@@ -470,4 +470,22 @@
     <string name="settings_pool_length_metres">%d m</string>
     <string name="phone_settings_pool_length">Beckenlänge</string>
     <string name="settings_pool_length_explained">Mit der Sportanalyse ergeben die Bahnen eines Schwimmtrainings mal die Beckenlänge die Strecke. Wähle das Becken, in dem du schwimmst.</string>
+    <string name="goal_intervals_done">Intervalle geschafft</string>
+    <string name="goal_left">noch %1$s</string>
+    <string name="goal_no_reading">Noch kein Wert</string>
+    <string name="goal_of">%1$s von %2$s</string>
+    <string name="goal_pace_fast">%1$d s/%2$s zu schnell</string>
+    <string name="goal_pace_ok">Im Tempo</string>
+    <string name="goal_pace_slow">%1$d s/%2$s zu langsam</string>
+    <string name="goal_reached">Ziel erreicht</string>
+    <string name="goal_round_of">Runde %1$d von %2$d</string>
+    <string name="goal_round_rest">Pause</string>
+    <string name="goal_round_work">Belastung</string>
+    <string name="goal_stage_last">Letzte Etappe</string>
+    <string name="goal_stage_next">Danach: %1$s %2$s</string>
+    <string name="goal_target_pace">Ziel %1$s %2$s</string>
+    <string name="goal_zone_above">%1$d bpm über der Zone</string>
+    <string name="goal_zone_below">%1$d bpm unter der Zone</string>
+    <string name="goal_zone_ok">In der Zone</string>
+    <string name="goal_zone_target">Zone %1$d · %2$d–%3$d bpm</string>
 </resources>
