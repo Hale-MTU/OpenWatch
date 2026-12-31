@@ -158,7 +158,7 @@ class WorkoutRecorder internal constructor(
         useGps: Boolean,
         startMillis: Long? = null,
         goal: WorkoutGoal = WorkoutGoal.Open,
-        fullGps: Boolean = false,
+        saver: Boolean? = null,
     ): Boolean {
         if (isActive) return false
         // A new workout ends a recovery still running: its two minutes are no longer a rest.
@@ -175,7 +175,7 @@ class WorkoutRecorder internal constructor(
         // The phone expects the route of a workout it started, and a distance or a pace is judged by the
         // second it is reached: both record every fix.
         val judged = goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace
-        gpsSaver = usesGps && !fullGps && !judged && GpsSaver.applies(sport, prefs.gpsSaver)
+        gpsSaver = usesGps && !judged && (saver ?: GpsSaver.applies(sport, prefs.gpsSaver))
         lowBattery = LowBatteryWarning()
         val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause, gpsSaver = gpsSaver)
         tracker = t

@@ -486,7 +486,7 @@ internal class WearGraph(private val app: Application) {
                 // A route only where the watch has a receiver, as a start on the wrist decides it.
                 // The phone was told of GPS and waits for the route: no saving mode for its starts.
                 override fun start(sport: WorkoutSport, goal: WorkoutGoal) =
-                    WearAppService.startWorkout(app, sport, gps = sport.gps && sensors.gps, goal = goal, fullGps = true)
+                    WearAppService.startWorkout(app, sport, gps = sport.gps && sensors.gps, goal = goal, gpsSaver = false)
                 override fun pause() = WearAppService.pauseWorkout(app)
                 override fun resume() = WearAppService.resumeWorkout(app)
                 // The recovery as the workout screen chooses it; a live one is measured without asking, as no one

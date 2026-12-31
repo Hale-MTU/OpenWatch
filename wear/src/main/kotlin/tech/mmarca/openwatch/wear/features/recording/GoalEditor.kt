@@ -30,6 +30,7 @@ import tech.mmarca.openwatch.wear.ui.components.StepButton
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
+import tech.mmarca.openwatch.wear.workout.GpsSaver
 import tech.mmarca.openwatch.wear.workout.WorkoutGoal
 
 /** The goal the wearer set last for each kind, offered again as that kind's starting point. */
@@ -52,13 +53,16 @@ internal object GoalTemplates {
 
 /**
  * The goal screen in one: a button that cycles through "no goal" and the kinds on a tap, the numbers of [goal]
- * as steppers below it, then the start. Stateless: the caller keeps the goal and applies each step.
+ * as steppers below it, the GPS button (on, saving, off) where [gpsMode] is not null (a sport with a route), then the start.
+ * Stateless: the caller keeps the goal and applies each step.
  */
 @Composable
 internal fun GoalEditor(
     goal: WorkoutGoal,
     onGoalChange: (WorkoutGoal) -> Unit,
     onCycle: () -> Unit,
+    gpsMode: GpsSaver.Mode? = null,
+    onGpsModeChange: (GpsSaver.Mode) -> Unit = {},
     onStart: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -87,6 +91,18 @@ internal fun GoalEditor(
                     item(key = "${kind.key}:$index") {
                         FieldStepper(field, values[index]) { steps -> onGoalChange(kind.stepped(goal, index, steps)) }
                     }
+                }
+            }
+            if (gpsMode != null) {
+                item(key = "gps_mode") {
+                    Button(
+                        onClick = { onGpsModeChange(gpsMode.next()) },
+                        label = { Text(stringResource(gpsModeLabel(gpsMode))) },
+                        secondaryLabel = { Text(stringResource(gpsModeNote(gpsMode)), maxLines = 2) },
+                        colors = ButtonDefaults.filledTonalButtonColors(),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                        transformation = SurfaceTransformation(spec),
+                    )
                 }
             }
             item(key = "start") {
@@ -131,4 +147,17 @@ private fun GoalEditorPreview() {
     OpenWatchWearTheme {
         AppScaffold { GoalEditor(goal = GoalKind.INTERVAL.default, onGoalChange = {}, onCycle = {}, onStart = {}, onBack = {}) }
     }
+}
+
+private fun gpsModeLabel(mode: GpsSaver.Mode): Int = when (mode) {
+    GpsSaver.Mode.ON -> R.string.workout_gps_on
+    GpsSaver.Mode.SAVER -> R.string.workout_gps_saver
+    GpsSaver.Mode.OFF -> R.string.workout_gps_off
+}
+
+/** One line under the button: what the stage keeps, and for "off" what falls away. */
+private fun gpsModeNote(mode: GpsSaver.Mode): Int = when (mode) {
+    GpsSaver.Mode.ON -> R.string.workout_gps_on_note
+    GpsSaver.Mode.SAVER -> R.string.workout_gps_saver_note
+    GpsSaver.Mode.OFF -> R.string.workout_gps_off_note
 }
