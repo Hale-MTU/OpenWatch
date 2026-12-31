@@ -69,9 +69,11 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!--
         Location. A Bluetooth scan on Android 11 and older needs it (the scale's broadcast is
-        heard by a scan). On every release, a Huawei band's workout may ask for the phone's GPS
+        heard by a scan). The phone records a user-started training whose watch went out of reach
+        (link/PhoneRecordingService), with the permission asked for from Settings and used only
+        during such a training. On every release, a Huawei band's workout may ask for the phone's GPS
         (devices/huawei/HuaweiGpsRelay.kt): only for a band whose switch is on, off by default,
-        asked for when it is switched on, and read only while the band's workout asks, by
+        asked for when it is switched on, and read for it only while the band's workout asks, by
         HuaweiGpsService, a location foreground service. Background location lets a workout
         started with the phone locked have it. Fixes go to the band over Bluetooth and are
         never kept or sent anywhere else.

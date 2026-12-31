@@ -79,6 +79,21 @@ class OpenWatchPreferences(
             _writeSleepBesideOthers.value = value
         }
 
+    private val _phoneFallbackRecording = MutableStateFlow(prefs.getBoolean(KEY_PHONE_FALLBACK_RECORDING, false))
+
+    /**
+     * Whether the phone records a user-started training itself (GPS, no heart rate) while its watch is out of reach.
+     * Off by default: it needs the location grant and shows an ongoing notification while it runs.
+     */
+    val phoneFallbackRecordingFlow: StateFlow<Boolean> = _phoneFallbackRecording.asStateFlow()
+
+    var phoneFallbackRecording: Boolean
+        get() = _phoneFallbackRecording.value
+        set(value) {
+            prefs.edit { putBoolean(KEY_PHONE_FALLBACK_RECORDING, value) }
+            _phoneFallbackRecording.value = value
+        }
+
     override var healthConnectSyncEnabled: Boolean
         get() = _healthConnectSyncEnabled.value
         set(value) {
@@ -176,6 +191,7 @@ class OpenWatchPreferences(
         private const val KEY_HEALTH_CONNECT_SYNC_ENABLED = "health_connect_sync_enabled"
         private const val KEY_WRITE_RESPIRATORY_RATE = "write_respiratory_rate"
         private const val KEY_WRITE_SLEEP_BESIDE_OTHERS = "write_sleep_beside_others"
+        private const val KEY_PHONE_FALLBACK_RECORDING = "phone_fallback_recording"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
         private const val KEY_UNIT_SYSTEM = "unit_system"
         private const val KEY_BODY_PROFILE_BIRTH_YEAR = "body_profile_birth_year"
