@@ -118,7 +118,7 @@ class WorkoutRecorder internal constructor(
             today = java.time.LocalDate.now(),
             distanceMeters = snapshot.distanceMetres?.takeIf { it > 0 }?.toDouble(),
         )
-        return (result as? WorkoutEnergyResult.Estimate)?.activeKcal
+        return (WorkoutMetrics.forSport(sport.exerciseType, result) as? WorkoutEnergyResult.Estimate)?.activeKcal
     }
     private var intervalGoal: WorkoutGoal.Interval? = null
     private var lastPhase: WorkoutGoal.Interval.Phase? = null
@@ -153,7 +153,13 @@ class WorkoutRecorder internal constructor(
      * in the past begins it then, at most [MAX_CREDIT_MILLIS] back: a walk or run the watch saw.
      * False if one is already running.
      */
-    fun start(sport: WorkoutSport, useGps: Boolean, startMillis: Long? = null, goal: WorkoutGoal = WorkoutGoal.Open): Boolean {
+    fun start(
+        sport: WorkoutSport,
+        useGps: Boolean,
+        startMillis: Long? = null,
+        goal: WorkoutGoal = WorkoutGoal.Open,
+        fullGps: Boolean = false,
+    ): Boolean {
         if (isActive) return false
         // A new workout ends a recovery still running: its two minutes are no longer a rest.
         cancelRecovery()
@@ -166,7 +172,10 @@ class WorkoutRecorder internal constructor(
         val now = System.currentTimeMillis()
         val begin = startMillis?.coerceIn(now - MAX_CREDIT_MILLIS, now) ?: now
         val prefs = settings()
-        gpsSaver = usesGps && GpsSaver.applies(sport, prefs.gpsSaver)
+        // The phone expects the route of a workout it started, and a distance or a pace is judged by the
+        // second it is reached: both record every fix.
+        val judged = goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace
+        gpsSaver = usesGps && !fullGps && !judged && GpsSaver.applies(sport, prefs.gpsSaver)
         lowBattery = LowBatteryWarning()
         val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause, gpsSaver = gpsSaver)
         tracker = t
@@ -363,8 +372,10 @@ class WorkoutRecorder internal constructor(
                 return
             }
             checkGps(now)
-            warnLowBattery()
+            // A new vibration replaces the one still playing, so the battery's waits for a quiet tick.
+            var cued = false
             if (t.autoPauseStep(now)) {
+                cued = true
                 val paused = t.isPaused
                 debug.event("Workout", if (paused) "auto_pause" else "auto_resume")
                 Haptics.play(context, if (paused) HapticCue.PULSE else HapticCue.DOUBLE_PULSE)
@@ -380,20 +391,24 @@ class WorkoutRecorder internal constructor(
             if (goalWatch?.reachedAt(snapshot) == true) {
                 state.update { it.copy(goalReached = true) }
                 Haptics.play(context, HapticCue.GOAL_REACHED)
+                cued = true
             }
             intervalGoal?.let { goal ->
                 val phase = goal.phaseAt(snapshot.activeSeconds)
                 val before = lastPhase
                 if (!phase.done && (before == null || before.work != phase.work)) {
                     Haptics.play(context, if (phase.work) HapticCue.INTERVAL_WORK else HapticCue.INTERVAL_REST)
+                    cued = true
                 }
                 lastPhase = phase
             }
-            when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
+            val drift = zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)
+            when (drift) {
                 ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
                 ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
                 null -> Unit
             }
+            warnLowBattery(mayBuzz = !cued && drift == null)
             sweatLoss.onTick(now, snapshot.steps, snapshot.paused)
             if (now - wakeLockRenewedAt >= WAKE_LOCK_RENEW_MILLIS) {
                 wakeLockRenewedAt = now
@@ -407,12 +422,14 @@ class WorkoutRecorder internal constructor(
         }
     }
 
-    /** One buzz when the charge falls to 15 percent in a workout; the workout goes on. */
-    private fun warnLowBattery() {
+    /** A line on the screen while the charge is at 15 percent or less, and one buzz for it; the workout goes on. */
+    private fun warnLowBattery(mayBuzz: Boolean) {
         val battery = context.getSystemService(BatteryManager::class.java) ?: return
         val percent = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
         // Reads the charge, never `isCharging` alone: a property that is not there reads as Int.MIN_VALUE.
-        if (lowBattery.check(if (percent in 0..100) percent else -1, battery.isCharging)) {
+        val charging = battery.isCharging
+        state.update { it.copy(lowBattery = percent in 0..LowBatteryWarning.THRESHOLD_PERCENT && !charging) }
+        if (mayBuzz && lowBattery.check(if (percent in 0..100) percent else -1, charging)) {
             debug.event("Workout", "low_battery")
             Haptics.play(context, HapticCue.LOW_BATTERY)
         }
