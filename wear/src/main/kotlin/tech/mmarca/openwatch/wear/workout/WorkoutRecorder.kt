@@ -206,6 +206,13 @@ class WorkoutRecorder internal constructor(
         publish(it)
     }
 
+    /** A lap, from the phone: a marker counted in the workout's state. Nothing while paused: the figures do not move then. */
+    fun lap() = post {
+        if (it.isPaused) return@post
+        state.update { s -> s.copy(laps = s.laps + 1) }
+        Haptics.play(context, HapticCue.PULSE)
+    }
+
     fun resume() = post {
         debug.event("Workout", "resume")
         it.resume(System.currentTimeMillis())

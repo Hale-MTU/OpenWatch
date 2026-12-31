@@ -1,8 +1,11 @@
 package tech.mmarca.openwatch.wear.workout
 
 import java.util.Base64
+import kotlin.math.roundToInt
+import tech.mmarca.healthcalculations.insights.HeartRateZones
 import kotlinx.coroutines.flow.StateFlow
 import tech.mmarca.openwatch.wear.MetricStore
+import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Command
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Phase
@@ -23,14 +26,32 @@ internal class RemoteWorkout(
     private val summaryOf: (workoutStartMillis: Long) -> WearLinkWorkoutControl.Summary? = { null },
     /** How a `watch` waits between two looks at the workout; the link's thread, which serves one request at a time. */
     private val pause: (Long) -> Unit = Thread::sleep,
+    /** The lowest bpm of each heart rate zone, zone 1 first; empty without a basis. */
+    private val zoneBounds: () -> List<Int> = { emptyList() },
+    /** [zoneBounds] for the workout whose start brought [WearLinkStartProfile]; the watch's own bounds where it has none. */
+    private val zoneBoundsFor: (WearLinkStartProfile) -> List<Int> = { zoneBounds() },
+    /** [summaryOf] for the workout whose start brought a profile: its zones, not the watch's. */
+    private val summaryFor: (workoutStartMillis: Long, WearLinkStartProfile) -> WearLinkWorkoutControl.Summary? = { start, _ -> summaryOf(start) },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    /**
+     * The profile the phone's start brought, and the session it was for. Memory only: it is never stored, so a
+     * restarted service falls back to the watch's own zones, and it counts for that session's workout alone.
+     */
+    @Volatile
+    private var profile: Pair<String, WearLinkStartProfile>? = null
+
+    private fun profileOf(sessionId: String): WearLinkStartProfile? = profile?.takeIf { it.first == sessionId }?.second
+
     /** What starts and steers the watch's workout; each hands its command to the service and returns. */
     interface Controls {
         fun start(sport: WorkoutSport, goal: WorkoutGoal = WorkoutGoal.Open)
         fun pause()
         fun resume()
         fun stop()
+
+        /** A lap marker. */
+        fun lap()
     }
 
     /**
@@ -50,8 +71,39 @@ internal class RemoteWorkout(
         fun write(held: Held?)
     }
 
-    @Synchronized
-    fun control(control: WearLinkWorkoutControl.Control): State {
+    /**
+     * The state after [control]. A `watch` holds without the lock, and ends at once while [requestWaiting] says the
+     * phone has sent its next request: nothing waits behind it, a pause or a stop least of all.
+     */
+    fun control(control: WearLinkWorkoutControl.Control, requestWaiting: () -> Boolean = { false }): State =
+        if (control.command == Command.WATCH) watch(control, requestWaiting) else synchronized(this) { act(control) }
+
+    /** The figures now, from memory: no lock held beyond a look, no wait. `none` for a session this watch holds no workout of. */
+    fun live(control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.LiveAnswer = synchronized(this) {
+        val mine = session.read()?.let(::observe)?.takeIf { it.sessionId == control.sessionId }
+        val now = workout.value
+        val snapshot = now.snapshot
+        if (mine == null || mine.phase.isOver || !now.running || snapshot == null) {
+            return WearLinkWorkoutControl.LiveAnswer.Unavailable(mine?.let { State(it.sessionId, it.phase, it.sinceMillis, it.reason) } ?: State(control.sessionId, Phase.NONE, clock()))
+        }
+        val bpm = snapshot.heartRateBpm
+        val bounds = profileOf(mine.sessionId)?.let(zoneBoundsFor) ?: zoneBounds()
+        val zone = bpm?.let { HeartRateZones.zoneOf(it.toLong(), bounds) }?.plus(1)
+        WearLinkWorkoutControl.LiveAnswer.Figures(
+            WearLinkWorkoutControl.Live(
+                sessionId = control.sessionId,
+                elapsedSeconds = snapshot.activeSeconds.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(),
+                heartRateBpm = bpm,
+                zone = zone,
+                distanceMetres = snapshot.distanceMetres,
+                speedDecimetresPerSecond = snapshot.speedMetresPerSecond?.let { (it * DECIMETRES).roundToInt() },
+                altitudeMetres = snapshot.altitudeMetres,
+                lapCount = now.laps,
+            ),
+        )
+    }
+
+    private fun act(control: WearLinkWorkoutControl.Control): State {
         val held = session.read()?.let(::observe)
         val mine = held?.takeIf { it.sessionId == control.sessionId }
         return when (control.command) {
@@ -62,6 +114,8 @@ internal class RemoteWorkout(
                     val sport = WorkoutSport.fromExerciseType(control.exerciseType)
                         ?: return State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_UNSUPPORTED)
                     controls.start(sport, goal = WorkoutGoal.fromId(control.goal))
+                    // This session's own, or none: a profile of an earlier session is dropped with the start of the next.
+                    profile = control.profile?.let { control.sessionId to it }
                     keep(Held(control.sessionId, Phase.RECORDING, clock())).state()
                 }
             }
@@ -79,7 +133,9 @@ internal class RemoteWorkout(
                 }
             }
             Command.STATE -> mine?.state() ?: State(control.sessionId, Phase.NONE, clock())
-            Command.WATCH -> watch(control)
+            Command.WATCH -> watch(control) { false }
+            Command.LAP -> steerLap(mine, control)
+            Command.LIVE -> mine?.state() ?: State(control.sessionId, Phase.NONE, clock())
         }
     }
 
@@ -87,14 +143,21 @@ internal class RemoteWorkout(
      * The state once its phase differs from the one the phone knows, or after
      * [WearLinkWorkoutControl.MAX_WATCH_SECONDS]: a press on the wrist is answered as it is seen.
      */
-    private fun watch(control: WearLinkWorkoutControl.Control): State {
+    private fun watch(control: WearLinkWorkoutControl.Control, requestWaiting: () -> Boolean): State {
         val until = clock() + WearLinkWorkoutControl.MAX_WATCH_SECONDS * MILLIS_PER_SECOND
         while (true) {
-            val mine = session.read()?.let(::observe)?.takeIf { it.sessionId == control.sessionId }
+            val mine = synchronized(this) { session.read()?.let(::observe)?.takeIf { it.sessionId == control.sessionId } }
                 ?: return State(control.sessionId, Phase.NONE, clock())
-            if (mine.phase != control.known || mine.phase.isOver || clock() >= until) return mine.state()
+            if (mine.phase != control.known || mine.phase.isOver || clock() >= until || requestWaiting()) return synchronized(this) { mine.state() }
             pause(WATCH_LOOK_MILLIS)
         }
+    }
+
+    /** A lap while recording: the workout takes it a moment later, so the phase stays as it is. */
+    private fun steerLap(mine: Held?, control: WearLinkWorkoutControl.Control): State {
+        if (mine == null) return State(control.sessionId, Phase.NONE, clock())
+        if (mine.phase == Phase.RECORDING) controls.lap()
+        return mine.state()
     }
 
     private fun steer(mine: Held?, control: WearLinkWorkoutControl.Control, from: Phase, to: Phase, act: () -> Unit): State {
@@ -144,7 +207,7 @@ internal class RemoteWorkout(
     private fun Held.state() = State(
         sessionId, phase, sinceMillis,
         reason = if (phase.isOver) reason else WearLinkWorkoutControl.REASON_NO_GPS.takeIf { workout.value.lacksGps() },
-        summary = if (phase == Phase.STOPPED) workoutStartMillis?.let(summaryOf) else null,
+        summary = if (phase == Phase.STOPPED) workoutStartMillis?.let { start -> profileOf(sessionId)?.let { summaryFor(start, it) } ?: summaryOf(start) } else null,
     )
 
     private companion object {
@@ -153,6 +216,7 @@ internal class RemoteWorkout(
         /** Four looks a second: a press on the wrist reaches the phone within a quarter second of the service taking it. */
         const val WATCH_LOOK_MILLIS = 250L
         const val MILLIS_PER_SECOND = 1_000L
+        const val DECIMETRES = 10
     }
 
     /**

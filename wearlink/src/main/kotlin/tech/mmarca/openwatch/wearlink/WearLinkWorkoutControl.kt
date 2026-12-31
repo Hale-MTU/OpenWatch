@@ -12,6 +12,17 @@ import java.util.Base64
  *   [CAPABILITY_GOAL]), `pause`, `resume`, `stop`, `state`, or `watch` (with the
  *   phase the phone knows: the watch answers once the phase differs, or after [MAX_WATCH_SECONDS]);
  *   the session is the app's id, as base64url of its UTF-8, so it holds no space.
+ *   Two more, each only to a watch that announced its capability: `live` ([CAPABILITY_LIVE]), answered with a
+ *   `WL` line ([Live]) or, for a session the watch holds no workout for, a `WS` line; and `lap` ([CAPABILITY_NEXT]),
+ *   which goes to the next step of a running plan, or else marks a lap, answered with a `WS` line.
+ *   A `start` may end with the wearer's profile for that one workout ([WearLinkStartProfile], `p<maxHr>:<bounds>:<m|i>`,
+ *   after the goal if there is one), only to a watch that announced [CAPABILITY_PROFILE]; the watch uses it for the
+ *   workout's zones and units and neither keeps it nor changes its own settings.
+ * - `WL <session> <elapsedS> <hr|-> <zone|-> <distM|-> <speedDmS|-> <altM|-> <stepIdx|-> <stepRemain|-> <lapCount|->`:
+ *   the figures of a running workout now ([Live]): the seconds without pauses, the heart rate, its zone (1 is the
+ *   lowest), the distance in metres, the speed in decimetres a second, the altitude in metres, the plan's step from 0
+ *   and what is left of it (metres or seconds, as the step counts), and the laps marked. `-` for what the watch lacks.
+ *   No pace goes on the wire: the phone works it out of the speed. Held in memory on both ends, never stored.
  * - `WS <session|-> <phase> <atMillis> <reason|-> [<zoneSeconds> <zoneBounds> <trimp> <recovery1> <recovery2>]`:
  *   the phase of that session's workout on the watch, and since when by the watch's clock. `none`:
  *   the watch holds no workout for it. A `stopped` one carries its [Summary]: the seconds in each
@@ -32,8 +43,28 @@ object WearLinkWorkoutControl {
      * so the phone sends a goal only to a watch that announced this.
      */
     const val CAPABILITY_GOAL: String = "wg"
+
+    /** Announced by a watch that answers `live` with its figures. A watch from before it answers `ERROR bad_request`. */
+    const val CAPABILITY_LIVE: String = "lv"
+
+    /** Announced by a watch that takes `lap`: a lap marker. */
+    const val CAPABILITY_NEXT: String = "nx"
+
+    /**
+     * Announced by a watch that takes the wearer's profile (maximum heart rate, zone bounds, units) on a start, for that
+     * workout only: one from before it refuses a start with the extra field, so the phone sends it only to a watch that announced this.
+     */
+    const val CAPABILITY_PROFILE: String = "sp"
+
+    /** Whether a watch announcing [capabilities] serves [command]: `live` and `lap` have a capability of their own. */
+    fun announced(command: Command, capabilities: Set<String>): Boolean = when (command) {
+        Command.LIVE -> CAPABILITY_LIVE in capabilities
+        Command.LAP -> CAPABILITY_NEXT in capabilities
+        else -> true
+    }
     const val REQUEST: String = "WO_CTL"
     const val STATE: String = "WS"
+    const val LIVE_LINE: String = "WL"
 
     /**
      * The longest a `watch` is held: below the watch's 15-second idle timeout, and short, since the
@@ -68,7 +99,13 @@ object WearLinkWorkoutControl {
          * most [MAX_WATCH_SECONDS]: so the phone asks again at once, on the same connection, and
          * learns of a press on the wrist as it happens.
          */
-        WATCH("watch");
+        WATCH("watch"),
+
+        /** The figures now ([Live]), asked at once, never held: a request that waits would delay a pause or a stop. */
+        LIVE("live"),
+
+        /** The next step of a running plan, or a lap marker when no plan runs; answered with the state. */
+        LAP("lap");
 
         companion object {
             fun fromWord(word: String): Command? = entries.firstOrNull { it.word == word }
@@ -86,9 +123,45 @@ object WearLinkWorkoutControl {
     }
 
     /** [exerciseType] is read for [Command.START] only, [known] (the phase the phone was last told) for [Command.WATCH] only. */
-    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null, val goal: String? = null)
+    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null, val goal: String? = null, val profile: WearLinkStartProfile? = null)
 
     data class State(val sessionId: String?, val phase: Phase, val atMillis: Long, val reason: String? = null, val summary: Summary? = null)
+
+    /**
+     * What the watch measures of a running workout now, in the units of the wire. Every part but the first two optional;
+     * a value outside its bound is not sent ([formatLive]) and refused on reading ([parseLive]).
+     */
+    data class Live(
+        val sessionId: String,
+        val elapsedSeconds: Int,
+        val heartRateBpm: Int? = null,
+        /** 1 for the lowest zone of the watch's bounds; null below it or without bounds. */
+        val zone: Int? = null,
+        val distanceMetres: Int? = null,
+        /** Decimetres a second: 25 is 2.5 m/s. */
+        val speedDecimetresPerSecond: Int? = null,
+        val altitudeMetres: Int? = null,
+        val stepIndex: Int? = null,
+        val stepRemaining: Int? = null,
+        val lapCount: Int? = null,
+    )
+
+    /** The answer to `live`: the figures, or the state (`none`) when the watch has no workout of that session. */
+    sealed class LiveAnswer {
+        data class Figures(val live: Live) : LiveAnswer()
+        data class Unavailable(val state: State) : LiveAnswer()
+    }
+
+    private val MAX_ELAPSED_SECONDS = (WearLinkWorkoutLines.MAX_DURATION_MILLIS / 1000).toInt()
+    private val ELAPSED_RANGE = 0..MAX_ELAPSED_SECONDS
+    private val HEART_RATE_RANGE = 1..300
+    private val ZONE_RANGE = 1..9
+    private val DISTANCE_RANGE = 0..2_000_000
+    private val SPEED_RANGE = 0..1_000
+    private val ALTITUDE_RANGE = -500..10_000
+    private val STEP_INDEX_RANGE = 0..99
+    private val STEP_REMAINING_RANGE = 0..1_000_000
+    private val LAP_RANGE = 0..9_999
 
     /** What a stopped workout gives beyond its Health Connect session, as OpenLink's workout summary takes it. Every part optional. */
     data class Summary(
@@ -102,7 +175,8 @@ object WearLinkWorkoutControl {
     fun formatControl(control: Control): String {
         val head = "$REQUEST ${control.command.word} ${encode(control.sessionId)}"
         return when (control.command) {
-            Command.START -> "$head ${control.exerciseType}" + (control.goal?.let { " $it" } ?: "")
+            Command.START -> "$head ${control.exerciseType}" + (control.goal?.let { " $it" } ?: "") +
+                (control.profile?.takeUnless { it.isEmpty }?.let { " ${it.format()}" } ?: "")
             Command.WATCH -> "$head ${(control.known ?: Phase.NONE).word}"
             else -> head
         }
@@ -111,14 +185,20 @@ object WearLinkWorkoutControl {
     /** Null unless [line] is a well-formed control with a session of at most [MAX_SESSION_LENGTH]. */
     fun parseControl(line: String): Control? {
         val fields = line.trim().split(' ')
-        if (fields.size !in 3..5 || fields[0] != REQUEST) return null
+        if (fields.size !in 3..6 || fields[0] != REQUEST) return null
         val command = Command.fromWord(fields[1]) ?: return null
         val session = decode(fields[2]) ?: return null
+        if (fields.size == 6 && command != Command.START) return null
         if (command == Command.START) {
             val type = fields.getOrNull(3)?.toIntOrNull()?.takeIf { it >= 0 } ?: return null
-            val goal = fields.getOrNull(4)?.takeIf { GOAL_PATTERN.matches(it) }
-            if (fields.size == 5 && goal == null) return null
-            return Control(command, session, type, goal = goal)
+            // The goal, if any, then the profile, if any: `start <type> [goal] [profile]`.
+            val rest = fields.drop(4)
+            val profileField = rest.lastOrNull()?.takeIf { WearLinkStartProfile.looksLike(it) }
+            val goalFields = if (profileField != null) rest.dropLast(1) else rest
+            if (goalFields.size > 1) return null
+            val goal = goalFields.firstOrNull()?.also { if (!GOAL_PATTERN.matches(it)) return null }
+            val profile = profileField?.let { WearLinkStartProfile.parse(it) ?: return null }
+            return Control(command, session, type, goal = goal, profile = profile)
         }
         if (command == Command.WATCH) {
             val known = fields.getOrNull(3)?.let(Phase::fromWord) ?: return null
@@ -146,6 +226,44 @@ object WearLinkWorkoutControl {
         return State(session, phase, at, reason, summary)
     }
 
+    fun formatLive(live: Live): String {
+        fun field(value: Int?, range: IntRange): String = value?.takeIf { it in range }?.toString() ?: NONE
+        return "$LIVE_LINE ${encode(live.sessionId)} ${live.elapsedSeconds.coerceIn(ELAPSED_RANGE)} " +
+            "${field(live.heartRateBpm, HEART_RATE_RANGE)} ${field(live.zone, ZONE_RANGE)} ${field(live.distanceMetres, DISTANCE_RANGE)} " +
+            "${field(live.speedDecimetresPerSecond, SPEED_RANGE)} ${field(live.altitudeMetres, ALTITUDE_RANGE)} " +
+            "${field(live.stepIndex, STEP_INDEX_RANGE)} ${field(live.stepRemaining, STEP_REMAINING_RANGE)} ${field(live.lapCount, LAP_RANGE)}"
+    }
+
+    /** Null unless [line] is a `WL` line of exactly ten single-space separated fields, each in its bound or `-`. */
+    fun parseLive(line: String): Live? {
+        val fields = line.trim().split(' ')
+        if (fields.size != LIVE_FIELDS || fields[0] != LIVE_LINE) return null
+        val session = decode(fields[1]) ?: return null
+        val elapsed = fields[2].toIntOrNull()?.takeIf { it in ELAPSED_RANGE && fields[2] == it.toString() } ?: return null
+        fun bounded(index: Int, range: IntRange): Optional<Int>? =
+            optional(fields[index]) { it.toIntOrNull()?.takeIf { v -> v in range && it == v.toString() } }
+        return Live(
+            session, elapsed,
+            (bounded(3, HEART_RATE_RANGE) ?: return null).value,
+            (bounded(4, ZONE_RANGE) ?: return null).value,
+            (bounded(5, DISTANCE_RANGE) ?: return null).value,
+            (bounded(6, SPEED_RANGE) ?: return null).value,
+            (bounded(7, ALTITUDE_RANGE) ?: return null).value,
+            (bounded(8, STEP_INDEX_RANGE) ?: return null).value,
+            (bounded(9, STEP_REMAINING_RANGE) ?: return null).value,
+            (bounded(10, LAP_RANGE) ?: return null).value,
+        )
+    }
+
+    fun formatAnswer(answer: LiveAnswer): String = when (answer) {
+        is LiveAnswer.Figures -> formatLive(answer.live)
+        is LiveAnswer.Unavailable -> formatState(answer.state)
+    }
+
+    /** A `WL` or a `WS` line, as the answer to `live`; null for anything else. */
+    fun parseAnswer(line: String): LiveAnswer? =
+        if (line.startsWith("$LIVE_LINE ")) parseLive(line)?.let { LiveAnswer.Figures(it) } else parseState(line)?.let { LiveAnswer.Unavailable(it) }
+
     private fun parseSummary(fields: List<String>): Summary? {
         val zones = numbers(fields[0]) ?: return null
         val bounds = numbers(fields[1]) ?: return null
@@ -166,6 +284,7 @@ object WearLinkWorkoutControl {
 
     private fun list(values: List<Int>): String = if (values.isEmpty()) NONE else values.joinToString(",")
 
+    private const val LIVE_FIELDS = 11
     private const val NONE = "-"
     private const val THOUSAND = 1000.0
 
