@@ -156,6 +156,7 @@ class WearAppService : Service(), WearGraph.Host {
                 graph.workout.start(
                     sport, gps, startMillis = intent.getLongExtra(EXTRA_START, 0L).takeIf { it > 0L },
                     goal = WorkoutGoal.fromId(intent.getStringExtra(EXTRA_GOAL)),
+                    saver = intent.getBooleanExtra(EXTRA_GPS_SAVER, false).takeIf { intent.hasExtra(EXTRA_GPS_SAVER) },
                 )
                 return START_STICKY
             }
@@ -318,8 +319,8 @@ class WearAppService : Service(), WearGraph.Host {
     /** What the pill says instead of the time: the recovery runs, the workout is paused, or a tap gives it its GPS. */
     private fun pillState(key: WorkoutPillKey): Int = when {
         key.recovering -> R.string.recovery_title
-        key.paused -> R.string.recording_paused
-        else -> R.string.workout_tap_for_gps
+        key.needsApp && !key.paused -> R.string.workout_tap_for_gps
+        else -> R.string.recording_paused
     }
 
     /** Shows, updates or removes the pill; on the main thread, when a workout starts, pauses, resumes or ends. */
@@ -465,6 +466,7 @@ class WearAppService : Service(), WearGraph.Host {
         private const val EXTRA_GPS = "gps"
         private const val EXTRA_START = "start"
         private const val EXTRA_GOAL = "goal"
+        private const val EXTRA_GPS_SAVER = "gps_saver"
         private const val EXTRA_RECOVERY = "recovery"
         private const val EXTRA_END = "end"
 
@@ -473,13 +475,21 @@ class WearAppService : Service(), WearGraph.Host {
          * foreground app, or from the offer of a walk or run the watch saw, which begins it at
          * [startMillis], in the past, and credits it with what the watch kept since.
          */
-        fun startWorkout(context: Context, sport: WorkoutSport, gps: Boolean, startMillis: Long? = null, goal: WorkoutGoal = WorkoutGoal.Open) = sendWorkout(
+        fun startWorkout(
+            context: Context,
+            sport: WorkoutSport,
+            gps: Boolean,
+            startMillis: Long? = null,
+            goal: WorkoutGoal = WorkoutGoal.Open,
+            gpsSaver: Boolean? = null,
+        ) = sendWorkout(
             context,
             Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_START)
                 .putExtra(EXTRA_SPORT, sport.id)
                 .putExtra(EXTRA_GPS, gps)
                 .putExtra(EXTRA_GOAL, goal.id)
-                .apply { startMillis?.let { putExtra(EXTRA_START, it) } },
+                .apply { startMillis?.let { putExtra(EXTRA_START, it) } }
+                .apply { gpsSaver?.let { putExtra(EXTRA_GPS_SAVER, it) } },
         )
 
         fun pauseWorkout(context: Context) = sendWorkout(context, Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_PAUSE))

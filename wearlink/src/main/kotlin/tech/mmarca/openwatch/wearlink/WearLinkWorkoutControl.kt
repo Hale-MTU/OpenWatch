@@ -32,6 +32,9 @@ object WearLinkWorkoutControl {
      * so the phone sends a goal only to a watch that announced this.
      */
     const val CAPABILITY_GOAL: String = "wg"
+
+    /** The watch records the snow sports ([WorkoutSport.savesGps]); an older one refuses their start. */
+    const val CAPABILITY_SNOW: String = "ws"
     const val REQUEST: String = "WO_CTL"
     const val STATE: String = "WS"
 

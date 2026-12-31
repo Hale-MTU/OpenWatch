@@ -83,6 +83,17 @@ fun WorkoutSummaryScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            if (state.gpsSaver || state.gpsOff) {
+                item {
+                    Text(
+                        text = stringResource(if (state.gpsOff) R.string.workout_summary_gps_off else R.string.workout_summary_gps_saver),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             item {
                 SummaryRow(
                     label = stringResource(R.string.summary_duration),
@@ -114,6 +125,25 @@ fun WorkoutSummaryScreen(
                         label = stringResource(R.string.recording_speed),
                         value = formatSpeed(averageSpeed, unitSystem),
                         unit = stringResource(speedUnit(unitSystem)),
+                    )
+                }
+            }
+            val topSpeed = state.maxSpeedMetersPerSecond
+            if (WorkoutField.MAX_SPEED in fields && topSpeed != null) {
+                item {
+                    SummaryRow(
+                        label = stringResource(R.string.recording_max_speed_least),
+                        value = formatSpeed(topSpeed, unitSystem),
+                        unit = stringResource(speedUnit(unitSystem)),
+                    )
+                }
+            }
+            if (WorkoutField.DESCENT in fields && state.descentMeters != null) {
+                item {
+                    SummaryRow(
+                        label = stringResource(R.string.recording_descent),
+                        value = formatMetricValue(MetricTile.ELEVATION, state.descentMeters.toDouble(), unitSystem),
+                        unit = stringResource(metricUnitLabel(MetricTile.ELEVATION, unitSystem)),
                     )
                 }
             }

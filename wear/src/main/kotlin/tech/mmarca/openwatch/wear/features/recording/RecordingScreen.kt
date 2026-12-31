@@ -21,7 +21,9 @@ import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Terrain
+import androidx.compose.material.icons.outlined.TrendingDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -349,6 +351,14 @@ private fun OverviewPage(
                 textAlign = TextAlign.Center,
             )
         }
+        if (state.lowBattery) {
+            Text(
+                text = stringResource(R.string.workout_low_battery),
+                style = MaterialTheme.typography.labelSmall,
+                color = WorkoutColor,
+                textAlign = TextAlign.Center,
+            )
+        }
         if (WorkoutField.HEART_RATE in fields) {
             FieldRow(
                 icon = Icons.Outlined.FavoriteBorder,
@@ -435,7 +445,8 @@ private fun PacePage(state: RecordingUiState, fields: Set<WorkoutField>, unitSys
                 unit = stringResource(speedUnit(unitSystem)),
             )
         }
-        if (WorkoutField.ELEVATION in fields) {
+        // A day on the piste shows the metres down and the top speed, not three rows of height on a round face.
+        if (WorkoutField.ELEVATION in fields && WorkoutField.DESCENT !in fields) {
             FieldRow(
                 icon = Icons.Outlined.Terrain,
                 color = ElevationColor,
@@ -443,6 +454,25 @@ private fun PacePage(state: RecordingUiState, fields: Set<WorkoutField>, unitSys
                     formatMetricValue(MetricTile.ELEVATION, it.toDouble(), unitSystem)
                 },
                 unit = stringResource(metricUnitLabel(MetricTile.ELEVATION, unitSystem)),
+                style = MaterialTheme.typography.numeralSmall,
+            )
+        }
+        if (WorkoutField.DESCENT in fields) {
+            FieldRow(
+                icon = Icons.Outlined.TrendingDown,
+                color = ElevationColor,
+                value = state.descentMeters?.let { formatMetricValue(MetricTile.ELEVATION, it.toDouble(), unitSystem) },
+                unit = stringResource(metricUnitLabel(MetricTile.ELEVATION, unitSystem)),
+                style = MaterialTheme.typography.numeralSmall,
+            )
+        }
+        if (WorkoutField.MAX_SPEED in fields) {
+            // At least: with sparse fixes a peak between two of them is not seen.
+            FieldRow(
+                icon = Icons.Outlined.Speed,
+                color = DistanceColor,
+                value = state.maxSpeedMetersPerSecond?.let { "≥" + formatSpeed(it, unitSystem) },
+                unit = stringResource(speedUnit(unitSystem)),
                 style = MaterialTheme.typography.numeralSmall,
             )
         }

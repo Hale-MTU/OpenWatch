@@ -89,7 +89,16 @@
     <string name="workout_pace_ahead">%1$s ahead</string>
     <string name="workout_pace_behind">%1$s behind</string>
     <string name="workout_goal_done">Goal reached</string>
+    <string name="workout_gps_saver">GPS saving</string>
+    <string name="workout_gps_saver_note">A fix every 10 s, no route</string>
+    <string name="workout_gps_on">GPS on</string>
+    <string name="workout_gps_on_note">Route kept and synced</string>
+    <string name="workout_gps_off">GPS off</string>
+    <string name="workout_gps_off_note">No speed, no distance. Height and heart rate stay</string>
+    <string name="workout_summary_gps_off">Recorded without GPS: no speed, top speed or distance.</string>
+    <string name="workout_summary_gps_saver">Recorded in GPS saving mode: distance and average speed read low.</string>
     <string name="workout_waiting_for_gps">Waiting for GPS…</string>
+    <string name="workout_low_battery">Battery low</string>
     <string name="workout_location_off">Location is off</string>
     <string name="workout_tap_for_gps">Tap for GPS</string>
     <string name="workout_pause">Pause</string>
@@ -483,4 +492,11 @@
     <string name="settings_pool_length_metres">%d m</string>
     <string name="phone_settings_pool_length">Pool length</string>
     <string name="settings_pool_length_explained">With the sport analysis on, a pool swim\'s lengths times the pool\'s length make its distance. Choose the pool you swim in.</string>
+    <string name="workout_sport_downhill_skiing">Downhill skiing</string>
+    <string name="workout_sport_snowboarding">Snowboarding</string>
+    <string name="settings_auto_pause_saver_note">Off while GPS saving is on</string>
+    <string name="settings_toggle_gps_saver">GPS saving</string>
+    <string name="settings_gps_saver_explained">Asks for a GPS fix every 10 seconds instead of every second and keeps no route. Distance, average speed and top speed come from those fixes, so they read low, the top speed as at least that. No sport pauses by itself in this mode, and there are no kilometre splits. Downhill skiing and snowboarding always record this way; their distance includes the lifts. No battery saving was measured.</string>
+    <string name="recording_max_speed_least">Top speed, at least</string>
+    <string name="recording_descent">Descent</string>
 </resources>

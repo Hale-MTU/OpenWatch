@@ -16,12 +16,22 @@ data class RecordingUiState(
     val speedMetersPerSecond: Double? = null,
     /** Distance over active time, for the summary. */
     val averageSpeedMetersPerSecond: Double? = null,
+    /** The highest speed any fix gave: at least that, since a peak between two fixes is not seen. */
+    val maxSpeedMetersPerSecond: Double? = null,
+    /** Metres descended by the barometer. */
+    val descentMeters: Int? = null,
     val averageHeartRateBpm: Int? = null,
     val paused: Boolean = false,
     /** A route sport without a usable GPS fix yet. */
     val waitingForFix: Boolean = false,
+    /** The workout records in the GPS saving mode: a small mark on the live screen, a line in the summary. */
+    val gpsSaver: Boolean = false,
+    /** A sport with a route recorded without location: the summary says so once. */
+    val gpsOff: Boolean = false,
     /** Location is switched off on the watch: no fix will come until it is on. */
     val locationOff: Boolean = false,
+    /** True while the battery is at the level the workout warns of. */
+    val lowBattery: Boolean = false,
     /** How far the workout's goal is, in percent, up to 100; null for a workout with no goal that measures progress. */
     val goalPercent: Int? = null,
     /** Seconds ahead of (positive) or behind a pace goal's plan; null for any other goal. */
